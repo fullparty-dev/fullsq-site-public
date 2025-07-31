@@ -10,7 +10,7 @@ export default function Home() {
     setHasMounted(true);
     if (typeof window !== "undefined") {
       const ua = window.navigator.userAgent;
-      if (/iPad|iPhone|iPod/.test(ua)) {
+      if (/iPad|iPhone|iPod/.test(ua) || (ua.includes("Mac") && "ontouchend" in document)) {
         setOs("ios");
       } else if (/Android/.test(ua)) {
         setOs("android");
