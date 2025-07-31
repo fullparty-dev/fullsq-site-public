@@ -1,31 +1,27 @@
-@import "tailwindcss/preflight";
-@import "tailwindcss/utilities";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
 
-:root {
-  --background: #103339;
-  --foreground: #ffffff;
-  --primary: #103339;
-  --font-main: 'Arial, Helvetica, sans-serif';
-  --icon-color: #ffffff;
-  --text-main: #ffffff;
-  --logo-main: #ffffff;
-  --secondary: #007aff;
-  --accent: #ff3b30;
+body {
+  background: #103339;
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
+@layer utilities {
   :root {
     --background: #103339;
     --foreground: #ffffff;
-    --text-main: #ffffff;
     --primary: #103339;
+    --font-main: 'Arial, Helvetica, sans-serif';
+    --icon-color: #ffffff;
+    --logo-main: #ffffff;
     --secondary: #007aff;
     --accent: #ff3b30;
   }
-}
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  .btn-cta {
+    background-color: #ffffff;
+    color: #103339;
+  }
 }
