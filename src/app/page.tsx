@@ -34,7 +34,9 @@ export default function Home() {
             src="/fullsq-logo.svg"
             alt="FullSq logo"
             width={200}
-            height={48}
+            height={80}
+            priority
+            style={{ height: "auto" }}
           />
         </div>
         <p className="text-[var(--text-main)] text-lg">フルパを当たり前に</p>
