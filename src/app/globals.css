@@ -2,8 +2,8 @@
 @import "tailwindcss/utilities";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #103339;
+  --foreground: #ffffff;
   --primary: #103339;
   --font-main: 'Arial, Helvetica, sans-serif';
   --icon-color: #ffffff;
@@ -15,12 +15,12 @@
 
 @media (prefers-color-scheme: dark) {
   :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-    --text-main: #ededed;
-    --primary: #0f2a30;
-    --secondary: #339aff;
-    --accent: #ff5c5c;
+    --background: #103339;
+    --foreground: #ffffff;
+    --text-main: #ffffff;
+    --primary: #103339;
+    --secondary: #007aff;
+    --accent: #ff3b30;
   }
 }
 
