@@ -3,16 +3,16 @@
 @tailwind utilities;
 
 body {
-  background: #103339;
+  background: #126170;
   color: #ffffff;
   font-family: Arial, Helvetica, sans-serif;
 }
 
 @layer utilities {
   :root {
-    --background: #103339;
+    --background: #126170;
     --foreground: #ffffff;
-    --primary: #103339;
+    --primary: #126170;
     --font-main: 'Arial, Helvetica, sans-serif';
     --icon-color: #ffffff;
     --logo-main: #ffffff;
