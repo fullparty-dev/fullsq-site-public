@@ -1,40 +1,78 @@
 # fullsq-site  
-Official LP for FullSq  
+FullSq の公式ランディングページです。
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+これは [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app) で作成された [Next.js](https://nextjs.org) プロジェクトです。
 
-## Getting Started
+## 開発サーバーの起動方法
 
-First, run the development server:
+まずは開発サーバーを起動してください：
 
 ```bash
 npm run dev
-# or
+# または
 yarn dev
-# or
+# または
 pnpm dev
-# or
+# または
 bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+ブラウザで [http://localhost:3000](http://localhost:3000) を開くと、結果を確認できます。
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+`app/page.tsx` を編集するとページが自動的に更新されますので、そちらを編集して開発を進めてください。
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+このプロジェクトでは [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) を使用しており、Vercel の新しいフォントファミリーである [Geist](https://vercel.com/font) を自動的に最適化して読み込みます。
 
-## Learn More
+## Next.js をさらに学ぶ
 
-To learn more about Next.js, take a look at the following resources:
+Next.js について詳しく知りたい方は、以下のリソースをご覧ください：
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- [Next.js Documentation](https://nextjs.org/docs) - Next.js の機能や API について学べます。
+- [Learn Next.js](https://nextjs.org/learn) - インタラクティブな Next.js チュートリアルです。
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+また、[Next.js の GitHub リポジトリ](https://github.com/vercel/next.js) もご覧いただけます。フィードバックや貢献も歓迎されています！
 
-## Deploy on Vercel
+## Vercel へのデプロイ
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+Next.js アプリをデプロイする最も簡単な方法は、Next.js の開発元である Vercel のプラットフォームを利用することです。詳しくは [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) をご覧ください。
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
-// preview trigger
+詳細は [Next.js のデプロイに関するドキュメント](https://nextjs.org/docs/app/building-your-application/deploying) をご参照ください。
+
+// プレビュー トリガー
+
+## Git ブランチ運用ガイド
+
+現在のブランチを確認したり、すべてのブランチを一覧表示するには：
+
+```bash
+git branch        # ローカルブランチを表示
+git branch -a     # ローカルとリモートの両方のブランチを表示
+```
+
+既存のブランチに切り替えるには：
+
+```bash
+git checkout branch-name
+```
+
+新しいブランチを作成して切り替えるには：
+
+```bash
+git checkout -b new-branch-name
+```
+
+## ブランチ命名規則
+
+チームでの開発効率を高めるため、以下のようなブランチ命名規則を推奨します：
+
+```
+feature/frontend-xxx  # フロントエンドの機能開発
+feature/backend-yyy   # バックエンドの機能開発
+fix/zzz               # バグ修正など
+hotfix/urgent-aaa     # 緊急対応系
+```
+
+例：
+- `feature/frontend-login-form`
+- `feature/backend-auth-handler`
+- `fix/layout-overlap`

@@ -40,7 +40,7 @@ export default function Home() {
         {hasMounted && (
           <div className="flex flex-col sm:flex-row gap-2 ml-auto">
             <a
-              href="/app"
+              href="/home"
               className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
             >
               Web版で使う
