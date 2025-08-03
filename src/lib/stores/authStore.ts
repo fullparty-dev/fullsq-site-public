@@ -23,6 +23,21 @@ interface UserData {
   profile?: Record<string, unknown>
 }
 
+interface UserGameProfile {
+  userId: string
+  ingameId: Record<string, string>
+  vcId: Record<string, string>
+  ownedGames: string[]
+  ownedVcTools: string[]
+  isDiscordLinked: boolean
+  lastMatchedUserIds: string[]
+  hostedPartyCount: number
+  joinedPartyCount: number
+  reputationScore: number
+  joinedPartyIds: string[]
+  updatedAt: string
+}
+
 interface AuthState {
   user: User | null
   userData: UserData | null
