@@ -17,10 +17,10 @@ interface UserData {
   inviteCode: string
   usedInviteCode?: string
   deletedAt?: string
-  account?: any
-  gameProfile?: any
-  settings?: any
-  profile?: any
+  account?: Record<string, unknown>
+  gameProfile?: Record<string, unknown>
+  settings?: Record<string, unknown>
+  profile?: Record<string, unknown>
 }
 
 interface AuthState {
@@ -90,7 +90,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  signup: async (email: string, password: string, name: string, inviteCode?: string) => {
+  signup: async (email: string, password: string, _name: string, _inviteCode?: string) => {
     set({ isLoading: true })
     try {
       const { data, error } = await supabase.auth.signUp({
