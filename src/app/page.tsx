@@ -76,18 +76,6 @@ export default function Home() {
           Discordコミュニティに参加
         </a>
       </main>
-      <footer className="fixed bottom-0 left-0 right-0 w-full bg-[var(--footer-color)] text-xs text-white px-6 py-4 flex flex-col gap-2 items-start sm:flex-row sm:items-center sm:justify-between z-40">
-        <div className="flex flex-col gap-1">
-          <a href="https://x.com/FullSq_X" target="_blank" rel="noopener noreferrer" className="hover:underline">
-            X（@FullSq_X）
-          </a>
-          <a href="/terms" className="hover:underline">利用規約</a>
-          <span>開発者：たすく</span>
-        </div>
-        <div>
-          <span className="opacity-70">🌐 言語: 日本語</span>
-        </div>
-      </footer>
     </div>
   );
 }
