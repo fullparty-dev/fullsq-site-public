@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '@/lib/supabase'
 import { signupSchema } from '@/lib/validations/auth'
 import { prisma } from '@/lib/prisma'
+import { ACCOUNT_STATUS, PLAN_TYPE, USER_ROLE } from '@/lib/constants'
 
 export async function POST(request: NextRequest) {
   try {
@@ -23,12 +24,84 @@ export async function POST(request: NextRequest) {
       )
     }
     
-    // ユーザーが作成された場合、Prismaでもユーザーレコードを作成
+    // ユーザーが作成された場合、Prismaで初期データを作成
     if (data.user) {
+      // 招待コードを生成
+      const inviteCode = generateInviteCode()
+      
+      // ユーザー基本情報を作成
       await prisma.user.create({
         data: {
           id: data.user.id,
-          email: data.user.email!,
+          name: validatedData.email.split('@')[0], // 一時的な名前
+          createdBy: 'email',
+          termsAcceptedAt: new Date(),
+          isFirstLoginComplete: false,
+          inviteCode: inviteCode,
+        },
+      })
+      
+      // ユーザーアカウント情報を作成
+      await prisma.userAccount.create({
+        data: {
+          userId: data.user.id,
+          accountStatus: ACCOUNT_STATUS.ACTIVE,
+          loginCount: 0,
+          planType: PLAN_TYPE.FREE,
+          coinBalance: 0,
+          role: USER_ROLE.USER,
+          accountRestrictionLevel: 'none',
+          specialFlags: [],
+          promoCodeHistory: [],
+        },
+      })
+      
+      // ユーザーゲームプロファイルを作成
+      await prisma.userGameProfile.create({
+        data: {
+          userId: data.user.id,
+          ingameId: {},
+          vcId: {},
+          ownedGames: [],
+          ownedVcTools: [],
+          isDiscordLinked: false,
+          lastMatchedUserIds: [],
+          hostedPartyCount: 0,
+          joinedPartyCount: 0,
+          reputationScore: 0,
+          joinedPartyIds: [],
+        },
+      })
+      
+      // ユーザー設定を作成
+      await prisma.userSettings.create({
+        data: {
+          userId: data.user.id,
+          notificationPrefs: {
+            dm: true,
+            matchSuccess: true,
+            partyInvite: true,
+            systemNotification: true,
+          },
+          dmPreference: 'anyone',
+          friendRequestPreference: 'anyone',
+        },
+      })
+      
+      // ユーザープロファイル（学習データ）を作成
+      await prisma.userProfile.create({
+        data: {
+          userId: data.user.id,
+          learnedJoinProfile: {
+            type: 'default',
+            requireFull: false,
+            vcTool: 'none',
+          },
+          activeHoursHistogram: {},
+          learnedFilterBias: [],
+          playStyleTags: [],
+          postStyleTags: [],
+          joinStyleTags: [],
         },
       })
     }
@@ -51,4 +124,14 @@ export async function POST(request: NextRequest) {
       { status: 500 }
     )
   }
+}
+
+// 招待コード生成関数
+function generateInviteCode(): string {
+  const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789'
+  let result = ''
+  for (let i = 0; i < 8; i++) {
+    result += chars.charAt(Math.floor(Math.random() * chars.length))
+  }
+  return result
 } 
