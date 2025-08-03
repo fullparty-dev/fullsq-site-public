@@ -4,7 +4,7 @@ const BASE_URL = 'http://localhost:3000/api'
 
 // テスト用のユーザーデータ（実際のメールアドレスを使用）
 const testUser = {
-  email: 'tasuku.wt@gmail.com', // 実際のメールアドレスに変更してください
+  email: 'test@example.com',
   password: 'testpassword123',
   name: 'Test User',
   confirmPassword: 'testpassword123'

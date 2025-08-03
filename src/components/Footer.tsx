@@ -1,7 +1,7 @@
 'use client'
 
 import { useState } from 'react'
-import { Button } from './ui/button'
+import { Button } from '@/components/ui/button'
 import { Home, Search, User, ShoppingCart, MessageCircle } from 'lucide-react'
 
 type FooterTab = 'home' | 'search' | 'profile' | 'shop' | 'message'
