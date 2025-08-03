@@ -74,6 +74,7 @@ next-env.d.ts
 # dotenv environment variable files
 .env
 .env.*
+.env.local
 !.env.example
 
 # parcel-bundler cache
@@ -137,3 +138,5 @@ pnpm-debug.log*
 # misc
 .DS_Store
 *.pem
+
+/src/generated/prisma
