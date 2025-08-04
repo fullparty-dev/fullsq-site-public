@@ -27,11 +27,13 @@ export function ProfileLayout({ user, userGameProfile, isSelf, children }: Profi
         <div className="flex-1 overflow-y-auto max-h-full p-4 text-sm text-black">
           {/* アイコンとバナー */}
           <div className="relative mb-4">
-            <img
-              src={user.bannerUrl ?? "/mock/banner.png"}
-              alt="Banner"
-              className="w-full h-[100px] object-cover object-center rounded-t-md"
-            />
+            <div className="w-full h-[100px] overflow-hidden rounded-t-md">
+              <img
+                src={user.bannerUrl ?? "/mock/banner.png"}
+                alt="Banner"
+                className="w-full h-full object-cover object-center"
+              />
+            </div>
             <Avatar className="w-16 h-16 border-2 border-white absolute left-4 -bottom-8">
               <img src={user.avatarUrl ?? "/mock/avatar.png"} alt="Avatar" />
             </Avatar>

@@ -14,13 +14,9 @@ export default function UserProfileView({ user, gameProfile }: Props) {
   }
 
   return (
-    <div className="min-h-screen bg-white p-4">
-      <div className="h-full relative flex flex-col">
-        <div className="flex-1 overflow-y-auto max-h-full p-4 text-sm text-black space-y-6">
-          <ProfileLayout user={user} userGameProfile={gameProfile} isSelf={false} />
-        </div>
-        <div className="h-28" />
-      </div>
+    <div className="min-h-screen bg-white">
+      <ProfileLayout user={user} userGameProfile={gameProfile} isSelf={false} />
+      <div className="h-28" />
     </div>
   );
 }
