@@ -1,7 +1,6 @@
 "use client";
 
 import type { User, UserGameProfile } from "@/types/schema";
-import { useAuthStore } from "@/lib/stores/authStore";
 import { useRouter } from "next/navigation";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
@@ -11,13 +10,12 @@ import React from "react";
 type ProfileLayoutProps = {
   user: User;
   userGameProfile: UserGameProfile;
+  isSelf?: boolean;
   children?: React.ReactNode;
 };
 
-export function ProfileLayout({ user, userGameProfile }: ProfileLayoutProps) {
+export function ProfileLayout({ user, userGameProfile, isSelf, children }: ProfileLayoutProps) {
   const router = useRouter();
-  const authUser = useAuthStore((state) => state.user);
-  const isSelf = authUser?.id === user.id;
 
   if (!user || !userGameProfile) {
     return <div className="p-4">ユーザー情報を取得できませんでした。</div>;
@@ -95,45 +93,7 @@ export function ProfileLayout({ user, userGameProfile }: ProfileLayoutProps) {
             )}
           </div>
 
-          {/* ここからID一覧 */}
-          <p className="text-xs text-gray-500 mb-2">
-            ※ 以下の情報はパーティ結成時のみ他者に公開されます
-          </p>
-          <p className="text-xs text-gray-500 mb-2">・ゲームごとのID一覧</p>
-          {Object.keys(userGameProfile.ingameId ?? {}).map((title) => (
-            <Card key={`ingame-${title}`} className="mb-4 p-4 shadow-sm flex justify-between items-center">
-              <p className="font-semibold text-black">
-                {title}: {userGameProfile.ingameId?.[title]?.trim()}
-              </p>
-              {isSelf && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => router.push("/profile/edit")}
-                >
-                  編集
-                </Button>
-              )}
-            </Card>
-          ))}
-
-          <p className="text-xs text-gray-500 mb-2">・VCツールごとのID一覧</p>
-          {Object.keys(userGameProfile.vcId ?? {}).map((tool) => (
-            <Card key={`vc-${tool}`} className="mb-4 p-4 shadow-sm flex justify-between items-center">
-              <p className="font-semibold text-black">
-                {tool}: {userGameProfile.vcId?.[tool]?.trim()}
-              </p>
-              {isSelf && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => router.push("/profile/edit")}
-                >
-                  編集
-                </Button>
-              )}
-            </Card>
-          ))}
+          {children}
         </div>
         <div className="h-28" />
       </div>
