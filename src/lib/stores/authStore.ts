@@ -1,52 +1,28 @@
 import { create } from 'zustand'
-import { User } from '@supabase/supabase-js'
+import type {
+  User as AppUser,
+  UserGameProfile,
+  UserSettings,
+  UserAccount,
+} from "@/types/schema";
+import type { User as SupabaseAuthUser } from "@supabase/supabase-js";
 import { supabase } from '../supabase'
 
-interface UserData {
-  id: string
-  name: string
-  avatarUrl?: string
-  bannerUrl?: string
-  bio?: string
-  devices: string[]
-  createdAt: string
-  updatedAt: string
-  createdBy: string
-  termsAcceptedAt: string
-  isFirstLoginComplete: boolean
-  inviteCode: string
-  usedInviteCode?: string
-  deletedAt?: string
-  account?: Record<string, unknown>
-  gameProfile?: Record<string, unknown>
-  settings?: Record<string, unknown>
-  profile?: Record<string, unknown>
-}
-
-interface UserGameProfile {
-  userId: string
-  ingameId: Record<string, string>
-  vcId: Record<string, string>
-  ownedGames: string[]
-  ownedVcTools: string[]
-  isDiscordLinked: boolean
-  lastMatchedUserIds: string[]
-  hostedPartyCount: number
-  joinedPartyCount: number
-  reputationScore: number
-  joinedPartyIds: string[]
-  updatedAt: string
+interface AuthUserData extends AppUser {
+  account?: UserAccount;
+  gameProfile?: UserGameProfile;
+  settings?: UserSettings;
 }
 
 interface AuthState {
-  user: User | null
-  userData: UserData | null
+  user: SupabaseAuthUser | null
+  userData: AuthUserData | null
   isAuthenticated: boolean
   isLoading: boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
   signup: (email: string, password: string, name: string, inviteCode?: string) => Promise<void>
-  setUser: (user: User | null) => void
+  setUser: (user: SupabaseAuthUser | null) => void
   fetchUserData: () => Promise<void>
   updateProfile: (data: { name: string; bio?: string; devices?: string[] }) => Promise<void>
 }
@@ -172,4 +148,4 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       throw error
     }
   },
-})) 
+}))
