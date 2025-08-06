@@ -2,6 +2,7 @@
 "use client";
 
 import { useState, useRef } from "react";
+import Image from "next/image";
 import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { useAuthStore } from "@/lib/stores/authStore";
@@ -75,7 +76,9 @@ export default function ProfileForm() {
             </Button>
               <div className="relative w-16 h-16 mt-2">
                 <Avatar className="w-16 h-16 border-2 border-white">
-                  <img src={avatarUrl || "/mock/avatar.png"} alt="Avatar" />
+                  <div className="relative w-16 h-16">
+                    <Image src={avatarUrl || "/mock/avatar.png"} alt="Avatar" fill className="object-cover" />
+                  </div>
                 </Avatar>
                 <input
                   type="file"
@@ -107,11 +110,14 @@ export default function ProfileForm() {
               </Button>
             </div>
             <div className="relative flex-1 h-[100px] rounded overflow-hidden">
-              <img
-                src={bannerUrl || "/mock/banner.png"}
-                alt="Banner"
-                className="w-full h-full object-cover object-center rounded-md"
-              />
+              <div className="relative w-full h-full min-h-[100px]">
+                <Image
+                  src={bannerUrl || "/mock/banner.png"}
+                  alt="Banner"
+                  fill
+                  className="object-cover object-center rounded-md"
+                />
+              </div>
               <input
                 type="file"
                 accept="image/*"
@@ -145,10 +151,12 @@ export default function ProfileForm() {
               >
                 <div className="flex flex-col items-center text-center leading-tight">
                   <span>{d}</span>
-                  <img
+                  <Image
                     src={`/assets/icons/devices/${d}.png`}
                     alt={d}
-                    className={`w-4 h-4 mt-0.5 ${devices.includes(d) ? "" : "opacity-40"}`}
+                    width={16}
+                    height={16}
+                    className={`${devices.includes(d) ? "" : "opacity-40"} mt-0.5`}
                   />
                 </div>
               </button>

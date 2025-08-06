@@ -19,7 +19,7 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
   const router = useRouter();
 
   return (
-    <ProfileLayout user={user} userGameProfile={gameProfile} isSelf={true}>
+    <ProfileLayout user={user} userGameProfile={gameProfile} isSelf={isSelf}>
       <Card className="p-4 mt-4 space-y-2">
         <div className="flex items-center justify-between mb-2">
           <p className="text-xs text-gray-500">

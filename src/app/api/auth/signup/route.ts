@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '@/lib/supabase'
 import { signupSchema } from '@/lib/validations/auth'
 import { prisma } from '@/lib/prisma'
-import { ACCOUNT_STATUS, PLAN_TYPE, USER_ROLE } from '@/lib/constants'
+import { ACCOUNT_STATUS, PLAN_TYPE, USER_ROLE } from '@/types/schema'
 
 export async function POST(request: NextRequest) {
   try {

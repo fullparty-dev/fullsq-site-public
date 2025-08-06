@@ -12,11 +12,12 @@ import { ALL_GAMES, ALL_VC_TOOLS } from "@/lib/constants/masterData";
 export function ProfileIDForm() {
   const router = useRouter();
 
-  const gameProfile = mockUserGameProfiles.find(p => p.userId === currentUserId);
-
-  if (!gameProfile) {
-    return <p className="text-red-500 text-sm">プロフィールが見つかりません。</p>;
-  }
+  const gameProfile = currentUserId
+    ? mockUserGameProfiles.find(p => p.userId === currentUserId) ?? {
+        ingameId: {},
+        vcId: {},
+      }
+    : { ingameId: {}, vcId: {} };
 
   const [ingameId, setIngameId] = useState(gameProfile.ingameId);
   const [vcId, setVcId] = useState(gameProfile.vcId);
@@ -70,6 +71,14 @@ export function ProfileIDForm() {
     console.log("保存する ingameId:", ingameId);
     console.log("保存する vcId:", vcId);
   };
+
+  if (!currentUserId) {
+    return (
+      <div className="p-4">
+        <p className="text-red-500 text-sm">ログイン情報が見つかりません。</p>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4">

@@ -2,11 +2,11 @@
 
 import type { User, UserGameProfile } from "@/types/schema";
 import { useRouter } from "next/navigation";
-import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import React from "react";
 import { UserPlus, MessageCircle, UserCog } from "lucide-react";
+import Image from "next/image";
 
 type ProfileLayoutProps = {
   user: User;
@@ -28,15 +28,21 @@ export function ProfileLayout({ user, userGameProfile, isSelf, children }: Profi
         <div className="flex-1 overflow-y-auto max-h-full text-sm text-black">
           {/* アイコンとバナー */}
           <div className="relative mb-4">
-            <div className="w-full h-[100px] overflow-hidden rounded-t-md">
-              <img
+            <div className="w-full h-[100px] overflow-hidden rounded-t-md relative">
+              <Image
                 src={user.bannerUrl ?? "/mock/banner.png"}
                 alt="Banner"
-                className="w-full h-full object-cover object-center"
+                fill
+                className="object-cover object-center"
               />
             </div>
             <Avatar className="w-16 h-16 border-2 border-white absolute left-4 -bottom-8">
-              <img src={user.avatarUrl ?? "/mock/avatar.png"} alt="Avatar" />
+              <Image
+                src={user.avatarUrl ?? "/mock/avatar.png"}
+                alt="Avatar"
+                fill
+                className="object-cover object-center rounded-full"
+              />
             </Avatar>
           </div>
 
@@ -77,11 +83,12 @@ export function ProfileLayout({ user, userGameProfile, isSelf, children }: Profi
               <p className="text-gray-500 shrink-0">デバイス</p>
               <div className="flex items-center gap-1">
                 {user.devices?.map((d) => (
-                  <img
+                  <Image
                     key={d}
                     src={`/assets/icons/devices/${d}.png`}
                     alt={d}
-                    className="w-5 h-5"
+                    width={20}
+                    height={20}
                   />
                 ))}
               </div>

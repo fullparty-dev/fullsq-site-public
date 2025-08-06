@@ -11,11 +11,11 @@ type FooterTab = 'home' | 'search' | 'profile' | 'shop' | 'message'
 
 export default function Footer() {
   const pathname = usePathname()
-  if (pathname === '/') return null
-
   const router = useRouter()
   const [activeTab, setActiveTab] = useState<FooterTab>('home')
   const currentUser = { id: currentUserId }
+
+  if (pathname === '/') return null
 
   const tabs = [
     {
@@ -37,7 +37,7 @@ export default function Footer() {
       icon: User,
       label: 'プロフィール',
       color: 'text-purple-500',
-      path: '/profile/me'
+      path: ''
     },
     {
       id: 'shop' as FooterTab,
