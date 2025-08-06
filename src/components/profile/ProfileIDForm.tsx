@@ -1,0 +1,216 @@
+"use client";
+
+import { useState } from "react";
+import { Input } from "@/components/ui/input";
+import { Button } from "@/components/ui/button";
+import { mockUserGameProfiles } from "@/lib/mock/users";
+import { currentUserId } from "@/lib/mock/currentUserId";
+import { ChevronLeft, X, Plus } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { ALL_GAMES, ALL_VC_TOOLS } from "@/lib/constants/masterData";
+
+export function ProfileIDForm() {
+  const router = useRouter();
+
+  const gameProfile = mockUserGameProfiles.find(p => p.userId === currentUserId);
+
+  if (!gameProfile) {
+    return <p className="text-red-500 text-sm">プロフィールが見つかりません。</p>;
+  }
+
+  const [ingameId, setIngameId] = useState(gameProfile.ingameId);
+  const [vcId, setVcId] = useState(gameProfile.vcId);
+  const [isGameModalOpen, setIsGameModalOpen] = useState(false);
+  const [isVcModalOpen, setIsVcModalOpen] = useState(false);
+
+  const gameNames = ALL_GAMES.map(g => g.name);
+  const vcToolNames = ALL_VC_TOOLS.map(v => v.name);
+
+  const handleChange = (
+    type: "ingameId" | "vcId",
+    key: string,
+    value: string
+  ) => {
+    if (type === "ingameId") {
+      setIngameId((prev) => ({ ...prev, [key]: value }));
+    } else {
+      setVcId((prev) => ({ ...prev, [key]: value }));
+    }
+  };
+
+  // 削除ハンドラ
+  const handleDeleteIngameId = (game: string) => {
+    setIngameId((prev) => {
+      const copy = { ...prev };
+      delete copy[game];
+      return copy;
+    });
+  };
+
+  const handleDeleteVcId = (tool: string) => {
+    setVcId((prev) => {
+      const copy = { ...prev };
+      delete copy[tool];
+      return copy;
+    });
+  };
+
+  const handleSelectIngameId = (game: string) => {
+    setIngameId((prev) => ({ ...prev, [game]: "" }));
+    setIsGameModalOpen(false);
+  };
+
+  const handleSelectVcId = (tool: string) => {
+    setVcId((prev) => ({ ...prev, [tool]: "" }));
+    setIsVcModalOpen(false);
+  };
+
+  const handleSubmit = () => {
+    // In real app, post updated values
+    console.log("保存する ingameId:", ingameId);
+    console.log("保存する vcId:", vcId);
+  };
+
+  return (
+    <div className="p-4">
+      <div className="fixed top-0 left-0 w-full bg-gray-50 border-b z-10">
+        <div className="px-4 py-2 flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <button onClick={() => router.back()} className="text-gray-600 hover:text-black">
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <h2 className="text-sm font-semibold text-gray-800">ゲームID・VCツールID</h2>
+          </div>
+          <Button
+            type="submit"
+            form="id-form"
+            size="sm"
+            className="bg-white border text-black hover:bg-gray-100"
+          >
+            保存
+          </Button>
+        </div>
+      </div>
+
+      <form id="id-form" className="space-y-6 pt-16" onSubmit={(e) => { e.preventDefault(); handleSubmit(); }}>
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="font-semibold text-sm text-gray-800">ゲームID</h3>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="text-gray-700 px-2 py-1 border border-gray-300 hover:bg-gray-100"
+              onClick={() => setIsGameModalOpen(true)}
+            >
+              <Plus className="w-4 h-4" />
+            </Button>
+          </div>
+          {Object.entries(ingameId).map(([game, id]) => (
+            <div key={game} className="mb-2 border rounded p-3 bg-white shadow-sm">
+              <div className="flex items-center gap-3">
+                <label className="text-xs font-semibold text-gray-700 w-24">{game}</label>
+                <Input
+                  value={id}
+                  onChange={(e) => handleChange("ingameId", game, e.target.value)}
+                  className="text-black text-sm h-8 px-2 py-1 flex-1"
+                />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-red-500 hover:bg-transparent p-1"
+                  onClick={() => handleDeleteIngameId(game)}
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <hr className="my-6 border-t border-gray-200" />
+        <div>
+          <div className="flex items-center justify-between mb-2">
+            <h3 className="font-semibold text-sm text-gray-800">VCツールID</h3>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="text-gray-700 px-2 py-1 border border-gray-300 hover:bg-gray-100"
+              onClick={() => setIsVcModalOpen(true)}
+            >
+              <Plus className="w-4 h-4" />
+            </Button>
+          </div>
+          {Object.entries(vcId).map(([tool, id]) => (
+            <div key={tool} className="mb-2 border rounded p-3 bg-white shadow-sm">
+              <div className="flex items-center gap-3">
+                <label className="text-xs font-semibold text-gray-700 w-24">{tool}</label>
+                <Input
+                  value={id}
+                  onChange={(e) => handleChange("vcId", tool, e.target.value)}
+                  className="text-black text-sm h-8 px-2 py-1 flex-1"
+                />
+                <Button
+                  size="sm"
+                  variant="ghost"
+                  className="text-red-500 hover:bg-transparent p-1"
+                  onClick={() => handleDeleteVcId(tool)}
+                >
+                  <X className="w-4 h-4" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      </form>
+      {/* Game selection modal */}
+      {isGameModalOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded shadow p-4 max-w-xs w-full">
+            <h4 className="text-sm font-semibold mb-2">ゲームを選択</h4>
+            <ul className="space-y-1">
+              {gameNames.filter((g) => !(g in ingameId)).map((g) => (
+                <li key={g}>
+                  <button
+                    onClick={() => handleSelectIngameId(g)}
+                    className="w-full text-left px-2 py-1 rounded hover:bg-gray-100 text-sm text-black"
+                  >
+                    {g}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <Button size="sm" variant="outline" className="mt-4 text-xs text-black" onClick={() => setIsGameModalOpen(false)}>
+              閉じる
+            </Button>
+          </div>
+        </div>
+      )}
+
+      {/* VC tool selection modal */}
+      {isVcModalOpen && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded shadow p-4 max-w-xs w-full">
+            <h4 className="text-sm font-semibold mb-2">VCツールを選択</h4>
+            <ul className="space-y-1">
+              {vcToolNames.filter((v) => !(v in vcId)).map((v) => (
+                <li key={v}>
+                  <button
+                    onClick={() => handleSelectVcId(v)}
+                    className="w-full text-left px-2 py-1 rounded hover:bg-gray-100 text-sm text-black"
+                  >
+                    {v}
+                  </button>
+                </li>
+              ))}
+            </ul>
+            <Button size="sm" variant="outline" className="mt-4 text-xs text-black" onClick={() => setIsVcModalOpen(false)}>
+              閉じる
+            </Button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

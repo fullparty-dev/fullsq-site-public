@@ -6,6 +6,8 @@ import { ProfileLayout } from "@/components/profile/ProfileLayout";
 import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
+import { Pencil } from "lucide-react";
+import { ALL_GAMES, ALL_VC_TOOLS } from "@/lib/constants/masterData";
 
 type MyProfileViewProps = {
   user: User;
@@ -18,41 +20,47 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
 
   return (
     <ProfileLayout user={user} userGameProfile={gameProfile} isSelf={true}>
-      
-      <p className="text-xs text-gray-500 mb-2">
-        ※ 以下の情報はパーティ結成時のみ他者に公開されます
-      </p>
-      <p className="text-xs text-gray-500 mb-2">・ゲームごとのID一覧</p>
-      {Object.keys(gameProfile.ingameId ?? {}).map((title) => (
-        <Card key={`ingame-${title}`} className="mb-4 p-4 shadow-sm flex justify-between items-center">
-          <p className="font-semibold text-black">
-            {title}: {gameProfile.ingameId?.[title]?.trim()}
+      <Card className="p-4 mt-4 space-y-2">
+        <div className="flex items-center justify-between mb-2">
+          <p className="text-xs text-gray-500">
+            ※ パーティ結成時のみ他者に公開されます
           </p>
           <Button
             variant="outline"
             size="sm"
-            onClick={() => router.push("/profile/edit")}
+            onClick={() => router.push("/profile/edit/IDs")}
           >
-            編集
+            <Pencil className="w-4 h-4" />
           </Button>
+        </div>
+        <p className="text-xs text-gray-700 mt-4 font-semibold">ゲームID</p>
+        <Card className="p-3">
+          {ALL_GAMES.filter(g => gameProfile.ingameId?.[g.name]).map((g) => (
+            <div key={`ingame-${g.name}`} className="mb-1 flex items-center gap-1">
+              <label className="text-xs font-semibold text-gray-900 w-20">{g.short}</label>
+              <Card className="px-2 py-0.5 shadow-sm flex-1">
+                <span className="font-mono text-xs text-black">
+                  {gameProfile.ingameId?.[g.name]?.trim()}
+                </span>
+              </Card>
+            </div>
+          ))}
         </Card>
-      ))}
 
-      <p className="text-xs text-gray-500 mb-2">・VCツールごとのID一覧</p>
-      {Object.keys(gameProfile.vcId ?? {}).map((tool) => (
-        <Card key={`vc-${tool}`} className="mb-4 p-4 shadow-sm flex justify-between items-center">
-          <p className="font-semibold text-black">
-            {tool}: {gameProfile.vcId?.[tool]?.trim()}
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => router.push("/profile/edit")}
-          >
-            編集
-          </Button>
+        <p className="text-xs text-gray-700 mt-4 font-semibold">VCツールID</p>
+        <Card className="p-3">
+          {ALL_VC_TOOLS.filter(t => gameProfile.vcId?.[t.name]).map((t) => (
+            <div key={`vc-${t.name}`} className="mb-1 flex items-center gap-1">
+              <label className="text-xs font-semibold text-gray-900 w-20">{t.name}</label>
+              <Card className="px-2 py-0.5 shadow-sm flex-1">
+                <span className="font-mono text-xs text-black">
+                  {gameProfile.vcId?.[t.name]?.trim()}
+                </span>
+              </Card>
+            </div>
+          ))}
         </Card>
-      ))}
+      </Card>
     </ProfileLayout>
   );
 }

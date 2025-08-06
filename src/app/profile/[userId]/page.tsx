@@ -3,6 +3,7 @@ import { useParams } from "next/navigation";
 import { mockUsers, mockUserGameProfiles } from "@/lib/mock/users";
 import UserProfileView from "@/components/profile/UserProfileView";
 import MyProfileView from "@/components/profile/MyProfileView";
+import { CenteredContainer } from "@/components/layout/CenteredContainer";
 
 export default function UserProfilePage() {
   const { userId } = useParams();
@@ -17,8 +18,16 @@ export default function UserProfilePage() {
   const isSelf = currentUser?.id === String(userId);
 
   if (isSelf) {
-    return <MyProfileView user={user} gameProfile={gameProfile} isSelf={true} />;
+    return (
+      <CenteredContainer className="p-4 bg-white">
+        <MyProfileView user={user} gameProfile={gameProfile} isSelf={true} />
+      </CenteredContainer>
+    );
   }
 
-  return <UserProfileView user={user} gameProfile={gameProfile} />;
+  return (
+    <CenteredContainer className="p-4 bg-white">
+      <UserProfileView user={user} gameProfile={gameProfile} />
+    </CenteredContainer>
+  );
 }

@@ -6,6 +6,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import React from "react";
+import { UserPlus, MessageCircle, UserCog } from "lucide-react";
 
 type ProfileLayoutProps = {
   user: User;
@@ -22,9 +23,9 @@ export function ProfileLayout({ user, userGameProfile, isSelf, children }: Profi
   }
 
   return (
-    <div className="min-h-screen bg-white p-4">
+    <div className="min-h-screen bg-white">
       <div className="h-full relative flex flex-col">
-        <div className="flex-1 overflow-y-auto max-h-full p-4 text-sm text-black">
+        <div className="flex-1 overflow-y-auto max-h-full text-sm text-black">
           {/* アイコンとバナー */}
           <div className="relative mb-4">
             <div className="w-full h-[100px] overflow-hidden rounded-t-md">
@@ -41,36 +42,46 @@ export function ProfileLayout({ user, userGameProfile, isSelf, children }: Profi
 
           {/* 名前とひとこと */}
           <div className="mt-8 mb-2">
-            <div className="flex justify-between items-center">
-              <h2 className="text-lg font-semibold">{user.name}</h2>
-              {isSelf && (
-                <Button
-                  variant="outline"
-                  size="sm"
-                  onClick={() => router.push("/profile/edit")}
-                >
-                  プロフィールを編集
-                </Button>
-              )}
+            <div className="flex justify-between items-start">
+              <div>
+                <h2 className="text-lg font-semibold">{user.name}</h2>
+                <p className="font-mono text-sm text-gray-500">@{user.id}</p>
+              </div>
+              <div className="flex gap-2">
+                {isSelf ? (
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    onClick={() => router.push("/profile/edit")}
+                  >
+                    <UserCog className="w-5 h-5" />
+                  </Button>
+                ) : (
+                  <>
+                    <Button variant="outline" size="sm">
+                      <UserPlus className="w-5 h-5" />
+                    </Button>
+                    <Button variant="outline" size="sm">
+                      <MessageCircle className="w-5 h-5" />
+                    </Button>
+                  </>
+                )}
+              </div>
             </div>
             <p className="text-gray-600 text-sm">{user.bio ?? "よろしくお願いします！"}</p>
           </div>
 
           {/* サービスID + デバイス */}
-          <div className="mb-4 flex justify-between items-start">
-            <div>
-              <p className="text-gray-500">ID</p>
-              <p className="font-mono text-sm text-gray-700">@{user.id}</p>
-            </div>
-            <div className="pl-4">
-              <p className="text-gray-500">デバイス</p>
-              <div className="text-sm space-x-1">
+          <div className="mt-4 mb-4">
+            <div className="flex items-center gap-2">
+              <p className="text-gray-500 shrink-0">デバイス</p>
+              <div className="flex items-center gap-1">
                 {user.devices?.map((d) => (
                   <img
                     key={d}
                     src={`/assets/icons/devices/${d}.png`}
                     alt={d}
-                    className="inline w-5 h-5 mr-1"
+                    className="w-5 h-5"
                   />
                 ))}
               </div>

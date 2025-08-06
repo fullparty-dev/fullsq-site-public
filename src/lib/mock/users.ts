@@ -3,10 +3,10 @@ import { User, UserGameProfile } from "@/types/schema";
 export const mockUsers: User[] = [
   {
     id: "user1",
-    name: "たすく",
+    name: "たすくたすくたすく",
     avatarUrl: "/mock/avatar.png",
     bannerUrl: "/mock/banner.png",
-    bio: "よろしくお願いします！",
+    bio: "よろしくお願いします！よろしくお願いします！よろしくお願いします！よろしくお願いします！よろしくお願いします！よろしくお願いします！よろしくお願いします！よろしくお願いします！よろしくお願いします！よろしくお願いします！よろしくお願いします！よろしくお願いします！よろしくお願いします！",
     devices: ["PC"],
     createdAt: "...",
     updatedAt: "...",
@@ -18,10 +18,10 @@ export const mockUsers: User[] = [
   },
   {
     id: "user2",
-    name: "Yuki",
+    name: "YukiYukiYukiYukiYukiYuki",
     avatarUrl: "https://ui-avatars.com/api/?name=Yuki&background=random",
     bannerUrl: "https://ui-avatars.com/api/?name=Yuki&background=random",
-    bio: "がんばります！",
+    bio: "がんばります！YukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYuki",
     devices: ["PS"],
     createdAt: "...",
     updatedAt: "...",

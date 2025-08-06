@@ -1,12 +1,12 @@
 "use client";
 
-import EditProfileForm from "@/components/profile/EditProfileForm";
+import ProfileForm from "@/components/profile/ProfileForm";
+import { CenteredContainer } from "@/components/layout/CenteredContainer";
 
 export default function EditProfilePage() {
   return (
-    <div className="py-10 px-4">
-      <h1 className="text-2xl font-bold mb-6">プロフィール編集</h1>
-      <EditProfileForm />
-    </div>
+    <CenteredContainer className="p-4 bg-white">
+      <ProfileForm />
+    </CenteredContainer>
   );
 }

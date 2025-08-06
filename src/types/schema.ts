@@ -310,6 +310,12 @@ export type RoleDefinition = {
   }[];
 };
 
+export type VcTool = {
+  id: string; // VCツールID
+  name: string; // VCツール名
+  iconUrl: string; // アイコン画像URL
+};
+
 /* ----------------------------- 型エイリアス ----------------------------- */
 export type SystemTag = string; // システムタグの文字列
 export type Timestamp = string; // ISO 8601形式の日時文字列
