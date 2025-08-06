@@ -29,7 +29,7 @@ export const mockUsers: User[] = [
     termsAcceptedAt: "...",
     isFirstLoginComplete: true,
     inviteCode: "XYZ456",
-    clipUrl: "/mock/clip2.mp4",
+    clipUrl: "/mock/clip.mp4",
   },
 ];
 

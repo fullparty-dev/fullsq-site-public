@@ -34,6 +34,7 @@ export function ProfileLayout({ user, userGameProfile, isSelf, children }: Profi
                 alt="Banner"
                 fill
                 className="object-cover object-center"
+                unoptimized
               />
             </div>
             <Avatar className="w-16 h-16 border-2 border-white absolute left-4 -bottom-8">
@@ -42,6 +43,7 @@ export function ProfileLayout({ user, userGameProfile, isSelf, children }: Profi
                 alt="Avatar"
                 fill
                 className="object-cover object-center rounded-full"
+                unoptimized
               />
             </Avatar>
           </div>
@@ -74,7 +76,11 @@ export function ProfileLayout({ user, userGameProfile, isSelf, children }: Profi
                 )}
               </div>
             </div>
-            <p className="text-gray-600 text-sm">{user.bio ?? "よろしくお願いします！"}</p>
+            {user.bio && (
+              <p className="text-gray-600 text-sm whitespace-pre-wrap break-words">
+                {user.bio}
+              </p>
+            )}
           </div>
 
           {/* サービスID + デバイス */}
@@ -98,9 +104,9 @@ export function ProfileLayout({ user, userGameProfile, isSelf, children }: Profi
           {/* クリップ */}
           <div className="mb-6">
             <p className="text-gray-500">マイクリップ</p>
-            {user.clipUrl && user.clipUrl.trim() !== "" ? (
+            {user.clipUrl?.trim() ? (
               <div className="rounded overflow-hidden">
-                <video controls className="w-full rounded border" src={user.clipUrl}>
+                <video controls className="w-full rounded" src={user.clipUrl}>
                   お使いのブラウザは動画タグに対応していません。
                 </video>
               </div>

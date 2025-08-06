@@ -16,7 +16,7 @@ export default function UserProfileView({ user, gameProfile }: Props) {
   return (
     <div className="min-h-screen bg-white">
       <ProfileLayout user={user} userGameProfile={gameProfile} isSelf={false} />
-      <div className="h-28" />
+
     </div>
   );
 }
