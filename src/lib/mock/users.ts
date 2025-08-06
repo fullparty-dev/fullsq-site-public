@@ -21,7 +21,7 @@ export const mockUsers: User[] = [
     name: "YukiYukiYukiYukiYukiYuki",
     avatarUrl: "https://ui-avatars.com/api/?name=Yuki&background=random",
     bannerUrl: "https://ui-avatars.com/api/?name=Yuki&background=random",
-    bio: "がんばります！YukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYuki",
+    bio: "YukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYukiYuki",
     devices: ["PS"],
     createdAt: "...",
     updatedAt: "...",
