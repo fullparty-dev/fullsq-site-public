@@ -2,7 +2,7 @@
   "name": "FullSq",
   "short_name": "FullSq",
   "description": "FPS専用・即席でフルパが組めるパーティ結成サービス",
-  "start_url": "/home",
+  "start_url": "/search",
   "display": "standalone",
   "background_color": "#103339",
   "theme_color": "#103339",

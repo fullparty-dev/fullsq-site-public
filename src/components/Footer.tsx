@@ -56,8 +56,8 @@ export default function Footer() {
   ]
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 pb-safe">
-      <div className="flex justify-around items-center py-2">
+    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 h-20 flex items-start">
+      <div className="flex justify-between items-start px-6 py-4 w-full">
         {tabs.map((tab) => {
           const Icon = tab.icon
           const isActive = activeTab === tab.id
@@ -67,7 +67,7 @@ export default function Footer() {
               key={tab.id}
               variant="ghost"
               size="sm"
-              className={`flex flex-col items-center gap-1 px-3 py-2 min-w-0 ${
+              className={`flex flex-col items-center justify-start gap-1 px-3 py-2 min-w-0 ${
                 isActive ? tab.color : 'text-gray-500'
               }`}
               onClick={() => {
@@ -88,4 +88,4 @@ export default function Footer() {
       </div>
     </div>
   )
-} 
+}
