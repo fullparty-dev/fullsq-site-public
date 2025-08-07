@@ -19,6 +19,37 @@ export default function Home() {
     }
   }, []);
 
+  // PWAスマート起動：最後に開いたゲームの募集に遷移（モードも復元）
+  useEffect(() => {
+    if (!hasMounted) return;
+    try {
+      const isStandalone =
+        window.matchMedia('(display-mode: standalone)').matches ||
+        (window.navigator as any).standalone === true; // iOS Safari PWA
+      if (!isStandalone) return; // 通常ブラウザ表示ではLPに留まる
+
+      const raw = localStorage.getItem('game-storage');
+      if (!raw) {
+        window.location.replace('/home');
+        return;
+      }
+      const parsed = JSON.parse(raw);
+      const state = parsed?.state ?? parsed; // zustand-persist 形式を両対応
+      const game = state?.selectedGame;
+      const title = game?.id || game?.slug || game?.title;
+      const mode = state?.selectedModeId as string | null | undefined;
+
+      if (title) {
+        const qs = mode ? `?mode=${encodeURIComponent(mode)}` : '';
+        window.location.replace(`/search/${encodeURIComponent(title)}${qs}`);
+      } else {
+        window.location.replace('/home');
+      }
+    } catch (e) {
+      window.location.replace('/home');
+    }
+  }, [hasMounted]);
+
   return (
     <div
       className="font-sans text-white bg-[var(--primary)] flex flex-col min-h-screen p-8 pb-20 gap-16 sm:p-20"

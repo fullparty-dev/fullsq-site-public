@@ -3,6 +3,7 @@
 import * as React from "react";
 import { useMemo, useState, useEffect, useRef } from "react";
 import { useGameStore } from "@/store/useGameStore";
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 
 // shadcn/ui components (make sure these are installed; commands below in chat)
 import { Button } from "@/components/ui/button";
@@ -52,6 +53,51 @@ export default function SearchHeader({
   const modes = useGameStore((s) => s.selectedModes);
   const modeId = useGameStore((s) => s.selectedModeId);
   const setModeId = useGameStore((s) => s.setModeId);
+
+  // URLと同期するためのナビゲーションAPI
+  const router = useRouter();
+  const pathname = usePathname();
+  const searchParams = useSearchParams();
+
+  // persistのハイドレーション完了フラグ
+  const [hasHydrated, setHasHydrated] = useState(() =>
+    (useGameStore as any).persist?.hasHydrated?.() ?? false
+  );
+  useEffect(() => {
+    const unsub = (useGameStore as any).persist?.onFinishHydration?.(() => setHasHydrated(true));
+    // 既にハイドレート済みなら即反映
+    if ((useGameStore as any).persist?.hasHydrated?.()) setHasHydrated(true);
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
+  }, []);
+
+  // `mode` クエリを書き換えるユーティリティ
+  const replaceModeQuery = React.useCallback(
+    (id: string | null) => {
+      const params = new URLSearchParams(searchParams?.toString() ?? '');
+      if (id) params.set('mode', id);
+      else params.delete('mode');
+      const qs = params.toString();
+      router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
+    },
+    [router, pathname, searchParams]
+  );
+
+  // ハイドレーション後：
+  // 1) URLにmodeがあればストアへ反映
+  // 2) なければストアのmodeIdをURLに反映（共有性のため）
+  useEffect(() => {
+    if (!hasHydrated) return;
+    const urlMode = searchParams?.get('mode');
+    if (urlMode) {
+      if (urlMode !== modeId && typeof urlMode === 'string') {
+        setModeId(urlMode);
+      }
+    } else if (modeId) {
+      replaceModeQuery(modeId);
+    }
+  }, [hasHydrated, searchParams, modeId, setModeId, replaceModeQuery]);
 
   // 単一モード選択（旧UIのタブ切替的な挙動を踏襲）
   const firstModeId = modes?.[0]?.id ?? null;
@@ -255,7 +301,7 @@ export default function SearchHeader({
           {/* NOTE: デフォルト補正はストア(setModes)側で行う。ここでの強制補正は永続値を潰しやすい。 */}
           <Tabs
             value={modeId ?? (firstModeId ?? "")}
-            onValueChange={(v) => setModeId(v)}
+            onValueChange={(v) => { setModeId(v); replaceModeQuery(v); }}
             className="w-full"
           >
             <TabsList className="flex w-full border-b border-gray-200 bg-transparent rounded-none p-0 overflow-x-hidden max-w-full overflow-y-hidden">
