@@ -1,4 +1,4 @@
-import type { Game, RankTier, Plan, Badge, RoleDefinition, VcTool } from "@/types/schema";
+import type { Game, RankTier, Plan, Badge, RoleDefinition, VcTool, GameMode } from "@/types/schema";
 
 export const ALL_GAMES: Game[] = [
   {
@@ -144,4 +144,96 @@ export const ALL_VC_TOOLS: VcTool[] = [
   { id: "PS_PARTY", name: "PS Party", iconUrl: "/assets/icons/vc/psparty.png" },
   { id: "SWITCH", name: "Switch", iconUrl: "/assets/icons/vc/switch.png" },
   { id: "OTHER", name: "その他", iconUrl: "/assets/icons/vc/other.png" }
+];
+
+// ゲームごとのモード一覧
+export const ALL_GAME_MODES: GameMode[] = [
+  {
+    gameId: "apex",
+    modes: [
+      { id: "casual", name: "カジュアル" },
+      { id: "rank", name: "ランク" },
+      { id: "other", name: "その他" }
+    ]
+  },
+  {
+    gameId: "valorant",
+    modes: [
+      { id: "unrated", name: "アンレート" },
+      { id: "competitive", name: "コンペティティブ" },
+      { id: "swiftplay", name: "スイフトプレイ" },
+      { id: "spikerush", name: "スパイクラッシュ" },
+      { id: "custom", name: "カスタム" },
+      { id: "other", name: "その他" }
+    ]
+  },
+  {
+    gameId: "ow2",
+    modes: [
+      { id: "quickplay", name: "クイックプレイ" },
+      { id: "competitive", name: "ランク" },
+      { id: "arcade", name: "アーケード" },
+      { id: "custom", name: "カスタム" },
+      { id: "other", name: "その他" }
+    ]
+  },
+  {
+    gameId: "r6s",
+    modes: [
+      { id: "casual", name: "カジュアル" },
+      { id: "rank", name: "ランク" },
+      { id: "event", name: "イベント" },
+      { id: "custom", name: "カスタム" },
+      { id: "other", name: "その他" }
+    ]
+  },
+  {
+    gameId: "bf",
+    modes: [
+      { id: "conquest", name: "コンクエスト" },
+      { id: "breakthrough", name: "ブレークスルー" },
+      { id: "portal", name: "ポータル" },
+      { id: "other", name: "その他" }
+    ]
+  },
+  {
+    gameId: "cod",
+    modes: [
+      { id: "multiplayer", name: "マルチプレイヤー" },
+      { id: "warzone", name: "バトルロイヤル" },
+      { id: "zombies", name: "ゾンビ" },
+      { id: "rank", name: "ランク" },
+      { id: "other", name: "その他" }
+    ]
+  },
+  {
+    gameId: "marvelrivals",
+    modes: [
+      { id: "quickmatch", name: "クイックマッチ" },
+      { id: "rank", name: "ランク" },
+      { id: "custom", name: "カスタム" },
+      { id: "other", name: "その他" }
+    ]
+  },
+  {
+    gameId: "fortnite",
+    modes: [
+      { id: "br", name: "バトルロイヤル" },
+      { id: "zerobuild", name: "ゼロビルド" },
+      { id: "creative", name: "クリエイティブ" },
+      { id: "rank", name: "ランク" },
+      { id: "other", name: "その他" }
+    ]
+  },
+  {
+    gameId: "csgo2",
+    modes: [
+      { id: "casual", name: "カジュアル" },
+      { id: "competitive", name: "コンペティティブ" },
+      { id: "deathmatch", name: "デスマッチ" },
+      { id: "wingman", name: "ウィングマン" },
+      { id: "custom", name: "カスタム" },
+      { id: "other", name: "その他" }
+    ]
+  }
 ];

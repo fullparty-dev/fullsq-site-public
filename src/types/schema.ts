@@ -276,6 +276,15 @@ export type Notification = {
 };
 
 /* ----------------------------- マスタデータ ----------------------------- */
+/** ゲームごとのモード定義（マスタ連携用） */
+export type GameMode = {
+  gameId: string; // Game.id と対応（例: "apex", "valorant"）
+  modes: {
+    id: string;   // モードID（例: "casual" | "rank" | "other"）
+    name: string; // 表示名（例: "カジュアル" | "ランク" | "その他"）
+  }[];
+};
+
 export type Game = {
   id: string; // ゲームID
   name: string; // ゲーム名

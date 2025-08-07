@@ -1,10 +1,15 @@
 import { create } from 'zustand';
-import { persist } from 'zustand/middleware';
+import { persist, createJSONStorage } from 'zustand/middleware';
 import { Game } from '@/types/schema';
 
 type GameStore = {
   selectedGame: Game | null;
-  setGame: (game: Game) => void;
+  selectedModes: { id: string; name: string }[];
+  selectedModeId: string | null;
+  setGame: (game: Game) => void; // game変更時はモード初期化
+  setModes: (modes: { id: string; name: string }[]) => void;
+  setModeId: (id: string | null) => void;
+  setGameAndModes: (game: Game, modes: { id: string; name: string }[]) => void;
   clearGame: () => void;
 };
 
@@ -12,11 +17,47 @@ export const useGameStore = create<GameStore>()(
   persist(
     (set) => ({
       selectedGame: null,
-      setGame: (game) => set({ selectedGame: game }),
-      clearGame: () => set({ selectedGame: null }),
+      selectedModes: [],
+      selectedModeId: null,
+      setGame: (game) =>
+        set((state) => {
+          const sameGame = state.selectedGame?.id === game.id;
+          return sameGame
+            ? { selectedGame: game }
+            : { selectedGame: game, selectedModes: [], selectedModeId: null };
+        }),
+      setModes: (modes) =>
+        set((state) => {
+          const validIds = modes.map((m) => m.id);
+          const nextId = state.selectedModeId && validIds.includes(state.selectedModeId)
+            ? state.selectedModeId
+            : (modes[0]?.id ?? null);
+          return { selectedModes: modes, selectedModeId: nextId };
+        }),
+      setModeId: (id) =>
+        set((state) => {
+          if (id === null) return { selectedModeId: null };
+          const exists = state.selectedModes.some((m) => m.id === id);
+          return { selectedModeId: exists ? id : (state.selectedModes[0]?.id ?? null) };
+        }),
+      setGameAndModes: (game, modes) =>
+        set((state) => {
+          const sameGame = state.selectedGame?.id === game.id;
+          const validIds = modes.map((m) => m.id);
+          const keepCurrent = sameGame && state.selectedModeId && validIds.includes(state.selectedModeId);
+          const nextId = keepCurrent ? state.selectedModeId : (modes[0]?.id ?? null);
+          return { selectedGame: game, selectedModes: modes, selectedModeId: nextId };
+        }),
+      clearGame: () => set({ selectedGame: null, selectedModes: [], selectedModeId: null }),
     }),
     {
       name: 'game-storage',
+      storage: createJSONStorage(() => localStorage),
+      partialize: (s) => ({
+        selectedGame: s.selectedGame,
+        selectedModes: s.selectedModes,
+        selectedModeId: s.selectedModeId,
+      }),
     }
   )
 );
