@@ -24,6 +24,36 @@ export const ALL_GAMES: Game[] = [
     name: "Rainbow Six Siege",
     short: "R6S",
     iconUrl: "/assets/icons/games/r6s.png"
+  },
+  {
+    id: "bf",
+    name: "Battlefield",
+    short: "BF",
+    iconUrl: "/assets/icons/games/bf.png"
+  },
+  {
+    id: "cod",
+    name: "Call of Duty",
+    short: "CoD",
+    iconUrl: "/assets/icons/games/cod.png"
+  },
+  {
+    id: "marvelrivals",
+    name: "Marvel Rivals",
+    short: "MR",
+    iconUrl: "/assets/icons/games/marvelrivals.png"
+  },
+  {
+    id: "fortnite",
+    name: "Fortnite",
+    short: "FN",
+    iconUrl: "/assets/icons/games/fortnite.png"
+  },
+  {
+    id: "csgo2",
+    name: "CS:GO 2",
+    short: "CS2",
+    iconUrl: "/assets/icons/games/csgo2.png"
   }
 ];
 

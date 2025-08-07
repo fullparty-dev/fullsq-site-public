@@ -1,6 +1,7 @@
 'use client';
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import GameSelectCard from "@/components/GameSelectCard";
 
 export default function Home() {
   const [os, setOs] = useState<"ios" | "android" | "other">("other");
@@ -64,7 +65,7 @@ export default function Home() {
           </div>
         )}
       </header>
-      <main className="flex flex-col gap-[16px] row-start-2 items-center sm:items-start pt-[64px] pb-[96px]">
+      <main className="flex flex-col items-center justify-center flex-grow gap-6 text-center pt-24 sm:pt-0">
         <p className="text-[var(--text-main)] text-lg">フルパを当たり前に</p>
         <p className="text-[var(--text-main)] text-lg">FPS専用パーティ結成サービス</p>
         <a
@@ -75,6 +76,8 @@ export default function Home() {
         >
           Discordコミュニティに参加
         </a>
+        <h2 className="mt-12 mb-4 text-white font-bold text-lg">ゲームを選んでパーティを組もう</h2>
+        <GameSelectCard onSelect={(id) => console.log("Selected game:", id)} />
       </main>
     </div>
   );

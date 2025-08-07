@@ -5,6 +5,7 @@ import { Button } from '@/components/ui/button'
 import { Home, Search, User, ShoppingCart, MessageCircle } from 'lucide-react'
 
 import { currentUserId } from '@/lib/mock/currentUserId'
+import { useGameStore } from '@/store/useGameStore'
 
 type FooterTab = 'home' | 'search' | 'profile' | 'shop' | 'message'
 
@@ -12,6 +13,7 @@ export default function Footer() {
   const pathname = usePathname()
   const router = useRouter()
   const currentUser = { id: currentUserId }
+  const selectedGame = useGameStore((state) => state.selectedGame)
 
   if (pathname === '/') return null
 
@@ -26,7 +28,7 @@ export default function Footer() {
       id: 'search' as FooterTab,
       icon: Search,
       label: '検索',
-      path: '/search'
+      path: selectedGame ? `/search/${selectedGame.id}` : '/search'
     },
     {
       id: 'profile' as FooterTab,
