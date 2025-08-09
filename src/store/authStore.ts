@@ -6,7 +6,7 @@ import type {
   UserAccount,
 } from "@/types/schema";
 import type { User as SupabaseAuthUser } from "@supabase/supabase-js";
-import { supabase } from '../supabase'
+import { supabase } from '../lib/supabase'
 
 interface AuthUserData extends AppUser {
   account?: UserAccount;

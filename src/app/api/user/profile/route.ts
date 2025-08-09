@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { prisma } from '@/lib/prisma'
-import { profileUpdateSchema } from '@/lib/validations/auth'
+import { profileUpdateSchema } from '@/lib/validation/auth'
 
 export async function GET(request: NextRequest) {
   try {

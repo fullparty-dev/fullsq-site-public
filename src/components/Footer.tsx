@@ -4,7 +4,6 @@ import { usePathname, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
 import { Home, Search, User, ShoppingCart, MessageCircle } from 'lucide-react'
 
-import { currentUserId } from '@/lib/mock/currentUserId'
 import { useGameStore } from '@/store/useGameStore'
 
 type FooterTab = 'home' | 'search' | 'profile' | 'shop' | 'message'
@@ -12,7 +11,6 @@ type FooterTab = 'home' | 'search' | 'profile' | 'shop' | 'message'
 export default function Footer() {
   const pathname = usePathname()
   const router = useRouter()
-  const currentUser = { id: currentUserId }
   const selectedGame = useGameStore((state) => state.selectedGame)
 
   if (pathname === '/') return null
@@ -34,7 +32,7 @@ export default function Footer() {
       id: 'profile' as FooterTab,
       icon: User,
       label: 'プロフィール',
-      path: ''
+      path: '/profile/me'
     },
     {
       id: 'shop' as FooterTab,
@@ -56,7 +54,7 @@ export default function Footer() {
         {tabs.map((tab) => {
           const Icon = tab.icon
           const isActive =
-            (tab.id === 'profile' && pathname === `/profile/${currentUser.id}`) ||
+            (tab.id === 'profile' && pathname.startsWith('/profile')) ||
             (tab.path !== '' && pathname.startsWith(tab.path))
 
           return (
@@ -68,13 +66,7 @@ export default function Footer() {
                 isActive ? '!text-green-500' : '!text-gray-400'
               }`}
               onClick={() => {
-                if (tab.id === 'profile') {
-                  if (currentUser?.id) {
-                    router.push(`/profile/${currentUser.id}`)
-                  }
-                } else {
-                  router.push(tab.path)
-                }
+                router.push(tab.path)
               }}
             >
               <Icon className="h-5 w-5 mt-[-10px]" />
