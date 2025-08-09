@@ -25,6 +25,7 @@ export async function GET(request: NextRequest) {
     // レスポンス用にデータを整形
     const formattedUsers = users.map(user => ({
       id: user.id,
+      displayID: user.displayID,
       name: user.name,
       avatarUrl: user.avatarUrl,
       bannerUrl: user.bannerUrl,

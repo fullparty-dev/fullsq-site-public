@@ -1,5 +1,6 @@
 // displayIDバリデーションのテストスクリプト
 const { validateDisplayId, generateDisplayIdSuggestions, FORBIDDEN_DISPLAY_IDS } = require('../src/lib/validation/displayId.ts');
+const { request } = require('undici');
 
 function testValidation() {
   console.log('🧪 displayIDバリデーションテスト開始...\n');
@@ -106,7 +107,111 @@ function testForbiddenList() {
   });
 }
 
+async function testApiIntegration() {
+  console.log('\n🌐 API統合テスト開始...\n');
+
+  try {
+    const baseUrl = 'http://localhost:3000';
+
+    // 1. displayID利用可能性チェックAPI
+    console.log('1. displayID利用可能性チェックAPI');
+    
+    const testDisplayIds = [
+      { id: 'player1', expected: false, description: '既存ユーザー（使用済み）' },
+      { id: 'player2', expected: false, description: '既存ユーザー（使用済み）' },
+      { id: 'newuser123', expected: true, description: '新規ユーザー（利用可能）' },
+      { id: 'me', expected: false, description: '予約語（禁止）' },
+      { id: '.invalid', expected: false, description: '無効な形式' },
+    ];
+
+    for (const testCase of testDisplayIds) {
+      try {
+        const response = await request(`${baseUrl}/api/user/displayid/check?id=${testCase.id}`);
+        const data = await response.body.json();
+        
+        console.log(`   ${testCase.id}: ${data.available ? '利用可能' : '利用不可'}`);
+        console.log(`      期待: ${testCase.expected ? '利用可能' : '利用不可'}`);
+        console.log(`      結果: ${data.available === testCase.expected ? '✅ PASS' : '❌ FAIL'}`);
+        console.log(`      理由: ${data.message}`);
+        console.log('');
+      } catch (error) {
+        console.log(`   ❌ API エラー (${testCase.id}): ${error.message}`);
+      }
+    }
+
+    // 2. displayID提案API
+    console.log('2. displayID提案API');
+    
+    const suggestionTests = ['tasuku', 'admin', 'user'];
+    
+    for (const name of suggestionTests) {
+      try {
+        const response = await request(`${baseUrl}/api/user/displayid/suggestions?name=${name}`);
+        const data = await response.body.json();
+        
+        console.log(`   ベース名: "${name}"`);
+        console.log(`   提案数: ${data.suggestions?.length || 0}`);
+        data.suggestions?.forEach((suggestion, i) => {
+          console.log(`      ${i + 1}. ${suggestion}`);
+        });
+        console.log('');
+      } catch (error) {
+        console.log(`   ❌ API エラー (${name}): ${error.message}`);
+      }
+    }
+
+    // 3. ユーザー取得API
+    console.log('3. ユーザー取得API');
+    
+    try {
+      const response = await request(`${baseUrl}/api/users`);
+      const data = await response.body.json();
+      
+      console.log(`   取得ユーザー数: ${data.data?.length || 0}`);
+      data.data?.forEach((user, index) => {
+        console.log(`   ${index + 1}. ${user.name} (${user.displayID})`);
+      });
+      console.log('');
+    } catch (error) {
+      console.log(`   ❌ API エラー: ${error.message}`);
+    }
+
+    // 4. 個別ユーザー取得API
+    console.log('4. 個別ユーザー取得API');
+    
+    const userTests = ['player1', 'player2', 'nonexistent'];
+    
+    for (const displayId of userTests) {
+      try {
+        const response = await request(`${baseUrl}/api/users/${displayId}`);
+        const data = await response.body.json();
+        
+        console.log(`   displayID: ${displayId}`);
+        console.log(`   結果: ${data.success ? '✅ 見つかりました' : '❌ 見つかりません'}`);
+        if (data.success) {
+          console.log(`   ユーザー名: ${data.data?.name}`);
+        }
+        console.log('');
+      } catch (error) {
+        console.log(`   ❌ API エラー (${displayId}): ${error.message}`);
+      }
+    }
+
+  } catch (error) {
+    console.error('❌ API統合テストでエラーが発生:', error);
+  }
+}
+
 // テスト実行
-testValidation();
-testSuggestions();
-testForbiddenList();
+async function runAllTests() {
+  testValidation();
+  testSuggestions();
+  testForbiddenList();
+  
+  // Next.js開発サーバーが動いている場合のみAPI統合テストを実行
+  console.log('\n⚠️ API統合テストを実行するには、Next.js開発サーバー (npm run dev) が起動している必要があります。');
+  console.log('サーバーが起動している場合は、以下のコマンドを実行してください:');
+  console.log('node scripts/test-api-integration.js');
+}
+
+runAllTests();
