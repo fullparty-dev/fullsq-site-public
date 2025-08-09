@@ -59,6 +59,7 @@ export const VC_TOOL = {
 /* ----------------------------- ユーザー基本情報 ----------------------------- */
 export type User = {
   id: string; // ユーザーの一意識別子（Supabase UID）
+  displayID: string; // 表示ID
   name: string; // ユーザー名
   avatarUrl?: string; // アバター画像のURL（任意）
   bannerUrl?: string; // バナー画像のURL（任意）
