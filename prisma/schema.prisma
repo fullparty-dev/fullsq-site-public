@@ -22,6 +22,7 @@ model User {
   avatarUrl             String?
   bannerUrl             String?
   bio                   String?
+  clipUrl               String?   // ゲームクリップの代表URL（追加）
   devices               String[]  @default([]) // JSON配列として保存
   createdAt             DateTime  @default(now())
   updatedAt             DateTime  @updatedAt
@@ -424,4 +425,21 @@ model RoleDefinition {
   roles  Json   // { id: string, name: string, max: number }[]として保存
 
   @@map("role_definitions")
+}
+
+// VCツール
+model VcTool {
+  id      String @id @default(cuid())
+  name    String
+  iconUrl String
+
+  @@map("vc_tools")
+}
+
+// ゲームモード
+model GameMode {
+  gameId String @id
+  modes  Json   // { id: string, name: string }[]として保存
+
+  @@map("game_modes")
 }
