@@ -1,0 +1,237 @@
+// プロフィール編集フォーム: ユーザー情報の取得・編集・保存（モック）
+"use client";
+
+import { useState, useRef } from "react";
+import Image from "next/image";
+import { ChevronLeft } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useAuthStore } from "@/store/authStore";
+import { mockUsers } from "@/lib/mock/users";
+import { Button } from "@/components/ui/button";
+import { Avatar } from "@/components/ui/avatar";
+
+export default function ProfileForm() {
+  // 仮：ログイン中のユーザー情報取得
+  const currentUser = useAuthStore((state) => state.userData) ?? mockUsers[0];
+
+  const router = useRouter();
+
+  const [avatarUrl, setAvatarUrl] = useState(currentUser.avatarUrl ?? "");
+  const [bannerUrl, setBannerUrl] = useState(currentUser.bannerUrl ?? "");
+  const [clipUrl, setClipUrl] = useState(currentUser.clipUrl ?? "");
+  const [name, setName] = useState(currentUser.name ?? "");
+  const [bio, setBio] = useState(currentUser.bio ?? "");
+  const [devices, setDevices] = useState<string[]>(currentUser.devices ?? []);
+  const [userId, setUserId] = useState(currentUser.id ?? "");
+
+  const avatarInputRef = useRef<HTMLInputElement>(null);
+  const bannerInputRef = useRef<HTMLInputElement>(null);
+  const clipInputRef = useRef<HTMLInputElement>(null);
+
+  const toggleDevice = (device: string) => {
+    setDevices((prev) =>
+      prev.includes(device) ? prev.filter((d) => d !== device) : [...prev, device]
+    );
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    console.log("🔧 保存内容:", { userId, name, bio, devices, avatarUrl, bannerUrl, clipUrl });
+    // TODO: 保存処理
+  };
+
+  return (
+    <div className="p-4 bg-white">
+      <div className="fixed top-0 left-0 w-full bg-gray-50 border-b z-10">
+        <div className="max-w-2xl mx-auto px-4 py-2 flex justify-between items-center">
+          <div className="flex items-center gap-2">
+            <button onClick={() => router.back()} className="text-gray-600 hover:text-black">
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <h2 className="text-sm font-semibold text-gray-800">プロフィール編集</h2>
+          </div>
+          <Button
+            type="submit"
+            form="profile-form"
+            size="sm"
+            className="bg-white border text-gray-800 hover:bg-gray-100"
+          >
+            保存
+          </Button>
+        </div>
+      </div>
+      <form id="profile-form" onSubmit={handleSubmit} className="space-y-1 pt-16">
+        <div className="flex gap-4 mb-4">
+          <div className="bg-white border rounded p-4 flex flex-col items-center gap-2 w-[96px]">
+            <p className="text-xs font-bold text-gray-600">アイコン</p>
+            <div className="flex flex-col items-center">
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="px-2 py-[3px] text-xs text-gray-700 border-gray-300 hover:bg-gray-100"
+              onClick={() => avatarInputRef.current?.click()}
+            >
+              変更
+            </Button>
+              <div className="relative w-16 h-16 mt-2">
+                <Avatar className="w-16 h-16 border-2 border-white">
+                  <div className="relative w-16 h-16">
+                    <Image src={avatarUrl || "/mock/avatar.png"} alt="Avatar" fill className="object-cover" />
+                  </div>
+                </Avatar>
+                <input
+                  type="file"
+                  accept="image/*"
+                  ref={avatarInputRef}
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0];
+                    if (file) {
+                      const url = URL.createObjectURL(file);
+                      setAvatarUrl(url);
+                    }
+                  }}
+                />
+              </div>
+            </div>
+          </div>
+          <div className="bg-white border rounded p-4 space-y-2 flex-1">
+            <div className="flex justify-between items-center">
+              <p className="text-xs font-bold text-gray-600">バナー</p>
+              <Button
+                type="button"
+                size="sm"
+                variant="outline"
+                className="px-2 py-[3px] text-xs text-gray-700 border-gray-300 hover:bg-gray-100"
+                onClick={() => bannerInputRef.current?.click()}
+              >
+                変更
+              </Button>
+            </div>
+            <div className="relative flex-1 h-[100px] rounded overflow-hidden">
+              <div className="relative w-full h-full min-h-[100px]">
+                <Image
+                  src={bannerUrl || "/mock/banner.png"}
+                  alt="Banner"
+                  fill
+                  className="object-cover object-center rounded-md"
+                />
+              </div>
+              <input
+                type="file"
+                accept="image/*"
+                ref={bannerInputRef}
+                className="hidden"
+                onChange={(e) => {
+                  const file = e.target.files?.[0];
+                  if (file) {
+                    const url = URL.createObjectURL(file);
+                    setBannerUrl(url);
+                  }
+                }}
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="flex justify-between items-start bg-white border rounded p-3">
+          <label className="text-xs font-medium text-gray-800 w-24 pt-1">使用デバイス</label>
+          <div className="flex flex-wrap gap-1 w-full">
+            {["PC", "PS", "Switch", "Xbox"].map((d) => (
+              <button
+                key={d}
+                type="button"
+                className={`min-w-[48px] h-[32px] px-1 py-[1px] text-[10px] rounded flex items-center justify-center ${
+                  devices.includes(d)
+                    ? "border border-black text-black bg-white"
+                    : "border border-gray-300 bg-gray-200 text-gray-500"
+                }`}
+                onClick={() => toggleDevice(d)}
+              >
+                <div className="flex flex-col items-center text-center leading-tight">
+                  <span>{d}</span>
+                  <Image
+                    src={`/assets/icons/devices/${d}.png`}
+                    alt={d}
+                    width={16}
+                    height={16}
+                    className={`${devices.includes(d) ? "" : "opacity-40"} mt-0.5`}
+                  />
+                </div>
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex justify-between items-start bg-white border rounded p-3">
+          <label className="text-xs font-medium text-gray-800 w-24 pt-1">ユーザーID</label>
+          <input
+            type="text"
+            value={userId}
+            onChange={(e) => setUserId(e.target.value)}
+            className="w-full border rounded px-2 py-1 text-black text-sm"
+          />
+        </div>
+
+        <div className="flex justify-between items-start bg-white border rounded p-3">
+          <label className="text-xs font-medium text-gray-800 w-24 pt-1">名前</label>
+          <input
+            type="text"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+            className="w-full border rounded px-2 py-1 text-black text-sm"
+          />
+        </div>
+
+        <div className="flex justify-between items-start bg-white border rounded p-3">
+          <label className="text-xs font-medium text-gray-800 w-24 pt-1">自己紹介</label>
+          <textarea
+            value={bio}
+            onChange={(e) => setBio(e.target.value)}
+            className="w-full border rounded px-2 py-1 text-black text-sm"
+            rows={3}
+          />
+        </div>
+
+        <div className="flex flex-col bg-white border rounded p-3">
+          <div className="flex justify-between items-center mb-2">
+            <label className="text-xs font-medium text-gray-800">マイクリップ</label>
+            <Button
+              type="button"
+              size="sm"
+              variant="outline"
+              className="px-2 py-[3px] text-xs text-gray-700 border-gray-300 hover:bg-gray-100"
+              onClick={() => clipInputRef.current?.click()}
+            >
+              変更
+            </Button>
+          </div>
+          <div className="w-full">
+            <video
+              controls
+              className="w-full rounded border"
+              src={clipUrl}
+            >
+              お使いのブラウザは動画タグに対応していません。
+            </video>
+            <input
+              type="file"
+              accept="video/*"
+              ref={clipInputRef}
+              className="hidden"
+              onChange={(e) => {
+                const file = e.target.files?.[0];
+                if (file) {
+                  const url = URL.createObjectURL(file);
+                  setClipUrl(url);
+                }
+              }}
+            />
+          </div>
+        </div>
+      {/* 削除: フォーム末尾の保存ボタン */}
+      </form>
+    </div>
+  );
+}
