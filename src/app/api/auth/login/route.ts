@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '@/lib/supabase'
-import { loginSchema } from '@/lib/validations/auth'
+import { loginSchema } from '@/lib/validation/auth'
 
 export async function POST(request: NextRequest) {
   try {

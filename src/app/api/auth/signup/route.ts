@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { supabase } from '@/lib/supabase'
-import { signupSchema } from '@/lib/validations/auth'
+import { signupSchema } from '@/lib/validation/auth'
 import { prisma } from '@/lib/prisma'
 import { ACCOUNT_STATUS, PLAN_TYPE, USER_ROLE } from '@/types/schema'
 

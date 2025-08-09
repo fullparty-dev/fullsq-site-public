@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { validateDisplayId } from '../validation/displayId'
+import { validateDisplayId } from './displayId'
 
 // displayIDのバリデーション（※先に定義してから下で参照する）
 export const displayIdSchema = z.string()
@@ -55,3 +55,5 @@ export const profileUpdateSchema = z.object({
 })
 
 export type ProfileUpdateFormData = z.infer<typeof profileUpdateSchema>
+
+
