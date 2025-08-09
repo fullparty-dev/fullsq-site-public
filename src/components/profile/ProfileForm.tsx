@@ -5,7 +5,7 @@ import { useState, useRef } from "react";
 import Image from "next/image";
 import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useAuthStore } from "@/lib/stores/authStore";
+import { useAuthStore } from "@/store/authStore";
 import { mockUsers } from "@/lib/mock/users";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
