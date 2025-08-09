@@ -23,6 +23,7 @@ const mockUsers = [
     email: "tasuku.mock@example.com",
     password: "mockpass123",
     userData: {
+      displayID: "P1",
       name: "たすくたすくたすく",
       avatarUrl: "/mock/avatar.png", 
       bannerUrl: "/mock/banner.png",
@@ -52,6 +53,7 @@ const mockUsers = [
     email: "yuki.mock@example.com", 
     password: "mockpass456",
     userData: {
+      displayID: "P2",
       name: "YukiYukiYukiYukiYukiYuki",
       avatarUrl: "https://ui-avatars.com/api/?name=Yuki&background=random",
       bannerUrl: "https://ui-avatars.com/api/?name=Yuki&background=random",

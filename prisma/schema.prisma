@@ -18,6 +18,7 @@ datasource db {
 // ユーザー基本情報
 model User {
   id                    String    @id @default(cuid())
+  displayID             String    @unique // 表示ID（ユニーク）
   name                  String
   avatarUrl             String?
   bannerUrl             String?
