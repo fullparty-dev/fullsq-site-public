@@ -1,6 +1,13 @@
 'use client';
 import Image from "next/image";
 import { useEffect, useState } from "react";
+// iOS Safari PWA flag typing
+declare global {
+  interface Navigator {
+    standalone?: boolean;
+  }
+}
+
 import GameSelectCard from "@/components/GameSelectCard";
 
 export default function Home() {
@@ -25,7 +32,7 @@ export default function Home() {
     try {
       const isStandalone =
         window.matchMedia('(display-mode: standalone)').matches ||
-        (window.navigator as any).standalone === true; // iOS Safari PWA
+        navigator.standalone === true; // iOS Safari PWA
       if (!isStandalone) return; // 通常ブラウザ表示ではLPに留まる
 
       const raw = localStorage.getItem('game-storage');
@@ -45,7 +52,7 @@ export default function Home() {
       } else {
         window.location.replace('/home');
       }
-    } catch (e) {
+    } catch {
       window.location.replace('/home');
     }
   }, [hasMounted]);

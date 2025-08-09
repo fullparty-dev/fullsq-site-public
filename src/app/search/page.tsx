@@ -6,21 +6,28 @@ import { useGameStore } from '@/store/useGameStore';
 import GameSelectCard from '@/components/GameSelectCard';
 import type { Game } from '@/types/schema';
 
+// zustand persist helpers (typed, no any)
+type PersistHelpers = {
+  hasHydrated: () => boolean;
+  onFinishHydration: (cb: () => void) => () => void;
+};
+
+type StoreWithPersist = typeof useGameStore & { persist?: PersistHelpers };
+const storeWithPersist = useGameStore as StoreWithPersist;
+
 export default function SearchIndexPage() {
   const router = useRouter();
   const selectedGame = useGameStore((s) => s.selectedGame) as Game | null;
   const modeId = useGameStore((s) => s.selectedModeId);
 
   // zustand persist の復元完了待ち
-  const [hydrated, setHydrated] = useState(
-    (useGameStore as any).persist?.hasHydrated?.() ?? false
+  const [hydrated, setHydrated] = useState<boolean>(
+    storeWithPersist.persist?.hasHydrated?.() ?? false
   );
   useEffect(() => {
-    const unsub = (useGameStore as any).persist?.onFinishHydration?.(() =>
-      setHydrated(true)
-    );
-    if ((useGameStore as any).persist?.hasHydrated?.()) setHydrated(true);
-    return () => { if (typeof unsub === 'function') unsub(); };
+    const unsub = storeWithPersist.persist?.onFinishHydration?.(() => setHydrated(true));
+    if (storeWithPersist.persist?.hasHydrated?.()) setHydrated(true);
+    return () => { if (unsub) unsub(); };
   }, []);
 
   // 復元後、最後に見たゲームがあれば自動遷移

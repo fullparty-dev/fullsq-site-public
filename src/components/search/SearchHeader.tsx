@@ -5,6 +5,15 @@ import { useMemo, useState, useEffect, useRef } from "react";
 import { useGameStore } from "@/store/useGameStore";
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 
+// zustand persist helpers (typed, no any)
+type PersistHelpers = {
+  hasHydrated: () => boolean;
+  onFinishHydration: (cb: () => void) => () => void;
+};
+
+type StoreWithPersist = typeof useGameStore & { persist?: PersistHelpers };
+const storeWithPersist = useGameStore as StoreWithPersist;
+
 // shadcn/ui components (make sure these are installed; commands below in chat)
 import { Button } from "@/components/ui/button";
 import {
@@ -43,11 +52,11 @@ type Props = {
 export default function SearchHeader({
   mode,
   className,
-  onOpenGameSelect,
+  onOpenGameSelect: _onOpenGameSelect,
   onSubmitHost,
   onChange,
   defaultStart = "now",
-  defaultModeId,
+  defaultModeId: _defaultModeId,
 }: Props) {
   const game = useGameStore((s) => s.selectedGame);
   const modes = useGameStore((s) => s.selectedModes);
@@ -60,16 +69,14 @@ export default function SearchHeader({
   const searchParams = useSearchParams();
 
   // persistのハイドレーション完了フラグ
-  const [hasHydrated, setHasHydrated] = useState(() =>
-    (useGameStore as any).persist?.hasHydrated?.() ?? false
+  const [hasHydrated, setHasHydrated] = useState<boolean>(
+    storeWithPersist.persist?.hasHydrated?.() ?? false
   );
   useEffect(() => {
-    const unsub = (useGameStore as any).persist?.onFinishHydration?.(() => setHasHydrated(true));
+    const unsub = storeWithPersist.persist?.onFinishHydration?.(() => setHasHydrated(true));
     // 既にハイドレート済みなら即反映
-    if ((useGameStore as any).persist?.hasHydrated?.()) setHasHydrated(true);
-    return () => {
-      if (typeof unsub === 'function') unsub();
-    };
+    if (storeWithPersist.persist?.hasHydrated?.()) setHasHydrated(true);
+    return () => { if (unsub) unsub(); };
   }, []);
 
   // `mode` クエリを書き換えるユーティリティ
@@ -252,7 +259,7 @@ export default function SearchHeader({
                 <DialogTitle>ゲーム選択</DialogTitle>
                 <DialogDescription>プレイしたいゲームを選択してください。</DialogDescription>
                 <GameSelectCard
-                  onSelect={(id) => {
+                  onSelect={(_id) => {
                     setIsGameSelectOpen(false);
                   }}
                 />
