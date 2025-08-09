@@ -52,11 +52,11 @@ type Props = {
 export default function SearchHeader({
   mode,
   className,
-  onOpenGameSelect: _onOpenGameSelect,
+  // onOpenGameSelect: _onOpenGameSelect,
   onSubmitHost,
   onChange,
   defaultStart = "now",
-  defaultModeId: _defaultModeId,
+  // defaultModeId: _defaultModeId,
 }: Props) {
   const game = useGameStore((s) => s.selectedGame);
   const modes = useGameStore((s) => s.selectedModes);
@@ -259,7 +259,7 @@ export default function SearchHeader({
                 <DialogTitle>ゲーム選択</DialogTitle>
                 <DialogDescription>プレイしたいゲームを選択してください。</DialogDescription>
                 <GameSelectCard
-                  onSelect={(_id) => {
+                  onSelect={() => {
                     setIsGameSelectOpen(false);
                   }}
                 />

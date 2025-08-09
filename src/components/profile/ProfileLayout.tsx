@@ -15,7 +15,7 @@ type ProfileLayoutProps = {
   children?: React.ReactNode;
 };
 
-export function ProfileLayout({ user, userGameProfile, isSelf, children }: ProfileLayoutProps) {
+export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
   const router = useRouter();
 
   if (!user) {

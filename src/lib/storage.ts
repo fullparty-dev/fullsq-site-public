@@ -62,7 +62,7 @@ export async function uploadFile(
     await deleteUserFile(fileType, userId);
 
     // ファイルをアップロード
-    const { data, error } = await supabase.storage
+    const { error } = await supabase.storage
       .from(bucket)
       .upload(filePath, file, {
         cacheControl: '3600',

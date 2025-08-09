@@ -6,7 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { useGameStore } from '@/store/useGameStore';
 import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
 import SearchHeader from '@/components/search/SearchHeader';
-import { CenteredContainer } from '@/components/layout/CenteredContainer';
+// import { CenteredContainer } from '@/components/layout/CenteredContainer';
 
 export default function SearchPage({ params }: { params: Promise<{ title: string }> }) {
   const resolvedParams = use(params);
