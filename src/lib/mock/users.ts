@@ -3,6 +3,7 @@ import { User, UserGameProfile } from "@/types/schema";
 export const mockUsers: User[] = [
   {
     id: "user1",
+    displayID: "P1",
     name: "たすくたすくたすく",
     avatarUrl: "/mock/avatar.png",
     bannerUrl: "/mock/banner.png",
@@ -18,6 +19,7 @@ export const mockUsers: User[] = [
   },
   {
     id: "user2",
+    displayID: "P2",
     name: "YukiYukiYukiYukiYukiYuki",
     avatarUrl: "https://ui-avatars.com/api/?name=Yuki&background=random",
     bannerUrl: "https://ui-avatars.com/api/?name=Yuki&background=random",
