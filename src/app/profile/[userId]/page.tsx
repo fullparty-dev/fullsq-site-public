@@ -147,10 +147,7 @@ export default function UserProfilePage() {
 
     async function load() {
       try {
-        const [{ data: sessionData }, { data: userData }] = await Promise.all([
-          supabase.auth.getSession(),
-          supabase.auth.getUser(),
-        ]);
+        const { data: userData } = await supabase.auth.getUser();
         const uid = userData.user?.id ?? null;
         if (!mounted) return;
         setMeUid(uid);

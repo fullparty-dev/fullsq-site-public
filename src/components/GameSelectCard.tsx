@@ -1,6 +1,6 @@
 'use client';
 
-import Image from 'next/image';
+// import Image from 'next/image';
 import { useGameStore } from '@/store/useGameStore';
 import { useRouter } from 'next/navigation';
 import type { Game } from '@/types/schema';

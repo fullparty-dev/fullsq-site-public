@@ -138,8 +138,8 @@ export function ProfileIDForm() {
     setMessage(null);
     setError(null);
     try {
-      const { data: u } = await supabase.auth.getUser();
-      const uid = u.user?.id;
+       const { data: u } = await supabase.auth.getUser();
+       const uid = u.user?.id;
       if (!uid) {
         setError("未ログインです。ログイン後に保存してください。");
         return;
