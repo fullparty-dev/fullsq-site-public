@@ -1,5 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
+
+// Helper type: user with all optional relations (safe for optional chaining)
+type UserWithRelations = Prisma.UserGetPayload<{
+  include: { account: true; gameProfile: true; settings: true; profile: true };
+}>;
 
 const prisma = new PrismaClient();
 
@@ -11,10 +16,10 @@ const prisma = new PrismaClient();
  */
 export async function GET(
   request: NextRequest,
-  { params }: { params: { displayId: string } }
+  { params }: { params: Promise<{ displayId: string }> }
 ) {
   try {
-    const displayId = params.displayId;
+    const { displayId } = await params;
     const { searchParams } = new URL(request.url);
     const includeParam = searchParams.get('include') || '';
 
@@ -30,23 +35,23 @@ export async function GET(
       );
     }
 
-    // include 設定
-    const includeOptions: any = {};
+    // include 設定（Prismaの型に準拠）
+    const includeOptions: Prisma.UserInclude = {};
     if (includeParam.includes('account')) includeOptions.account = true;
     if (includeParam.includes('gameProfile')) includeOptions.gameProfile = true;
     if (includeParam.includes('settings')) includeOptions.settings = true;
     if (includeParam.includes('profile')) includeOptions.profile = true;
 
-    // ユーザーを取得 (大文字小文字を区別しない)
-    const user = await prisma.user.findFirst({
+    // ユーザーを取得 (idまたはnameで検索、大文字小文字を区別しない)
+    const user = (await prisma.user.findFirst({
       where: {
-        displayID: {
-          equals: displayId,
-          mode: 'insensitive'
-        }
+        OR: [
+          { id: displayId },
+          { name: { equals: displayId, mode: 'insensitive' } },
+        ],
       },
-      include: includeOptions
-    });
+      include: includeOptions,
+    })) as UserWithRelations | null;
 
     if (!user) {
       console.log(`❌ displayID "${displayId}" のユーザーが見つかりません`);
@@ -59,17 +64,16 @@ export async function GET(
       );
     }
 
-    console.log(`✅ ユーザーを取得しました: ${user.name} (${user.displayID})`);
+    console.log(`✅ ユーザーを取得しました: ${user.name} (${displayId})`);
 
     // レスポンス用にデータを整形
     const formattedUser = {
       id: user.id,
-      displayID: user.displayID,
+      displayId: displayId,
       name: user.name,
       avatarUrl: user.avatarUrl,
       bannerUrl: user.bannerUrl,
       bio: user.bio,
-      clipUrl: user.clipUrl,
       devices: user.devices,
       createdAt: user.createdAt.toISOString(),
       updatedAt: user.updatedAt.toISOString(),
@@ -119,7 +123,7 @@ export async function GET(
 
     return NextResponse.json({
       success: true,
-      message: `ユーザー "${user.displayID}" のデータを取得しました`,
+      message: `ユーザー "${displayId}" のデータを取得しました`,
       data: formattedUser,
       query: {
         displayId: displayId,

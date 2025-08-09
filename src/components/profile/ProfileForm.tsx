@@ -14,6 +14,31 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
+// Supabase profiles テーブルの行型
+type ProfileRow = {
+  id: string;
+  display_id: string | null;
+  name: string | null;
+  bio: string | null;
+  devices: string[] | null;
+  avatar_url: string | null;
+  banner_url: string | null;
+  clip_url: string | null;
+  updated_at?: string | null;
+};
+
+// UPDATE用の型（保存に使うプロパティのみ）
+type ProfileUpdate = {
+  display_id: string;
+  name: string;
+  bio: string | null;
+  devices: string[];
+  avatar_url: string | null;
+  banner_url: string | null;
+  clip_url: string | null;
+  updated_at: string;
+};
+
 // displayID バリデーション（小文字化前提でOK）
 const DISPLAY_ID_REGEX = /^[a-z0-9._]{3,20}$/;
 const RESERVED = new Set(["me", "settings", "admin"]);
@@ -58,7 +83,7 @@ export default function ProfileForm() {
         .from("profiles")
         .select("id, display_id, name, bio, devices, avatar_url, banner_url, clip_url")
         .eq("id", me.id)
-        .single();
+        .single<ProfileRow>();
 
       if (!mounted) return;
       if (error) {
@@ -68,13 +93,13 @@ export default function ProfileForm() {
         return;
       }
 
-      setDisplayId((data as any).display_id ?? "");
-      setName((data as any).name ?? "");
-      setBio((data as any).bio ?? "");
-      setDevices(((data as any).devices as string[]) ?? []);
-      setAvatarUrl((data as any).avatar_url ?? "");
-      setBannerUrl((data as any).banner_url ?? "");
-      setClipUrl((data as any).clip_url ?? "");
+      setDisplayId(data?.display_id ?? "");
+      setName(data?.name ?? "");
+      setBio(data?.bio ?? "");
+      setDevices((data?.devices ?? []) as string[]);
+      setAvatarUrl(data?.avatar_url ?? "");
+      setBannerUrl(data?.banner_url ?? "");
+      setClipUrl(data?.clip_url ?? "");
 
       setLoading(false);
     };
@@ -124,7 +149,7 @@ export default function ProfileForm() {
         throw new Error("このサービスIDは既に使用されています。");
       }
 
-      const payload: any = {
+      const payload: ProfileUpdate = {
         display_id: lc,
         name: (name || "").trim(),
         bio: (bio || "").trim() || null,
@@ -145,8 +170,9 @@ export default function ProfileForm() {
       if (error) throw error;
       setMessage("保存しました。");
       // 必要ならマイページへ戻す: router.push("/profile/me");
-    } catch (e: any) {
-      setError(e?.message ?? "保存に失敗しました");
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "保存に失敗しました";
+      setError(msg);
     } finally {
       setSaving(false);
     }

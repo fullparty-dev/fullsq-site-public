@@ -13,6 +13,25 @@ const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
 );
 
+// Supabase: user_game_profiles の行型とアップサート用型
+type UserGameProfilesRow = {
+  user_id?: string;
+  userId?: string;
+  ingame_id?: Record<string, string> | null;
+  ingameId?: Record<string, string> | null;
+  vc_id?: Record<string, string> | null;
+  vcId?: Record<string, string> | null;
+  updated_at?: string | null;
+  updatedAt?: string | null;
+};
+
+type UserGameProfilesUpsert = {
+  user_id: string;
+  ingame_id: Record<string, string>;
+  vc_id: Record<string, string>;
+  updated_at: string;
+};
+
 export function ProfileIDForm() {
   const router = useRouter();
 
@@ -47,17 +66,17 @@ export function ProfileIDForm() {
         .from("user_game_profiles")
         .select("*")
         .or(`user_id.eq.${uid},userId.eq.${uid}`)
-        .maybeSingle();
+        .maybeSingle<UserGameProfilesRow>();
 
       if (error) {
         // 行が無いだけなら無視（PostgRESTのエラーコードを気にせずスルー）
         console.warn("load game profiles:", error.message);
       }
       if (data) {
-        const gi = (data as any).ingame_id ?? (data as any).ingameId ?? {};
-        const vi = (data as any).vc_id ?? (data as any).vcId ?? {};
-        setIngameId(gi ?? {});
-        setVcId(vi ?? {});
+        const gi = data.ingame_id ?? data.ingameId ?? {};
+        const vi = data.vc_id ?? data.vcId ?? {};
+        setIngameId((gi ?? {}) as Record<string, string>);
+        setVcId((vi ?? {}) as Record<string, string>);
       }
 
       setLoading(false);
@@ -138,12 +157,12 @@ export function ProfileIDForm() {
           .filter(([_, v]) => (v as string).length > 0)
       );
 
-      const payload = {
+      const payload: UserGameProfilesUpsert = {
         user_id: uid,
         ingame_id: cleanIngame,
         vc_id: cleanVc,
         updated_at: new Date().toISOString(),
-      } as any;
+      };
 
       const { error } = await supabase
         .from("user_game_profiles")
@@ -151,8 +170,9 @@ export function ProfileIDForm() {
 
       if (error) throw error;
       setMessage("保存しました。");
-    } catch (e: any) {
-      setError(e?.message ?? "保存に失敗しました");
+    } catch (e: unknown) {
+      const msg = e instanceof Error ? e.message : "保存に失敗しました";
+      setError(msg);
     } finally {
       setSaving(false);
     }

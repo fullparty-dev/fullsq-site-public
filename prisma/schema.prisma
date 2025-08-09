@@ -1,9 +1,3 @@
-// This is your Prisma schema file,
-// learn more about it in the docs: https://pris.ly/d/prisma-schema
-
-// Looking for ways to speed up your queries, or scale easily with your serverless or edge functions?
-// Try Prisma Accelerate: https://pris.ly/cli/accelerate-init
-
 generator client {
   provider = "prisma-client-js"
 }
@@ -13,216 +7,182 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-// ==================== ユーザー関連テーブル ====================
-
-// ユーザー基本情報
 model User {
-  id                    String    @id @default(cuid())
-  displayID             String    @unique // 表示ID（ユニーク）
-  name                  String
-  avatarUrl             String?
-  bannerUrl             String?
-  bio                   String?
-  clipUrl               String?   // ゲームクリップの代表URL（追加）
-  devices               String[]  @default([]) // JSON配列として保存
-  createdAt             DateTime  @default(now())
-  updatedAt             DateTime  @updatedAt
-  createdBy             String    // 'email' | 'discord' | 'google'
-  termsAcceptedAt       DateTime
-  isFirstLoginComplete  Boolean   @default(false)
-  inviteCode            String    @unique
-  usedInviteCode        String?
-  deletedAt             DateTime?
-
-  // リレーション
-  account               UserAccount?
-  gameProfile           UserGameProfile?
-  settings              UserSettings?
-  profile               UserProfile?
-  relations             UserRelation[]    @relation("UserRelations")
-  targetRelations       UserRelation[]   @relation("TargetUserRelations")
-  hostedParties         Party[]          @relation("HostedParties")
-  partyMembers          PartyMember[]
-  sentMessages          DirectMessage[]  @relation("SentMessages")
-  receivedMessages      DirectMessage[]  @relation("ReceivedMessages")
-  partyChatMessages     PartyChatMessage[]
-  reports               ReportLog[]      @relation("Reporter")
-  reportedBy            ReportLog[]      @relation("ReportedUser")
-  dmLogs                DMLog[]          @relation("User1")
-  dmLogs2               DMLog[]          @relation("User2")
-  notifications         Notification[]
-  userItems             UserItem[]
-  equippedItems         UserItemEquipped?
-  coinTransactions      CoinTransaction[]
-  shopItemUsers         ShopItemUser[]
+  id                   String             @id @default(cuid())
+  displayID            String             @unique
+  name                 String
+  avatarUrl            String?
+  bannerUrl            String?
+  bio                  String?
+  clipUrl              String?
+  devices              String[]           @default([])
+  createdAt            DateTime           @default(now())
+  updatedAt            DateTime           @updatedAt
+  createdBy            String
+  termsAcceptedAt      DateTime
+  isFirstLoginComplete Boolean            @default(false)
+  inviteCode           String             @unique
+  usedInviteCode       String?
+  deletedAt            DateTime?
+  coinTransactions     CoinTransaction[]
+  receivedMessages     DirectMessage[]    @relation("ReceivedMessages")
+  sentMessages         DirectMessage[]    @relation("SentMessages")
+  dmLogs               DMLog[]            @relation("User1")
+  dmLogs2              DMLog[]            @relation("User2")
+  notifications        Notification[]
+  hostedParties        Party[]            @relation("HostedParties")
+  partyChatMessages    PartyChatMessage[]
+  partyMembers         PartyMember[]
+  reports              ReportLog[]        @relation("Reporter")
+  reportedBy           ReportLog[]        @relation("ReportedUser")
+  shopItemUsers        ShopItemUser?
+  account              UserAccount?
+  gameProfile          UserGameProfile?
+  equippedItems        UserItemEquipped?
+  userItems            UserItem?
+  profile              UserProfile?
+  targetRelations      UserRelation[]     @relation("TargetUserRelations")
+  relations            UserRelation[]     @relation("UserRelations")
+  settings             UserSettings?
 
   @@map("users")
 }
 
-// ユーザーアカウント情報
 model UserAccount {
-  userId                    String        @id
-  accountStatus             String        // 'active' | 'suspended' | 'banned'
-  loginCount                Int           @default(0)
-  lastLoginAt               DateTime?
-  firstLoginAt              DateTime?
-  planType                  String        // 'free' | 'ex' | 'pro'
-  premiumStartAt            DateTime?
-  premiumEndAt              DateTime?
-  coinBalance               Int           @default(0)
-  role                      String        @default("user") // 'user' | 'mod' | 'admin'
-  accountRestrictionLevel   String        @default("none") // 'none' | 'suspended' | 'banned' | 'shadowBanned'
-  specialFlags              String[]      @default([]) // JSON配列として保存
-  promoCodeHistory          String[]      @default([]) // JSON配列として保存
-  updatedAt                 DateTime      @updatedAt
-
-  // リレーション
-  user                      User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId                  String    @id
+  accountStatus           String
+  loginCount              Int       @default(0)
+  lastLoginAt             DateTime?
+  firstLoginAt            DateTime?
+  planType                String
+  premiumStartAt          DateTime?
+  premiumEndAt            DateTime?
+  coinBalance             Int       @default(0)
+  role                    String    @default("user")
+  accountRestrictionLevel String    @default("none")
+  specialFlags            String[]  @default([])
+  promoCodeHistory        String[]  @default([])
+  updatedAt               DateTime  @updatedAt
+  user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_accounts")
 }
 
-// ユーザーゲーム情報
 model UserGameProfile {
-  userId                String    @id
-  ingameId              Json      // Record<string, string>として保存
-  vcId                  Json      // Record<string, string>として保存
-  ownedGames            String[]  @default([]) // JSON配列として保存
-  ownedVcTools          String[]  @default([]) // JSON配列として保存
-  isDiscordLinked       Boolean   @default(false)
-  lastMatchedUserIds    String[]  @default([]) // JSON配列として保存
-  hostedPartyCount      Int       @default(0)
-  joinedPartyCount      Int       @default(0)
-  reputationScore       Int       @default(0)
-  joinedPartyIds        String[]  @default([]) // JSON配列として保存
-  updatedAt             DateTime  @updatedAt
-
-  // リレーション
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId             String   @id
+  ingameId           Json
+  vcId               Json
+  ownedGames         String[] @default([])
+  ownedVcTools       String[] @default([])
+  isDiscordLinked    Boolean  @default(false)
+  lastMatchedUserIds String[] @default([])
+  hostedPartyCount   Int      @default(0)
+  joinedPartyCount   Int      @default(0)
+  reputationScore    Int      @default(0)
+  joinedPartyIds     String[] @default([])
+  updatedAt          DateTime @updatedAt
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_game_profiles")
 }
 
-// ユーザー設定
 model UserSettings {
-  userId                    String    @id
-  notificationPrefs         Json      // Record<string, boolean>として保存
-  dmPreference              String    @default("anyone") // 'anyone' | 'friendOnly' | 'none'
-  friendRequestPreference   String    @default("anyone") // 'anyone' | 'mutualGameOnly' | 'none'
-  updatedAt                 DateTime  @updatedAt
-
-  // リレーション
-  user                      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId                  String   @id
+  notificationPrefs       Json
+  dmPreference            String   @default("anyone")
+  friendRequestPreference String   @default("anyone")
+  updatedAt               DateTime @updatedAt
+  user                    User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_settings")
 }
 
-// ユーザー関係性
 model UserRelation {
-  id            String    @id @default(cuid())
-  userId        String
-  targetUserId  String
-  type          String    // 'friend' | 'blocked' | 'pending_sent' | 'pending_received'
-  createdAt     DateTime  @default(now())
-  updatedAt     DateTime  @updatedAt
-  friendMemo    String?
-  partyReview   Json?     // { rating: 'up' | 'down', tags?: string[], comment?: string }
-
-  // リレーション
-  user          User      @relation("UserRelations", fields: [userId], references: [id], onDelete: Cascade)
-  targetUser    User      @relation("TargetUserRelations", fields: [targetUserId], references: [id], onDelete: Cascade)
+  id           String   @id @default(cuid())
+  userId       String
+  targetUserId String
+  type         String
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+  friendMemo   String?
+  partyReview  Json?
+  targetUser   User     @relation("TargetUserRelations", fields: [targetUserId], references: [id], onDelete: Cascade)
+  user         User     @relation("UserRelations", fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, targetUserId])
   @@map("user_relations")
 }
 
-// ユーザープロファイル（学習データ）
 model UserProfile {
-  userId                String    @id
-  updatedAt             DateTime  @updatedAt
-  learnedJoinProfile    Json      // { type: string, requireFull: boolean, vcTool: string }
-  activeHoursHistogram  Json      // Record<number, number>として保存
-  learnedFilterBias     String[]  @default([]) // JSON配列として保存
-  playStyleTags         String[]  @default([]) // JSON配列として保存
-  postStyleTags         String[]  @default([]) // JSON配列として保存
-  joinStyleTags         String[]  @default([]) // JSON配列として保存
-
-  // リレーション
-  user                  User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId               String   @id
+  updatedAt            DateTime @updatedAt
+  learnedJoinProfile   Json
+  activeHoursHistogram Json
+  learnedFilterBias    String[] @default([])
+  playStyleTags        String[] @default([])
+  postStyleTags        String[] @default([])
+  joinStyleTags        String[] @default([])
+  user                 User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_profiles")
 }
 
-// ==================== パーティ関連テーブル ====================
-
-// パーティ
 model Party {
-  id                String    @id @default(cuid())
-  hostId            String
-  gameTitle         String
-  type              String    // 'casual' | 'rank' | 'other'
-  startAt           DateTime
-  requireFull       Boolean   @default(false)
-  maxMembers        Int
-  acceptedDevices   String[]  @default([]) // JSON配列として保存
-  rankRange         String[]  @default([]) // JSON配列として保存
-  vcTool            String    // 'discord' | 'line' | 'inGame' | 'none'
-  message           String
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-  isFullConfirmed   Boolean   @default(false)
-  status            String    @default("open") // 'open' | 'closed' | 'cancelled'
-  endedAt           DateTime?
-  isRated           Boolean   @default(false)
-  deletedAt         DateTime?
-  styleTags         String[]  @default([]) // JSON配列として保存
-  ageGroup          String?   // '10s' | '20s' | '30s' | 'any'
-  roles             Json?     // { role: string, max: number }[]として保存
-
-  // リレーション
-  host              User              @relation("HostedParties", fields: [hostId], references: [id], onDelete: Cascade)
-  members           PartyMember[]
-  chatMessages      PartyChatMessage[]
+  id              String             @id @default(cuid())
+  hostId          String
+  gameTitle       String
+  type            String
+  startAt         DateTime
+  requireFull     Boolean            @default(false)
+  maxMembers      Int
+  acceptedDevices String[]           @default([])
+  rankRange       String[]           @default([])
+  vcTool          String
+  message         String
+  createdAt       DateTime           @default(now())
+  updatedAt       DateTime           @updatedAt
+  isFullConfirmed Boolean            @default(false)
+  status          String             @default("open")
+  endedAt         DateTime?
+  isRated         Boolean            @default(false)
+  deletedAt       DateTime?
+  styleTags       String[]           @default([])
+  ageGroup        String?
+  roles           Json?
+  host            User               @relation("HostedParties", fields: [hostId], references: [id], onDelete: Cascade)
+  chatMessages    PartyChatMessage[]
+  members         PartyMember[]
 
   @@map("parties")
 }
 
-// パーティメンバー
 model PartyMember {
-  id        String   @id @default(cuid())
-  partyId   String
-  userId    String
-  joinedAt  DateTime @default(now())
-  leftAt    DateTime?
-
-  // リレーション
-  party     Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id       String    @id @default(cuid())
+  partyId  String
+  userId   String
+  joinedAt DateTime  @default(now())
+  leftAt   DateTime?
+  party    Party     @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([partyId, userId])
   @@map("party_members")
 }
 
-// ==================== メッセージ関連テーブル ====================
-
-// ダイレクトメッセージ
 model DirectMessage {
-  id          String    @id @default(cuid())
-  senderId    String
-  receiverId  String
-  content     String
-  sentAt      DateTime  @default(now())
-  readAt      DateTime?
-  isRevoked   Boolean   @default(false)
-
-  // リレーション
-  sender      User      @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
-  receiver    User      @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  id         String    @id @default(cuid())
+  senderId   String
+  receiverId String
+  content    String
+  sentAt     DateTime  @default(now())
+  readAt     DateTime?
+  isRevoked  Boolean   @default(false)
+  receiver   User      @relation("ReceivedMessages", fields: [receiverId], references: [id], onDelete: Cascade)
+  sender     User      @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
 
   @@map("direct_messages")
 }
 
-// パーティチャットメッセージ
 model PartyChatMessage {
   id        String   @id @default(cuid())
   partyId   String
@@ -230,160 +190,122 @@ model PartyChatMessage {
   content   String
   sentAt    DateTime @default(now())
   isRevoked Boolean  @default(false)
-
-  // リレーション
   party     Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
   sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   @@map("party_chat_messages")
 }
 
-// DMログ
 model DMLog {
-  id          String    @id @default(cuid())
-  userId1     String
-  userId2     String
-  lastSentAt  DateTime  @default(now())
-  lastReadAt  DateTime?
-  updatedAt   DateTime  @updatedAt
-
-  // リレーション
-  user1       User      @relation("User1", fields: [userId1], references: [id], onDelete: Cascade)
-  user2       User      @relation("User2", fields: [userId2], references: [id], onDelete: Cascade)
+  id         String    @id @default(cuid())
+  userId1    String
+  userId2    String
+  lastSentAt DateTime  @default(now())
+  lastReadAt DateTime?
+  updatedAt  DateTime  @updatedAt
+  user1      User      @relation("User1", fields: [userId1], references: [id], onDelete: Cascade)
+  user2      User      @relation("User2", fields: [userId2], references: [id], onDelete: Cascade)
 
   @@unique([userId1, userId2])
   @@map("dm_logs")
 }
 
-// ==================== 通報・ログ関連テーブル ====================
-
-// 通報ログ
 model ReportLog {
-  id            String   @id @default(cuid())
-  reporterId    String
-  targetUserId  String
-  reason        String
-  reportedAt    DateTime @default(now())
-  status        String   @default("pending") // 'pending' | 'resolved' | 'dismissed'
-
-  // リレーション
-  reporter      User     @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
-  targetUser    User     @relation("ReportedUser", fields: [targetUserId], references: [id], onDelete: Cascade)
+  id           String   @id @default(cuid())
+  reporterId   String
+  targetUserId String
+  reason       String
+  reportedAt   DateTime @default(now())
+  status       String   @default("pending")
+  reporter     User     @relation("Reporter", fields: [reporterId], references: [id], onDelete: Cascade)
+  targetUser   User     @relation("ReportedUser", fields: [targetUserId], references: [id], onDelete: Cascade)
 
   @@map("report_logs")
 }
 
-// ==================== ショップ・アイテム関連テーブル ====================
-
-// アイテム
 model Item {
-  itemId      String   @id @default(cuid())
+  itemId      String          @id @default(cuid())
   name        String
   description String
   price       Int
-  category    String   // 'badge' | 'frame' | 'title'
-  isLimited   Boolean  @default(false)
+  category    String
+  isLimited   Boolean         @default(false)
   order       Int?
-
-  // リレーション
-  globalItems ShopItemGlobal[]
+  globalItems ShopItemGlobal?
   userItems   ShopItemUser[]
   userItems2  UserItem[]
 
   @@map("items")
 }
 
-// ショップアイテム（グローバル）
 model ShopItemGlobal {
-  itemId    String   @id
-  startAt   DateTime
-  endAt     DateTime
-
-  // リレーション
-  item      Item     @relation(fields: [itemId], references: [itemId], onDelete: Cascade)
+  itemId  String   @id
+  startAt DateTime
+  endAt   DateTime
+  item    Item     @relation(fields: [itemId], references: [itemId], onDelete: Cascade)
 
   @@map("shop_item_globals")
 }
 
-// ショップアイテム（ユーザー）
 model ShopItemUser {
   userId    String   @id
   itemId    String
   offeredAt DateTime @default(now())
   expiresAt DateTime
-
-  // リレーション
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   item      Item     @relation(fields: [itemId], references: [itemId], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, itemId])
   @@map("shop_item_users")
 }
 
-// ユーザーアイテム
 model UserItem {
-  userId      String   @id
-  itemId      String
-  acquiredAt  DateTime @default(now())
-
-  // リレーション
-  user        User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  item        Item     @relation(fields: [itemId], references: [itemId], onDelete: Cascade)
+  userId     String   @id
+  itemId     String
+  acquiredAt DateTime @default(now())
+  item       Item     @relation(fields: [itemId], references: [itemId], onDelete: Cascade)
+  user       User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([userId, itemId])
   @@map("user_items")
 }
 
-// ユーザー装備アイテム
 model UserItemEquipped {
-  userId    String   @id
-  badgeId   String?
-  frameId   String?
-  titleId   String?
-
-  // リレーション
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId  String  @id
+  badgeId String?
+  frameId String?
+  titleId String?
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_item_equipped")
 }
 
-// コイントランザクション
 model CoinTransaction {
   id        String   @id @default(cuid())
   userId    String
-  type      String   // 'gain' | 'spend'
+  type      String
   amount    Int
   reason    String
   timestamp DateTime @default(now())
-
-  // リレーション
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("coin_transactions")
 }
 
-// ==================== 通知関連テーブル ====================
-
-// 通知
 model Notification {
   id        String   @id @default(cuid())
   userId    String
-  type      String   // 'partyConfirmed' | 'dmReceived' | 'coinGained' | string
+  type      String
   title     String
   body      String
   linkUrl   String?
   isRead    Boolean  @default(false)
   createdAt DateTime @default(now())
-
-  // リレーション
   user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("notifications")
 }
 
-// ==================== マスタデータ関連テーブル ====================
-
-// ゲーム
 model Game {
   id      String @id @default(cuid())
   name    String
@@ -393,25 +315,22 @@ model Game {
   @@map("games")
 }
 
-// ランクティア
 model RankTier {
   gameId String   @id
-  tiers  String[] @default([]) // JSON配列として保存
+  tiers  String[] @default([])
 
   @@map("rank_tiers")
 }
 
-// プラン
 model Plan {
   id       String   @id
   name     String
   price    Int
-  features String[] @default([]) // JSON配列として保存
+  features String[] @default([])
 
   @@map("plans")
 }
 
-// バッジ
 model Badge {
   id   String @id @default(cuid())
   name String
@@ -420,15 +339,13 @@ model Badge {
   @@map("badges")
 }
 
-// 役割定義
 model RoleDefinition {
   gameId String @id
-  roles  Json   // { id: string, name: string, max: number }[]として保存
+  roles  Json
 
   @@map("role_definitions")
 }
 
-// VCツール
 model VcTool {
   id      String @id @default(cuid())
   name    String
@@ -437,10 +354,9 @@ model VcTool {
   @@map("vc_tools")
 }
 
-// ゲームモード
 model GameMode {
   gameId String @id
-  modes  Json   // { id: string, name: string }[]として保存
+  modes  Json
 
   @@map("game_modes")
 }

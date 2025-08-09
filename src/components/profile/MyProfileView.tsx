@@ -18,6 +18,22 @@ type MyProfileViewProps = {
 export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileViewProps) {
   const router = useRouter();
 
+  // 型安全なデフォルトのゲームプロフィール（表示用の空値）
+  const fallbackGameProfile: UserGameProfile = {
+    userId: user.id,
+    ingameId: {},
+    vcId: {},
+    ownedGames: [],
+    ownedVcTools: [],
+    isDiscordLinked: false,
+    lastMatchedUserIds: [],
+    hostedPartyCount: 0,
+    joinedPartyCount: 0,
+    reputationScore: 0,
+    joinedPartyIds: [],
+    updatedAt: new Date().toISOString(),
+  };
+
   // Gracefully handle missing DB fields
   const ingameEntries =
     ALL_GAMES
@@ -37,7 +53,7 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
       .filter((e) => !!e.value);
 
   return (
-    <ProfileLayout user={user} userGameProfile={gameProfile ?? ({} as any)} isSelf={!!isSelf}>
+    <ProfileLayout user={user} userGameProfile={gameProfile ?? fallbackGameProfile} isSelf={!!isSelf}>
       <Card className="p-4 mt-4 space-y-2">
         <div className="flex items-center justify-between mb-2">
           <p className="text-xs text-gray-500">※ パーティ結成時のみ他者に公開されます</p>

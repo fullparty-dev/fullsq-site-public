@@ -34,6 +34,7 @@ export async function POST(request: NextRequest) {
         data: {
           id: data.user.id,
           name: validatedData.email.split('@')[0], // 一時的な名前
+          displayID: data.user.id,
           createdBy: 'email',
           termsAcceptedAt: new Date(),
           isFirstLoginComplete: false,
@@ -134,4 +135,4 @@ function generateInviteCode(): string {
     result += chars.charAt(Math.floor(Math.random() * chars.length))
   }
   return result
-} 
+}

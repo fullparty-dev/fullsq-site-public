@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { PrismaClient, Prisma } from '@prisma/client';
 
 const prisma = new PrismaClient();
 
@@ -29,15 +29,15 @@ export async function GET(request: NextRequest) {
       search: searchParam
     });
 
-    // include 設定
-    const includeOptions: any = {};
+    // include 設定（Prisma の include 型に合わせる）
+    const includeOptions: Prisma.UserInclude = {};
     if (includeParam.includes('account')) includeOptions.account = true;
     if (includeParam.includes('gameProfile')) includeOptions.gameProfile = true;
     if (includeParam.includes('settings')) includeOptions.settings = true;
     if (includeParam.includes('profile')) includeOptions.profile = true;
 
     // 検索条件
-    const whereCondition: any = {};
+    const whereCondition: Prisma.UserWhereInput = {};
     if (searchParam) {
       whereCondition.OR = [
         {
@@ -56,23 +56,27 @@ export async function GET(request: NextRequest) {
     }
 
     // ユーザーを取得
-    const [users, totalCount] = await Promise.all([
+    const [usersRaw, totalCount] = await Promise.all([
       prisma.user.findMany({
         where: whereCondition,
         include: includeOptions,
         take: Math.min(limitParam, 100), // 最大100件まで
         skip: offsetParam,
-        orderBy: {
-          createdAt: 'desc'
-        }
+        orderBy: { createdAt: 'desc' },
       }),
-      prisma.user.count({ where: whereCondition })
+      prisma.user.count({ where: whereCondition }),
     ]);
+
+    // 型: すべてのリレーションを含む形に揃えておく（実際にincludeされていない場合はundefined/null）
+    type UserWithAll = Prisma.UserGetPayload<{
+      include: { account: true; gameProfile: true; settings: true; profile: true };
+    }>;
+    const users = usersRaw as unknown as UserWithAll[];
 
     console.log(`✅ ${users.length}人のユーザーを取得しました (全${totalCount}人中)`);
 
     // レスポンス用にデータを整形
-    const formattedUsers = users.map(user => ({
+    const formattedUsers = users.map((user) => ({
       id: user.id,
       displayID: user.displayID,
       name: user.name,

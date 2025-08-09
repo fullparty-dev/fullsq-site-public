@@ -15,6 +15,22 @@ export default function UserProfileView({ user, gameProfile }: Props) {
     return <div className="p-4">プロフィールが見つかりません。</div>;
   }
 
+  // 型安全なデフォルトのゲームプロフィール（表示用の空値）
+  const fallbackGameProfile: UserGameProfile = {
+    userId: user.id,
+    ingameId: {},
+    vcId: {},
+    ownedGames: [],
+    ownedVcTools: [],
+    isDiscordLinked: false,
+    lastMatchedUserIds: [],
+    hostedPartyCount: 0,
+    joinedPartyCount: 0,
+    reputationScore: 0,
+    joinedPartyIds: [],
+    updatedAt: new Date().toISOString(),
+  };
+
   const ingameEntries = ALL_GAMES
     .map((g) => ({ short: g.short, name: g.name, value: gameProfile?.ingameId?.[g.name]?.trim() }))
     .filter((e) => !!e.value);
@@ -25,7 +41,7 @@ export default function UserProfileView({ user, gameProfile }: Props) {
 
   return (
     <div className="min-h-screen bg-white">
-      <ProfileLayout user={user} userGameProfile={gameProfile ?? ({} as any)} isSelf={false}>
+      <ProfileLayout user={user} userGameProfile={gameProfile ?? fallbackGameProfile} isSelf={false}>
         <Card className="p-4 mt-4 space-y-2">
           <p className="text-xs text-gray-500 mb-2">※ パーティ結成時のみ他者に公開されます</p>
 
