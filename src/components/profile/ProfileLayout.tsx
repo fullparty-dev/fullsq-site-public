@@ -10,7 +10,7 @@ import Image from "next/image";
 
 type ProfileLayoutProps = {
   user: User;
-  userGameProfile: UserGameProfile;
+  userGameProfile?: UserGameProfile | null;
   isSelf?: boolean;
   children?: React.ReactNode;
 };
@@ -18,7 +18,7 @@ type ProfileLayoutProps = {
 export function ProfileLayout({ user, userGameProfile, isSelf, children }: ProfileLayoutProps) {
   const router = useRouter();
 
-  if (!user || !userGameProfile) {
+  if (!user) {
     return <div className="p-4">ユーザー情報を取得できませんでした。</div>;
   }
 
@@ -53,7 +53,7 @@ export function ProfileLayout({ user, userGameProfile, isSelf, children }: Profi
             <div className="flex justify-between items-start">
               <div>
                 <h2 className="text-lg font-semibold">{user.name}</h2>
-                <p className="font-mono text-sm text-gray-500">@{user.id}</p>
+                <p className="font-mono text-sm text-gray-500">@{user.displayID ?? user.id}</p>
               </div>
               <div className="flex gap-2">
                 {isSelf ? (
@@ -113,7 +113,7 @@ export function ProfileLayout({ user, userGameProfile, isSelf, children }: Profi
             ) : (
               <p className="text-gray-400 text-sm">
                 {isSelf
-                  ? "動画がありません（プロフィール編集から追加できます）"
+                  ? "動画はありません（プロフィール編集から追加できます）"
                   : "動画が未登録です"}
               </p>
             )}
