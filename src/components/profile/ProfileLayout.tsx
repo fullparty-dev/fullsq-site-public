@@ -56,23 +56,15 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                 <p className="font-mono text-sm text-gray-500">@{user.displayID ?? user.id}</p>
               </div>
               <div className="flex gap-2">
-                {isSelf ? (
+                {isSelf && (
                   <Button
                     variant="outline"
                     size="sm"
-                    onClick={() => router.push("/profile/edit")}
+                    onClick={() => router.push("/profile/edit/IDs")}
+                    title="ゲームID・VC IDの編集"
                   >
                     <UserCog className="w-5 h-5" />
                   </Button>
-                ) : (
-                  <>
-                    <Button variant="outline" size="sm">
-                      <UserPlus className="w-5 h-5" />
-                    </Button>
-                    <Button variant="outline" size="sm">
-                      <MessageCircle className="w-5 h-5" />
-                    </Button>
-                  </>
                 )}
               </div>
             </div>

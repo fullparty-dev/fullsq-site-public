@@ -27,7 +27,6 @@ type UserGameProfileRow = {
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import { createClient } from "@supabase/supabase-js";
-import MyProfileView from "@/components/profile/MyProfileView";
 import UserProfileView from "@/components/profile/UserProfileView";
 import { CenteredContainer } from "@/components/layout/CenteredContainer";
 import type { User, UserGameProfile } from "@/types/schema";
@@ -141,6 +140,7 @@ export default function UserProfilePage() {
   const [gameProfile, setGameProfile] = useState<UserGameProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isSelfView, setIsSelfView] = useState<boolean>(false);
 
   useEffect(() => {
     let mounted = true;
@@ -158,6 +158,7 @@ export default function UserProfilePage() {
             router.replace("/auth/login?next=/profile/me");
             return;
           }
+          setIsSelfView(true);
           const { data: meRow, error: meErr } = await supabase
             .from("profiles")
             .select("*")
@@ -181,7 +182,7 @@ export default function UserProfilePage() {
           return;
         }
 
-        // /profile/[displayId] → 公開プロフィール
+        // /profile/[displayId] → 公開プロフィール（機微情報は取得しない／自分なら解禁）
         const { data: row, error: e1 } = await supabase
           .from("profiles")
           .select("*")
@@ -189,17 +190,23 @@ export default function UserProfilePage() {
           .single();
         if (e1) throw e1;
         setUser(mapDbRowToUser(row));
-
         const ownerUid = row?.id as string;
-        const { data: gpRow } = await supabase
-          .from("user_game_profiles")
-          .select("*")
-          .eq("user_id", ownerUid)
-          .maybeSingle();
-        if (gpRow) {
-          const gp = normalizeGameProfile(gpRow, ownerUid);
-          setGameProfile(gp);
+        const self = uid !== null && ownerUid === uid;
+        setIsSelfView(self);
+        if (self) {
+          const { data: gpRow } = await supabase
+            .from("user_game_profiles")
+            .select("*")
+            .eq("user_id", ownerUid)
+            .maybeSingle();
+          if (gpRow) {
+            const gp = normalizeGameProfile(gpRow, ownerUid);
+            setGameProfile(gp);
+          } else {
+            setGameProfile(null);
+          }
         } else {
+          // ゲームID・VC ID は非公開のため取得しない
           setGameProfile(null);
         }
         setLoading(false);
@@ -226,15 +233,9 @@ export default function UserProfilePage() {
   if (error) return <div className="p-4 text-red-500">{error}</div>;
   if (!user) return <div className="p-4">ユーザーが見つかりません。</div>;
 
-  const isSelf = meUid !== null && user?.id === meUid;
-
   return (
     <CenteredContainer className="p-4 bg-white">
-      {isSelf ? (
-        <MyProfileView user={user} gameProfile={gameProfile} isSelf />
-      ) : (
-        <UserProfileView user={user} gameProfile={gameProfile} />
-      )}
+      <UserProfileView user={user} gameProfile={gameProfile} isSelf={isSelfView} />
     </CenteredContainer>
   );
 }
