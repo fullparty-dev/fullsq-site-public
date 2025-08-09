@@ -11,54 +11,73 @@ import { ALL_GAMES, ALL_VC_TOOLS } from "@/lib/constants/masterData";
 
 type MyProfileViewProps = {
   user: User;
-  gameProfile: UserGameProfile;
-  isSelf: boolean;
+  gameProfile?: UserGameProfile | null;
+  isSelf?: boolean;
 };
 
 export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileViewProps) {
   const router = useRouter();
 
+  // Gracefully handle missing DB fields
+  const ingameEntries =
+    ALL_GAMES
+      .map((g) => ({
+        short: g.short,
+        name: g.name,
+        value: gameProfile?.ingameId?.[g.name]?.trim(),
+      }))
+      .filter((e) => !!e.value);
+
+  const vcEntries =
+    ALL_VC_TOOLS
+      .map((t) => ({
+        name: t.name,
+        value: gameProfile?.vcId?.[t.name]?.trim(),
+      }))
+      .filter((e) => !!e.value);
+
   return (
-    <ProfileLayout user={user} userGameProfile={gameProfile} isSelf={isSelf}>
+    <ProfileLayout user={user} userGameProfile={gameProfile ?? ({} as any)} isSelf={!!isSelf}>
       <Card className="p-4 mt-4 space-y-2">
         <div className="flex items-center justify-between mb-2">
-          <p className="text-xs text-gray-500">
-            ※ パーティ結成時のみ他者に公開されます
-          </p>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => router.push("/profile/edit/IDs")}
-          >
-            <Pencil className="w-4 h-4" />
-          </Button>
+          <p className="text-xs text-gray-500">※ パーティ結成時のみ他者に公開されます</p>
+          {isSelf && (
+            <Button variant="outline" size="sm" onClick={() => router.push("/profile/edit/IDs")}> 
+              <Pencil className="w-4 h-4" />
+            </Button>
+          )}
         </div>
+
         <p className="text-xs text-gray-700 mt-4 font-semibold">ゲームID</p>
         <Card className="p-3">
-          {ALL_GAMES.filter(g => gameProfile.ingameId?.[g.name]).map((g) => (
-            <div key={`ingame-${g.name}`} className="mb-1 flex items-center gap-1">
-              <label className="text-xs font-semibold text-gray-900 w-20">{g.short}</label>
-              <Card className="px-2 py-0.5 shadow-sm flex-1">
-                <span className="font-mono text-xs text-black">
-                  {gameProfile.ingameId?.[g.name]?.trim()}
-                </span>
-              </Card>
-            </div>
-          ))}
+          {ingameEntries.length > 0 ? (
+            ingameEntries.map((g) => (
+              <div key={`ingame-${g.name}`} className="mb-1 flex items-center gap-1">
+                <label className="text-xs font-semibold text-gray-900 w-20">{g.short}</label>
+                <Card className="px-2 py-0.5 shadow-sm flex-1">
+                  <span className="font-mono text-xs text-black">{g.value}</span>
+                </Card>
+              </div>
+            ))
+          ) : (
+            <p className="text-xs text-gray-500">未登録</p>
+          )}
         </Card>
 
         <p className="text-xs text-gray-700 mt-4 font-semibold">VCツールID</p>
         <Card className="p-3">
-          {ALL_VC_TOOLS.filter(t => gameProfile.vcId?.[t.name]).map((t) => (
-            <div key={`vc-${t.name}`} className="mb-1 flex items-center gap-1">
-              <label className="text-xs font-semibold text-gray-900 w-20">{t.name}</label>
-              <Card className="px-2 py-0.5 shadow-sm flex-1">
-                <span className="font-mono text-xs text-black">
-                  {gameProfile.vcId?.[t.name]?.trim()}
-                </span>
-              </Card>
-            </div>
-          ))}
+          {vcEntries.length > 0 ? (
+            vcEntries.map((t) => (
+              <div key={`vc-${t.name}`} className="mb-1 flex items-center gap-1">
+                <label className="text-xs font-semibold text-gray-900 w-20">{t.name}</label>
+                <Card className="px-2 py-0.5 shadow-sm flex-1">
+                  <span className="font-mono text-xs text-black">{t.value}</span>
+                </Card>
+              </div>
+            ))
+          ) : (
+            <p className="text-xs text-gray-500">未登録</p>
+          )}
         </Card>
       </Card>
     </ProfileLayout>
