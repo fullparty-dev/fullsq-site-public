@@ -25,10 +25,11 @@ import {
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
-import { Separator } from "@/components/ui/separator";
+
 import { SlidersHorizontal, X } from "lucide-react";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import GameSelectCard from '@/components/GameSelectCard';
+import ApexFilter, { ApexFilterState } from './ApexFilter';
 
 export type SearchHeaderMode = "search" | "host";
 
@@ -40,6 +41,8 @@ type Props = {
   onChange?: (filters: { start: string; modeId: string | null }) => void; // 検索条件の通知
   defaultStart?: string; // 初期開始時刻 (例: 'now')
   defaultModeId?: string; // 初期モードID (例: 'casual')
+  filters?: ApexFilterState; // フィルター状態
+  onFiltersChange?: (filters: ApexFilterState) => void; // フィルター変更ハンドラー
 };
 
 export default function SearchHeader({
@@ -48,6 +51,8 @@ export default function SearchHeader({
   onSubmitHost,
   onChange,
   defaultStart = "now",
+  filters: externalFilters,
+  onFiltersChange: externalOnFiltersChange,
 }: Props) {
   const game = useGameStore((s) => s.selectedGame);
   const modes = useGameStore((s) => s.selectedModes);
@@ -104,6 +109,36 @@ export default function SearchHeader({
   const [start, setStart] = useState<string>(defaultStart);
 
   const [isGameSelectOpen, setIsGameSelectOpen] = useState(false);
+  
+  // フィルター状態管理
+  const [internalFilters, setInternalFilters] = useState<ApexFilterState>({
+    rankRange: [0, 7], // 全ランク選択 (Rookie to Predator)
+    devices: ['PC', 'PS', 'XBOX', 'SWITCH'],
+    vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
+    playStyle: ['killmove', 'antimove', 'hide', 'enjoy'],
+    ageStance: ['10s', '20s', '30s', 'any'],
+    requireFull: [true, false]
+  });
+
+  
+  // 外部から渡されたフィルター状態を使用
+  const filters = externalFilters || internalFilters;
+  
+  // 外部フィルターが変更された時に内部フィルターを同期
+  useEffect(() => {
+    if (externalFilters) {
+      setInternalFilters(externalFilters);
+    }
+  }, [externalFilters]);
+  
+  // フィルター変更ハンドラー
+  const handleFiltersChange = (newFilters: ApexFilterState) => {
+    if (externalOnFiltersChange) {
+      externalOnFiltersChange(newFilters);
+    } else {
+      setInternalFilters(newFilters);
+    }
+  };
 
   const containerRef = useRef<HTMLDivElement | null>(null);
   const contentRef = useRef<HTMLDivElement | null>(null);
@@ -210,7 +245,7 @@ export default function SearchHeader({
       >
         <div
           ref={contentRef}
-          className="mx-auto px-3 py-3 grid gap-3"
+          className="mx-auto px-3 pt-3 pb-0 grid gap-3"
           style={{ willChange: 'transform' }}
         >
         {/* 上段：開始時刻 / タイトル / 右側アクション */}
@@ -248,9 +283,9 @@ export default function SearchHeader({
               {game ? game.name : "ゲーム未選択"}
             </button>
             <Dialog open={isGameSelectOpen} onOpenChange={setIsGameSelectOpen}>
-              <DialogContent className="max-w-lg p-6">
+              <DialogContent className="max-w-lg p-6" aria-describedby="game-select-description">
                 <DialogTitle>ゲーム選択</DialogTitle>
-                <DialogDescription>プレイしたいゲームを選択してください。</DialogDescription>
+                <DialogDescription id="game-select-description">プレイしたいゲームを選択してください。</DialogDescription>
                 <GameSelectCard
                   onSelect={() => {
                     setIsGameSelectOpen(false);
@@ -267,24 +302,54 @@ export default function SearchHeader({
                 <SheetTrigger className="p-1 hover:bg-gray-100 rounded text-gray-700 ml-auto">
                   <SlidersHorizontal className="h-4 w-4 text-black" />
                 </SheetTrigger>
-                <SheetContent side="right" className="w-full sm:w-[380px] bg-white">
-                  <SheetHeader className="relative text-gray-900">
-                    <SheetClose className="absolute top-3 right-3 rounded hover:bg-gray-100 p-1 text-gray-700 hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                      <X className="h-6 w-6" />
-                    </SheetClose>
-                    <SheetTitle className="text-gray-800">フィルター</SheetTitle>
+                <SheetContent side="right" className="w-full sm:w-[380px] bg-white" aria-describedby="filter-sheet-description">
+                  <SheetHeader className="sr-only">
+                    <SheetTitle>フィルター</SheetTitle>
                   </SheetHeader>
-                  <div className="py-4 grid gap-4 text-sm text-gray-900 text-center">
-                    <p className="text-muted-foreground">ここにランク / デバイス / VC / キーワードなどの詳細フィルタを配置</p>
-                    <Separator />
+                  <div id="filter-sheet-description" className="sr-only">
+                    パーティ検索フィルター
+                  </div>
+                  <div className="flex justify-between items-center p-4 border-b border-gray-200">
                     <Button
                       variant="outline"
                       size="sm"
-                      className="mx-auto w-full max-w-xs"
-                      onClick={() => { /* ここで onChange を叩く or URL 更新 */ }}
+                      className="text-gray-900"
+                      onClick={() => {
+                        const resetFilters: ApexFilterState = {
+                          rankRange: [0, 7] as [number, number], // 全ランク選択 (Rookie to Predator)
+                          devices: ['PC', 'PS', 'XBOX', 'SWITCH'],
+                          vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
+                          playStyle: ['killmove', 'antimove', 'hide', 'enjoy'],
+                          ageStance: ['10s', '20s', '30s', 'any'],
+                          requireFull: [true, false]
+                        };
+                        handleFiltersChange(resetFilters);
+                      }}
                     >
-                      適用
+                      リセット
                     </Button>
+                    <span className="text-lg font-semibold text-gray-800">フィルター</span>
+                    <SheetClose className="rounded hover:bg-gray-100 p-1 text-gray-700 hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                      <X className="h-6 w-6" />
+                    </SheetClose>
+                  </div>
+                  <div className="py-4 px-4 overflow-y-auto max-h-[calc(100vh-120px)]">
+                    <ApexFilter
+                      filters={filters}
+                      onFiltersChange={handleFiltersChange}
+                      onReset={() => {
+                        const resetFilters: ApexFilterState = {
+                          rankRange: [0, 7] as [number, number], // 全ランク選択 (Rookie to Predator)
+                          devices: ['PC', 'PS', 'XBOX', 'SWITCH'],
+                          vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
+                          playStyle: ['killmove', 'antimove', 'hide', 'enjoy'],
+                          ageStance: ['10s', '20s', '30s', 'any'],
+                          requireFull: [true, false]
+                        };
+                        handleFiltersChange(resetFilters);
+                      }}
+                      currentMode={modeId || undefined}
+                    />
                   </div>
                 </SheetContent>
               </Sheet>
@@ -306,7 +371,7 @@ export default function SearchHeader({
           >
             <TabsList className="flex w-full border-b border-gray-200 bg-transparent rounded-none p-0 overflow-x-hidden max-w-full overflow-y-hidden">
               {(modes ?? []).slice(0, 3).map((m) => (
-                <TabsTrigger key={m.id} value={m.id} className="flex-1 min-w-0 overflow-hidden text-sm font-medium px-0 py-2 rounded-none bg-transparent border-b-2 border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 truncate">
+                <TabsTrigger key={m.id} value={m.id} className="flex-1 min-w-0 overflow-hidden text-sm font-medium px-0 py-2 rounded-none bg-transparent border-b-[6px] border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 truncate">
                   {m.name}
                 </TabsTrigger>
               ))}

@@ -24,7 +24,14 @@ const TooltipContent = React.forwardRef<
         className
       )}
       {...props}
-    />
+      aria-describedby={props['aria-describedby'] || "tooltip-content-description"}
+    >
+      {!props['aria-describedby'] && (
+        <div id="tooltip-content-description" className="sr-only">
+          ツールチップ
+        </div>
+      )}
+    </TooltipPrimitive.Content>
   </TooltipPrimitive.Portal>
 ))
 TooltipContent.displayName = TooltipPrimitive.Content.displayName

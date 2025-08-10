@@ -82,6 +82,7 @@ const SelectContent = React.forwardRef<
       )}
       position={position}
       {...props}
+      aria-describedby={props['aria-describedby'] || "select-content-description"}
     >
       <SelectScrollUpButton />
       <SelectPrimitive.Viewport
@@ -94,6 +95,11 @@ const SelectContent = React.forwardRef<
         {children}
       </SelectPrimitive.Viewport>
       <SelectScrollDownButton />
+      {!props['aria-describedby'] && (
+        <div id="select-content-description" className="sr-only">
+          セレクトメニュー
+        </div>
+      )}
     </SelectPrimitive.Content>
   </SelectPrimitive.Portal>
 ))

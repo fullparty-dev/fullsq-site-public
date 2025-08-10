@@ -1,4 +1,4 @@
-import type { Game, RankTier, Plan, Badge, RoleDefinition, VcTool, GameMode } from "@/types/schema";
+import type { Game, RankTier, Plan, Badge, RoleDefinition, VcTool, GameMode, GameRankInfo } from "@/types/schema";
 
 export const ALL_GAMES: Game[] = [
   {
@@ -73,6 +73,29 @@ export const ALL_RANK_TIERS: RankTier[] = [
   {
     gameId: "r6s",
     tiers: ["Copper", "Bronze", "Silver", "Gold", "Platinum", "Emerald", "Diamond", "Champion"]
+  }
+];
+
+// Apex Legends専用のランク配列
+export const APEX_RANK_TIERS = ["Rookie", "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Master", "Predator"];
+
+// Apex Legends専用のランク情報（カラー含む）
+export const APEX_RANK_INFO = [
+  { id: "Rookie", name: "ルーキー", color: "#8B4513" },
+  { id: "Bronze", name: "ブロンズ", color: "#CD7F32" },
+  { id: "Silver", name: "シルバー", color: "#C0C0C0" },
+  { id: "Gold", name: "ゴールド", color: "#FFD700" },
+  { id: "Platinum", name: "プラチナ", color: "#40E0D0" },
+  { id: "Diamond", name: "ダイヤ", color: "#0066CC" },
+  { id: "Master", name: "マスター", color: "#8A2BE2" },
+  { id: "Predator", name: "プレデター", color: "#DC143C" }
+];
+
+// ゲーム別ランク情報（将来的に他のゲームも追加可能）
+export const GAME_RANK_INFO: GameRankInfo[] = [
+  {
+    gameId: "apex",
+    ranks: APEX_RANK_INFO
   }
 ];
 

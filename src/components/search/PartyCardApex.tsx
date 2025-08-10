@@ -12,12 +12,11 @@ import {
   Users,
   Crown,
   Mic,
-  Gamepad2,
   CheckCircle,
   XCircle
 } from 'lucide-react';
 import type { Party, User } from '@/types/schema';
-import { ALL_PLAY_STYLES, ALL_AGE_STANCES, ALL_VC_TOOLS } from '@/lib/constants/masterData';
+import { ALL_PLAY_STYLES, ALL_AGE_STANCES, ALL_VC_TOOLS, APEX_RANK_INFO } from '@/lib/constants/masterData';
 
 type PartyCardApexProps = {
   party: Party;
@@ -95,6 +94,12 @@ export default function PartyCardApex({
     return vcTool ? vcTool.name : vcToolId;
   };
 
+  // ランクの日本語名を取得
+  const getRankName = (rankId: string) => {
+    const rankInfo = APEX_RANK_INFO.find(r => r.id === rankId);
+    return rankInfo ? rankInfo.name : rankId;
+  };
+
   return (
     <Card className={`w-full max-w-md hover:shadow-lg transition-shadow duration-200 ${className}`}>
       <CardHeader className="pb-3">
@@ -106,7 +111,7 @@ export default function PartyCardApex({
           </div>
           <Badge 
             variant={party.requireFull ? "secondary" : "outline"}
-            className={party.requireFull ? "bg-blue-100 text-blue-800 border-blue-200" : "bg-orange-100 text-orange-800 border-orange-200"}
+            className={party.requireFull ? "bg-yellow-100 text-yellow-800 border-yellow-200" : "bg-orange-100 text-orange-800 border-orange-200"}
           >
             {party.requireFull ? 'フルパで成立' : '集まり次第'}
           </Badge>
@@ -175,69 +180,53 @@ export default function PartyCardApex({
 
         {/* 募集条件 */}
         <div className="space-y-2">
-          {/* VCツールとデバイス - 同じ横列 */}
+          {/* 1行目: ランクレンジ(左) VCツール(右) */}
           <div className="flex items-center justify-between">
-            {/* VCツール - 左 */}
+            {/* ランクレンジ - 左寄せ */}
+            <div className="flex-1">
+              {party.type === 'RANK' && party.rankRange && party.rankRange.length > 0 && (
+                <Badge variant="outline" className="text-[10px] sm:text-xs">
+                  <div className="flex items-center gap-1">
+                    {party.rankRange.length === 1 ? (
+                      <>
+                        <div 
+                          className="w-2 h-2 rounded-full" 
+                          style={{ backgroundColor: rankColors[party.rankRange[0]] || '#gray' }}
+                        />
+                        <span>{getRankName(party.rankRange[0])}</span>
+                      </>
+                    ) : (
+                      <>
+                        <div 
+                          className="w-2 h-2 rounded-full" 
+                          style={{ backgroundColor: rankColors[party.rankRange[0]] || '#gray' }}
+                        />
+                        <span>{getRankName(party.rankRange[0])}</span>
+                        <span> ~ </span>
+                        <div 
+                          className="w-2 h-2 rounded-full" 
+                          style={{ backgroundColor: rankColors[party.rankRange[1]] || '#gray' }}
+                        />
+                        <span>{getRankName(party.rankRange[1])}</span>
+                      </>
+                    )}
+                  </div>
+                </Badge>
+              )}
+            </div>
+
+            {/* VCツール - 右寄せ固定 */}
             <div className="flex items-center gap-2">
               <Mic className="h-4 w-4 text-gray-500" />
               <div className="flex items-center gap-1">
                 <span className="text-sm text-gray-600">{getVcToolLabel(party.vcTool)}</span>
               </div>
             </div>
-
-            {/* デバイス - 右 */}
-            {party.acceptedDevices && party.acceptedDevices.length > 0 && (
-              <div className="flex items-center gap-2">
-                <Gamepad2 className="h-4 w-4 text-gray-500" />
-                <div className="flex gap-1">
-                  {party.acceptedDevices.map(device => {
-                    const iconPath = getDeviceIcon(device);
-                    return iconPath ? (
-                      <Image key={device} src={iconPath} alt={device} width={16} height={16} className="h-4 w-4" />
-                    ) : (
-                      <Badge key={device} variant="outline" className="text-xs">
-                        {device}
-                      </Badge>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
           </div>
 
-          {/* ランク表示、プレイスタイル、年齢スタンス - 同じ横列 */}
+          {/* 2行目: プレイ傾向&年齢スタンス(左) デバイス(右) */}
           <div className="flex items-center justify-between">
-            {/* ランク表示 - 左 */}
-            {party.type === 'RANK' && party.rankRange && party.rankRange.length > 0 && (
-              <Badge variant="outline" className="text-xs">
-                <div className="flex items-center gap-1">
-                  {party.rankRange.length === 1 ? (
-                    <>
-                      <div 
-                        className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: rankColors[party.rankRange[0]] || '#gray' }}
-                      />
-                      <span>{party.rankRange[0]}</span>
-                    </>
-                  ) : (
-                    <>
-                      <div 
-                        className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: rankColors[party.rankRange[0]] || '#gray' }}
-                      />
-                      <span>{party.rankRange[0]}〜</span>
-                      <div 
-                        className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: rankColors[party.rankRange[1]] || '#gray' }}
-                      />
-                      <span>{party.rankRange[1]}</span>
-                    </>
-                  )}
-                </div>
-              </Badge>
-            )}
-
-            {/* プレイスタイルと年齢スタンス - 右寄せ */}
+            {/* プレイ傾向と年齢スタンス - 左寄せ */}
             <div className="flex items-center gap-1">
               {/* プレイスタイル */}
               {party.playStyle && (
@@ -253,6 +242,25 @@ export default function PartyCardApex({
                 </Badge>
               )}
             </div>
+
+            {/* デバイス - 右寄せ */}
+            {party.acceptedDevices && party.acceptedDevices.length > 0 && (
+              <div className="flex items-center gap-2">
+                <CheckCircle className="h-4 w-4 text-gray-500" />
+                <div className="flex gap-1">
+                  {party.acceptedDevices.map(device => {
+                    const iconPath = getDeviceIcon(device);
+                    return iconPath ? (
+                      <Image key={device} src={iconPath} alt={device} width={16} height={16} className="h-4 w-4" />
+                    ) : (
+                      <Badge key={device} variant="outline" className="text-xs">
+                        {device}
+                      </Badge>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
           </div>
         </div>
 

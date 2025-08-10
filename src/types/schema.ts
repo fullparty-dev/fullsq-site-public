@@ -298,6 +298,17 @@ export type RankTier = {
   tiers: string[]; // ランクティアのリスト
 };
 
+export type RankInfo = {
+  id: string; // ランクID
+  name: string; // ランク名
+  color: string; // ランクカラー（HEX形式）
+};
+
+export type GameRankInfo = {
+  gameId: string; // ゲームID
+  ranks: RankInfo[]; // ランク情報のリスト
+};
+
 export type Plan = {
   id: keyof typeof PLAN_TYPE; // プランID（free/ex/pro）
   name: string; // プラン名

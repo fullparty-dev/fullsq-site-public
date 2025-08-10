@@ -25,7 +25,14 @@ const PopoverContent = React.forwardRef<
         className
       )}
       {...props}
-    />
+      aria-describedby={props['aria-describedby'] || "popover-content-description"}
+    >
+      {!props['aria-describedby'] && (
+        <div id="popover-content-description" className="sr-only">
+          ポップオーバー
+        </div>
+      )}
+    </PopoverPrimitive.Content>
   </PopoverPrimitive.Portal>
 ))
 PopoverContent.displayName = PopoverPrimitive.Content.displayName

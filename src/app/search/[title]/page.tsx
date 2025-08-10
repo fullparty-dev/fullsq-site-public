@@ -1,19 +1,30 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { use } from 'react';
 import { useSearchParams } from 'next/navigation';
 import { useGameStore } from '@/store/useGameStore';
-import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
+import { ALL_GAMES, ALL_GAME_MODES, APEX_RANK_TIERS } from '@/lib/constants/masterData';
 import SearchHeader from '@/components/search/SearchHeader';
 import PartyList from '@/components/search/PartyList';
 import { mockParties, mockUsers } from '@/lib/mockData';
+import { ApexFilterState } from '@/components/search/ApexFilter';
 
 export default function SearchPage({ params }: { params: Promise<{ title: string }> }) {
   const resolvedParams = use(params);
   const { title } = resolvedParams;
   const searchParams = useSearchParams();
   const urlMode = searchParams.get('mode');
+  
+  // フィルター状態管理
+  const [filters, setFilters] = useState<ApexFilterState>({
+    rankRange: [0, 7], // 全ランク選択 (Rookie to Predator)
+    devices: ['PC', 'PS', 'XBOX', 'SWITCH'],
+    vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
+    playStyle: ['killmove', 'antimove', 'hide', 'enjoy'],
+    ageStance: ['10s', '20s', '30s', 'any'],
+    requireFull: [true, false]
+  });
 
   // パーティ参加ハンドラー
   const handleJoinParty = (partyId: string) => {
@@ -58,12 +69,56 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       if (expectedType && party.type !== expectedType) return false;
     }
     
+    // フィルター適用
+    // ランク範囲フィルター
+    if (party.rankRange && party.rankRange.length > 0) {
+      const hasMatchingRank = party.rankRange.some(rank => {
+        const rankIndex = APEX_RANK_TIERS.indexOf(rank);
+        return rankIndex >= filters.rankRange[0] && rankIndex <= filters.rankRange[1];
+      });
+      if (!hasMatchingRank) return false;
+    }
+    
+    // デバイスフィルター
+    if (filters.devices.length > 0 && party.acceptedDevices) {
+      const hasMatchingDevice = filters.devices.some(device => 
+        party.acceptedDevices!.some(partyDevice => 
+          partyDevice.toLowerCase() === device.toLowerCase()
+        )
+      );
+      if (!hasMatchingDevice) return false;
+    }
+    
+    // VCツールフィルター
+    if (filters.vcTool.length > 0 && party.vcTool && !filters.vcTool.includes(party.vcTool)) {
+      return false;
+    }
+    
+    // プレイスタイルフィルター
+    if (filters.playStyle.length > 0 && party.playStyle && !filters.playStyle.includes(party.playStyle)) {
+      return false;
+    }
+    
+    // 年齢スタンスフィルター
+    if (filters.ageStance.length > 0 && party.ageStance && !filters.ageStance.includes(party.ageStance)) {
+      return false;
+    }
+    
+    // 成立条件フィルター
+    if (filters.requireFull.length > 0 && !filters.requireFull.includes(party.requireFull)) {
+      return false;
+    }
+    
     return true;
   });
 
   return (
     <>
-      <SearchHeader mode="search" />
+      <SearchHeader 
+        mode="search" 
+        filters={filters}
+        onFiltersChange={setFilters}
+      />
       <div className="flex justify-center py-6 pt-32">
         <div className="w-full max-w-2xl px-4">
           <PartyList

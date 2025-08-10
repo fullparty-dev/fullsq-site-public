@@ -149,12 +149,12 @@ export function ProfileIDForm() {
       const cleanIngame = Object.fromEntries(
         Object.entries(ingameId)
           .map(([k, v]) => [k, (v ?? "").trim()])
-          .filter(([_, v]) => (v as string).length > 0)
+          .filter(([, v]) => (v as string).length > 0)
       );
       const cleanVc = Object.fromEntries(
         Object.entries(vcId)
           .map(([k, v]) => [k, (v ?? "").trim()])
-          .filter(([_, v]) => (v as string).length > 0)
+          .filter(([, v]) => (v as string).length > 0)
       );
 
       const payload: UserGameProfilesUpsert = {

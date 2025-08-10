@@ -1,0 +1,201 @@
+'use client';
+
+import React, { useState, useEffect, useRef, useCallback } from 'react';
+import { APEX_RANK_INFO } from '@/lib/constants/masterData';
+
+interface RankRangeSliderProps {
+  value: [number, number];
+  onChange: (value: [number, number]) => void;
+  className?: string;
+}
+
+export default function RankRangeSlider({ value, onChange, className = '' }: RankRangeSliderProps) {
+  const [isDragging, setIsDragging] = useState<'min' | 'max' | null>(null);
+  const sliderRef = useRef<HTMLDivElement>(null);
+
+  const handleMouseDown = (e: React.MouseEvent, handle: 'min' | 'max') => {
+    e.preventDefault();
+    setIsDragging(handle);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent, handle: 'min' | 'max') => {
+    // タッチイベントではpreventDefaultを呼ばない
+    setIsDragging(handle);
+  };
+
+  const handleMouseMove = useCallback((e: MouseEvent) => {
+    if (!isDragging || !sliderRef.current) return;
+
+    const rect = sliderRef.current.getBoundingClientRect();
+    const percentage = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const rankIndex = Math.round((percentage / 100) * (APEX_RANK_INFO.length - 1));
+    const clampedIndex = Math.max(0, Math.min(APEX_RANK_INFO.length - 1, rankIndex));
+
+    if (isDragging === 'min' && clampedIndex <= value[1]) {
+      onChange([clampedIndex, value[1]]);
+    } else if (isDragging === 'max' && clampedIndex >= value[0]) {
+      onChange([value[0], clampedIndex]);
+    }
+  }, [isDragging, value, onChange]);
+
+  const handleTouchMove = useCallback((e: TouchEvent) => {
+    if (!isDragging || !sliderRef.current) return;
+
+    e.preventDefault(); // タッチイベントでスクロールを防ぐ
+
+    const rect = sliderRef.current.getBoundingClientRect();
+    const touch = e.touches[0];
+    const percentage = Math.max(0, Math.min(100, ((touch.clientX - rect.left) / rect.width) * 100));
+    const rankIndex = Math.round((percentage / 100) * (APEX_RANK_INFO.length - 1));
+    const clampedIndex = Math.max(0, Math.min(APEX_RANK_INFO.length - 1, rankIndex));
+
+    if (isDragging === 'min' && clampedIndex <= value[1]) {
+      onChange([clampedIndex, value[1]]);
+    } else if (isDragging === 'max' && clampedIndex >= value[0]) {
+      onChange([value[0], clampedIndex]);
+    }
+  }, [isDragging, value, onChange]);
+
+  const handleMouseUp = () => {
+    setIsDragging(null);
+  };
+
+  useEffect(() => {
+    if (isDragging) {
+      document.addEventListener('mousemove', handleMouseMove);
+      document.addEventListener('mouseup', handleMouseUp);
+      document.addEventListener('touchmove', handleTouchMove, { passive: false });
+      document.addEventListener('touchend', handleMouseUp);
+      return () => {
+        document.removeEventListener('mousemove', handleMouseMove);
+        document.removeEventListener('mouseup', handleMouseUp);
+        document.removeEventListener('touchmove', handleTouchMove);
+        document.removeEventListener('touchend', handleMouseUp);
+      };
+    }
+  }, [isDragging, value, handleMouseMove, handleTouchMove]);
+
+  const getPosition = (index: number) => {
+    // 両端の余白をなくし、正確にランクマーカーに合わせる
+    if (index === 0) return 0;
+    if (index === APEX_RANK_INFO.length - 1) return 100;
+    return (index / (APEX_RANK_INFO.length - 1)) * 100;
+  };
+
+  const getRankLabel = (index: number) => {
+    return APEX_RANK_INFO[index]?.name || '';
+  };
+
+  const getRankColor = (index: number) => {
+    return APEX_RANK_INFO[index]?.color || '#666';
+  };
+
+  return (
+    <div className={`space-y-4 ${className}`}>
+      {/* 選択されたランクレンジ表示 */}
+      <div className="flex justify-between items-center text-sm">
+        <div className="flex items-center gap-2">
+          <span 
+            className="font-medium px-2 py-1 rounded text-white text-xs"
+            style={{ backgroundColor: getRankColor(value[0]) }}
+          >
+            {getRankLabel(value[0])}
+          </span>
+          <span className="text-gray-400">〜</span>
+          <span 
+            className="font-medium px-2 py-1 rounded text-white text-xs"
+            style={{ backgroundColor: getRankColor(value[1]) }}
+          >
+            {getRankLabel(value[1])}
+          </span>
+        </div>
+      </div>
+
+      {/* スライダー */}
+      <div className="relative">
+        <div
+          ref={sliderRef}
+          className="relative h-8 bg-gray-200 rounded-lg cursor-pointer"
+          onMouseDown={(e) => {
+            if (!isDragging) {
+              const rect = sliderRef.current?.getBoundingClientRect();
+              if (rect) {
+                const percentage = ((e.clientX - rect.left) / rect.width) * 100;
+                // 最も近いランクインデックスを計算
+                const rankIndex = Math.round((percentage / 100) * (APEX_RANK_INFO.length - 1));
+                const clampedIndex = Math.max(0, Math.min(APEX_RANK_INFO.length - 1, rankIndex));
+                
+                // どちらのハンドルに近いか判定
+                const minDistance = Math.abs(clampedIndex - value[0]);
+                const maxDistance = Math.abs(clampedIndex - value[1]);
+                
+                if (minDistance <= maxDistance) {
+                  onChange([clampedIndex, value[1]]);
+                } else {
+                  onChange([value[0], clampedIndex]);
+                }
+              }
+            }
+          }}
+        >
+          {/* ランクマーカー（色のみ表示） */}
+          <div className="absolute inset-0 flex justify-between items-center">
+            {APEX_RANK_INFO.map((rank, index) => (
+              <div
+                key={rank.id}
+                className="flex flex-col items-center absolute"
+                style={{ left: `${getPosition(index)}%`, transform: 'translateX(-50%)' }}
+              >
+                <div
+                  className="w-1 h-3 rounded-full"
+                  style={{ backgroundColor: rank.color }}
+                />
+              </div>
+            ))}
+          </div>
+
+          {/* 選択範囲の背景 */}
+          <div
+            className="absolute h-full bg-blue-200/50 rounded-lg"
+            style={{
+              left: `${getPosition(value[0])}%`,
+              width: `${getPosition(value[1]) - getPosition(value[0])}%`
+            }}
+          />
+
+          {/* 最小値ハンドル */}
+          <div
+            className="absolute top-1/2 w-6 h-6 bg-white border-2 border-blue-500 rounded-full cursor-pointer transform -translate-y-1/2 -translate-x-1/2 shadow-lg hover:shadow-xl transition-shadow"
+            style={{ left: `${getPosition(value[0])}%` }}
+            onMouseDown={(e) => handleMouseDown(e, 'min')}
+            onTouchStart={(e) => handleTouchStart(e, 'min')}
+          >
+            <div className="w-full h-full flex items-center justify-center">
+              <div
+                className="w-2 h-2 rounded-full"
+                style={{ backgroundColor: getRankColor(value[0]) }}
+              />
+            </div>
+          </div>
+
+          {/* 最大値ハンドル */}
+          <div
+            className="absolute top-1/2 w-6 h-6 bg-white border-2 border-blue-500 rounded-full cursor-pointer transform -translate-y-1/2 -translate-x-1/2 shadow-lg hover:shadow-xl transition-shadow"
+            style={{ left: `${getPosition(value[1])}%` }}
+            onMouseDown={(e) => handleMouseDown(e, 'max')}
+            onTouchStart={(e) => handleTouchStart(e, 'max')}
+          >
+            <div className="w-full h-full flex items-center justify-center">
+              <div
+                className="w-2 h-2 rounded-full"
+                style={{ backgroundColor: getRankColor(value[1]) }}
+              />
+            </div>
+          </div>
+        </div>
+
+
+      </div>
+    </div>
+  );
+}
