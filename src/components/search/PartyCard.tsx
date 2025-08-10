@@ -1,0 +1,277 @@
+'use client';
+
+import React from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { 
+  Clock, 
+  Users, 
+  Crown, 
+  MessageSquare, 
+  Mic, 
+  Gamepad2,
+  CheckCircle,
+  XCircle
+} from 'lucide-react';
+import type { Party, User } from '@/types/schema';
+
+
+type PartyCardProps = {
+  party: Party;
+  users?: User[]; // パーティメンバーのユーザー情報
+  currentUserId?: string;
+  onJoin?: (partyId: string) => void;
+  showJoinButton?: boolean;
+  className?: string;
+};
+
+export default function PartyCard({
+  party,
+  users = [],
+  currentUserId,
+  onJoin,
+  showJoinButton = true,
+  className = ''
+}: PartyCardProps) {
+  const members = users.filter(user => party.memberIds.includes(user.id));
+  const emptySlots = party.maxMembers - members.length;
+  const isCurrentUserInParty = currentUserId && party.memberIds.includes(currentUserId);
+  const isPartyFull = party.memberIds.length >= party.maxMembers;
+
+  // 開始時刻のフォーマット
+  const formatStartTime = (startAt: string) => {
+    const date = new Date(startAt);
+    const now = new Date();
+    const diffHours = Math.floor((date.getTime() - now.getTime()) / (1000 * 60 * 60));
+    
+    if (diffHours < 1) return '今すぐ';
+    if (diffHours < 24) return `${diffHours}時間後`;
+    return date.toLocaleDateString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  };
+
+
+
+  // デバイスアイコンの取得
+  const getDeviceIcon = (device: string) => {
+    const mapping: { [key: string]: string } = {
+      pc: '/assets/icons/devices/PC.png',
+      ps: '/assets/icons/devices/PS.png',
+      switch: '/assets/icons/devices/Switch.png',
+      xbox: '/assets/icons/devices/Xbox.png',
+    };
+    return mapping[device.toLowerCase()] || null;
+  };
+
+  // ランク色の取得
+  const getRankColor = (rank: string) => {
+    const rankColors: { [key: string]: string } = {
+      'Rookie': '#8B4513',
+      'Bronze': '#A0522D',
+      'Silver': '#C0C0C0',
+      'Gold': '#FFD700',
+      'Platinum': '#00CED1',
+      'Diamond': '#4169E1',
+      'Master': '#8A2BE2',
+      'Predator': '#FF0000',
+      'Iron': '#696969',
+      'Ascendant': '#9370DB',
+      'Immortal': '#FF1493',
+      'Radiant': '#FFD700',
+      'Copper': '#B87333',
+      'Emerald': '#50C878',
+      'Champion': '#FF4500',
+      'Grandmaster': '#FF69B4',
+      'Top 500': '#FFD700',
+    };
+    return rankColors[rank] || '#gray';
+  };
+
+  // 年齢ラベルの取得
+  const getAgeLabel = (ageGroup: string) => {
+    const ageLabels: { [key: string]: string } = {
+      '10s': '10代',
+      '20s': '20代',
+      '30s': '30代',
+    };
+    return ageLabels[ageGroup] || ageGroup;
+  };
+
+  return (
+    <Card className={`w-full max-w-md hover:shadow-lg transition-shadow duration-200 ${className}`}>
+      <CardHeader className="pb-3">
+        {/* ヘッダー: 開始時刻とパーティタイプ */}
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-sm text-gray-600">
+            <Clock className="h-4 w-4" />
+            <span className="font-medium">{formatStartTime(party.startAt)}</span>
+          </div>
+          <Badge variant={party.requireFull ? "default" : "secondary"}>
+            {party.requireFull ? 'フルパで成立' : '集まり次第'}
+          </Badge>
+        </div>
+      </CardHeader>
+
+      <CardContent className="space-y-4">
+        {/* メンバー表示 */}
+        <div className="flex items-center gap-2">
+          <div className="flex -space-x-2">
+            {members.map((member, index) => (
+              <Link
+                key={member.id}
+                href={`/profile/${member.id}`}
+                className="relative group"
+              >
+                <Avatar className="h-10 w-10 border-2 border-white">
+                  <AvatarImage src={member.avatarUrl} alt={member.name} />
+                  <AvatarFallback className="text-xs">
+                    {member.name.slice(0, 2)}
+                  </AvatarFallback>
+                </Avatar>
+                {index === 0 && (
+                  <Crown className="absolute -top-1 -right-1 h-4 w-4 text-yellow-500 bg-white rounded-full p-0.5" />
+                )}
+              </Link>
+            ))}
+            {Array.from({ length: emptySlots }).map((_, index) => (
+              <div
+                key={`empty-${index}`}
+                className="h-10 w-10 rounded-full border-2 border-dashed border-gray-300 bg-gray-50 flex items-center justify-center"
+              >
+                <Users className="h-4 w-4 text-gray-400" />
+              </div>
+            ))}
+          </div>
+          <div className="flex items-center gap-1 text-sm text-gray-600">
+            <span>{party.memberIds.length}</span>
+            <span>/</span>
+            <span>{party.maxMembers}</span>
+          </div>
+        </div>
+
+        {/* 募集条件 */}
+        <div className="space-y-2">
+          {/* デバイス */}
+          {party.acceptedDevices && party.acceptedDevices.length > 0 && (
+            <div className="flex items-center gap-2">
+              <Gamepad2 className="h-4 w-4 text-gray-500" />
+              <div className="flex gap-1">
+                {party.acceptedDevices.map(device => {
+                  const iconPath = getDeviceIcon(device);
+                  return iconPath ? (
+                    <Image key={device} src={iconPath} alt={device} width={16} height={16} className="h-4 w-4" />
+                  ) : (
+                    <Badge key={device} variant="outline" className="text-xs">
+                      {device}
+                    </Badge>
+                  );
+                })}
+              </div>
+            </div>
+          )}
+
+          {/* VCツール */}
+          <div className="flex items-center gap-2">
+            <Mic className="h-4 w-4 text-gray-500" />
+            <div className="flex items-center gap-1">
+              <span className="text-sm text-gray-600">{party.vcTool}</span>
+            </div>
+          </div>
+
+          {/* ランク表示 */}
+          {party.type === 'RANK' && party.rankRange && party.rankRange.length > 0 && (
+            <div className="flex items-center gap-2">
+              <Badge variant="outline" className="text-xs">
+                <div className="flex items-center gap-1">
+                  {party.rankRange.length === 1 ? (
+                    <>
+                      <div 
+                        className="w-2 h-2 rounded-full" 
+                        style={{ backgroundColor: getRankColor(party.rankRange[0]) }}
+                      />
+                      <span>{party.rankRange[0]}</span>
+                    </>
+                  ) : (
+                    <>
+                      <div 
+                        className="w-2 h-2 rounded-full" 
+                        style={{ backgroundColor: getRankColor(party.rankRange[0]) }}
+                      />
+                      <span>{party.rankRange[0]}〜</span>
+                      <div 
+                        className="w-2 h-2 rounded-full" 
+                        style={{ backgroundColor: getRankColor(party.rankRange[1]) }}
+                      />
+                      <span>{party.rankRange[1]}</span>
+                    </>
+                  )}
+                </div>
+              </Badge>
+            </div>
+          )}
+
+          {/* 役割表示 */}
+          {party.roles && party.roles.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {party.roles.map((roleDef, index) => (
+                <Badge key={index} variant="secondary" className="text-xs">
+                  {roleDef.role} ({roleDef.max}人)
+                </Badge>
+              ))}
+            </div>
+          )}
+
+          {/* プレイスタイル */}
+          {party.playStyle && (
+            <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
+              {party.playStyle}
+            </Badge>
+          )}
+
+          {/* 年齢スタンス */}
+          {party.ageStance && (
+            <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
+              {getAgeLabel(party.ageStance)}
+            </Badge>
+          )}
+        </div>
+
+        {/* メッセージ */}
+        {party.message && (
+          <div className="flex items-start gap-2">
+            <MessageSquare className="h-4 w-4 text-gray-500 mt-0.5 flex-shrink-0" />
+            <p className="text-sm text-gray-700 line-clamp-2">{party.message}</p>
+          </div>
+        )}
+
+        {/* 参加ボタン */}
+        {showJoinButton && (
+          <div className="flex justify-end">
+            {isCurrentUserInParty ? (
+              <Button variant="outline" size="sm" disabled>
+                <CheckCircle className="h-4 w-4 mr-1" />
+                参加中
+              </Button>
+            ) : isPartyFull ? (
+              <Button variant="outline" size="sm" disabled>
+                <XCircle className="h-4 w-4 mr-1" />
+                満員
+              </Button>
+            ) : (
+              <Button 
+                size="sm" 
+                onClick={() => onJoin?.(party.id)}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                参加する
+              </Button>
+            )}
+          </div>
+        )}
+      </CardContent>
+    </Card>
+  );
+}

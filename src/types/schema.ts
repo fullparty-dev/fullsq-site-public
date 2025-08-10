@@ -174,8 +174,8 @@ export type Party = {
   isRated: boolean; // 評価済みフラグ
   deletedAt?: string; // 削除日時（任意、ISO文字列）
 
-  styleTags?: string[]; // スタイルタグ（任意）
-  ageGroup?: '10s' | '20s' | '30s' | 'any'; // 年齢層（任意）
+  playStyle?: string; // プレイスタイル（任意）
+  ageStance?: '10s' | '20s' | '30s' | 'any'; // 年齢スタンス（任意）
   roles?: { role: string; max: number }[]; // 役割定義リスト（任意）
 };
 

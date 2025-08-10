@@ -25,7 +25,7 @@ export default function Home() {
     try {
       const isStandalone =
         window.matchMedia('(display-mode: standalone)').matches ||
-        (window.navigator as any).standalone === true; // iOS Safari PWA
+        (window.navigator as { standalone?: boolean }).standalone === true; // iOS Safari PWA
       if (!isStandalone) return; // 通常ブラウザ表示ではLPに留まる
 
       const raw = localStorage.getItem('game-storage');
@@ -45,7 +45,7 @@ export default function Home() {
       } else {
         window.location.replace('/home');
       }
-    } catch (e) {
+    } catch {
       window.location.replace('/home');
     }
   }, [hasMounted]);

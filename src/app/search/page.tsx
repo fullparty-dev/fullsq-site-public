@@ -13,13 +13,13 @@ export default function SearchIndexPage() {
 
   // zustand persist の復元完了待ち
   const [hydrated, setHydrated] = useState(
-    (useGameStore as any).persist?.hasHydrated?.() ?? false
+    (useGameStore as { persist?: { hasHydrated?: () => boolean } }).persist?.hasHydrated?.() ?? false
   );
   useEffect(() => {
-    const unsub = (useGameStore as any).persist?.onFinishHydration?.(() =>
+    const unsub = (useGameStore as { persist?: { onFinishHydration?: (callback: () => void) => () => void } }).persist?.onFinishHydration?.(() =>
       setHydrated(true)
     );
-    if ((useGameStore as any).persist?.hasHydrated?.()) setHydrated(true);
+    if ((useGameStore as { persist?: { hasHydrated?: () => boolean } }).persist?.hasHydrated?.()) setHydrated(true);
     return () => { if (typeof unsub === 'function') unsub(); };
   }, []);
 

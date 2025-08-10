@@ -43,11 +43,9 @@ type Props = {
 export default function SearchHeader({
   mode,
   className,
-  onOpenGameSelect,
   onSubmitHost,
   onChange,
   defaultStart = "now",
-  defaultModeId,
 }: Props) {
   const game = useGameStore((s) => s.selectedGame);
   const modes = useGameStore((s) => s.selectedModes);
@@ -61,12 +59,12 @@ export default function SearchHeader({
 
   // persistのハイドレーション完了フラグ
   const [hasHydrated, setHasHydrated] = useState(() =>
-    (useGameStore as any).persist?.hasHydrated?.() ?? false
+    (useGameStore as { persist?: { hasHydrated?: () => boolean } }).persist?.hasHydrated?.() ?? false
   );
   useEffect(() => {
-    const unsub = (useGameStore as any).persist?.onFinishHydration?.(() => setHasHydrated(true));
+    const unsub = (useGameStore as { persist?: { onFinishHydration?: (callback: () => void) => () => void } }).persist?.onFinishHydration?.(() => setHasHydrated(true));
     // 既にハイドレート済みなら即反映
-    if ((useGameStore as any).persist?.hasHydrated?.()) setHasHydrated(true);
+    if ((useGameStore as { persist?: { hasHydrated?: () => boolean } }).persist?.hasHydrated?.()) setHasHydrated(true);
     return () => {
       if (typeof unsub === 'function') unsub();
     };
@@ -199,7 +197,7 @@ export default function SearchHeader({
   return (
     <div
       ref={containerRef}
-      className="w-full flex justify-center mt-0 pt-0"
+      className="fixed top-0 left-0 right-0 z-50 w-full flex justify-center bg-white border-b border-gray-200 shadow-sm"
       style={{ overflowX: 'hidden' }}
     >
       <div
@@ -252,7 +250,7 @@ export default function SearchHeader({
                 <DialogTitle>ゲーム選択</DialogTitle>
                 <DialogDescription>プレイしたいゲームを選択してください。</DialogDescription>
                 <GameSelectCard
-                  onSelect={(id) => {
+                  onSelect={() => {
                     setIsGameSelectOpen(false);
                   }}
                 />

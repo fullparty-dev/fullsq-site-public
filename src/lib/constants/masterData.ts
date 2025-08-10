@@ -141,10 +141,42 @@ export const ALL_ROLE_DEFINITIONS: RoleDefinition[] = [
 ];
 export const ALL_VC_TOOLS: VcTool[] = [
   { id: "DISCORD", name: "Discord", iconUrl: "/assets/icons/vc/discord.png" },
+  { id: "IN_GAME", name: "ゲーム内", iconUrl: "/assets/icons/vc/ingame.png" },
   { id: "PS_PARTY", name: "PS Party", iconUrl: "/assets/icons/vc/psparty.png" },
   { id: "SWITCH", name: "Switch", iconUrl: "/assets/icons/vc/switch.png" },
-  { id: "OTHER", name: "その他", iconUrl: "/assets/icons/vc/other.png" }
+  { id: "NONE", name: "なし", iconUrl: "/assets/icons/vc/other.png" }
 ];
+
+// 募集人数の選択肢
+export const PARTY_MEMBER_COUNTS = [
+  { value: 1, label: "1人" },
+  { value: 2, label: "2人" },
+  { value: 3, label: "3人" }
+] as const;
+
+// デバイスの選択肢
+export const ALL_DEVICES = [
+  { id: "PC", name: "PC", iconUrl: "/assets/icons/devices/PC.png" },
+  { id: "PS", name: "PlayStation", iconUrl: "/assets/icons/devices/PS.png" },
+  { id: "XBOX", name: "Xbox", iconUrl: "/assets/icons/devices/Xbox.png" },
+  { id: "SWITCH", name: "Switch", iconUrl: "/assets/icons/devices/Switch.png" }
+] as const;
+
+// プレイスタイルの選択肢
+export const ALL_PLAY_STYLES = [
+  { id: "killmove", name: "キルムーブ" },
+  { id: "antimove", name: "アンチムーブ" },
+  { id: "hide", name: "ハイド" },
+  { id: "enjoy", name: "エンジョイ" }
+] as const;
+
+// 年齢スタンスの選択肢
+export const ALL_AGE_STANCES = [
+  { id: "10s", name: "10代歓迎" },
+  { id: "20s", name: "20代歓迎" },
+  { id: "30s", name: "30代以上歓迎" },
+  { id: "any", name: "誰でも歓迎" }
+] as const;
 
 // ゲームごとのモード一覧
 export const ALL_GAME_MODES: GameMode[] = [
