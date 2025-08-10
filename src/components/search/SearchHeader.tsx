@@ -5,14 +5,7 @@ import { useMemo, useState, useEffect, useRef } from "react";
 import { useGameStore } from "@/store/useGameStore";
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 
-// zustand persist helpers (typed, no any)
-type PersistHelpers = {
-  hasHydrated: () => boolean;
-  onFinishHydration: (cb: () => void) => () => void;
-};
 
-type StoreWithPersist = typeof useGameStore & { persist?: PersistHelpers };
-const storeWithPersist = useGameStore as StoreWithPersist;
 
 // shadcn/ui components (make sure these are installed; commands below in chat)
 import { Button } from "@/components/ui/button";
@@ -52,11 +45,9 @@ type Props = {
 export default function SearchHeader({
   mode,
   className,
-  // onOpenGameSelect: _onOpenGameSelect,
   onSubmitHost,
   onChange,
   defaultStart = "now",
-  // defaultModeId: _defaultModeId,
 }: Props) {
   const game = useGameStore((s) => s.selectedGame);
   const modes = useGameStore((s) => s.selectedModes);
@@ -69,14 +60,16 @@ export default function SearchHeader({
   const searchParams = useSearchParams();
 
   // persistのハイドレーション完了フラグ
-  const [hasHydrated, setHasHydrated] = useState<boolean>(
-    storeWithPersist.persist?.hasHydrated?.() ?? false
+  const [hasHydrated, setHydrated] = useState(() =>
+    (useGameStore as { persist?: { hasHydrated?: () => boolean } }).persist?.hasHydrated?.() ?? false
   );
   useEffect(() => {
-    const unsub = storeWithPersist.persist?.onFinishHydration?.(() => setHasHydrated(true));
+    const unsub = (useGameStore as { persist?: { onFinishHydration?: (callback: () => void) => () => void } }).persist?.onFinishHydration?.(() => setHydrated(true));
     // 既にハイドレート済みなら即反映
-    if (storeWithPersist.persist?.hasHydrated?.()) setHasHydrated(true);
-    return () => { if (unsub) unsub(); };
+    if ((useGameStore as { persist?: { hasHydrated?: () => boolean } }).persist?.hasHydrated?.()) setHydrated(true);
+    return () => {
+      if (typeof unsub === 'function') unsub();
+    };
   }, []);
 
   // `mode` クエリを書き換えるユーティリティ
@@ -206,7 +199,7 @@ export default function SearchHeader({
   return (
     <div
       ref={containerRef}
-      className="w-full flex justify-center mt-0 pt-0"
+      className="fixed top-0 left-0 right-0 z-50 w-full flex justify-center bg-white border-b border-gray-200 shadow-sm"
       style={{ overflowX: 'hidden' }}
     >
       <div

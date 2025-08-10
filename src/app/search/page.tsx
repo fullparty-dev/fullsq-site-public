@@ -6,14 +6,7 @@ import { useGameStore } from '@/store/useGameStore';
 import GameSelectCard from '@/components/GameSelectCard';
 import type { Game } from '@/types/schema';
 
-// zustand persist helpers (typed, no any)
-type PersistHelpers = {
-  hasHydrated: () => boolean;
-  onFinishHydration: (cb: () => void) => () => void;
-};
 
-type StoreWithPersist = typeof useGameStore & { persist?: PersistHelpers };
-const storeWithPersist = useGameStore as StoreWithPersist;
 
 export default function SearchIndexPage() {
   const router = useRouter();
@@ -21,13 +14,15 @@ export default function SearchIndexPage() {
   const modeId = useGameStore((s) => s.selectedModeId);
 
   // zustand persist の復元完了待ち
-  const [hydrated, setHydrated] = useState<boolean>(
-    storeWithPersist.persist?.hasHydrated?.() ?? false
+  const [hydrated, setHydrated] = useState(
+    (useGameStore as { persist?: { hasHydrated?: () => boolean } }).persist?.hasHydrated?.() ?? false
   );
   useEffect(() => {
-    const unsub = storeWithPersist.persist?.onFinishHydration?.(() => setHydrated(true));
-    if (storeWithPersist.persist?.hasHydrated?.()) setHydrated(true);
-    return () => { if (unsub) unsub(); };
+    const unsub = (useGameStore as { persist?: { onFinishHydration?: (callback: () => void) => () => void } }).persist?.onFinishHydration?.(() =>
+      setHydrated(true)
+    );
+    if ((useGameStore as { persist?: { hasHydrated?: () => boolean } }).persist?.hasHydrated?.()) setHydrated(true);
+    return () => { if (typeof unsub === 'function') unsub(); };
   }, []);
 
   // 復元後、最後に見たゲームがあれば自動遷移

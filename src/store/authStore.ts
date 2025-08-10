@@ -21,7 +21,7 @@ interface AuthState {
   isLoading: boolean
   login: (email: string, password: string) => Promise<void>
   logout: () => Promise<void>
-  signup: (email: string, password: string, _displayID: string, _inviteCode?: string) => Promise<void>
+  signup: (email: string, password: string) => Promise<void>
   setUser: (user: SupabaseAuthUser | null) => void
   fetchUserData: () => Promise<void>
   updateProfile: (data: { name: string; bio?: string; devices?: string[] }) => Promise<void>
