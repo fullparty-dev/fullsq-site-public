@@ -4,6 +4,7 @@ import type { Party, User } from '@/types/schema';
 export const mockUsers: User[] = [
   {
     id: 'user1',
+    displayID: 'task123',
     name: 'タスク',
     avatarUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
     devices: ['pc'],
@@ -16,6 +17,7 @@ export const mockUsers: User[] = [
   },
   {
     id: 'user2',
+    displayID: 'alice456',
     name: 'アリス',
     avatarUrl: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
     devices: ['ps'],
@@ -28,6 +30,7 @@ export const mockUsers: User[] = [
   },
   {
     id: 'user3',
+    displayID: 'bob789',
     name: 'ボブ',
     avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
     devices: ['switch'],
@@ -40,6 +43,7 @@ export const mockUsers: User[] = [
   },
   {
     id: 'user4',
+    displayID: 'charlie101',
     name: 'チャーリー',
     avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face',
     devices: ['xbox'],
@@ -52,6 +56,7 @@ export const mockUsers: User[] = [
   },
   {
     id: 'user5',
+    displayID: 'david202',
     name: 'デイビッド',
     avatarUrl: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?w=150&h=150&fit=crop&crop=face',
     devices: ['pc'],
@@ -64,6 +69,7 @@ export const mockUsers: User[] = [
   },
   {
     id: 'user6',
+    displayID: 'emily303',
     name: 'エミリー',
     avatarUrl: 'https://images.unsplash.com/photo-1494790108755-2616b612b786?w=150&h=150&fit=crop&crop=face',
     devices: ['ps'],
@@ -76,6 +82,7 @@ export const mockUsers: User[] = [
   },
   {
     id: 'user7',
+    displayID: 'frank404',
     name: 'フランク',
     avatarUrl: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?w=150&h=150&fit=crop&crop=face',
     devices: ['xbox'],
@@ -88,6 +95,7 @@ export const mockUsers: User[] = [
   },
   {
     id: 'user8',
+    displayID: 'grace505',
     name: 'グレース',
     avatarUrl: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=150&h=150&fit=crop&crop=face',
     devices: ['pc'],
