@@ -15,12 +15,12 @@ export default function TermsPage() {
       <h2 className="text-xl font-semibold mt-8 mb-2">第2条（禁止事項）</h2>
       <p className="mb-4">
         ユーザーは、以下の行為をしてはなりません：
-        <ul className="list-disc list-inside mt-2">
-          <li>法令または公序良俗に違反する行為</li>
-          <li>他のユーザーまたは第三者に不利益や損害を与える行為</li>
-          <li>本サービスの運営を妨害する行為</li>
-        </ul>
       </p>
+      <ul className="list-disc list-inside mb-4">
+        <li>法令または公序良俗に違反する行為</li>
+        <li>他のユーザーまたは第三者に不利益や損害を与える行為</li>
+        <li>本サービスの運営を妨害する行為</li>
+      </ul>
       <h2 className="text-xl font-semibold mt-8 mb-2">第3条（本サービスの提供の停止等）</h2>
       <p className="mb-4">
         本サービスは、以下のいずれかに該当する場合、ユーザーに事前に通知することなく本サービスの全部または一部の提供を停止または中断することがあります。

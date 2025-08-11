@@ -1,68 +1,27 @@
 'use client';
 
-import { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { createClient } from '@supabase/supabase-js';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
+import { useState } from 'react';
+import { HomeHeader } from '@/components/home/HomeHeader';
+import ParticipatingTab from '@/components/home/ParticipatingTab';
+import HistoryTab from '@/components/home/HistoryTab';
 
 export default function HomePage() {
-  const [email, setEmail] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [working, setWorking] = useState(false);
-
-  const handleLogout = async () => {
-    try {
-      setWorking(true);
-      await supabase.auth.signOut();
-      setEmail(null);
-    } finally {
-      setWorking(false);
-    }
-  };
-
-  useEffect(() => {
-    let mounted = true;
-
-    async function sync() {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!mounted) return;
-      setEmail(user?.email ?? null);
-      setLoading(false);
-    }
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => {
-      setEmail(session?.user?.email ?? null);
-    });
-
-    sync();
-
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, []);
-
-  if (loading) return <div>...</div>;
+  const [activeTab, setActiveTab] = useState<'participating' | 'history'>('participating');
 
   return (
-    <div style={{ display: 'flex', gap: 12, alignItems: 'center' }}>
-      {email ? (
-        <>
-          <div>{`ログイン中: ${email}`}</div>
-          <button onClick={handleLogout} disabled={working} aria-busy={working}>
-            ログアウト
-          </button>
-        </>
-      ) : (
-        <>
-          <div>未ログイン</div>
-          <Link href="/auth/login">ログイン</Link>
-        </>
-      )}
+    <div className="min-h-screen bg-background">
+      <HomeHeader 
+        activeTab={activeTab}
+        onTabChange={setActiveTab}
+      />
+      
+      <main className="pt-24 px-4 py-8">
+        <div className="max-w-4xl mx-auto">
+          <div className="pt-6">
+            {activeTab === 'participating' ? <ParticipatingTab /> : <HistoryTab />}
+          </div>
+        </div>
+      </main>
     </div>
   );
 }

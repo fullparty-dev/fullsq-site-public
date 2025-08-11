@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
 import React from "react";
-import { UserPlus, MessageCircle, UserCog } from "lucide-react";
+import { UserPlus, Mail, UserRoundPen } from "lucide-react";
 import Image from "next/image";
 
 type ProfileLayoutProps = {
@@ -62,7 +62,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                     size="sm"
                     onClick={() => router.push("/profile/edit")}
                   >
-                    <UserCog className="w-5 h-5" />
+                    <UserRoundPen className="w-5 h-5" />
                   </Button>
                 ) : (
                   <>
@@ -70,7 +70,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                       <UserPlus className="w-5 h-5" />
                     </Button>
                     <Button variant="outline" size="sm">
-                      <MessageCircle className="w-5 h-5" />
+                      <Mail className="w-5 h-5" />
                     </Button>
                   </>
                 )}

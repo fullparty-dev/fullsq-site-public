@@ -24,6 +24,9 @@ const nextConfig = {
   images: {
     remotePatterns,
   },
+  experimental: {
+    scrollRestoration: true,
+  },
 };
 
 export default withPwa(nextConfig as any); // cast: next-pwa type mismatch with next@latest

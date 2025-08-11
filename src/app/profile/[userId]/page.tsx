@@ -1,3 +1,5 @@
+"use client";
+
 // DB行の型（user_game_profiles テーブル想定 / snake_case & camelCase 両対応）
 type UserGameProfileRow = {
   ingame_id?: Record<string, string> | null;
@@ -22,14 +24,17 @@ type UserGameProfileRow = {
   joinedPartyIds?: string[] | null;
   updated_at?: string | null;
   updatedAt?: string | null;
-};
-"use client";
+}
 import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
+import Link from "next/link";
 import { createClient } from "@supabase/supabase-js";
 import MyProfileView from "@/components/profile/MyProfileView";
 import UserProfileView from "@/components/profile/UserProfileView";
 import { CenteredContainer } from "@/components/layout/CenteredContainer";
+import { Button } from "@/components/ui/button";
+
+import { UserPlus, User as UserIcon } from "lucide-react";
 import type { User, UserGameProfile } from "@/types/schema";
 
 // Supabase クライアント
@@ -141,6 +146,7 @@ export default function UserProfilePage() {
   const [gameProfile, setGameProfile] = useState<UserGameProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isNotLoggedIn, setIsNotLoggedIn] = useState(false);
 
   useEffect(() => {
     let mounted = true;
@@ -155,7 +161,9 @@ export default function UserProfilePage() {
         // /profile/me → 自分のプロフィール
         if (isMeRoute) {
           if (!uid) {
-            router.replace("/auth/login?next=/profile/me");
+            // 未ログイン時は専用のUIを表示
+            setIsNotLoggedIn(true);
+            setLoading(false);
             return;
           }
           const { data: meRow, error: meErr } = await supabase
@@ -222,9 +230,88 @@ export default function UserProfilePage() {
     };
   }, [displayId, isMeRoute, router]);
 
-  if (loading) return <div>読み込み中...</div>;
-  if (error) return <div className="p-4 text-red-500">{error}</div>;
-  if (!user) return <div className="p-4">ユーザーが見つかりません。</div>;
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="px-4 py-8">
+          <div className="max-w-4xl mx-auto">
+            <div className="pt-6 flex justify-center">
+              <div className="text-muted-foreground">読み込み中...</div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="px-4 py-8">
+          <div className="max-w-4xl mx-auto">
+            <div className="pt-6">
+              <div className="text-center py-12">
+                <div className="text-red-500 mb-4">{error}</div>
+                <Button asChild>
+                  <Link href="/home">ホームに戻る</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  // /profile/me で未ログインの場合（userがnullでも先にチェック）
+  if (isMeRoute && isNotLoggedIn) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="px-4 py-8">
+          <div className="max-w-4xl mx-auto">
+            <div className="pt-6">
+              <div className="text-center py-12">
+                <UserIcon className="h-16 w-16 mx-auto mb-6 text-muted-foreground opacity-50" />
+                <h2 className="text-xl font-semibold mb-4">プロフィールを利用するにはアカウントが必要です</h2>
+                <p className="text-muted-foreground mb-8 max-w-md mx-auto">
+                  プロフィールを確認・編集するには、アカウントを作成してログインしてください。
+                </p>
+                <Button asChild className="gap-2">
+                  <Link href="/auth/login">
+                    <UserPlus className="h-4 w-4" />
+                    アカウント作成・ログイン
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
+
+  if (!user) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="px-4 py-8">
+          <div className="max-w-4xl mx-auto">
+            <div className="pt-6">
+              <div className="text-center py-12">
+                <UserIcon className="h-16 w-16 mx-auto mb-6 text-muted-foreground opacity-50" />
+                <h2 className="text-xl font-semibold mb-4">ユーザーが見つかりません</h2>
+                <p className="text-muted-foreground mb-8 max-w-md mx-auto">
+                  指定されたユーザーは存在しないか、削除されている可能性があります。
+                </p>
+                <Button asChild>
+                  <Link href="/home">ホームに戻る</Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   const isSelf = meUid !== null && user?.id === meUid;
 

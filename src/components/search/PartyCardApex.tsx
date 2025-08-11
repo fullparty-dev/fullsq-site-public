@@ -11,9 +11,7 @@ import {
   Clock,
   Users,
   Crown,
-  Mic,
-  CheckCircle,
-  XCircle
+  Mic
 } from 'lucide-react';
 import type { Party, User } from '@/types/schema';
 import { ALL_PLAY_STYLES, ALL_AGE_STANCES, ALL_VC_TOOLS, APEX_RANK_INFO } from '@/lib/constants/masterData';
@@ -101,7 +99,7 @@ export default function PartyCardApex({
   };
 
   return (
-    <Card className={`w-full max-w-md hover:shadow-lg transition-shadow duration-200 ${className}`}>
+    <Card className={`w-full hover:shadow-lg transition-shadow duration-200 ${className}`}>
       <CardHeader className="pb-3">
         {/* ヘッダー: 開始時刻、成立条件、参加ボタン */}
         <div className="flex items-center justify-between">
@@ -119,12 +117,10 @@ export default function PartyCardApex({
             <div>
               {isCurrentUserInParty ? (
                 <Button variant="outline" size="sm" disabled>
-                  <CheckCircle className="h-4 w-4 mr-1" />
                   参加中
                 </Button>
               ) : isPartyFull ? (
                 <Button variant="outline" size="sm" disabled>
-                  <XCircle className="h-4 w-4 mr-1" />
                   満員
                 </Button>
               ) : (
@@ -158,7 +154,7 @@ export default function PartyCardApex({
                   </AvatarFallback>
                 </Avatar>
                 {index === 0 && (
-                  <Crown className="absolute -top-1 -right-1 h-4 w-4 text-yellow-500 bg-white rounded-full p-0.5" />
+                  <Crown className="absolute -top-1 -left-1 h-4 w-4 text-yellow-500 bg-white rounded-full p-0.5" />
                 )}
               </Link>
             ))}
@@ -246,7 +242,6 @@ export default function PartyCardApex({
             {/* デバイス - 右寄せ */}
             {party.acceptedDevices && party.acceptedDevices.length > 0 && (
               <div className="flex items-center gap-2">
-                <CheckCircle className="h-4 w-4 text-gray-500" />
                 <div className="flex gap-1">
                   {party.acceptedDevices.map(device => {
                     const iconPath = getDeviceIcon(device);

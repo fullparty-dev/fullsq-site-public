@@ -121,14 +121,16 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       />
       <div className="flex justify-center py-6 pt-32">
         <div className="w-full max-w-2xl px-4">
-          <PartyList
-            parties={filteredParties}
-            users={mockUsers}
-            currentUserId="user1" // モック用
-            gameId={title}
-            onJoin={handleJoinParty}
-            className="space-y-2"
-          />
+          <div className="flex justify-center">
+            <PartyList
+              parties={filteredParties}
+              users={mockUsers}
+              currentUserId="user1" // モック用
+              gameId={title}
+              onJoin={handleJoinParty}
+              className="space-y-2 w-full max-w-md"
+            />
+          </div>
         </div>
       </div>
     </>

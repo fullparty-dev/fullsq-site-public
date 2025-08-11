@@ -2,7 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation'
 import { Button } from '@/components/ui/button'
-import { Home, Search, User, ShoppingCart, MessageCircle } from 'lucide-react'
+import { Home, Search, User, ShoppingBag, Mail } from 'lucide-react'
 
 import { useGameStore } from '@/store/useGameStore'
 
@@ -36,13 +36,13 @@ export default function Footer() {
     },
     {
       id: 'shop' as FooterTab,
-      icon: ShoppingCart,
+      icon: ShoppingBag,
       label: 'ショップ',
       path: '/shop'
     },
     {
       id: 'message' as FooterTab,
-      icon: MessageCircle,
+      icon: Mail,
       label: 'メッセージ',
       path: '/dm'
     }
