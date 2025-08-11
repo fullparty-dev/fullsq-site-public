@@ -6,10 +6,12 @@ type GameStore = {
   selectedGame: Game | null;
   selectedModes: { id: string; name: string }[];
   selectedModeId: string | null;
+  currentPage: 'search' | 'post' | null;
   setGame: (game: Game) => void; // game変更時はモード初期化
   setModes: (modes: { id: string; name: string }[]) => void;
   setModeId: (id: string | null) => void;
   setGameAndModes: (game: Game, modes: { id: string; name: string }[]) => void;
+  setCurrentPage: (page: 'search' | 'post' | null) => void;
   clearGame: () => void;
 };
 
@@ -19,6 +21,7 @@ export const useGameStore = create<GameStore>()(
       selectedGame: null,
       selectedModes: [],
       selectedModeId: null,
+      currentPage: null,
       setGame: (game) =>
         set((state) => {
           const sameGame = state.selectedGame?.id === game.id;
@@ -48,6 +51,7 @@ export const useGameStore = create<GameStore>()(
           const nextId = keepCurrent ? state.selectedModeId : (modes[0]?.id ?? null);
           return { selectedGame: game, selectedModes: modes, selectedModeId: nextId };
         }),
+      setCurrentPage: (page) => set({ currentPage: page }),
       clearGame: () => set({ selectedGame: null, selectedModes: [], selectedModeId: null }),
     }),
     {
@@ -57,6 +61,7 @@ export const useGameStore = create<GameStore>()(
         selectedGame: s.selectedGame,
         selectedModes: s.selectedModes,
         selectedModeId: s.selectedModeId,
+        currentPage: s.currentPage,
       }),
     }
   )

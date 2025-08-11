@@ -2,18 +2,20 @@
 
 import { useEffect, useState } from 'react';
 import { use } from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useSearchParams, useRouter } from 'next/navigation';
 import { useGameStore } from '@/store/useGameStore';
 import { ALL_GAMES, ALL_GAME_MODES, APEX_RANK_TIERS } from '@/lib/constants/masterData';
 import SearchHeader from '@/components/search/SearchHeader';
 import PartyList from '@/components/search/PartyList';
 import { mockParties, mockUsers } from '@/lib/mockData';
-import { ApexFilterState } from '@/components/search/ApexFilter';
+import { ApexFilterState } from '@/components/game/apex/Filter';
+import { FloatingActionButton } from '@/components/ui/floating-action-button';
 
 export default function SearchPage({ params }: { params: Promise<{ title: string }> }) {
   const resolvedParams = use(params);
   const { title } = resolvedParams;
   const searchParams = useSearchParams();
+  const router = useRouter();
   const urlMode = searchParams.get('mode');
   
   // フィルター状態管理
@@ -31,6 +33,14 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     console.log('参加するパーティ:', partyId);
     // TODO: 実際のAPI呼び出しを実装
     alert(`パーティ ${partyId} に参加しました！`);
+  };
+
+  // パーティ作成ハンドラー
+  const handleCreateParty = () => {
+    const params = new URLSearchParams();
+    if (urlMode) params.set('mode', urlMode);
+    const queryString = params.toString();
+    router.push(`/post/${title}${queryString ? `?${queryString}` : ''}`);
   };
 
   useEffect(() => {
@@ -115,7 +125,6 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   return (
     <>
       <SearchHeader 
-        mode="search" 
         filters={filters}
         onFiltersChange={setFilters}
       />
@@ -133,6 +142,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           </div>
         </div>
       </div>
+
+      <FloatingActionButton onClick={handleCreateParty} />
     </>
   );
 }

@@ -251,8 +251,8 @@ export default function PartyCard({
         {showJoinButton && (
           <div className="flex justify-end">
             {isCurrentUserInParty ? (
-              <Button variant="outline" size="sm" disabled>
-                <CheckCircle className="h-4 w-4 mr-1" />
+              <Button variant="outline" size="sm" disabled className="bg-green-100 text-green-800 border-green-300 hover:bg-green-100">
+                <CheckCircle className="h-4 w-4 mr-1 text-green-700" />
                 参加中
               </Button>
             ) : isPartyFull ? (

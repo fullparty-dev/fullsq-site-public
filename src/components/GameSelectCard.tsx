@@ -2,12 +2,14 @@
 import { useGameStore } from '@/store/useGameStore';
 import { useRouter } from 'next/navigation';
 import type { Game } from '@/types/schema';
-import { ALL_GAMES } from '@/lib/constants/masterData';
+import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
 
 export default function GameSelectCard({
   onSelect,
+  disableNavigation = false,
 }: {
   onSelect?: (id: string) => void;
+  disableNavigation?: boolean;
 }) {
   const router = useRouter();
   return (
@@ -16,12 +18,14 @@ export default function GameSelectCard({
         <button
           key={game.id}
           onClick={() => {
-            console.log('clicked', game.id);
-            useGameStore.getState().setGame(game);
+            const modes = ALL_GAME_MODES.find((m) => m.gameId === game.id)?.modes ?? [];
+            useGameStore.getState().setGameAndModes(game, modes);
             if (onSelect) {
               onSelect(game.id);
             }
-            router.push(`/search/${game.id}`);
+            if (!disableNavigation) {
+              router.push(`/search/${game.id}`);
+            }
           }}
           className={`flex flex-col items-center justify-center rounded-xl p-4 bg-gray-700 hover:scale-105 transition`}
         >

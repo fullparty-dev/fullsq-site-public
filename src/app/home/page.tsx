@@ -1,12 +1,20 @@
 'use client';
 
 import { useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import ParticipatingTab from '@/components/home/ParticipatingTab';
 import HistoryTab from '@/components/home/HistoryTab';
+import { FloatingActionButton } from '@/components/ui/floating-action-button';
 
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<'participating' | 'history'>('participating');
+  const router = useRouter();
+
+  const handleCreateParty = () => {
+    // デフォルトでapexに遷移
+    router.push('/post/apex');
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -22,6 +30,8 @@ export default function HomePage() {
           </div>
         </div>
       </main>
+
+      <FloatingActionButton onClick={handleCreateParty} />
     </div>
   );
 }

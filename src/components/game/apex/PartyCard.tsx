@@ -116,7 +116,7 @@ export default function PartyCardApex({
           {showJoinButton && (
             <div>
               {isCurrentUserInParty ? (
-                <Button variant="outline" size="sm" disabled>
+                <Button variant="outline" size="sm" disabled className="bg-green-100 text-green-800 border-green-300 hover:bg-green-100">
                   参加中
                 </Button>
               ) : isPartyFull ? (

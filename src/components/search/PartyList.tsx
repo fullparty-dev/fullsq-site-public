@@ -3,8 +3,8 @@
 import React from 'react';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { Alert, AlertDescription } from '@/components/ui/alert';
-import PartyCard from './PartyCard';
-import PartyCardApex from './PartyCardApex';
+import PartyCard from '@/components/game/common/PartyCard';
+import PartyCardApex from '@/components/game/apex/PartyCard';
 import type { Party, User } from '@/types/schema';
 
 type PartyListProps = {
