@@ -1,6 +1,7 @@
 "use client";
 
-// DB行の型（user_game_profiles テーブル想定 / snake_case & camelCase 両対応）
+// 未使用の型定義をコメントアウト
+/*
 type UserGameProfileRow = {
   ingame_id?: Record<string, string> | null;
   ingameId?: Record<string, string> | null;
@@ -25,10 +26,12 @@ type UserGameProfileRow = {
   updated_at?: string | null;
   updatedAt?: string | null;
 }
+*/
 import { useEffect, useState } from "react";
-import { useParams, useRouter } from "next/navigation";
+import { useParams } from "next/navigation";
 import Link from "next/link";
-import { createClient } from "@supabase/supabase-js";
+import { useAuth } from "@/hooks/useAuth";
+import { getAuthHeaders } from "@/lib/auth";
 import MyProfileView from "@/components/profile/MyProfileView";
 import UserProfileView from "@/components/profile/UserProfileView";
 import { CenteredContainer } from "@/components/layout/CenteredContainer";
@@ -38,12 +41,9 @@ import { UserPlus, User as UserIcon } from "lucide-react";
 import type { User, UserGameProfile } from "@/types/schema";
 
 // Supabase クライアント
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
-// DB行の最小型（select('*') の想定カラムだけ）
+// 未使用の型定義をコメントアウト
+/*
 type ProfileRow = {
   id: string;
   display_id?: string | null;
@@ -61,31 +61,35 @@ type ProfileRow = {
   invite_code?: string | null;
   used_invite_code?: string | null;
 };
+*/
 
 
 
-function mapDbRowToUser(row: ProfileRow | null): User | null {
-  if (!row) return null;
-  return {
-    id: row.id,
-    displayID: row.display_id ?? "",
-    name: row.name ?? "",
-    avatarUrl: row.avatar_url ?? undefined,
-    bannerUrl: row.banner_url ?? undefined,
-    bio: row.bio ?? undefined,
-    clipUrl: row.clip_url ?? undefined,
-    devices: row.devices ?? [],
-    createdAt: row.created_at ?? new Date().toISOString(),
-    updatedAt: row.updated_at ?? new Date().toISOString(),
-    createdBy: (row.created_by as User["createdBy"]) ?? "email",
-    termsAcceptedAt: row.terms_accepted_at ?? new Date().toISOString(),
-    isFirstLoginComplete: !!row.is_first_login_complete,
-    inviteCode: row.invite_code ?? "",
-    usedInviteCode: row.used_invite_code ?? undefined,
-    deletedAt: undefined,
-  };
-}
+// 未使用の関数をコメントアウト
+// function mapDbRowToUser(row: ProfileRow | null): User | null {
+//   if (!row) return null;
+//   return {
+//     id: row.id,
+//     displayID: row.display_id ?? "",
+//     name: row.name ?? "",
+//     avatarUrl: row.avatar_url ?? undefined,
+//     bannerUrl: row.banner_url ?? undefined,
+//     bio: row.bio ?? undefined,
+//     clipUrl: row.clip_url ?? undefined,
+//     devices: row.devices ?? [],
+//     createdAt: row.created_at ?? new Date().toISOString(),
+//     updatedAt: row.updated_at ?? new Date().toISOString(),
+//     createdBy: (row.created_by as User["createdBy"]) ?? "email",
+//     termsAcceptedAt: row.terms_accepted_at ?? new Date().toISOString(),
+//     isFirstLoginComplete: !!row.is_first_login_complete,
+//     inviteCode: row.invite_code ?? "",
+//     usedInviteCode: row.used_invite_code ?? undefined,
+//     deletedAt: undefined,
+//   };
+// }
 
+// 未使用の関数をコメントアウト
+/*
 function normalizeGameProfile(row: UserGameProfileRow | null, userId: string): UserGameProfile {
   const ingameId = (row?.ingame_id ?? row?.ingameId ?? {}) as Record<string, string>;
   const vcId = (row?.vc_id ?? row?.vcId ?? {}) as Record<string, string>;
@@ -131,17 +135,21 @@ function normalizeGameProfile(row: UserGameProfileRow | null, userId: string): U
     updatedAt,
   };
 }
+*/
 
 export default function UserProfilePage() {
   const { userId } = useParams<{ userId: string }>();
-  const router = useRouter();
+  // const router = useRouter();
 
   // `/profile/me` は自分、それ以外は displayID として扱う
   const raw = String(userId || "");
   const isMeRoute = raw.toLowerCase() === "me";
   const displayId = raw.replace(/^@/, "").toLowerCase();
 
-  const [meUid, setMeUid] = useState<string | null>(null);
+  // useAuthフックから認証状態を取得
+  const { user: authUser, isAuthenticated, isLoading: authLoading, isInitialized, userData } = useAuth();
+  const meUid = authUser?.id || null;
+
   const [user, setUser] = useState<User | null>(null);
   const [gameProfile, setGameProfile] = useState<UserGameProfile | null>(null);
   const [loading, setLoading] = useState(true);
@@ -151,86 +159,94 @@ export default function UserProfilePage() {
   useEffect(() => {
     let mounted = true;
 
+    // 認証状態の初期化が完了するまで待機
+    if (!isInitialized) {
+      return;
+    }
+
     async function load() {
       try {
-        const { data: userData } = await supabase.auth.getUser();
-        const uid = userData.user?.id ?? null;
-        if (!mounted) return;
-        setMeUid(uid);
-
         // /profile/me → 自分のプロフィール
         if (isMeRoute) {
-          if (!uid) {
+          if (!isAuthenticated || !meUid) {
             // 未ログイン時は専用のUIを表示
             setIsNotLoggedIn(true);
             setLoading(false);
             return;
           }
-          const { data: meRow, error: meErr } = await supabase
-            .from("profiles")
-            .select("*")
-            .eq("id", uid)
-            .single();
-          if (meErr) throw meErr;
-          setUser(mapDbRowToUser(meRow));
-
-          const { data: gpRow } = await supabase
-            .from("user_game_profiles")
-            .select("*")
-            .eq("user_id", uid)
-            .maybeSingle();
-          if (gpRow) {
-            const gp = normalizeGameProfile(gpRow, uid);
-            setGameProfile(gp);
-          } else {
-            setGameProfile(null);
+          
+          // 既にuserDataがある場合はそれを使用
+          if (userData) {
+            setUser(userData);
+            setGameProfile(userData.gameProfile || null);
+            setLoading(false);
+            return;
           }
+          
+          // APIルート経由でユーザー情報を取得
+          try {
+            const headers = await getAuthHeaders();
+            const response = await fetch('/api/user/profile', {
+              headers,
+            });
+
+            if (!mounted) return;
+
+            if (response.ok) {
+              const data = await response.json();
+              setUser(data.user);
+              setGameProfile(data.user?.gameProfile || null);
+            } else {
+              throw new Error('プロフィールの取得に失敗しました');
+            }
+          } catch (error) {
+            console.error('Failed to load profile:', error);
+            throw error;
+          }
+          
           setLoading(false);
           return;
         }
 
         // /profile/[displayId] → 公開プロフィール
-        const { data: row, error: e1 } = await supabase
-          .from("profiles")
-          .select("*")
-          .eq("display_id", displayId)
-          .single();
-        if (e1) throw e1;
-        setUser(mapDbRowToUser(row));
+        // APIルート経由で公開プロフィールを取得
+        try {
+          const response = await fetch(`/api/user/${displayId}/profile`);
+          
+          if (!mounted) return;
 
-        const ownerUid = row?.id as string;
-        const { data: gpRow } = await supabase
-          .from("user_game_profiles")
-          .select("*")
-          .eq("user_id", ownerUid)
-          .maybeSingle();
-        if (gpRow) {
-          const gp = normalizeGameProfile(gpRow, ownerUid);
-          setGameProfile(gp);
-        } else {
-          setGameProfile(null);
+          if (response.ok) {
+            const data = await response.json();
+            setUser(data.user);
+            setGameProfile(data.user?.gameProfile || null);
+          } else if (response.status === 404) {
+            throw new Error('ユーザーが見つかりません');
+          } else {
+            throw new Error('プロフィールの取得に失敗しました');
+          }
+        } catch (error) {
+          console.error('Failed to load public profile:', error);
+          throw error;
         }
+        
         setLoading(false);
       } catch (e: unknown) {
+        if (!mounted) return;
         const msg = e instanceof Error ? e.message : "読み込みに失敗しました";
         setError(msg);
         setLoading(false);
       }
     }
 
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      setMeUid(session?.user?.id ?? null);
-    });
-
     load();
 
     return () => {
       mounted = false;
-      sub.subscription?.unsubscribe?.();
     };
-  }, [displayId, isMeRoute, router]);
+  }, [displayId, isMeRoute, isInitialized, isAuthenticated, meUid, userData]);
 
-  if (loading) {
+  // 認証状態の初期化中またはローディング中
+  if (!isInitialized || authLoading || loading) {
     return (
       <div className="min-h-screen bg-background">
         <main className="px-4 py-8">

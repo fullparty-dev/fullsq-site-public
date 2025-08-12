@@ -1,32 +1,17 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+
 import Link from 'next/link';
-import { createClient } from '@supabase/supabase-js';
+import { useAuth } from '@/hooks/useAuth';
 
 import { Button } from '@/components/ui/button';
 import { CenteredContainer } from '@/components/layout/CenteredContainer';
 import { ShoppingBag, UserPlus } from 'lucide-react';
 
 export default function ShopPage() {
-  const [user, setUser] = useState<{ id: string; email?: string } | null>(null);
-  const [loading, setLoading] = useState(true);
+  const { user, isAuthenticated, isInitialized, isLoading } = useAuth();
 
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-  );
-
-  useEffect(() => {
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      setUser(user);
-      setLoading(false);
-    };
-    getUser();
-  }, [supabase.auth]);
-
-  if (loading) {
+  if (!isInitialized || isLoading) {
     return (
       <div className="min-h-screen bg-background">
         <main className="px-4 py-8">
@@ -40,7 +25,7 @@ export default function ShopPage() {
     );
   }
 
-  if (!user) {
+  if (!isAuthenticated || !user) {
     return (
       <div className="min-h-screen bg-background">
         <main className="px-4 py-8">

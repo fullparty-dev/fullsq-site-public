@@ -6,14 +6,13 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, X, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ALL_GAMES, ALL_VC_TOOLS } from "@/lib/constants/masterData";
-import { createClient } from "@supabase/supabase-js";
+import { ErrorMessage } from "@/components/ui/error-message";
+import { SuccessMessage } from "@/components/ui/success-message";
+import { useAuth } from "@/hooks/useAuth";
+import { getAuthHeaders } from "@/lib/auth";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
-
-// Supabase: user_game_profiles の行型とアップサート用型
+// 未使用の型定義をコメントアウト
+/*
 type UserGameProfilesRow = {
   user_id?: string;
   userId?: string;
@@ -31,11 +30,12 @@ type UserGameProfilesUpsert = {
   vc_id: Record<string, string>;
   updated_at: string;
 };
+*/
 
 export function ProfileIDForm() {
   const router = useRouter();
+  const { user, userData } = useAuth();
 
-  const [authUid, setAuthUid] = useState<string | null>(null);
   const [ingameId, setIngameId] = useState<Record<string, string>>({});
   const [vcId, setVcId] = useState<Record<string, string>>({});
   const [isGameModalOpen, setIsGameModalOpen] = useState(false);
@@ -49,50 +49,14 @@ export function ProfileIDForm() {
   const vcToolNames = ALL_VC_TOOLS.map((v) => v.name);
 
   useEffect(() => {
-    let mounted = true;
-    const run = async () => {
-      const { data: u } = await supabase.auth.getUser();
-      const uid = u.user?.id ?? null;
-      if (!mounted) return;
-      setAuthUid(uid);
-
-      if (!uid) {
-        setLoading(false);
-        return;
-      }
-
-      // 既存のID群を取得（なければ空のまま）
-      const { data, error } = await supabase
-        .from("user_game_profiles")
-        .select("*")
-        .or(`user_id.eq.${uid},userId.eq.${uid}`)
-        .maybeSingle<UserGameProfilesRow>();
-
-      if (error) {
-        // 行が無いだけなら無視（PostgRESTのエラーコードを気にせずスルー）
-        console.warn("load game profiles:", error.message);
-      }
-      if (data) {
-        const gi = data.ingame_id ?? data.ingameId ?? {};
-        const vi = data.vc_id ?? data.vcId ?? {};
-        setIngameId((gi ?? {}) as Record<string, string>);
-        setVcId((vi ?? {}) as Record<string, string>);
-      }
-
-      setLoading(false);
-    };
-
-    const { data: sub } = supabase.auth.onAuthStateChange((_e, session) => {
-      setAuthUid(session?.user?.id ?? null);
-    });
-
-    run();
-
-    return () => {
-      mounted = false;
-      sub.subscription?.unsubscribe?.();
-    };
-  }, []);
+    // ユーザーデータが読み込まれたら初期化
+    if (userData?.gameProfile) {
+      const gameProfile = userData.gameProfile;
+      setIngameId((gameProfile.ingameId ?? {}) as Record<string, string>);
+      setVcId((gameProfile.vcId ?? {}) as Record<string, string>);
+    }
+    setLoading(false);
+  }, [userData]);
 
   const handleChange = (
     type: "ingameId" | "vcId",
@@ -138,9 +102,7 @@ export function ProfileIDForm() {
     setMessage(null);
     setError(null);
     try {
-       const { data: u } = await supabase.auth.getUser();
-       const uid = u.user?.id;
-      if (!uid) {
+      if (!user) {
         setError("未ログインです。ログイン後に保存してください。");
         return;
       }
@@ -157,19 +119,26 @@ export function ProfileIDForm() {
           .filter(([, v]) => (v as string).length > 0)
       );
 
-      const payload: UserGameProfilesUpsert = {
-        user_id: uid,
-        ingame_id: cleanIngame,
-        vc_id: cleanVc,
-        updated_at: new Date().toISOString(),
-      };
+      // APIルート経由で保存
+      const headers = await getAuthHeaders();
+      const response = await fetch('/api/user/game-profile', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          ...headers,
+        },
+        body: JSON.stringify({
+          ingameId: cleanIngame,
+          vcId: cleanVc,
+        }),
+      });
 
-      const { error } = await supabase
-        .from("user_game_profiles")
-        .upsert(payload, { onConflict: "user_id" });
-
-      if (error) throw error;
-      setMessage("保存しました。");
+      if (response.ok) {
+        setMessage("保存しました。");
+      } else {
+        const errorData = await response.json();
+        throw new Error(errorData.error || "保存に失敗しました");
+      }
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "保存に失敗しました";
       setError(msg);
@@ -186,13 +155,7 @@ export function ProfileIDForm() {
     );
   }
 
-  if (!authUid) {
-    return (
-      <div className="p-4">
-        <p className="text-red-500 text-sm">ログイン情報が見つかりません。</p>
-      </div>
-    );
-  }
+
 
   return (
     <div className="p-4">
@@ -205,8 +168,16 @@ export function ProfileIDForm() {
             <h2 className="text-sm font-semibold text-gray-800">ゲームID・VCツールID</h2>
           </div>
           <div className="flex items-center gap-3">
-            {message && <span className="text-xs text-green-600">{message}</span>}
-            {error && <span className="text-xs text-red-600">{error}</span>}
+            <SuccessMessage 
+              message={message} 
+              onDismiss={() => setMessage(null)}
+              className="text-xs"
+            />
+            <ErrorMessage 
+              error={error} 
+              onDismiss={() => setError(null)}
+              className="text-xs"
+            />
             <Button
               type="submit"
               form="id-form"

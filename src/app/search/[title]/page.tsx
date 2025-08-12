@@ -4,12 +4,15 @@ import { useEffect, useState } from 'react';
 import { use } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useGameStore } from '@/store/useGameStore';
+import { useAuth } from '@/hooks/useAuth';
 import { ALL_GAMES, ALL_GAME_MODES, APEX_RANK_TIERS } from '@/lib/constants/masterData';
 import SearchHeader from '@/components/search/SearchHeader';
 import PartyList from '@/components/search/PartyList';
 import { mockParties, mockUsers } from '@/lib/mockData';
 import { ApexFilterState } from '@/components/game/apex/Filter';
 import { FloatingActionButton } from '@/components/ui/floating-action-button';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 
 export default function SearchPage({ params }: { params: Promise<{ title: string }> }) {
   const resolvedParams = use(params);
@@ -17,6 +20,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const searchParams = useSearchParams();
   const router = useRouter();
   const urlMode = searchParams.get('mode');
+  const { isAuthenticated, isInitialized } = useAuth();
+  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   
   // フィルター状態管理
   const [filters, setFilters] = useState<ApexFilterState>({
@@ -37,10 +42,30 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
 
   // パーティ作成ハンドラー
   const handleCreateParty = () => {
+    // 認証状態が初期化されるまで待つ
+    if (!isInitialized) {
+      return;
+    }
+    
+    if (!isAuthenticated) {
+      setIsAuthDialogOpen(true);
+      return;
+    }
+    
     const params = new URLSearchParams();
     if (urlMode) params.set('mode', urlMode);
     const queryString = params.toString();
     router.push(`/post/${title}${queryString ? `?${queryString}` : ''}`);
+  };
+
+  const handleLoginClick = () => {
+    setIsAuthDialogOpen(false);
+    router.push('/auth/login');
+  };
+
+  const handleSignupClick = () => {
+    setIsAuthDialogOpen(false);
+    router.push('/auth/register');
   };
 
   useEffect(() => {
@@ -143,7 +168,36 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         </div>
       </div>
 
-      <FloatingActionButton onClick={handleCreateParty} />
+              <FloatingActionButton 
+          onClick={handleCreateParty} 
+          className={!isInitialized ? 'opacity-50 pointer-events-none' : ''}
+        />
+
+      <Dialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen}>
+        <DialogContent className="max-w-md p-6">
+          <DialogTitle className="text-lg font-semibold text-center">
+            アカウントが必要です
+          </DialogTitle>
+          <DialogDescription className="text-center text-gray-600 mb-6">
+            パーティを投稿するには、アカウントにログインする必要があります。
+          </DialogDescription>
+          <div className="flex flex-col gap-3">
+            <Button 
+              onClick={handleLoginClick}
+              className="w-full bg-blue-600 hover:bg-blue-700"
+            >
+              ログイン
+            </Button>
+            <Button 
+              onClick={handleSignupClick}
+              variant="outline"
+              className="w-full"
+            >
+              新規登録
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

@@ -91,6 +91,14 @@ export function validateDisplayId(displayId: string): DisplayIdValidationResult 
 
   // 5. 使用可能文字チェック（英数字、ドット、アンダースコア、ハイフンのみ）
   const allowedPattern = /^[a-zA-Z0-9._-]+$/;
+  console.log(`🔍 バリデーション詳細:`, {
+    displayId: trimmedId,
+    pattern: allowedPattern.toString(),
+    testResult: allowedPattern.test(trimmedId),
+    length: trimmedId.length,
+    characters: trimmedId.split('').map(c => ({ char: c, code: c.charCodeAt(0) }))
+  });
+  
   if (!allowedPattern.test(trimmedId)) {
     return {
       isValid: false,

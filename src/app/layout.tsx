@@ -2,6 +2,8 @@ import type { Metadata } from "next";
 // import { Geist } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
+import AuthProvider from "@/components/AuthProvider";
+import { GlobalError } from "@/components/ui/global-error";
 
 
 export const metadata: Metadata = {
@@ -44,10 +46,13 @@ export default function RootLayout({
         <meta name="theme-color" content="#103339" />
       </head>
       <body suppressHydrationWarning={true}>
-        <div className="min-h-screen pb-20">
-          {children}
-        </div>
-        <Footer />
+        <AuthProvider>
+          <GlobalError />
+          <div className="min-h-screen pb-20">
+            {children}
+          </div>
+          <Footer />
+        </AuthProvider>
       </body>
     </html>
   );

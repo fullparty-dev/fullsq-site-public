@@ -1,0 +1,40 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { createServerSupabaseClient } from '@/lib/supabase';
+
+export async function POST(request: NextRequest) {
+  try {
+    const { token, type } = await request.json();
+
+    if (!token || type !== 'signup') {
+      return NextResponse.json(
+        { error: '無効な認証トークンです' },
+        { status: 400 }
+      );
+    }
+
+    const supabase = createServerSupabaseClient();
+
+    // メール認証を完了
+    const { error } = await supabase.auth.verifyOtp({
+      token_hash: token,
+      type: 'signup',
+    });
+
+    if (error) {
+      console.error('メール認証エラー:', error);
+      return NextResponse.json(
+        { error: 'メール認証に失敗しました' },
+        { status: 400 }
+      );
+    }
+
+    return NextResponse.json({ success: true });
+
+  } catch (error) {
+    console.error('メール認証処理エラー:', error);
+    return NextResponse.json(
+      { error: 'サーバーエラーが発生しました' },
+      { status: 500 }
+    );
+  }
+}

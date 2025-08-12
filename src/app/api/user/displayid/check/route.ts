@@ -12,6 +12,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url);
     const displayId = searchParams.get('id');
+    const currentUserId = searchParams.get('currentUserId');
 
     if (!displayId) {
       return NextResponse.json(
@@ -24,11 +25,23 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    console.log(`🔍 displayID利用可能性チェック: ${displayId}`);
+    console.log(`🔍 displayID利用可能性チェック: ${displayId} (現在のユーザーID: ${currentUserId})`);
+    console.log(`🔍 displayID詳細:`, {
+      original: displayId,
+      length: displayId?.length,
+      characters: displayId?.split('').map(c => ({ char: c, code: c.charCodeAt(0) }))
+    });
+
+    // @記号を除去してからバリデーション
+    const cleanDisplayId = displayId?.replace(/^@/, '') || '';
+    console.log(`🔍 クリーンアップ後のdisplayID: ${cleanDisplayId}`);
 
     // 1. 形式バリデーション
-    const validation = validateDisplayId(displayId);
+    const validation = validateDisplayId(cleanDisplayId);
+    console.log(`🔍 バリデーション結果:`, validation);
+    
     if (!validation.isValid) {
+      console.log(`❌ バリデーションエラー: ${validation.error}`);
       return NextResponse.json({
         success: false,
         message: validation.error,
@@ -37,19 +50,35 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // 2. データベースでの重複チェック
+    // 2. データベースでの重複チェック（自分自身を除外）
+    const whereClause: {
+      displayID: { equals: string; mode: 'insensitive' };
+      id?: { not: string };
+    } = {
+      displayID: {
+        equals: cleanDisplayId,
+        mode: 'insensitive' // 大文字小文字を区別しない
+      }
+    };
+
+    // 現在のユーザーIDが指定されている場合は、自分自身を除外
+    if (currentUserId) {
+      whereClause.id = {
+        not: currentUserId
+      };
+    }
+
+    console.log(`🔍 データベース検索条件:`, whereClause);
+    
     const existingUser = await prisma.user.findFirst({
-      where: {
-        displayID: {
-          equals: displayId,
-          mode: 'insensitive' // 大文字小文字を区別しない
-        }
-      },
+      where: whereClause,
       select: {
         id: true,
         displayID: true
       }
     });
+
+    console.log(`🔍 検索結果:`, existingUser);
 
     const isAvailable = !existingUser;
 
@@ -62,7 +91,7 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       success: true,
       available: isAvailable,
-      displayId: displayId,
+      displayId: cleanDisplayId,
       message: isAvailable 
         ? 'このdisplayIDは利用可能です' 
         : 'このdisplayIDは既に使用されています',

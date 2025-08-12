@@ -1,22 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import Link from 'next/link';
 
-import { createClient } from '@supabase/supabase-js';
+import { useAuth } from '@/hooks/useAuth';
 import { Settings, Users, History, Bell, Menu, LogIn, CircleUserRound, GlobeLock, LogOut, BellPlus, FileText, RectangleEllipsis } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 
-
 import Image from 'next/image';
-
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
 
 type HeaderProps = {
   activeTab?: 'participating' | 'history';
@@ -24,84 +18,52 @@ type HeaderProps = {
 };
 
 export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: HeaderProps) {
-  const [email, setEmail] = useState<string | null>(null);
-  const [displayName, setDisplayName] = useState<string | null>(null);
-  const [working, setWorking] = useState(false);
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
-  const [isLoading, setIsLoading] = useState(true);
+  
+  const { 
+    user, 
+    userData, 
+    isAuthenticated, 
+    isLoading: authLoading, 
+    logout 
+  } = useAuth();
 
   // 現在のパスに基づいてアクティブタブを決定（外部から渡されていない場合）
   const internalActiveTab = 'participating';
-  
   const activeTab = externalActiveTab ?? internalActiveTab;
 
-  // ユーザー情報を取得
-  useEffect(() => {
-    let mounted = true;
-
-    const getUser = async () => {
-      const { data: { user } } = await supabase.auth.getUser();
-      if (!mounted) return;
-      setEmail(user?.email ?? null);
-      
-      if (user) {
-        // ユーザープロフィール情報を取得
-        const { data: profile } = await supabase
-          .from('users')
-          .select('displayID')
-          .eq('id', user.id)
-          .single();
-        
-        if (profile?.displayID) {
-          setDisplayName(`@${profile.displayID}`);
-          console.log('Display name set:', `@${profile.displayID}`);
-        } else {
-          console.log('No displayID found for user:', user.id);
-        }
-      }
-      setIsLoading(false);
-    };
-    getUser();
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(async (_event, session) => {
-      if (!mounted) return;
-      setEmail(session?.user?.email ?? null);
-      
-      if (session?.user) {
-        // ユーザープロフィール情報を取得
-        const { data: profile } = await supabase
-          .from('users')
-          .select('displayID')
-          .eq('id', session.user.id)
-          .single();
-        
-        if (profile?.displayID) {
-          setDisplayName(`@${profile.displayID}`);
-          console.log('Display name set from session:', `@${profile.displayID}`);
-        } else {
-          console.log('No displayID found for session user:', session.user.id);
-        }
-      } else {
-        setDisplayName(null);
-      }
-      setIsLoading(false);
-    });
-
-    return () => {
-      mounted = false;
-      subscription.unsubscribe();
-    };
-  }, []);
+  // 表示名を生成（認証状態を考慮）
+  const displayName = isAuthenticated && userData?.displayID 
+    ? `@${userData.displayID}` 
+    : isAuthenticated && user?.email 
+    ? user.email 
+    : null;
 
   const handleLogout = async () => {
     try {
-      setWorking(true);
-      await supabase.auth.signOut();
-      setEmail(null);
-      setDisplayName(null);
-      setIsSettingsOpen(false);
-    } finally {
-      setWorking(false);
+      console.log('HomeHeader: ログアウト開始');
+      const error = await logout();
+      console.log('HomeHeader: ログアウト結果:', error);
+      
+      if (!error) {
+        setIsSettingsOpen(false);
+        console.log('HomeHeader: ログアウト成功、メニューを閉じる');
+        // ログアウト成功時は自動的にリダイレクトされる（useAuthフック内で処理）
+      } else {
+        console.error('HomeHeader: ログアウトエラー:', error);
+        console.error('HomeHeader: エラーの詳細:', {
+          message: error.message,
+          code: error.code,
+          fullError: error
+        });
+      }
+    } catch (error) {
+      console.error('HomeHeader: ログアウト処理エラー:', error);
+      console.error('HomeHeader: キャッチしたエラーの詳細:', {
+        name: (error as Error)?.name,
+        message: (error as Error)?.message,
+        stack: (error as Error)?.stack
+      });
     }
   };
 
@@ -111,7 +73,7 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
       <div className="flex items-center justify-between px-4 py-2">
         {/* 左側: 設定/ログイン */}
         <div className="flex items-center">
-          {isLoading ? null : email ? (
+          {authLoading ? null : isAuthenticated ? (
             <Sheet open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-gray-600 hover:text-gray-900 hover:bg-gray-100">
@@ -125,7 +87,7 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
                 </SheetHeader>
                 <div className="mt-6 space-y-4">
                   <div className="text-sm text-gray-600">
-                    {displayName || email}
+                    {displayName}
                   </div>
                   <Separator />
                   <div className="space-y-2">
@@ -168,10 +130,10 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
                       variant="ghost" 
                       className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50" 
                       onClick={handleLogout}
-                      disabled={working}
+                      disabled={authLoading}
                     >
                       <LogOut className="h-4 w-4 mr-2" />
-                      {working ? 'ログアウト中...' : 'ログアウト'}
+                      {authLoading ? 'ログアウト中...' : 'ログアウト'}
                     </Button>
                   </div>
                 </div>

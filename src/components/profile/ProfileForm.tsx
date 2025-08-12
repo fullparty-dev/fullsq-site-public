@@ -7,14 +7,12 @@ import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
-import { createClient } from "@supabase/supabase-js";
+import { ErrorMessage } from "@/components/ui/error-message";
+import { SuccessMessage } from "@/components/ui/success-message";
+import { useAuth } from "@/hooks/useAuth";
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
-);
-
-// Supabase profiles テーブルの行型
+// 未使用の型定義をコメントアウト
+/*
 type ProfileRow = {
   id: string;
   display_id: string | null;
@@ -27,7 +25,6 @@ type ProfileRow = {
   updated_at?: string | null;
 };
 
-// UPDATE用の型（保存に使うプロパティのみ）
 type ProfileUpdate = {
   display_id: string;
   name: string;
@@ -38,6 +35,7 @@ type ProfileUpdate = {
   clip_url: string | null;
   updated_at: string;
 };
+*/
 
 // displayID バリデーション（小文字化前提でOK）
 const DISPLAY_ID_REGEX = /^[a-z0-9._]{3,20}$/;
@@ -45,8 +43,7 @@ const RESERVED = new Set(["me", "settings", "admin"]);
 
 export default function ProfileForm() {
   const router = useRouter();
-
-  const [uid, setUid] = useState<string | null>(null);
+  const { user, userData, updateProfile } = useAuth();
 
   const [displayId, setDisplayId] = useState(""); // サービスID（displayID）
   const [name, setName] = useState("");
@@ -66,49 +63,18 @@ export default function ProfileForm() {
   const clipInputRef = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    let mounted = true;
-    const run = async () => {
-      // 認証状態
-      const { data: u } = await supabase.auth.getUser();
-      const me = u.user;
-      if (!me) {
-        router.replace("/auth/login?next=/profile/edit");
-        return;
-      }
-      if (!mounted) return;
-      setUid(me.id);
-
-      // プロフィール取得（profiles.id = auth.uid() 前提）
-      const { data, error } = await supabase
-        .from("profiles")
-        .select("id, display_id, name, bio, devices, avatar_url, banner_url, clip_url")
-        .eq("id", me.id)
-        .single<ProfileRow>();
-
-      if (!mounted) return;
-      if (error) {
-        console.warn("load profile:", error.message);
-        setError("プロフィールを取得できませんでした");
-        setLoading(false);
-        return;
-      }
-
-      setDisplayId(data?.display_id ?? "");
-      setName(data?.name ?? "");
-      setBio(data?.bio ?? "");
-      setDevices((data?.devices ?? []) as string[]);
-      setAvatarUrl(data?.avatar_url ?? "");
-      setBannerUrl(data?.banner_url ?? "");
-      setClipUrl(data?.clip_url ?? "");
-
-      setLoading(false);
-    };
-
-    run();
-    return () => {
-      mounted = false;
-    };
-  }, [router]);
+    // ユーザーデータが読み込まれたら初期化
+    if (userData) {
+      setDisplayId(userData.displayID || "");
+      setName(userData.name || "");
+      setBio(userData.bio || "");
+      setDevices(userData.devices || []);
+      setAvatarUrl(userData.avatarUrl || "");
+      setBannerUrl(userData.bannerUrl || "");
+      setClipUrl(userData.clipUrl || "");
+    }
+    setLoading(false);
+  }, [userData]);
 
   const toggleDevice = (device: string) => {
     setDevices((prev) =>
@@ -116,15 +82,16 @@ export default function ProfileForm() {
     );
   };
 
-  const normalizeForSave = (url: string) => {
-    if (!url) return null;
-    if (url.startsWith("blob:")) return null; // その場プレビューは保存しない
-    return url;
-  };
+  // 未使用の関数をコメントアウト
+  // const normalizeForSave = (url: string) => {
+  //   if (!url) return null;
+  //   if (url.startsWith("blob:")) return null; // その場プレビューは保存しない
+  //   return url;
+  // };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!uid) return;
+    if (!user) return;
 
     setSaving(true);
     setError(null);
@@ -139,35 +106,23 @@ export default function ProfileForm() {
       }
 
       // 一意チェック（自分以外に同一display_idが無いこと）
-      const { data: conflict } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("display_id", lc)
-        .neq("id", uid)
-        .maybeSingle();
-      if (conflict) {
+      const response = await fetch(`/api/user/displayid/check?id=${encodeURIComponent(lc)}&currentUserId=${user.id}`);
+      const data = await response.json();
+      
+      if (response.ok && !data.available) {
         throw new Error("このサービスIDは既に使用されています。");
       }
 
-      const payload: ProfileUpdate = {
-        display_id: lc,
+      const updateError = await updateProfile({
         name: (name || "").trim(),
-        bio: (bio || "").trim() || null,
+        bio: (bio || "").trim() || undefined,
         devices: devices,
-        avatar_url: normalizeForSave(avatarUrl),
-        banner_url: normalizeForSave(bannerUrl),
-        clip_url: normalizeForSave(clipUrl),
-        updated_at: new Date().toISOString(),
-      };
+      });
 
-      const { error } = await supabase
-        .from("profiles")
-        .update(payload)
-        .eq("id", uid)
-        .select("id")
-        .single();
+      if (updateError) {
+        throw new Error(updateError.message);
+      }
 
-      if (error) throw error;
       setMessage("保存しました。");
       // 必要ならマイページへ戻す: router.push("/profile/me");
     } catch (e: unknown) {
@@ -197,8 +152,16 @@ export default function ProfileForm() {
             <h2 className="text-sm font-semibold text-gray-800">プロフィール編集</h2>
           </div>
           <div className="flex items-center gap-3">
-            {message && <span className="text-xs text-green-600">{message}</span>}
-            {error && <span className="text-xs text-red-600">{error}</span>}
+            <SuccessMessage 
+              message={message} 
+              onDismiss={() => setMessage(null)}
+              className="text-xs"
+            />
+            <ErrorMessage 
+              error={error} 
+              onDismiss={() => setError(null)}
+              className="text-xs"
+            />
             <Button
               type="submit"
               form="profile-form"
@@ -361,7 +324,7 @@ export default function ProfileForm() {
             </Button>
           </div>
           <div className="w-full">
-            <video controls className="w-full rounded border" src={clipUrl}>
+            <video controls className="w-full rounded border" src={clipUrl || undefined}>
               お使いのブラウザは動画タグに対応していません。
             </video>
             <input
