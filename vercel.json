@@ -1,14 +1,13 @@
 {
-  "version": 2,
+  "buildCommand": "npm run build",
+  "installCommand": "npm install",
+  "framework": "nextjs",
+  "env": {
+    "NEXT_PUBLIC_DEPLOY_TIME": "@deploy-time"
+  },
   "functions": {
     "src/app/api/**/*.ts": {
       "maxDuration": 30
-    }
-  },
-  "build": {
-    "env": {
-      "PRISMA_GENERATE_DATAPROXY": "true",
-      "SKIP_ENV_VALIDATION": "true"
     }
   }
 } 
