@@ -21,7 +21,17 @@ function VerifyPageContent() {
         const token = searchParams.get('token');
         const type = searchParams.get('type');
 
+        console.log('🔍 メール確認デバッグ:', {
+          token: token ? `${token.substring(0, 20)}...` : 'null',
+          type,
+          hasToken: !!token,
+          hasType: !!type,
+          tokenLength: token?.length,
+          url: window.location.href
+        });
+
         if (!token || type !== 'signup') {
+          console.error('❌ 無効なパラメータ:', { token: !!token, type });
           setStatus('error');
           setMessage('無効な認証リンクです。');
           return;
@@ -34,10 +44,11 @@ function VerifyPageContent() {
         });
 
         if (error) {
-          console.error('メール認証エラー:', error);
+          console.error('❌ メール認証エラー:', error);
           setStatus('error');
           setMessage('メール認証に失敗しました。もう一度お試しください。');
         } else {
+          console.log('✅ メール認証成功');
           setStatus('success');
           setMessage('メール認証が完了しました！');
           
@@ -47,7 +58,7 @@ function VerifyPageContent() {
           }, 3000);
         }
       } catch (error) {
-        console.error('メール認証処理エラー:', error);
+        console.error('❌ メール認証処理エラー:', error);
         setStatus('error');
         setMessage('メール認証中にエラーが発生しました。');
       }
