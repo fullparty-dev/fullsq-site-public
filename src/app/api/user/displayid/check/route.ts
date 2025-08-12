@@ -51,52 +51,68 @@ export async function GET(request: NextRequest) {
     }
 
     // 2. データベースでの重複チェック（自分自身を除外）
-    const whereClause: {
-      displayID: { equals: string; mode: 'insensitive' };
-      id?: { not: string };
-    } = {
-      displayID: {
-        equals: cleanDisplayId,
-        mode: 'insensitive' // 大文字小文字を区別しない
-      }
-    };
-
-    // 現在のユーザーIDが指定されている場合は、自分自身を除外
-    if (currentUserId) {
-      whereClause.id = {
-        not: currentUserId
+    try {
+      const whereClause: {
+        displayID: { equals: string; mode: 'insensitive' };
+        id?: { not: string };
+      } = {
+        displayID: {
+          equals: cleanDisplayId,
+          mode: 'insensitive' // 大文字小文字を区別しない
+        }
       };
-    }
 
-    console.log(`🔍 データベース検索条件:`, whereClause);
-    
-    const existingUser = await prisma.user.findFirst({
-      where: whereClause,
-      select: {
-        id: true,
-        displayID: true
+      // 現在のユーザーIDが指定されている場合は、自分自身を除外
+      if (currentUserId) {
+        whereClause.id = {
+          not: currentUserId
+        };
       }
-    });
 
-    console.log(`🔍 検索結果:`, existingUser);
+      console.log(`🔍 データベース検索条件:`, whereClause);
+      
+      const existingUser = await prisma.user.findFirst({
+        where: whereClause,
+        select: {
+          id: true,
+          displayID: true
+        }
+      });
 
-    const isAvailable = !existingUser;
+      console.log(`🔍 検索結果:`, existingUser);
 
-    if (existingUser) {
-      console.log(`❌ displayID既に使用済み: ${displayId} (ユーザーID: ${existingUser.id})`);
-    } else {
-      console.log(`✅ displayID利用可能: ${displayId}`);
+      const isAvailable = !existingUser;
+
+      if (existingUser) {
+        console.log(`❌ displayID既に使用済み: ${displayId} (ユーザーID: ${existingUser.id})`);
+      } else {
+        console.log(`✅ displayID利用可能: ${displayId}`);
+      }
+
+      return NextResponse.json({
+        success: true,
+        available: isAvailable,
+        displayId: cleanDisplayId,
+        message: isAvailable 
+          ? 'このdisplayIDは利用可能です' 
+          : 'このdisplayIDは既に使用されています',
+        reason: isAvailable ? 'available' : 'already_taken'
+      });
+
+    } catch (dbError) {
+      console.error('❌ データベース接続エラー:', dbError);
+      
+      // データベース接続エラーの場合、形式バリデーションのみで許可
+      console.log(`⚠️ データベース接続エラーのため、形式バリデーションのみで判定`);
+      
+      return NextResponse.json({
+        success: true,
+        available: true,
+        displayId: cleanDisplayId,
+        message: 'このdisplayIDは利用可能です（形式チェックのみ）',
+        reason: 'available_format_only'
+      });
     }
-
-    return NextResponse.json({
-      success: true,
-      available: isAvailable,
-      displayId: cleanDisplayId,
-      message: isAvailable 
-        ? 'このdisplayIDは利用可能です' 
-        : 'このdisplayIDは既に使用されています',
-      reason: isAvailable ? 'available' : 'already_taken'
-    });
 
   } catch (error) {
     console.error('❌ displayIDチェックエラー:', error);
