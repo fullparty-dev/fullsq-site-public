@@ -8,7 +8,6 @@ import { Label } from '@/components/ui/label';
 import { ErrorMessage } from '@/components/ui/error-message';
 import Link from 'next/link';
 import { CheckCircle, XCircle, Loader2 } from 'lucide-react';
-import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
 
 export default function RegisterPage() {
   const [email, setEmail] = useState('');
@@ -130,7 +129,7 @@ export default function RegisterPage() {
       setLocalError(authError.message);
     } else {
       // メール認証待ちの場合
-      setLocalError('確認メールを送信しました。メールボックスを確認して、メール内のリンクをクリックしてアカウントを有効化してください。\n\n※ メールが届かない場合は、Supabaseダッシュボードの「Authentication > Users」でユーザーを手動で確認することもできます。\n\n※ 本番環境ではメール送信に制限がある場合があります。');
+      setLocalError('確認メールを送信しました。メールボックスを確認して、メール内のリンクをクリックしてアカウントを有効化してください。');
     }
   };
 
@@ -290,25 +289,6 @@ export default function RegisterPage() {
             <Link href="/privacy" className="text-primary hover:text-primary/80">プライバシーポリシー</Link>に同意したものとみなされます。
           </div>
         </form>
-
-        {/* 本番環境での手動確認手順 */}
-        {process.env.NODE_ENV === 'production' && (
-          <Card className="w-full max-w-md mx-auto mt-4">
-            <CardHeader>
-              <CardTitle className="text-sm">メールが届かない場合</CardTitle>
-            </CardHeader>
-            <CardContent className="text-xs text-muted-foreground space-y-2">
-              <p>本番環境ではメール送信に制限がある場合があります。</p>
-              <p>以下の手順で手動確認できます：</p>
-              <ol className="list-decimal list-inside space-y-1">
-                <li>Supabaseダッシュボードにログイン</li>
-                <li>Authentication → Users に移動</li>
-                <li>該当ユーザーを選択</li>
-                <li>Actions → Confirm email をクリック</li>
-              </ol>
-            </CardContent>
-          </Card>
-        )}
       </div>
     </div>
   );
