@@ -47,9 +47,9 @@ export default function DevEmailHelper() {
   };
 
   // 開発環境でのみ表示
-  // if (process.env.NODE_ENV !== 'development') {
-  //   return null;
-  // }
+  if (process.env.NODE_ENV !== 'development') {
+    return null;
+  }
 
   return (
     <Card className="w-full max-w-md mx-auto">

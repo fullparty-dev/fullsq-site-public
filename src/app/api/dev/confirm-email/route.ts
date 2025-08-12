@@ -2,10 +2,10 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
-  // 本番環境でも動作するように一時的にコメントアウト
-  // if (process.env.NODE_ENV !== 'development') {
-  //   return NextResponse.json({ error: '開発環境でのみ利用可能です' }, { status: 403 });
-  // }
+  // 開発環境でのみ許可
+  if (process.env.NODE_ENV !== 'development') {
+    return NextResponse.json({ error: '開発環境でのみ利用可能です' }, { status: 403 });
+  }
 
   try {
     const { email } = await request.json();
