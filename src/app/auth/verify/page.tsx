@@ -18,20 +18,30 @@ function VerifyPageContent() {
     const verifyEmail = async () => {
       try {
         // URLパラメータからトークンを取得
-        const token = searchParams.get('token');
-        const type = searchParams.get('type');
+        const token = searchParams.get('token') || new URLSearchParams(window.location.search).get('token');
+        const type = searchParams.get('type') || new URLSearchParams(window.location.search).get('type');
 
-        console.log('🔍 メール確認デバッグ:', {
-          token: token ? `${token.substring(0, 20)}...` : 'null',
-          type,
-          hasToken: !!token,
-          hasType: !!type,
-          tokenLength: token?.length,
-          url: window.location.href
-        });
+        // トークンがない場合は、Supabaseの認証状態を確認
+        if (!token) {
+          const { data: { session } } = await supabase.auth.getSession();
+          
+          if (session?.user) {
+            setStatus('success');
+            setMessage('メール認証が完了しました！');
+            
+            // 3秒後にホームページにリダイレクト
+            setTimeout(() => {
+              router.push('/home');
+            }, 3000);
+            return;
+          } else {
+            setStatus('error');
+            setMessage('無効な認証リンクです。');
+            return;
+          }
+        }
 
-        if (!token || type !== 'signup') {
-          console.error('❌ 無効なパラメータ:', { token: !!token, type });
+        if (type !== 'signup') {
           setStatus('error');
           setMessage('無効な認証リンクです。');
           return;
@@ -44,11 +54,9 @@ function VerifyPageContent() {
         });
 
         if (error) {
-          console.error('❌ メール認証エラー:', error);
           setStatus('error');
           setMessage('メール認証に失敗しました。もう一度お試しください。');
         } else {
-          console.log('✅ メール認証成功');
           setStatus('success');
           setMessage('メール認証が完了しました！');
           
@@ -57,8 +65,7 @@ function VerifyPageContent() {
             router.push('/home');
           }, 3000);
         }
-      } catch (error) {
-        console.error('❌ メール認証処理エラー:', error);
+      } catch {
         setStatus('error');
         setMessage('メール認証中にエラーが発生しました。');
       }

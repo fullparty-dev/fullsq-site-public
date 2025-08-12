@@ -7,6 +7,7 @@ import { Avatar } from "@/components/ui/avatar";
 import React from "react";
 import { UserPlus, Mail, UserRoundPen } from "lucide-react";
 import Image from "next/image";
+import { getImageUrl } from "@/lib/constants/defaultImages";
 
 type ProfileLayoutProps = {
   user: User;
@@ -30,7 +31,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
           <div className="relative mb-4">
             <div className="w-full h-[100px] overflow-hidden rounded-t-md relative">
               <Image
-                src={user.bannerUrl ?? "/mock/banner.png"}
+                src={getImageUrl(user.bannerUrl, 'BANNER')}
                 alt="Banner"
                 fill
                 className="object-cover object-center"
@@ -39,7 +40,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
             </div>
             <Avatar className="w-16 h-16 border-2 border-white absolute left-4 -bottom-8">
               <Image
-                src={user.avatarUrl ?? "/mock/avatar.png"}
+                src={getImageUrl(user.avatarUrl, 'AVATAR')}
                 alt="Avatar"
                 fill
                 className="object-cover object-center rounded-full"

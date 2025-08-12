@@ -260,10 +260,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           isLoading: false 
         })
         
-        // 開発環境でのメッセージ
-        if (process.env.NODE_ENV === 'development') {
-          console.log('開発環境: メール確認が必要です。Supabaseダッシュボードで手動で確認するか、メールを確認してください。');
-        }
+
         
         return null // メール認証待ち
       }
@@ -300,6 +297,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         return authError
       }
 
+      // まずユーザー情報を取得
       const response = await fetch('/api/user/profile', {
         headers: {
           'Authorization': `Bearer ${token}`,
@@ -310,6 +308,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         const data = await response.json()
         set({ userData: data.user })
         return null
+      } else if (response.status === 404) {
+        // ユーザー情報が存在しない場合、新規作成を試行
+        // ユーザー情報が見つからない場合、新規作成を試行
+        
+        const createResponse = await fetch('/api/user/create', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${token}`,
+          },
+          body: JSON.stringify({
+            displayID: user.user_metadata?.displayID || `user${user.id.substring(0, 8)}`,
+            name: user.user_metadata?.name || user.email?.split('@')[0] || 'User',
+          }),
+        })
+
+        if (createResponse.ok) {
+          const createData = await createResponse.json()
+          set({ userData: createData.user })
+          return null
+        } else {
+          const authError = { message: 'ユーザー情報の作成に失敗しました' }
+          set({ error: authError })
+          return authError
+        }
       } else {
         const authError = { message: 'ユーザー情報の取得に失敗しました' }
         set({ error: authError })

@@ -38,12 +38,15 @@ export default function RegisterPage() {
 
   // サービスIDの一意性チェック
   const checkDisplayId = async (id: string) => {
-    if (!id || id.length < 2) {
+    // クリーンなIDを取得（@を除去）
+    const cleanId = id.replace(/^@+/, '');
+    
+    if (!cleanId || cleanId.length < 2) {
       setDisplayIdStatus('idle');
       return;
     }
 
-    const fullId = id.startsWith('@') ? id : `@${id}`;
+    const fullId = `@${cleanId}`;
     setIsCheckingDisplayId(true);
     setDisplayIdStatus('checking');
 
@@ -80,10 +83,14 @@ export default function RegisterPage() {
     return () => clearTimeout(timeoutId);
   }, [displayIdInput]);
 
-  // 入力値から@付きのサービスIDを生成
+  // 入力値から@なしのサービスIDを生成（データベース保存用）
   useEffect(() => {
-    const fullId = displayIdInput.startsWith('@') ? displayIdInput : `@${displayIdInput}`;
-    setDisplayId(fullId);
+    let cleanId = displayIdInput;
+    
+    // @を除去
+    cleanId = cleanId.replace(/^@+/, '');
+    
+    setDisplayId(cleanId);
   }, [displayIdInput]);
 
   const validateForm = () => {

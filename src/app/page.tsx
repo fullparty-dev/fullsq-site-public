@@ -9,6 +9,7 @@ declare global {
 }
 
 import GameSelectCard from "@/components/GameSelectCard";
+import LPFooter from "@/components/LPFooter";
 
 export default function Home() {
   const [os, setOs] = useState<"ios" | "android" | "other">("other");
@@ -59,7 +60,7 @@ export default function Home() {
 
   return (
     <div
-      className="font-sans text-white bg-[var(--primary)] flex flex-col min-h-screen p-8 pb-20 gap-16 sm:p-20"
+      className="font-sans text-white bg-[var(--primary)] flex flex-col min-h-screen"
     >
       <header className="fixed top-0 left-0 right-0 flex items-center gap-4 p-4 bg-[var(--header-color)] z-50">
         <Image
@@ -103,7 +104,7 @@ export default function Home() {
           </div>
         )}
       </header>
-      <main className="flex flex-col items-center justify-center flex-grow gap-6 text-center pt-24 sm:pt-0">
+      <main className="flex flex-col items-center justify-center flex-grow gap-6 text-center pt-24 p-8 sm:p-20">
         <p className="text-[var(--text-main)] text-lg">フルパを当たり前に</p>
         <p className="text-[var(--text-main)] text-lg">FPS専用パーティ結成サービス</p>
         <a
@@ -117,6 +118,7 @@ export default function Home() {
         <h2 className="mt-12 mb-4 text-white font-bold text-lg">ゲームを選んでパーティを組もう</h2>
         <GameSelectCard onSelect={(id) => console.log("Selected game:", id)} />
       </main>
+      <LPFooter />
     </div>
   );
 }
