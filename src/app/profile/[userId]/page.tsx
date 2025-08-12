@@ -31,6 +31,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
+import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { getAuthHeaders } from "@/lib/auth";
 import MyProfileView from "@/components/profile/MyProfileView";
 import UserProfileView from "@/components/profile/UserProfileView";
@@ -139,7 +140,6 @@ function normalizeGameProfile(row: UserGameProfileRow | null, userId: string): U
 
 export default function UserProfilePage() {
   const { userId } = useParams<{ userId: string }>();
-  // const router = useRouter();
 
   // `/profile/me` は自分、それ以外は displayID として扱う
   const raw = String(userId || "");
@@ -147,43 +147,41 @@ export default function UserProfilePage() {
   const displayId = raw.replace(/^@/, "").toLowerCase();
 
   // useAuthフックから認証状態を取得
-  const { user: authUser, isAuthenticated, isLoading: authLoading, isInitialized, userData } = useAuth();
+  const { user: authUser, userData } = useAuth();
   const meUid = authUser?.id || null;
-
+  
   const [user, setUser] = useState<User | null>(null);
   const [gameProfile, setGameProfile] = useState<UserGameProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isNotLoggedIn, setIsNotLoggedIn] = useState(false);
+  
+  // `/profile/me` の場合のみ認証が必要
+  const { isReady, isLoading: authLoading } = isMeRoute 
+    ? useRequireAuth({
+        redirectTo: '/auth/login?next=/profile/me',
+        requireProfileComplete: false,
+      })
+    : { isReady: true, isLoading: false };
 
   useEffect(() => {
     let mounted = true;
 
-    // 認証状態の初期化が完了するまで待機
-    if (!isInitialized) {
-      return;
-    }
-
     async function load() {
       try {
+        setLoading(true);
+        setError(null);
+        
         // /profile/me → 自分のプロフィール
         if (isMeRoute) {
-          if (!isAuthenticated || !meUid) {
-            // 未ログイン時は専用のUIを表示
-            setIsNotLoggedIn(true);
-            setLoading(false);
-            return;
-          }
-          
-          // 既にuserDataがある場合はそれを使用
-          if (userData) {
+          // useRequireAuthで認証チェック済み、userDataがあればそれを使用
+          if (userData && userData.id === meUid) {
             setUser(userData);
             setGameProfile(userData.gameProfile || null);
             setLoading(false);
             return;
           }
           
-          // APIルート経由でユーザー情報を取得
+          // userDataがない場合はAPIから取得
           try {
             const headers = await getAuthHeaders();
             const response = await fetch('/api/user/profile', {
@@ -209,7 +207,6 @@ export default function UserProfilePage() {
         }
 
         // /profile/[displayId] → 公開プロフィール
-        // APIルート経由で公開プロフィールを取得
         try {
           const response = await fetch(`/api/user/${displayId}/profile`);
           
@@ -238,15 +235,23 @@ export default function UserProfilePage() {
       }
     }
 
+    // /profile/meの場合は認証が完了してから実行
+    if (isMeRoute && !isReady) {
+      return;
+    }
+
     load();
 
     return () => {
       mounted = false;
     };
-  }, [displayId, isMeRoute, isInitialized, isAuthenticated, meUid, userData]);
+  }, [displayId, isMeRoute, isReady, meUid, userData]);
 
   // 認証状態の初期化中またはローディング中
-  if (!isInitialized || authLoading || loading) {
+  const showLoading = (isMeRoute && (!isReady || authLoading)) || 
+    (!isMeRoute && loading);
+    
+  if (showLoading) {
     return (
       <div className="min-h-screen bg-background">
         <main className="px-4 py-8">
@@ -279,32 +284,7 @@ export default function UserProfilePage() {
     );
   }
 
-  // /profile/me で未ログインの場合（userがnullでも先にチェック）
-  if (isMeRoute && isNotLoggedIn) {
-    return (
-      <div className="min-h-screen bg-background">
-        <main className="px-4 py-8">
-          <div className="max-w-4xl mx-auto">
-            <div className="pt-6">
-              <div className="text-center py-12">
-                <UserIcon className="h-16 w-16 mx-auto mb-6 text-muted-foreground opacity-50" />
-                <h2 className="text-xl font-semibold mb-4">プロフィールを利用するにはアカウントが必要です</h2>
-                <p className="text-muted-foreground mb-8 max-w-md mx-auto">
-                  プロフィールを確認・編集するには、アカウントを作成してログインしてください。
-                </p>
-                <Button asChild className="gap-2">
-                  <Link href="/auth/login">
-                    <UserPlus className="h-4 w-4" />
-                    アカウント作成・ログイン
-                  </Link>
-                </Button>
-              </div>
-            </div>
-          </div>
-        </main>
-      </div>
-    );
-  }
+
 
   if (!user) {
     return (
