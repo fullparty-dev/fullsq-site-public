@@ -10,6 +10,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { ErrorMessage } from "@/components/ui/error-message";
 import { SuccessMessage } from "@/components/ui/success-message";
 import { useAuth } from "@/hooks/useAuth";
+import { getImageUrl } from "@/lib/constants/defaultImages";
 
 // 未使用の型定義をコメントアウト
 /*
@@ -192,7 +193,13 @@ export default function ProfileForm() {
               <div className="relative w-16 h-16 mt-2">
                 <Avatar className="w-16 h-16 border-2 border-white">
                   <div className="relative w-16 h-16">
-                    <Image src={avatarUrl || "/mock/avatar.png"} alt="Avatar" fill className="object-cover" />
+                    <Image 
+                      src={getImageUrl(avatarUrl, 'AVATAR')} 
+                      alt="Avatar" 
+                      fill 
+                      className="object-cover"
+                      unoptimized
+                    />
                   </div>
                 </Avatar>
                 <input
@@ -227,10 +234,11 @@ export default function ProfileForm() {
             <div className="relative flex-1 h-[100px] rounded overflow-hidden">
               <div className="relative w-full h-full min-h-[100px]">
                 <Image
-                  src={bannerUrl || "/mock/banner.png"}
+                  src={getImageUrl(bannerUrl, 'BANNER')}
                   alt="Banner"
                   fill
                   className="object-cover object-center rounded-md"
+                  unoptimized
                 />
               </div>
               <input

@@ -6,6 +6,7 @@ export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
     const displayId = searchParams.get('id')
+    const currentUserId = searchParams.get('currentUserId')
 
     if (!displayId) {
       return NextResponse.json(
@@ -78,7 +79,8 @@ export async function GET(request: NextRequest) {
         where: { displayID: cleanDisplayId }
       })
 
-      if (exactMatch) {
+      // 自分のIDの場合は利用可能として扱う
+      if (exactMatch && exactMatch.id !== currentUserId) {
         logger.database('SELECT', 'users', { displayID: cleanDisplayId, found: true, type: 'exact' });
         return NextResponse.json({
           available: false,
