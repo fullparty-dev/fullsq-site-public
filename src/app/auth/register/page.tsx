@@ -6,7 +6,6 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { ErrorMessage } from '@/components/ui/error-message';
-import DevEmailHelper from '@/components/DevEmailHelper';
 import Link from 'next/link';
 import { CheckCircle, XCircle, Loader2 } from 'lucide-react';
 import { Card, CardHeader, CardTitle, CardContent } from '@/components/ui/card';
@@ -292,9 +291,6 @@ export default function RegisterPage() {
           </div>
         </form>
 
-        {/* 開発環境用ヘルパー */}
-        <DevEmailHelper />
-        
         {/* 本番環境での手動確認手順 */}
         {process.env.NODE_ENV === 'production' && (
           <Card className="w-full max-w-md mx-auto mt-4">
