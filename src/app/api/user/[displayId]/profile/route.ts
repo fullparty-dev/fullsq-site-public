@@ -7,24 +7,37 @@ export async function GET(
 ) {
   try {
     const { displayId } = await params
+    
+    console.log('🔍 Public profile API called - PRISMA VERSION for:', displayId);
 
-    // ユーザー情報を取得
+    // Prismaで型安全にユーザー情報を取得
     const userData = await prisma.user.findUnique({
       where: { displayID: displayId },
       include: {
         account: true,
         gameProfile: true,
         settings: true,
-        profile: true,
-      },
-    })
+        profile: true
+      }
+    });
 
     if (!userData) {
+      console.log('❌ User not found:', displayId);
       return NextResponse.json(
         { error: 'User not found' },
         { status: 404 }
       )
     }
+    
+    console.log('✅ Public profile data found for:', displayId, {
+      id: userData.id,
+      displayID: userData.displayID,
+      name: userData.name,
+      hasAccount: !!userData.account,
+      hasGameProfile: !!userData.gameProfile,
+      hasSettings: !!userData.settings,
+      hasProfile: !!userData.profile
+    });
 
     return NextResponse.json({
       user: userData,

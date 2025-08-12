@@ -2,6 +2,9 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
+import { userCreateSchema } from '@/lib/validation/auth'
+import { z } from 'zod'
+import SecurityRequestLogger from '@/lib/security/requestLogger'
 
 export async function POST(request: NextRequest) {
   try {
@@ -33,25 +36,58 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const body = await request.json()
-    const { displayID: originalDisplayID, name } = body
-    let displayID = originalDisplayID
-
-    if (!displayID || !name) {
+    // リクエストボディのバリデーション
+    let body
+    try {
+      body = await request.json()
+    } catch (jsonError) {
+      logger.security('Invalid JSON in user creation request', {
+        userAgent: request.headers.get('user-agent')
+      });
       return NextResponse.json(
-        { error: 'displayID and name are required' },
+        { error: 'Invalid JSON format' },
         { status: 400 }
       )
     }
+
+    // Zodスキーマでバリデーション
+    let validatedData
+    try {
+      validatedData = userCreateSchema.parse(body)
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        logger.security('Invalid input in user creation', {
+          errors: error.issues,
+          userAgent: request.headers.get('user-agent')
+        });
+        return NextResponse.json(
+          { 
+            error: 'Invalid input data',
+            details: error.issues.map(e => `${e.path.join('.')}: ${e.message}`)
+          },
+          { status: 400 }
+        )
+      }
+      throw error
+    }
+
+    const { displayID: originalDisplayID, name } = validatedData
+    let displayID = originalDisplayID
 
     logger.userAction('user_creation', user.id, 'user', {
       displayID,
       name
     });
 
-    // 既存のユーザーをチェック
+    // 既存のユーザーをPrismaでチェック
     const existingUser = await prisma.user.findUnique({
-      where: { id: user.id }
+      where: { id: user.id },
+      include: {
+        account: true,
+        gameProfile: true,
+        settings: true,
+        profile: true
+      }
     });
 
     if (existingUser) {
@@ -65,9 +101,10 @@ export async function POST(request: NextRequest) {
     // @を除去してクリーンなIDを取得
     const cleanDisplayId = displayID.replace(/^@+/, '');
     
-    // displayIDの重複チェック
+    // displayIDの重複チェック（Prisma）
     const existingDisplayId = await prisma.user.findUnique({
-      where: { displayID: cleanDisplayId }
+      where: { displayID: cleanDisplayId },
+      select: { id: true }
     });
 
     if (existingDisplayId) {
@@ -84,80 +121,101 @@ export async function POST(request: NextRequest) {
     // 招待コードを生成
     const inviteCode = `INV${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
-    // ユーザー情報を作成
-    const newUser = await prisma.user.create({
-      data: {
-        id: user.id,
-        displayID: displayID,
-        name: name,
-        createdBy: 'email',
-        termsAcceptedAt: new Date(),
-        inviteCode: inviteCode,
-        devices: [],
-      },
-      include: {
-        account: true,
-        gameProfile: true,
-        settings: true,
-        profile: true,
-      },
+    console.log('🔥 Creating user with Prisma transaction - PRISMA VERSION!');
+
+    // Prismaトランザクションで全テーブルを一括作成
+    const newUser = await prisma.$transaction(async (tx) => {
+      // メインユーザー作成
+      const createdUser = await tx.user.create({
+        data: {
+          id: user.id,
+          displayID: displayID,
+          name: name,
+          createdBy: 'email',
+          termsAcceptedAt: new Date(),
+          inviteCode: inviteCode,
+          devices: [],
+        }
+      });
+
+      // ユーザーアカウント情報を作成
+      await tx.userAccount.create({
+        data: {
+          userId: createdUser.id,
+          accountStatus: 'active',
+          planType: 'free',
+          coinBalance: 0,
+          role: 'user',
+          accountRestrictionLevel: 'none',
+          specialFlags: [],
+          promoCodeHistory: [],
+        }
+      });
+
+      // ユーザー設定を作成
+      await tx.userSettings.create({
+        data: {
+          userId: createdUser.id,
+          notificationPrefs: {},
+          dmPreference: 'anyone',
+          friendRequestPreference: 'anyone',
+        }
+      });
+
+      // ゲームプロフィールを作成
+      await tx.userGameProfile.create({
+        data: {
+          userId: createdUser.id,
+          ingameId: {},
+          vcId: {},
+          ownedGames: [],
+          ownedVcTools: [],
+          isDiscordLinked: false,
+          lastMatchedUserIds: [],
+          hostedPartyCount: 0,
+          joinedPartyCount: 0,
+          reputationScore: 0,
+          joinedPartyIds: [],
+        }
+      });
+
+      // ユーザープロフィールを作成
+      await tx.userProfile.create({
+        data: {
+          userId: createdUser.id,
+          learnedJoinProfile: {},
+          activeHoursHistogram: {},
+          learnedFilterBias: [],
+          playStyleTags: [],
+          postStyleTags: [],
+          joinStyleTags: [],
+        }
+      });
+
+      return createdUser;
     });
 
-    // ユーザーアカウント情報を作成
-    await prisma.userAccount.create({
-      data: {
-        userId: user.id,
-        accountStatus: 'active',
-        planType: 'free',
-        coinBalance: 0,
-        role: 'user',
-        accountRestrictionLevel: 'none',
-        specialFlags: [],
-        promoCodeHistory: [],
-      }
-    });
-
-    // ユーザー設定を作成
-    await prisma.userSettings.create({
-      data: {
-        userId: user.id,
-        notificationPrefs: {},
-        dmPreference: 'anyone',
-        friendRequestPreference: 'anyone',
-      }
-    });
-
-    // ゲームプロフィールを作成
-    await prisma.userGameProfile.create({
-      data: {
-        userId: user.id,
-        ingameId: {},
-        vcId: {},
-        ownedGames: [],
-        ownedVcTools: [],
-        isDiscordLinked: false,
-        lastMatchedUserIds: [],
-        hostedPartyCount: 0,
-        joinedPartyCount: 0,
-        reputationScore: 0,
-        joinedPartyIds: [],
-      }
-    });
-
-    // ユーザープロフィールを作成
-    await prisma.userProfile.create({
-      data: {
-        userId: user.id,
-        learnedJoinProfile: {},
-        activeHoursHistogram: {},
-        learnedFilterBias: [],
-        playStyleTags: [],
-        postStyleTags: [],
-        joinStyleTags: [],
-      }
+    console.log('✅ User created successfully with Prisma transaction!', {
+      id: newUser.id,
+      displayID: newUser.displayID,
+      name: newUser.name
     });
 
     logger.database('INSERT', 'users', { userId: user.id });
+
+    // セキュリティログ - ユーザー作成成功
+    const requestInfo = {
+      method: request.method,
+      url: request.url,
+      path: new URL(request.url).pathname,
+      userAgent: request.headers.get('user-agent') || 'unknown',
+      ip: request.headers.get('x-forwarded-for') || 'unknown',
+      timestamp: new Date().toISOString(),
+      headers: {},
+      queryParams: {}
+    }
+    SecurityRequestLogger.logAuthEvent('user_creation', user.id, requestInfo, true);
+    SecurityRequestLogger.logDataAccess('INSERT', 'users', user.id, 1);
 
     return NextResponse.json({
       user: newUser,

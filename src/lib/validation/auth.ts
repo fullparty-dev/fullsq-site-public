@@ -1,5 +1,12 @@
 import { z } from 'zod'
 import { validateDisplayId } from './displayId'
+import { 
+  sanitizedUserName, 
+  sanitizedBio, 
+  sanitizedDisplayId, 
+  sanitizedGameId,
+  sanitizedUrl 
+} from '@/lib/security/inputSanitizer'
 
 // displayIDのバリデーション（※先に定義してから下で参照する）
 export const displayIdSchema = z.string()
@@ -46,14 +53,65 @@ export const resetPasswordSchema = z.object({
 
 export type ResetPasswordFormData = z.infer<typeof resetPasswordSchema>
 
-// プロフィール更新のバリデーション
+// プロフィール更新のバリデーション（サニタイゼーション付き）
 export const profileUpdateSchema = z.object({
-  displayID: displayIdSchema.optional(),
-  name: z.string().min(2, '名前は2文字以上で入力してください').max(20, '名前は20文字以下で入力してください'),
-  bio: z.string().max(200, '自己紹介は200文字以下で入力してください').optional(),
+  displayID: sanitizedDisplayId.optional(),
+  name: z.string()
+    .min(2, '名前は2文字以上で入力してください')
+    .max(100, '名前は100文字以下で入力してください')
+    .transform(val => sanitizedUserName.parse(val)),
+  bio: z.string()
+    .max(1000, '自己紹介は1000文字以下で入力してください')
+    .transform(val => sanitizedBio.parse(val))
+    .optional(),
   devices: z.array(z.string()).optional(),
+  avatarUrl: z.string().transform(val => sanitizedUrl.parse(val)).optional(),
+  bannerUrl: z.string().transform(val => sanitizedUrl.parse(val)).optional(),
 })
 
 export type ProfileUpdateFormData = z.infer<typeof profileUpdateSchema>
 
+// ユーザー作成のバリデーション（サニタイゼーション付き）
+export const userCreateSchema = z.object({
+  displayID: z.string()
+    .min(3, 'displayIDは3文字以上で入力してください')
+    .max(20, 'displayIDは20文字以下で入力してください')
+    .transform(val => sanitizedDisplayId.parse(val)),
+  name: z.string()
+    .min(2, '名前は2文字以上で入力してください')
+    .max(100, '名前は100文字以下で入力してください')
+    .transform(val => sanitizedUserName.parse(val)),
+})
+
+export type UserCreateFormData = z.infer<typeof userCreateSchema>
+
+// ゲームプロファイル更新のバリデーション（サニタイゼーション付き）
+export const gameProfileSchema = z.object({
+  ingameId: z.record(z.string(), z.string()
+    .max(50, 'ゲーム内IDは50文字以下で入力してください')
+    .transform(val => sanitizedGameId.parse(val))).optional(),
+  vcId: z.record(z.string(), z.string()
+    .max(50, 'VC IDは50文字以下で入力してください')
+    .transform(val => sanitizedGameId.parse(val))).optional(),
+  ownedGames: z.array(z.string()).max(20, '所有ゲームは20個まで設定できます').optional(),
+  ownedVcTools: z.array(z.string()).max(10, 'VCツールは10個まで設定できます').optional(),
+})
+
+export type GameProfileFormData = z.infer<typeof gameProfileSchema>
+
+// 汎用的な検索クエリバリデーション
+export const searchQuerySchema = z.object({
+  limit: z.coerce.number().min(1).max(100).default(10),
+  offset: z.coerce.number().min(0).default(0),
+  search: z.string().max(100, '検索文字列は100文字以下で入力してください').optional().default(''),
+})
+
+export type SearchQueryData = z.infer<typeof searchQuerySchema>
+
+// displayID チェック用のバリデーション
+export const displayIdCheckSchema = z.object({
+  displayID: displayIdSchema,
+})
+
+export type DisplayIdCheckData = z.infer<typeof displayIdCheckSchema>
 

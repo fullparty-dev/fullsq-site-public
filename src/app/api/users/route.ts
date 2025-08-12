@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { PrismaClient, Prisma } from '@prisma/client';
-
-const prisma = new PrismaClient();
+import { prisma } from '@/lib/prisma';
+import { searchQuerySchema } from '@/lib/validation/auth';
+import { logger } from '@/lib/logger';
+import { z } from 'zod';
 
 /**
  * ユーザー一覧を取得するAPI
@@ -13,138 +14,87 @@ const prisma = new PrismaClient();
  * - search: displayIDまたは名前で検索
  */
 export async function GET(request: NextRequest) {
+  console.log('🔥 Users API called - PRISMA VERSION with Supabase DB!');
+  
   try {
     const { searchParams } = new URL(request.url);
     
-    // クエリパラメータの解析
-    const includeParam = searchParams.get('include') || '';
-    const limitParam = parseInt(searchParams.get('limit') || '50');
-    const offsetParam = parseInt(searchParams.get('offset') || '0');
-    const searchParam = searchParams.get('search') || '';
+    // クエリパラメータのバリデーション
+    let validatedQuery
+    try {
+      validatedQuery = searchQuerySchema.parse({
+        limit: searchParams.get('limit'),
+        offset: searchParams.get('offset'),
+        search: searchParams.get('search'),
+      })
+    } catch (error) {
+      if (error instanceof z.ZodError) {
+        logger.security('Invalid query parameters in users API', {
+          errors: error.issues,
+          userAgent: request.headers.get('user-agent')
+        });
+        return NextResponse.json(
+          {
+            success: false,
+            message: 'Invalid query parameters',
+            errors: error.issues.map(e => `${e.path.join('.')}: ${e.message}`)
+          },
+          { status: 400 }
+        );
+      }
+      throw error
+    }
 
-    console.log('👥 ユーザー一覧を取得中...', {
-      include: includeParam,
+    const { limit: limitParam, offset: offsetParam, search: searchParam } = validatedQuery
+
+    console.log('👥 ユーザー一覧をPrismaで取得中... (VALIDATED)', {
       limit: limitParam,
       offset: offsetParam,
       search: searchParam
     });
 
-    // include 設定（Prisma の include 型に合わせる）
-    const includeOptions: Prisma.UserInclude = {};
-    if (includeParam.includes('account')) includeOptions.account = true;
-    if (includeParam.includes('gameProfile')) includeOptions.gameProfile = true;
-    if (includeParam.includes('settings')) includeOptions.settings = true;
-    if (includeParam.includes('profile')) includeOptions.profile = true;
+    // 検索条件の構築
+    const whereCondition = searchParam ? {
+      OR: [
+        { displayID: { contains: searchParam, mode: 'insensitive' as const } },
+        { name: { contains: searchParam, mode: 'insensitive' as const } }
+      ]
+    } : {};
 
-    // 検索条件
-    const whereCondition: Prisma.UserWhereInput = {};
-    if (searchParam) {
-      whereCondition.OR = [
-        {
-          displayID: {
-            contains: searchParam,
-            mode: 'insensitive'
-          }
-        },
-        {
-          name: {
-            contains: searchParam,
-            mode: 'insensitive'
-          }
-        }
-      ];
-    }
-
-    // ユーザーを取得
-    const [usersRaw, totalCount] = await Promise.all([
+    // Prismaでユーザーを取得
+    const [users, totalCount] = await Promise.all([
       prisma.user.findMany({
         where: whereCondition,
-        include: includeOptions,
-        take: Math.min(limitParam, 100), // 最大100件まで
+        select: {
+          id: true,
+          displayID: true,
+          name: true,
+          bio: true,
+          avatarUrl: true,
+          createdAt: true,
+          updatedAt: true
+        },
+        take: limitParam,
         skip: offsetParam,
-        orderBy: { createdAt: 'desc' },
+        orderBy: { createdAt: 'desc' }
       }),
-      prisma.user.count({ where: whereCondition }),
+      prisma.user.count({ where: whereCondition })
     ]);
 
-    // 型: すべてのリレーションを含む形に揃えておく（実際にincludeされていない場合はundefined/null）
-    type UserWithAll = Prisma.UserGetPayload<{
-      include: { account: true; gameProfile: true; settings: true; profile: true };
-    }>;
-    const users = usersRaw as unknown as UserWithAll[];
-
-    console.log(`✅ ${users.length}人のユーザーを取得しました (全${totalCount}人中)`);
-
-    // レスポンス用にデータを整形
-    const formattedUsers = users.map((user) => ({
-      id: user.id,
-      displayID: user.displayID,
-      name: user.name,
-      avatarUrl: user.avatarUrl,
-      bannerUrl: user.bannerUrl,
-      bio: user.bio,
-      clipUrl: user.clipUrl,
-      devices: user.devices,
-      createdAt: user.createdAt.toISOString(),
-      updatedAt: user.updatedAt.toISOString(),
-      createdBy: user.createdBy,
-      isFirstLoginComplete: user.isFirstLoginComplete,
-      inviteCode: user.inviteCode,
-      // 関連データ（リクエストされた場合のみ）
-      ...(includeOptions.account && user.account && {
-        account: {
-          accountStatus: user.account.accountStatus,
-          loginCount: user.account.loginCount,
-          planType: user.account.planType,
-          coinBalance: user.account.coinBalance,
-          role: user.account.role,
-          specialFlags: user.account.specialFlags,
-        }
-      }),
-      ...(includeOptions.gameProfile && user.gameProfile && {
-        gameProfile: {
-          ingameId: user.gameProfile.ingameId,
-          vcId: user.gameProfile.vcId,
-          ownedGames: user.gameProfile.ownedGames,
-          ownedVcTools: user.gameProfile.ownedVcTools,
-          isDiscordLinked: user.gameProfile.isDiscordLinked,
-          hostedPartyCount: user.gameProfile.hostedPartyCount,
-          joinedPartyCount: user.gameProfile.joinedPartyCount,
-          reputationScore: user.gameProfile.reputationScore,
-        }
-      }),
-      ...(includeOptions.settings && user.settings && {
-        settings: {
-          notificationPrefs: user.settings.notificationPrefs,
-          dmPreference: user.settings.dmPreference,
-          friendRequestPreference: user.settings.friendRequestPreference,
-        }
-      }),
-      ...(includeOptions.profile && user.profile && {
-        profile: {
-          learnedJoinProfile: user.profile.learnedJoinProfile,
-          activeHoursHistogram: user.profile.activeHoursHistogram,
-          playStyleTags: user.profile.playStyleTags,
-          postStyleTags: user.profile.postStyleTags,
-          joinStyleTags: user.profile.joinStyleTags,
-        }
-      }),
-    }));
+    console.log(`✅ ${users.length}人のユーザーをPrismaで取得しました (全${totalCount}人中)`);
 
     return NextResponse.json({
       success: true,
-      message: `${users.length}人のユーザーデータを取得しました`,
-      data: formattedUsers,
+      message: `Prisma経由で${users.length}人のユーザーデータを取得しました`,
+      data: users,
       pagination: {
         total: totalCount,
         limit: limitParam,
         offset: offsetParam,
         hasMore: offsetParam + users.length < totalCount
       },
-      query: {
-        include: includeParam,
-        search: searchParam
-      }
+      deployment_status: "PRISMA_VERSION_ACTIVE",
+      timestamp: new Date().toISOString()
     });
 
   } catch (error) {
@@ -152,12 +102,12 @@ export async function GET(request: NextRequest) {
     return NextResponse.json(
       { 
         success: false, 
-        message: 'ユーザーデータの取得に失敗しました',
-        error: error instanceof Error ? error.message : 'Unknown error'
+        message: 'ユーザーデータの取得に失敗しました (Prisma版)',
+        error: error instanceof Error ? error.message : 'Unknown error',
+        deployment_status: "PRISMA_VERSION_ACTIVE",
+        timestamp: new Date().toISOString()
       },
       { status: 500 }
     );
-  } finally {
-    await prisma.$disconnect();
   }
 }

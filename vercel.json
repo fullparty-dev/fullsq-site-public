@@ -2,9 +2,7 @@
   "buildCommand": "npm run build",
   "installCommand": "npm install",
   "framework": "nextjs",
-  "env": {
-    "NEXT_PUBLIC_DEPLOY_TIME": "@deploy-time"
-  },
+
   "functions": {
     "src/app/api/**/*.ts": {
       "maxDuration": 30
