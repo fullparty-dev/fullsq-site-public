@@ -109,18 +109,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           set({ 
             user: session.user, 
             isAuthenticated: true,
-            error: null
+            error: null,
+            isLoading: true
           })
           await get().fetchUserData()
+          set({ isLoading: false })
         } else if (event === 'TOKEN_REFRESHED' && session?.user) {
           // トークン更新時（メール認証完了後）
           console.log('トークン更新:', session.user.id)
           set({ 
             user: session.user, 
             isAuthenticated: true,
-            error: null
+            error: null,
+            isLoading: true
           })
           await get().fetchUserData()
+          set({ isLoading: false })
         } else if (event === 'SIGNED_OUT') {
           // ログアウト時はすべてのデータをクリア
           console.log('認証状態変更: データをクリア', event)
@@ -149,17 +153,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       
       if (error) throw error
       
-      set({ 
-        user: data.user, 
-        isAuthenticated: !!data.user,
-        isLoading: false 
-      })
-      
-      // ユーザー情報を取得
+      // ユーザー情報を取得してからstateを更新
       if (data.user) {
-        await get().fetchUserData()
+        set({ 
+          user: data.user, 
+          isAuthenticated: !!data.user,
+          isLoading: true // ユーザーデータ取得中はローディング継続
+        })
+        
+        const userDataError = await get().fetchUserData()
+        if (userDataError) {
+          set({ isLoading: false, error: userDataError })
+          return userDataError
+        }
       }
       
+      set({ isLoading: false })
       return null
     } catch (error) {
       const authError = formatAuthError(error)

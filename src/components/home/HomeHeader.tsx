@@ -32,11 +32,13 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
   const internalActiveTab = 'participating';
   const activeTab = externalActiveTab ?? internalActiveTab;
 
-  // 表示名を生成（認証状態を考慮）
+  // 表示名を生成（displayIdまたは一時的な表示名のみ）
   const displayName = isAuthenticated && userData?.displayID 
     ? `@${userData.displayID}` 
-    : isAuthenticated && user?.email 
-    ? user.email 
+    : isAuthenticated && userData?.name
+    ? userData.name
+    : isAuthenticated
+    ? 'ユーザー' // メールアドレスは表示しない
     : null;
 
   const handleLogout = async () => {
