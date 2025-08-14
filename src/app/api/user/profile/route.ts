@@ -6,16 +6,16 @@ import { logger } from '@/lib/logger'
 import SecurityRequestLogger from '@/lib/security/requestLogger'
 
 export async function GET(request: NextRequest) {
-  console.log('🔥 Profile API called - PRISMA VERSION with Supabase Auth!');
-  console.log('🌍 NODE_ENV:', process.env.NODE_ENV);
+
+
   
   try {
     // 認証ヘッダーからトークンを取得
     const authHeader = request.headers.get('authorization')
-    console.log('🔑 Auth header:', authHeader ? 'present' : 'missing');
+
     
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      console.log('❌ Unauthorized: Invalid auth header');
+
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
@@ -23,21 +23,21 @@ export async function GET(request: NextRequest) {
     }
 
     const token = authHeader.substring(7)
-    console.log('🔑 Token length:', token.length);
+
     
     // Supabaseで認証のみ実行
     const supabase = createServerSupabaseClient()
     const { data: { user }, error } = await supabase.auth.getUser(token)
     
     if (error || !user) {
-      console.error('❌ Token validation failed:', error);
+
       return NextResponse.json(
         { error: 'Invalid token', details: error?.message },
         { status: 401 }
       )
     }
 
-    console.log('✅ User authenticated:', user.id);
+
     logger.userAction('profile_fetch', user.id, 'profile');
     
     // セキュリティログ - 認証成功
@@ -54,7 +54,7 @@ export async function GET(request: NextRequest) {
     SecurityRequestLogger.logAuthEvent('profile_access', user.id, requestInfo, true);
 
     // Prismaで型安全にデータを取得
-    console.log('🔍 Fetching user data with Prisma for:', user.id);
+
     
     const userData = await prisma.user.findUnique({
       where: { id: user.id },
@@ -67,22 +67,14 @@ export async function GET(request: NextRequest) {
     });
 
     if (!userData) {
-      console.error('❌ User not found in database:', user.id);
+
       return NextResponse.json(
         { error: 'User not found', userId: user.id, shouldCreateUser: true },
         { status: 404 }
       )
     }
 
-    console.log('✅ User data found:', {
-      id: userData.id,
-      displayID: userData.displayID,
-      name: userData.name,
-      hasAccount: !!userData.account,
-      hasGameProfile: !!userData.gameProfile,
-      hasSettings: !!userData.settings,
-      hasProfile: !!userData.profile
-    });
+
 
     // データアクセスログ
     SecurityRequestLogger.logDataAccess('SELECT', 'users', user.id, 1);

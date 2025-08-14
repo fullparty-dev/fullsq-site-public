@@ -2,8 +2,6 @@
 
 import * as React from "react";
 import { useMemo, useState } from "react";
-import { useGameStore } from "@/store/useGameStore";
-
 // shadcn/ui components
 import { Button } from "@/components/ui/button";
 import {
@@ -21,16 +19,20 @@ type PostHeaderProps = {
   className?: string;
   onSubmitHost?: () => void;
   defaultStart?: string;
+  game?: { id: string; name: string } | null;
+  modes?: { id: string; name: string }[];
+  modeId?: string | null;
+  onModeChange?: (modeId: string) => void;
 };
 
 export default function PostHeader({
   onSubmitHost,
   defaultStart = "now",
+  game,
+  modes = [],
+  modeId,
+  onModeChange,
 }: PostHeaderProps) {
-  const game = useGameStore((s) => s.selectedGame);
-  const modes = useGameStore((s) => s.selectedModes);
-  const modeId = useGameStore((s) => s.selectedModeId);
-  const setModeId = useGameStore((s) => s.setModeId);
 
   const [start, setStart] = useState<string>(defaultStart);
   const [isGameSelectOpen, setIsGameSelectOpen] = useState(false);
@@ -129,7 +131,7 @@ export default function PostHeader({
           <div className="w-full overflow-x-hidden">
             <Tabs
               value={modeId ?? (firstModeId ?? "")}
-              onValueChange={(v) => setModeId(v)}
+              onValueChange={(v) => onModeChange?.(v)}
               className="w-full"
             >
               <TabsList className="flex w-full border-b border-gray-200 bg-transparent rounded-none p-0 overflow-x-hidden max-w-full overflow-y-hidden">

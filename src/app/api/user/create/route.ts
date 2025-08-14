@@ -121,8 +121,6 @@ export async function POST(request: NextRequest) {
     // 招待コードを生成
     const inviteCode = `INV${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
 
-    console.log('🔥 Creating user with Prisma transaction - PRISMA VERSION!');
-
     // Prismaトランザクションで全テーブルを一括作成
     const newUser = await prisma.$transaction(async (tx) => {
       // メインユーザー作成

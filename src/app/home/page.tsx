@@ -13,15 +13,10 @@ import { Button } from '@/components/ui/button';
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<'participating' | 'history'>('participating');
   const router = useRouter();
-  const { isAuthenticated, isInitialized } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
 
   const handleCreateParty = () => {
-    // 認証状態が初期化されるまで待つ
-    if (!isInitialized) {
-      return;
-    }
-    
     if (!isAuthenticated) {
       setIsAuthDialogOpen(true);
       return;
@@ -58,7 +53,6 @@ export default function HomePage() {
 
       <FloatingActionButton 
         onClick={handleCreateParty} 
-        className={!isInitialized ? 'opacity-50 pointer-events-none' : ''}
       />
 
       <Dialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen}>

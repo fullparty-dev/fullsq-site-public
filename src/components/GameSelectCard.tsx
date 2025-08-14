@@ -1,5 +1,4 @@
 'use client';
-import { useGameStore } from '@/store/useGameStore';
 import { useRouter } from 'next/navigation';
 import type { Game } from '@/types/schema';
 import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
@@ -17,9 +16,16 @@ export default function GameSelectCard({
       {ALL_GAMES.map((game: Game) => (
         <button
           key={game.id}
-          onClick={() => {
-            const modes = ALL_GAME_MODES.find((m) => m.gameId === game.id)?.modes ?? [];
-            useGameStore.getState().setGameAndModes(game, modes);
+          onClick={async () => {
+            // ストア更新は任意（必須ではない）
+            try {
+              const { useGameStore } = await import('@/store/useGameStore');
+              const modes = ALL_GAME_MODES.find((m) => m.gameId === game.id)?.modes ?? [];
+              useGameStore.getState().setGameAndModes(game, modes);
+            } catch {
+              // ストア更新エラーは無視
+            }
+            
             if (onSelect) {
               onSelect(game.id);
             }

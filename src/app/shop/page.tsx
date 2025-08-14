@@ -9,21 +9,7 @@ import { CenteredContainer } from '@/components/layout/CenteredContainer';
 import { ShoppingBag, UserPlus } from 'lucide-react';
 
 export default function ShopPage() {
-  const { user, isAuthenticated, isInitialized, isLoading } = useAuth();
-
-  if (!isInitialized || isLoading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <main className="px-4 py-8">
-          <div className="max-w-4xl mx-auto">
-            <div className="pt-6 flex justify-center">
-              <div className="text-muted-foreground">読み込み中...</div>
-            </div>
-          </div>
-        </main>
-      </div>
-    );
-  }
+  const { user, isAuthenticated } = useAuth();
 
   if (!isAuthenticated || !user) {
     return (

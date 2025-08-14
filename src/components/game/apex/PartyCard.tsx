@@ -123,7 +123,7 @@ export default function PartyCardApex({
 
   return (
     <Card className={`w-full hover:shadow-lg transition-shadow duration-200 ${className}`}>
-      <CardHeader className="pt-2.5 px-6 pb-3">
+      <CardHeader className="pt-2.5 px-4 pb-3">
         {/* ヘッダー: 開始時刻、成立条件、参加ボタン */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -160,7 +160,7 @@ export default function PartyCardApex({
         </div>
       </CardHeader>
 
-      <CardContent className="px-6 pb-2.5 pt-0 space-y-1">
+      <CardContent className="px-4 pb-2.5 pt-0 space-y-1">
         {/* メンバー表示 */}
         <div className="flex items-center gap-2">
           <div className="flex gap-1">

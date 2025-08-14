@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 import { use } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useGameStore } from '@/store/useGameStore';
@@ -8,7 +8,7 @@ import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
 import PostHeader from '@/components/post/PostHeader';
 import PostForm from '@/components/post/PostForm';
-import { useHydration } from '@/hooks/useHydration';
+
 
 export default function PostGamePage({ params }: { params: Promise<{ game: string }> }) {
   const resolvedParams = use(params);
@@ -16,31 +16,26 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
   const searchParams = useSearchParams();
   const router = useRouter();
   const urlMode = searchParams.get('mode');
-  const { isReady } = useRequireAuth({ redirectTo: '/auth/login' });
+  useRequireAuth({ redirectTo: '/auth/login' });
   
-  const game = useGameStore((s) => s.selectedGame);
-  const modeId = useGameStore((s) => s.selectedModeId);
-  const hasHydrated = useHydration();
+  // URLパラメータから直接ゲーム情報を取得（ハイドレーション不要）
+  const game = ALL_GAMES.find((g) => g.id === gameId) || null;
+  const modes = useMemo(() => 
+    game ? (ALL_GAME_MODES.find((m) => m.gameId === gameId)?.modes ?? []) : [], 
+    [game, gameId]
+  );
+  const modeId = urlMode || (modes[0]?.id ?? null);
 
-  // URLパラメータからゲームとモードを設定
+  // ストアは参考程度に更新（必須ではない）
   useEffect(() => {
-    if (!hasHydrated) return;
-    
-    const found = ALL_GAMES.find((g) => g.id === gameId);
-    if (found) {
-      const modes = ALL_GAME_MODES.find((m) => m.gameId === gameId)?.modes ?? [];
+    if (game) {
       const state = useGameStore.getState();
-      if (state.selectedGame?.id !== found.id || JSON.stringify(state.selectedModes) !== JSON.stringify(modes)) {
-        state.setGameAndModes(found, modes);
+      state.setGameAndModes(game, modes);
+      if (urlMode) {
+        state.setModeId(urlMode);
       }
     }
-  }, [hasHydrated, gameId]);
-
-  useEffect(() => {
-    if (urlMode) {
-      useGameStore.getState().setModeId(urlMode);
-    }
-  }, [urlMode]);
+  }, [game, modes, urlMode]);
 
   const handleSubmitHost = () => {
     // TODO: 実際のAPI呼び出しを実装
@@ -54,27 +49,22 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     router.push('/home');
   };
 
-  // 未認証または初期化中は何も表示しない（リダイレクト中）
-  if (!hasHydrated || !isReady) {
-    return (
-      <div className="min-h-screen bg-background">
-        <div className="pt-32 pb-24">
-          <div className="max-w-2xl mx-auto p-4">
-            <div className="animate-pulse">
-              <div className="h-8 bg-gray-200 rounded mb-4"></div>
-              <div className="h-4 bg-gray-200 rounded mb-2"></div>
-              <div className="h-4 bg-gray-200 rounded mb-2"></div>
-              <div className="h-4 bg-gray-200 rounded"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    );
-  }
+  const handleModeChange = (newModeId: string) => {
+    // URLを更新
+    const newParams = new URLSearchParams(searchParams.toString());
+    newParams.set('mode', newModeId);
+    router.replace(`${window.location.pathname}?${newParams.toString()}`);
+  };
 
   return (
     <div className="min-h-screen bg-background">
-      <PostHeader onSubmitHost={handleSubmitHost} />
+      <PostHeader 
+        onSubmitHost={handleSubmitHost}
+        game={game}
+        modes={modes}
+        modeId={modeId}
+        onModeChange={handleModeChange}
+      />
       
       <main className="pt-32 pb-24">
         <PostForm 

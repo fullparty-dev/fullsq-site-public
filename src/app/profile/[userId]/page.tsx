@@ -156,7 +156,7 @@ export default function UserProfilePage() {
   const [error, setError] = useState<string | null>(null);
   
   // 常にuseRequireAuthを呼び出し、条件分岐は内部で行う
-  const { isReady, isLoading: authLoading } = useRequireAuth({
+  useRequireAuth({
     redirectTo: '/auth/login?next=/profile/me',
     requireProfileComplete: false,
     skip: !isMeRoute, // /profile/me以外の場合はスキップ
@@ -234,21 +234,15 @@ export default function UserProfilePage() {
       }
     }
 
-    // /profile/meの場合は認証が完了してから実行
-    if (isMeRoute && !isReady) {
-      return;
-    }
-
     load();
 
     return () => {
       mounted = false;
     };
-  }, [displayId, isMeRoute, isReady, meUid, userData]);
+  }, [displayId, isMeRoute, meUid, userData]);
 
   // 認証状態の初期化中またはローディング中
-  const showLoading = (isMeRoute && (!isReady || authLoading)) || 
-    (!isMeRoute && loading);
+  const showLoading = (!isMeRoute && loading);
     
   if (showLoading) {
     return (

@@ -19,11 +19,12 @@ type HeaderProps = {
 
 export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: HeaderProps) {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
   
   const { 
     userData, 
     isAuthenticated, 
-    isLoading: authLoading, 
+    isInitialized,
     logout 
   } = useAuth();
 
@@ -42,6 +43,7 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
 
   const handleLogout = async () => {
     try {
+      setIsLoggingOut(true);
       console.log('HomeHeader: ログアウト開始');
       const error = await logout();
       console.log('HomeHeader: ログアウト結果:', error);
@@ -65,6 +67,8 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
         message: (error as Error)?.message,
         stack: (error as Error)?.stack
       });
+    } finally {
+      setIsLoggingOut(false);
     }
   };
 
@@ -74,7 +78,10 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
       <div className="flex items-center justify-between px-4 py-2">
         {/* 左側: 設定/ログイン */}
         <div className="flex items-center">
-          {authLoading ? null : isAuthenticated ? (
+          {!isInitialized ? (
+            // 初期化中は何も表示しない（フラッシュ防止）
+            <div className="w-10 h-10"></div>
+          ) : isAuthenticated ? (
             <Sheet open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
               <SheetTrigger asChild>
                 <Button variant="ghost" size="icon" className="text-gray-600 hover:text-gray-900 hover:bg-gray-100">
@@ -131,10 +138,10 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
                       variant="ghost" 
                       className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50" 
                       onClick={handleLogout}
-                      disabled={authLoading}
+                      disabled={isLoggingOut}
                     >
                       <LogOut className="h-4 w-4 mr-2" />
-                      {authLoading ? 'ログアウト中...' : 'ログアウト'}
+                      {isLoggingOut ? 'ログアウト中...' : 'ログアウト'}
                     </Button>
                   </div>
                 </div>

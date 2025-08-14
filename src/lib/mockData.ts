@@ -160,6 +160,18 @@ export const mockUsers: User[] = [
   },
 ];
 
+// 現実的な時間を生成するヘルパー関数
+const generateRealisticTime = (hoursFromNow: number, minuteOffset: number = 0): string => {
+  const now = new Date();
+  const targetTime = new Date(now.getTime() + hoursFromNow * 60 * 60 * 1000 + minuteOffset * 60 * 1000);
+  
+  // 15分刻みに調整
+  const minutes = Math.floor(targetTime.getMinutes() / 15) * 15;
+  targetTime.setMinutes(minutes, 0, 0);
+  
+  return targetTime.toISOString();
+};
+
 // モックパーティデータ
 export const mockParties: Party[] = [
   {
@@ -167,7 +179,7 @@ export const mockParties: Party[] = [
     hostId: 'user1',
     gameTitle: 'apex',
     type: 'RANK',
-    startAt: new Date(Date.now() + 2 * 60 * 60 * 1000).toISOString(), // 2時間後
+    startAt: generateRealisticTime(2), // 2時間後
     requireFull: true,
     maxMembers: 3,
     memberIds: ['user1', 'user2'],
@@ -193,7 +205,7 @@ export const mockParties: Party[] = [
     hostId: 'user3',
     gameTitle: 'apex',
     type: 'CASUAL',
-    startAt: new Date(Date.now() + 30 * 60 * 1000).toISOString(), // 30分後
+    startAt: generateRealisticTime(0, 30), // 30分後
     requireFull: false,
     maxMembers: 3,
     memberIds: ['user3'],
@@ -213,7 +225,7 @@ export const mockParties: Party[] = [
     hostId: 'user4',
     gameTitle: 'apex',
     type: 'RANK',
-    startAt: new Date(Date.now() + 1 * 60 * 60 * 1000).toISOString(), // 1時間後
+    startAt: generateRealisticTime(1), // 1時間後
     requireFull: true,
     maxMembers: 3,
     memberIds: ['user4', 'user5', 'user6'], // 自分は参加していない満員の部屋
@@ -238,7 +250,7 @@ export const mockParties: Party[] = [
     hostId: 'user9',
     gameTitle: 'apex',
     type: 'CASUAL',
-    startAt: new Date().toISOString(), // 今すぐ
+    startAt: generateRealisticTime(0, 5), // 5分後（今すぐ扱い）
     requireFull: false,
     maxMembers: 3,
     memberIds: ['user9'],
@@ -258,7 +270,7 @@ export const mockParties: Party[] = [
     hostId: 'user7',
     gameTitle: 'apex',
     type: 'RANK',
-    startAt: new Date(Date.now() + 3 * 60 * 60 * 1000).toISOString(), // 3時間後
+    startAt: generateRealisticTime(3), // 3時間後
     requireFull: true,
     maxMembers: 2, // 二人で最大になる部屋
     memberIds: ['user7', 'user8'],
@@ -279,7 +291,7 @@ export const mockParties: Party[] = [
     hostId: 'user10',
     gameTitle: 'apex',
     type: 'OTHER',
-    startAt: new Date(Date.now() + 45 * 60 * 1000).toISOString(), // 45分後
+    startAt: generateRealisticTime(0, 45), // 45分後
     requireFull: false,
     maxMembers: 3,
     memberIds: ['user10'],
@@ -299,7 +311,7 @@ export const mockParties: Party[] = [
     hostId: 'user11',
     gameTitle: 'apex',
     type: 'RANK',
-    startAt: new Date(Date.now() + 4 * 60 * 60 * 1000).toISOString(), // 4時間後
+    startAt: generateRealisticTime(4), // 4時間後
     requireFull: true,
     maxMembers: 3,
     memberIds: ['user11'],
@@ -320,7 +332,7 @@ export const mockParties: Party[] = [
     hostId: 'user12',
     gameTitle: 'apex',
     type: 'CASUAL',
-    startAt: new Date(Date.now() + 90 * 60 * 1000).toISOString(), // 1時間30分後
+    startAt: generateRealisticTime(1, 30), // 1時間30分後
     requireFull: false,
     maxMembers: 3,
     memberIds: ['user12'],
@@ -334,5 +346,159 @@ export const mockParties: Party[] = [
     isRated: false,
     playStyle: 'enjoy',
     ageStance: '10s'
+  },
+  {
+    id: 'party9',
+    hostId: 'user1',
+    gameTitle: 'apex',
+    type: 'RANK',
+    startAt: generateRealisticTime(0, 2), // 2分後（今すぐ扱い）
+    requireFull: true,
+    maxMembers: 3,
+    memberIds: ['user1'],
+    acceptedDevices: ['pc'],
+    vcTool: 'DISCORD',
+    message: '今すぐランクマッチ始めましょう！急いでます！',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    isFullConfirmed: false,
+    status: 'OPEN',
+    isRated: false,
+    playStyle: 'killmove',
+    ageStance: '20s'
+  },
+  {
+    id: 'party10',
+    hostId: 'user2',
+    gameTitle: 'apex',
+    type: 'CASUAL',
+    startAt: generateRealisticTime(0, -1), // 1分前（今すぐ扱い）
+    requireFull: false,
+    maxMembers: 3,
+    memberIds: ['user2'],
+    acceptedDevices: ['ps', 'pc'],
+    vcTool: 'IN_GAME',
+    message: '今ロビーで待ってます！すぐ始めましょう。',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    isFullConfirmed: false,
+    status: 'OPEN',
+    isRated: false,
+    playStyle: 'enjoy',
+    ageStance: 'any'
+  },
+  {
+    id: 'party11',
+    hostId: 'user3',
+    gameTitle: 'apex',
+    type: 'RANK',
+    startAt: (() => {
+      // 今から次の15:00を計算（今日15:00を過ぎている場合は明日）
+      const now = new Date();
+      const today15 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 0);
+      if (today15.getTime() <= now.getTime()) {
+        // 今日の15:00を過ぎている場合は明日の15:00
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 15, 0).toISOString();
+      } else {
+        return today15.toISOString();
+      }
+    })(),
+    requireFull: true,
+    maxMembers: 3,
+    memberIds: ['user3'],
+    acceptedDevices: ['pc'],
+    vcTool: 'DISCORD',
+    message: '15:00ピッタリ開始！時間厳守でお願いします。',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    isFullConfirmed: false,
+    status: 'OPEN',
+    isRated: false,
+    playStyle: 'killmove',
+    ageStance: '20s'
+  },
+  {
+    id: 'party12',
+    hostId: 'user4',
+    gameTitle: 'apex',
+    type: 'CASUAL',
+    startAt: (() => {
+      const now = new Date();
+      const today1515 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 15);
+      if (today1515.getTime() <= now.getTime()) {
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 15, 15).toISOString();
+      } else {
+        return today1515.toISOString();
+      }
+    })(),
+    requireFull: false,
+    maxMembers: 3,
+    memberIds: ['user4'],
+    acceptedDevices: ['ps', 'switch'],
+    vcTool: 'NONE',
+    message: '15:15から始めましょう！',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    isFullConfirmed: false,
+    status: 'OPEN',
+    isRated: false,
+    playStyle: 'enjoy',
+    ageStance: 'any'
+  },
+  {
+    id: 'party13',
+    hostId: 'user5',
+    gameTitle: 'apex',
+    type: 'RANK',
+    startAt: (() => {
+      const now = new Date();
+      const today1530 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 15, 30);
+      if (today1530.getTime() <= now.getTime()) {
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 15, 30).toISOString();
+      } else {
+        return today1530.toISOString();
+      }
+    })(),
+    requireFull: true,
+    maxMembers: 3,
+    memberIds: ['user5'],
+    acceptedDevices: ['pc'],
+    vcTool: 'DISCORD',
+    message: '15:30開始！ランクマッチで真剣にやりましょう。',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    isFullConfirmed: false,
+    status: 'OPEN',
+    isRated: false,
+    playStyle: 'killmove',
+    ageStance: '20s'
+  },
+  {
+    id: 'party14',
+    hostId: 'user6',
+    gameTitle: 'apex',
+    type: 'CASUAL',
+    startAt: (() => {
+      const now = new Date();
+      const today16 = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 16, 0);
+      if (today16.getTime() <= now.getTime()) {
+        return new Date(now.getFullYear(), now.getMonth(), now.getDate() + 1, 16, 0).toISOString();
+      } else {
+        return today16.toISOString();
+      }
+    })(),
+    requireFull: false,
+    maxMembers: 3,
+    memberIds: ['user6'],
+    acceptedDevices: ['pc', 'ps'],
+    vcTool: 'IN_GAME',
+    message: '16:00からカジュアルで楽しみましょう！',
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString(),
+    isFullConfirmed: false,
+    status: 'OPEN',
+    isRated: false,
+    playStyle: 'enjoy',
+    ageStance: 'any'
   }
 ];

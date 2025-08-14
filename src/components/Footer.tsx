@@ -1,19 +1,57 @@
 'use client'
 
-import { usePathname, useRouter } from 'next/navigation'
+import { usePathname, useRouter, useSearchParams } from 'next/navigation'
+import { useEffect, useState } from 'react'
 import { Button } from '@/components/ui/button'
 import { Home, Search, User, ShoppingBag, Mail } from 'lucide-react'
-
-import { useGameStore } from '@/store/useGameStore'
 
 type FooterTab = 'home' | 'search' | 'profile' | 'shop' | 'message'
 
 export default function Footer() {
   const pathname = usePathname()
   const router = useRouter()
-  const selectedGame = useGameStore((state) => state.selectedGame)
+  const searchParams = useSearchParams()
+  const [lastSearchPath, setLastSearchPath] = useState<string>(() => {
+    // 初期値をlocalStorageから取得
+    if (typeof window !== 'undefined') {
+      return localStorage.getItem('lastSearchPath') || '/search';
+    }
+    return '/search';
+  })
+
+  // 検索ページの履歴を記録（クエリパラメータも含む）
+  useEffect(() => {
+    if (pathname.startsWith('/search/') && pathname !== '/search') {
+      const fullPath = searchParams.toString() 
+        ? `${pathname}?${searchParams.toString()}`
+        : pathname;
+      setLastSearchPath(fullPath);
+      localStorage.setItem('lastSearchPath', fullPath);
+    }
+  }, [pathname, searchParams]);
 
   if (pathname === '/') return null
+
+  // 現在のURLから適切な検索パスを決定
+  const getSearchPath = () => {
+    // 既に特定のゲームの検索ページにいる場合はクエリパラメータも含む
+    if (pathname.startsWith('/search/') && pathname !== '/search') {
+      return searchParams.toString() 
+        ? `${pathname}?${searchParams.toString()}`
+        : pathname;
+    }
+    
+    // 投稿ページにいる場合は対応する検索ページに（クエリパラメータも維持）
+    if (pathname.startsWith('/post/')) {
+      const gameId = pathname.split('/')[2];
+      return searchParams.toString()
+        ? `/search/${gameId}?${searchParams.toString()}`
+        : `/search/${gameId}`;
+    }
+    
+    // その他の場合は最後の検索ページまたは検索トップ
+    return lastSearchPath;
+  };
 
   const tabs = [
     {
@@ -26,7 +64,7 @@ export default function Footer() {
       id: 'search' as FooterTab,
       icon: Search,
       label: '検索',
-      path: selectedGame ? `/search/${selectedGame.id}` : '/search'
+      path: getSearchPath()
     },
     {
       id: 'profile' as FooterTab,
@@ -55,7 +93,10 @@ export default function Footer() {
           const Icon = tab.icon
           const isActive =
             (tab.id === 'profile' && pathname.startsWith('/profile')) ||
-            (tab.path !== '' && pathname.startsWith(tab.path))
+            (tab.id === 'search' && pathname.startsWith('/search')) ||
+            (tab.id === 'home' && pathname.startsWith('/home')) ||
+            (tab.id === 'shop' && pathname.startsWith('/shop')) ||
+            (tab.id === 'message' && pathname.startsWith('/dm'))
 
           return (
             <Button

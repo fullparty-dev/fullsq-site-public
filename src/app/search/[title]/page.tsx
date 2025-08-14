@@ -20,7 +20,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const searchParams = useSearchParams();
   const router = useRouter();
   const urlMode = searchParams.get('mode');
-  const { isAuthenticated, isInitialized } = useAuth();
+  const { isAuthenticated } = useAuth();
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [startTimeFilter, setStartTimeFilter] = useState('now');
   
@@ -41,18 +41,14 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     alert(`パーティ ${partyId} に参加しました！`);
   };
 
-  // パーティ作成ハンドラー
+  // パーティ作成ハンドラー（最適化版）
   const handleCreateParty = () => {
-    // 認証状態が初期化されるまで待つ
-    if (!isInitialized) {
-      return;
-    }
-    
     if (!isAuthenticated) {
       setIsAuthDialogOpen(true);
       return;
     }
     
+    // シンプルに遷移（状態設定は投稿ページで行う）
     const params = new URLSearchParams();
     if (urlMode) params.set('mode', urlMode);
     const queryString = params.toString();
@@ -145,21 +141,84 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       return false;
     }
     
-    // 開始時刻フィルター
+    // 開始時刻フィルターは削除 - ソート処理で優先度を決める
+    
+    // 特定時刻選択時の24時間制限フィルター
     if (startTimeFilter !== 'now') {
-      const filterTime = new Date(startTimeFilter);
+      const [hours, minutes] = startTimeFilter.split(':').map(Number);
+      const today = new Date();
+      const todayFilterTime = new Date(today.getFullYear(), today.getMonth(), today.getDate(), hours, minutes);
+      const tomorrowFilterTime = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, hours, minutes);
+      const limit24h = new Date(Date.now() + 24 * 60 * 60 * 1000);
       const partyTime = new Date(party.startAt);
       
-      // フィルター時刻と±7.5分の範囲内かチェック
-      const timeDiff = Math.abs(partyTime.getTime() - filterTime.getTime());
-      const maxDiff = 7.5 * 60 * 1000; // 7.5分をミリ秒に変換
+      // 基準時刻を決定（今日の選択時刻が未来なら今日、過去なら明日）
+      const baseFilterTime = todayFilterTime.getTime() > Date.now() ? todayFilterTime : tomorrowFilterTime;
       
-      if (timeDiff > maxDiff) {
+      // 選択時刻以降かつ24時間以内のパーティのみ表示
+      if (partyTime.getTime() < baseFilterTime.getTime() || partyTime.getTime() > limit24h.getTime()) {
         return false;
       }
     }
     
     return true;
+  }).sort((a, b) => {
+    // 開始時刻に基づくソート処理
+    const now = new Date();
+    const aTime = new Date(a.startAt);
+    const bTime = new Date(b.startAt);
+    
+    // startTimeFilterが'now'の場合の処理
+    if (startTimeFilter === 'now') {
+      // 現在時刻との差分を計算（ミリ秒）
+      const aDiff = aTime.getTime() - now.getTime();
+      const bDiff = bTime.getTime() - now.getTime();
+      
+      // 今すぐ（現在時刻から±5分以内）を最優先
+      const nowThreshold = 5 * 60 * 1000; // 5分
+      const aIsNow = Math.abs(aDiff) <= nowThreshold;
+      const bIsNow = Math.abs(bDiff) <= nowThreshold;
+      
+      if (aIsNow && !bIsNow) return -1;
+      if (!aIsNow && bIsNow) return 1;
+      if (aIsNow && bIsNow) return aDiff - bDiff; // 両方とも"今すぐ"の場合は時刻順
+      
+      // "今すぐ"以外は開始時刻が近い順（未来の時刻のみ）
+      return aDiff - bDiff;
+    } else {
+      // 特定時刻が選択された場合の処理
+      const [hours, minutes] = startTimeFilter.split(':').map(Number);
+      const today = new Date();
+      
+      // 今日と明日の選択時刻を生成
+      const todayFilterTime = new Date(today.getFullYear(), today.getMonth(), today.getDate(), hours, minutes);
+      const tomorrowFilterTime = new Date(today.getFullYear(), today.getMonth(), today.getDate() + 1, hours, minutes);
+      
+
+      
+      // 各パーティが選択時刻と完全一致するかどうかを判定（今日または明日）
+      const aIsExactTime = aTime.getTime() === todayFilterTime.getTime() || aTime.getTime() === tomorrowFilterTime.getTime();
+      const bIsExactTime = bTime.getTime() === todayFilterTime.getTime() || bTime.getTime() === tomorrowFilterTime.getTime();
+      
+      // 選択時刻と完全一致するパーティを最優先
+      if (aIsExactTime && !bIsExactTime) return -1;
+      if (!aIsExactTime && bIsExactTime) return 1;
+      
+      // 両方とも選択時刻の場合は、より近い日付（今日 > 明日）、同じ日付なら作成順
+      if (aIsExactTime && bIsExactTime) {
+        const aIsToday = aTime.getTime() === todayFilterTime.getTime();
+        const bIsToday = bTime.getTime() === todayFilterTime.getTime();
+        
+        if (aIsToday && !bIsToday) return -1; // 今日を優先
+        if (!aIsToday && bIsToday) return 1;
+        
+        // 同じ日付の場合は作成順
+        return new Date(a.createdAt).getTime() - new Date(b.createdAt).getTime();
+      }
+      
+      // 選択時刻と一致しない場合は、時刻順に並べる（フィルタリングで条件は満たされている）
+      return aTime.getTime() - bTime.getTime();
+    }
   });
 
   return (
@@ -169,9 +228,11 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         onFiltersChange={setFilters}
         defaultStart={startTimeFilter}
         onChange={({ start }) => setStartTimeFilter(start)}
+        gameId={title}
+        modeId={urlMode}
       />
       <div className="flex justify-center pt-24 pb-1">
-        <div className="w-full max-w-2xl px-4">
+        <div className="w-full max-w-2xl px-2">
           <div className="flex justify-center">
             <PartyList
               parties={filteredParties}
@@ -187,7 +248,6 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
 
               <FloatingActionButton 
           onClick={handleCreateParty} 
-          className={!isInitialized ? 'opacity-50 pointer-events-none' : ''}
         />
 
       <Dialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen}>

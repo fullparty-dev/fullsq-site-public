@@ -14,8 +14,6 @@ import { z } from 'zod';
  * - search: displayIDまたは名前で検索
  */
 export async function GET(request: NextRequest) {
-  console.log('🔥 Users API called - PRISMA VERSION with Supabase DB!');
-  
   try {
     const { searchParams } = new URL(request.url);
     

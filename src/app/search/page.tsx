@@ -1,49 +1,20 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React from 'react';
 import { useRouter } from 'next/navigation';
-import { useGameStore } from '@/store/useGameStore';
 import GameSelectCard from '@/components/GameSelectCard';
-import type { Game } from '@/types/schema';
 
 
 
 export default function SearchIndexPage() {
   const router = useRouter();
-  const selectedGame = useGameStore((s) => s.selectedGame) as Game | null;
-  const modeId = useGameStore((s) => s.selectedModeId);
 
-  // zustand persist の復元完了待ち
-  const [hydrated, setHydrated] = useState(
-    (useGameStore as { persist?: { hasHydrated?: () => boolean } }).persist?.hasHydrated?.() ?? false
-  );
-  useEffect(() => {
-    const unsub = (useGameStore as { persist?: { onFinishHydration?: (callback: () => void) => () => void } }).persist?.onFinishHydration?.(() =>
-      setHydrated(true)
-    );
-    if ((useGameStore as { persist?: { hasHydrated?: () => boolean } }).persist?.hasHydrated?.()) setHydrated(true);
-    return () => { if (typeof unsub === 'function') unsub(); };
-  }, []);
-
-  // 復元後、最後に見たゲームがあれば自動遷移
-  useEffect(() => {
-    if (!hydrated) return;
-    if (selectedGame) {
-      const title = selectedGame.id as string; // route paramはID運用
-      const qs = modeId ? `?mode=${encodeURIComponent(modeId)}` : '';
-      router.replace(`/search/${encodeURIComponent(title)}${qs}`);
-    }
-  }, [hydrated, selectedGame, modeId, router]);
-
-  // ゲーム未選択時は選ばせてから遷移
+  // シンプルな選択ハンドラー（ハイドレーション待ち不要）
   const handleSelect = (id: string) => {
-    const qs = modeId ? `?mode=${encodeURIComponent(modeId)}` : '';
-    router.push(`/search/${encodeURIComponent(id)}${qs}`);
+    router.push(`/search/${encodeURIComponent(id)}`);
   };
 
-  if (!hydrated) return null;        // 復元待ち中は何も描画しない
-  if (selectedGame) return null;     // 自動遷移させるので描画しない
-
+  // 常に即座に表示（ハイドレーション不要）
   return (
     <div className="px-4 py-6">
       <h1 className="text-white font-bold mb-4">ゲームを選んで検索</h1>

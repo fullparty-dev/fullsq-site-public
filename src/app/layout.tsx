@@ -4,6 +4,7 @@ import "./globals.css";
 import Footer from "@/components/Footer";
 import AuthProvider from "@/components/AuthProvider";
 import { GlobalError } from "@/components/ui/global-error";
+import { Suspense } from "react";
 
 
 export const metadata: Metadata = {
@@ -51,7 +52,9 @@ export default function RootLayout({
           <div className="min-h-screen pb-20">
             {children}
           </div>
-          <Footer />
+          <Suspense fallback={null}>
+            <Footer />
+          </Suspense>
         </AuthProvider>
       </body>
     </html>

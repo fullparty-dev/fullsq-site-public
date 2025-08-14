@@ -2,7 +2,7 @@
 
 import * as React from "react";
 import { useMemo, useState, useEffect } from "react";
-import { useGameStore } from "@/store/useGameStore";
+
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 
 // shadcn/ui components
@@ -26,6 +26,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/compone
 import GameSelectCard from '@/components/GameSelectCard';
 import ApexFilter, { ApexFilterState } from '@/components/game/apex/Filter';
 import { SlidersHorizontal, X } from "lucide-react";
+import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
 
 type SearchHeaderProps = {
   className?: string;
@@ -34,6 +35,8 @@ type SearchHeaderProps = {
   onChange?: (filters: { start: string; modeId: string | null }) => void;
   defaultStart?: string;
   defaultModeId?: string;
+  gameId?: string;
+  modeId?: string | null;
 };
 
 export default function SearchHeader({
@@ -41,11 +44,13 @@ export default function SearchHeader({
   filters: externalFilters,
   defaultStart = "now",
   onChange,
+  gameId,
+  modeId: propModeId,
 }: SearchHeaderProps) {
-  const game = useGameStore((s) => s.selectedGame);
-  const modes = useGameStore((s) => s.selectedModes);
-  const modeId = useGameStore((s) => s.selectedModeId);
-  const setModeId = useGameStore((s) => s.setModeId);
+  // URLパラメータから直接取得（ストア依存を削除）
+  const game = gameId ? ALL_GAMES.find((g) => g.id === gameId) || null : null;
+  const modes = game ? (ALL_GAME_MODES.find((m) => m.gameId === gameId)?.modes ?? []) : [];
+  const modeId = propModeId || (modes[0]?.id ?? null);
 
   const router = useRouter();
   const pathname = usePathname();
@@ -66,17 +71,13 @@ export default function SearchHeader({
     [router, pathname, searchParams]
   );
 
-  // URLとストアの同期
+  // URL同期（ストア削除）
   useEffect(() => {
     const urlMode = searchParams?.get('mode');
-    if (urlMode) {
-      if (urlMode !== modeId && typeof urlMode === 'string') {
-        setModeId(urlMode);
-      }
-    } else if (modeId) {
+    if (!urlMode && modeId) {
       replaceModeQuery(modeId);
     }
-  }, [searchParams, modeId, setModeId, replaceModeQuery]);
+  }, [searchParams, modeId, replaceModeQuery]);
 
   // フィルター状態管理
   const [internalFilters, setInternalFilters] = useState<ApexFilterState>({
@@ -105,8 +106,13 @@ export default function SearchHeader({
   };
 
   const handleModeChange = (v: string) => {
-    setModeId(v);
+    // URLを更新（ストア更新は不要）
     replaceModeQuery(v);
+    
+    // 親コンポーネントに変更を通知
+    if (onChange) {
+      onChange({ start: start, modeId: v });
+    }
   };
 
   const resetFilters = () => {
