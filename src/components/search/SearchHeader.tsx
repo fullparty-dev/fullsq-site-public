@@ -40,6 +40,7 @@ export default function SearchHeader({
   onFiltersChange,
   filters: externalFilters,
   defaultStart = "now",
+  onChange,
 }: SearchHeaderProps) {
   const game = useGameStore((s) => s.selectedGame);
   const modes = useGameStore((s) => s.selectedModes);
@@ -153,7 +154,10 @@ export default function SearchHeader({
           <div className="flex items-center justify-between gap-2">
             {/* 開始時刻Select */}
             <div className="flex-shrink-0 w-[80px] sm:w-[120px]">
-              <Select value={start} onValueChange={(v) => setStart(v)}>
+              <Select value={start} onValueChange={(v) => {
+                setStart(v);
+                onChange?.({ start: v, modeId });
+              }}>
                 <SelectTrigger className="h-8 w-[100px] sm:w-[120px] text-xs text-gray-900">
                   <SelectValue placeholder="開始" />
                 </SelectTrigger>

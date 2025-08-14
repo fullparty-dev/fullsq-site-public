@@ -42,14 +42,25 @@ export default function PartyCard({
   const isCurrentUserInParty = currentUserId && party.memberIds.includes(currentUserId);
   const isPartyFull = party.memberIds.length >= party.maxMembers;
 
-  // 開始時刻のフォーマット
+  // 開始時刻のフォーマット（15分刻み）
   const formatStartTime = (startAt: string) => {
     const date = new Date(startAt);
     const now = new Date();
-    const diffHours = Math.floor((date.getTime() - now.getTime()) / (1000 * 60 * 60));
+    const diffMinutes = Math.floor((date.getTime() - now.getTime()) / (1000 * 60));
     
-    if (diffHours < 1) return '今すぐ';
-    if (diffHours < 24) return `${diffHours}時間後`;
+    if (diffMinutes <= 7) return '今すぐ';
+    
+    // 15分刻みで表示
+    const rounded15Minutes = Math.round(diffMinutes / 15) * 15;
+    
+    if (rounded15Minutes < 60) {
+      return `${rounded15Minutes}分後`;
+    } else if (rounded15Minutes < 24 * 60) {
+      const hours = Math.floor(rounded15Minutes / 60);
+      const minutes = rounded15Minutes % 60;
+      return minutes === 0 ? `${hours}時間後` : `${hours}時間${minutes}分後`;
+    }
+    
     return date.toLocaleDateString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
 

@@ -22,6 +22,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const urlMode = searchParams.get('mode');
   const { isAuthenticated, isInitialized } = useAuth();
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
+  const [startTimeFilter, setStartTimeFilter] = useState('now');
   
   // フィルター状態管理
   const [filters, setFilters] = useState<ApexFilterState>({
@@ -144,6 +145,20 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       return false;
     }
     
+    // 開始時刻フィルター
+    if (startTimeFilter !== 'now') {
+      const filterTime = new Date(startTimeFilter);
+      const partyTime = new Date(party.startAt);
+      
+      // フィルター時刻と±7.5分の範囲内かチェック
+      const timeDiff = Math.abs(partyTime.getTime() - filterTime.getTime());
+      const maxDiff = 7.5 * 60 * 1000; // 7.5分をミリ秒に変換
+      
+      if (timeDiff > maxDiff) {
+        return false;
+      }
+    }
+    
     return true;
   });
 
@@ -152,6 +167,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       <SearchHeader 
         filters={filters}
         onFiltersChange={setFilters}
+        defaultStart={startTimeFilter}
+        onChange={({ start }) => setStartTimeFilter(start)}
       />
       <div className="flex justify-center pt-24 pb-1">
         <div className="w-full max-w-2xl px-4">
