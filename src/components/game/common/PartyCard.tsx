@@ -50,18 +50,27 @@ export default function PartyCard({
     
     if (diffMinutes <= 7) return '今すぐ';
     
-    // 15分刻みで表示
-    const rounded15Minutes = Math.round(diffMinutes / 15) * 15;
+    // 15分刻みの時刻表示 (例: 7:15, 14:30)
+    const hours = date.getHours();
+    const minutes = date.getMinutes();
     
-    if (rounded15Minutes < 60) {
-      return `${rounded15Minutes}分後`;
-    } else if (rounded15Minutes < 24 * 60) {
-      const hours = Math.floor(rounded15Minutes / 60);
-      const minutes = rounded15Minutes % 60;
-      return minutes === 0 ? `${hours}時間後` : `${hours}時間${minutes}分後`;
+    // 15分刻みに丸める
+    const roundedMinutes = Math.round(minutes / 15) * 15;
+    let finalHours = hours;
+    let finalMinutes = roundedMinutes;
+    
+    // 60分になった場合は1時間繰り上げ
+    if (finalMinutes >= 60) {
+      finalHours += 1;
+      finalMinutes = 0;
     }
     
-    return date.toLocaleDateString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    // 24時間を超えた場合は日付表示
+    if (finalHours >= 24) {
+      return date.toLocaleDateString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    }
+    
+    return `${finalHours}:${finalMinutes.toString().padStart(2, '0')}`;
   };
 
 
