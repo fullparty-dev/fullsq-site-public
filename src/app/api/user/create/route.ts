@@ -40,7 +40,7 @@ export async function POST(request: NextRequest) {
     let body
     try {
       body = await request.json()
-    } catch (_jsonError) {
+    } catch {
       logger.security('Invalid JSON in user creation request', {
         userAgent: request.headers.get('user-agent')
       });

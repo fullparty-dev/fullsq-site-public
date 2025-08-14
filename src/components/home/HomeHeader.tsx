@@ -21,7 +21,6 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   
   const { 
-    user, 
     userData, 
     isAuthenticated, 
     isLoading: authLoading, 
