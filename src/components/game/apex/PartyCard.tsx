@@ -11,7 +11,8 @@ import {
   Clock,
   Users,
   Crown,
-  Mic
+  Headset,
+  Gamepad2
 } from 'lucide-react';
 import type { Party, User } from '@/types/schema';
 import { ALL_PLAY_STYLES, ALL_AGE_STANCES, ALL_VC_TOOLS, APEX_RANK_INFO } from '@/lib/constants/masterData';
@@ -92,6 +93,8 @@ export default function PartyCardApex({
     return vcTool ? vcTool.name : vcToolId;
   };
 
+
+
   // ランクの日本語名を取得
   const getRankName = (rankId: string) => {
     const rankInfo = APEX_RANK_INFO.find(r => r.id === rankId);
@@ -100,7 +103,7 @@ export default function PartyCardApex({
 
   return (
     <Card className={`w-full hover:shadow-lg transition-shadow duration-200 ${className}`}>
-      <CardHeader className="pb-3">
+      <CardHeader className="pt-2.5 px-6 pb-3">
         {/* ヘッダー: 開始時刻、成立条件、参加ボタン */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -137,7 +140,7 @@ export default function PartyCardApex({
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className="px-6 pb-2.5 pt-0 space-y-1">
         {/* メンバー表示 */}
         <div className="flex items-center gap-2">
           <div className="flex gap-1">
@@ -175,7 +178,7 @@ export default function PartyCardApex({
         </div>
 
         {/* 募集条件 */}
-        <div className="space-y-2">
+        <div className="space-y-1">
           {/* 1行目: ランクレンジ(左) VCツール(右) */}
           <div className="flex items-center justify-between">
             {/* ランクレンジ - 左寄せ */}
@@ -212,28 +215,28 @@ export default function PartyCardApex({
             </div>
 
             {/* VCツール - 右寄せ固定 */}
-            <div className="flex items-center gap-2">
-              <Mic className="h-4 w-4 text-gray-500" />
-              <div className="flex items-center gap-1">
-                <span className="text-sm text-gray-600">{getVcToolLabel(party.vcTool)}</span>
+            <div className="bg-gray-50 rounded-lg p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5">
+              <div className="bg-white rounded-full p-1 sm:p-1.5 shadow-sm">
+                <Headset className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-700" />
               </div>
+              <span className="text-xs sm:text-sm text-gray-700">{getVcToolLabel(party.vcTool)}</span>
             </div>
           </div>
 
           {/* 2行目: プレイ傾向&年齢スタンス(左) デバイス(右) */}
           <div className="flex items-center justify-between">
             {/* プレイ傾向と年齢スタンス - 左寄せ */}
-            <div className="flex items-center gap-1">
+            <div className="flex items-center gap-1 sm:gap-2">
               {/* プレイスタイル */}
               {party.playStyle && (
-                <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 bg-blue-50 text-blue-700 border-blue-200">
+                <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 bg-blue-50 text-blue-700 border-blue-200">
                   {getPlayStyleLabel(party.playStyle)}
                 </Badge>
               )}
 
               {/* 年齢スタンス */}
               {party.ageStance && (
-                <Badge variant="outline" className="text-[10px] px-1.5 py-0.5 bg-green-50 text-green-700 border-green-200">
+                <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 bg-green-50 text-green-700 border-green-200">
                   {getAgeStanceLabel(party.ageStance)}
                 </Badge>
               )}
@@ -241,16 +244,19 @@ export default function PartyCardApex({
 
             {/* デバイス - 右寄せ */}
             {party.acceptedDevices && party.acceptedDevices.length > 0 && (
-              <div className="flex items-center gap-2">
+              <div className="bg-gray-50 rounded-lg p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5">
+                <div className="bg-white rounded-full p-1 sm:p-1.5 shadow-sm">
+                  <Gamepad2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-700" />
+                </div>
                 <div className="flex gap-1">
-                  {party.acceptedDevices.map(device => {
+                  {party.acceptedDevices?.map(device => {
                     const iconPath = getDeviceIcon(device);
                     return iconPath ? (
-                      <Image key={device} src={iconPath} alt={device} width={16} height={16} className="h-4 w-4" />
+                      <Image key={device} src={iconPath} alt={device} width={14} height={14} className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     ) : (
-                      <Badge key={device} variant="outline" className="text-xs">
-                        {device}
-                      </Badge>
+                      <span key={device} className="text-xs sm:text-sm text-gray-700">
+                        {device.toUpperCase()}
+                      </span>
                     );
                   })}
                 </div>

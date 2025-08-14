@@ -12,7 +12,7 @@ import {
   Users, 
   Crown, 
   MessageSquare, 
-  Mic, 
+  Headset, 
   Gamepad2,
   CheckCircle,
   XCircle
@@ -52,6 +52,10 @@ export default function PartyCard({
     if (diffHours < 24) return `${diffHours}時間後`;
     return date.toLocaleDateString('ja-JP', { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
   };
+
+
+
+
 
 
 
@@ -102,7 +106,7 @@ export default function PartyCard({
 
   return (
     <Card className={`w-full max-w-md hover:shadow-lg transition-shadow duration-200 ${className}`}>
-      <CardHeader className="pb-3">
+      <CardHeader className="pt-2.5 px-6 pb-3">
         {/* ヘッダー: 開始時刻とパーティタイプ */}
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-2 text-sm text-gray-600">
@@ -115,7 +119,7 @@ export default function PartyCard({
         </div>
       </CardHeader>
 
-      <CardContent className="space-y-4">
+      <CardContent className="px-6 pb-2.5 pt-0 space-y-1">
         {/* メンバー表示 */}
         <div className="flex items-center gap-2">
           <div className="flex -space-x-2">
@@ -153,20 +157,22 @@ export default function PartyCard({
         </div>
 
         {/* 募集条件 */}
-        <div className="space-y-2">
+        <div className="space-y-1">
           {/* デバイス */}
           {party.acceptedDevices && party.acceptedDevices.length > 0 && (
-            <div className="flex items-center gap-2">
-              <Gamepad2 className="h-4 w-4 text-gray-500" />
+            <div className="bg-gray-50 rounded-lg p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5">
+              <div className="bg-white rounded-full p-1 sm:p-1.5 shadow-sm">
+                <Gamepad2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-700" />
+              </div>
               <div className="flex gap-1">
-                {party.acceptedDevices.map(device => {
+                {party.acceptedDevices?.map(device => {
                   const iconPath = getDeviceIcon(device);
                   return iconPath ? (
-                    <Image key={device} src={iconPath} alt={device} width={16} height={16} className="h-4 w-4" />
+                    <Image key={device} src={iconPath} alt={device} width={14} height={14} className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   ) : (
-                    <Badge key={device} variant="outline" className="text-xs">
-                      {device}
-                    </Badge>
+                    <span key={device} className="text-xs sm:text-sm text-gray-700">
+                      {device.toUpperCase()}
+                    </span>
                   );
                 })}
               </div>
@@ -174,11 +180,11 @@ export default function PartyCard({
           )}
 
           {/* VCツール */}
-          <div className="flex items-center gap-2">
-            <Mic className="h-4 w-4 text-gray-500" />
-            <div className="flex items-center gap-1">
-              <span className="text-sm text-gray-600">{party.vcTool}</span>
+          <div className="bg-gray-50 rounded-lg p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5">
+            <div className="bg-white rounded-full p-1 sm:p-1.5 shadow-sm">
+              <Headset className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-700" />
             </div>
+            <span className="text-xs sm:text-sm text-gray-700">{party.vcTool}</span>
           </div>
 
           {/* ランク表示 */}

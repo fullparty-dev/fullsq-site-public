@@ -80,7 +80,7 @@ export default function PartyList({
   }
 
   return (
-    <div className={`space-y-4 ${className}`}>
+    <div className={`space-y-1 ${className}`}>
       {parties.map((party) => (
         <PartyCardComponent
           key={party.id}

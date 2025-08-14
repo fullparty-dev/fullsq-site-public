@@ -153,7 +153,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         filters={filters}
         onFiltersChange={setFilters}
       />
-      <div className="flex justify-center py-6 pt-32">
+      <div className="flex justify-center pt-24 pb-1">
         <div className="w-full max-w-2xl px-4">
           <div className="flex justify-center">
             <PartyList

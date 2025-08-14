@@ -38,7 +38,7 @@ import UserProfileView from "@/components/profile/UserProfileView";
 import { CenteredContainer } from "@/components/layout/CenteredContainer";
 import { Button } from "@/components/ui/button";
 
-import { UserPlus, User as UserIcon } from "lucide-react";
+import { User as UserIcon } from "lucide-react";
 import type { User, UserGameProfile } from "@/types/schema";
 
 // Supabase クライアント
@@ -155,13 +155,12 @@ export default function UserProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
-  // `/profile/me` の場合のみ認証が必要
-  const { isReady, isLoading: authLoading } = isMeRoute 
-    ? useRequireAuth({
-        redirectTo: '/auth/login?next=/profile/me',
-        requireProfileComplete: false,
-      })
-    : { isReady: true, isLoading: false };
+  // 常にuseRequireAuthを呼び出し、条件分岐は内部で行う
+  const { isReady, isLoading: authLoading } = useRequireAuth({
+    redirectTo: '/auth/login?next=/profile/me',
+    requireProfileComplete: false,
+    skip: !isMeRoute, // /profile/me以外の場合はスキップ
+  });
 
   useEffect(() => {
     let mounted = true;
