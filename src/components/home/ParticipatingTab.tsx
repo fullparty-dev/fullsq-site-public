@@ -3,13 +3,14 @@
 import { useEffect, useState } from 'react';
 import { Users, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useFocusManager } from '@/hooks/useFocusManager';
 import PartyList from '@/components/search/PartyList';
 import { mockUsers } from '@/lib/mockData';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import type { Party } from '@/types/schema';
 
 export default function ParticipatingTab() {
-  const { user, isInitialized, isAuthenticated } = useAuth();
+  const { user, isInitialized, isAuthenticated, isLoggingOut } = useAuth();
   const [parties, setParties] = useState<Party[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -19,6 +20,7 @@ export default function ParticipatingTab() {
   console.log('🔄 ParticipatingTab レンダリング:', {
     isInitialized,
     isAuthenticated,
+    isLoggingOut,
     user: user?.id,
     loading,
     partiesCount: parties.length,
@@ -32,6 +34,42 @@ export default function ParticipatingTab() {
       console.log('🎯 ParticipatingTab アンマウント');
     };
   }, []);
+
+  // フォーカスイベント管理
+  const { triggerFocus } = useFocusManager({
+    onFocus: async () => {
+      console.log('📱 ページフォーカス - 参加中パーティを再取得');
+      try {
+        setRefreshing(true);
+        setError(null);
+        
+        const response = await fetch('/api/parties?limit=100');
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+
+        const data = await response.json();
+        
+        // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング
+        const participatingParties = data.parties.filter((party: { members?: { id: string }[] }) => {
+          if (!user?.id) return false;
+          return party.members && party.members.some((member: { id: string }) => member.id === user.id);
+        });
+        
+        console.log('✅ フォーカス時参加中パーティ取得完了:', participatingParties.length, '件');
+        setParties(participatingParties);
+
+      } catch (err) {
+        console.error('❌ フォーカス時パーティ取得エラー:', err);
+        setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
+        setParties([]);
+      } finally {
+        setRefreshing(false);
+      }
+    },
+    enabled: !!user?.id && !isLoggingOut, // ユーザーが存在し、ログアウト処理中でない場合のみ有効
+  });
 
   // サーチページと同様に、パブリックなパーティデータを取得してクライアント側でフィルタリング
   useEffect(() => {
@@ -72,52 +110,6 @@ export default function ParticipatingTab() {
 
     // 即座に実行
     fetchParties();
-
-    // ページがフォーカスされた時に再取得
-    const handleFocus = () => {
-      console.log('📱 ページフォーカス - 参加中パーティを再取得');
-      // フォーカス時はリフレッシュモードで実行
-      const refreshParties = async () => {
-        try {
-          setRefreshing(true);
-          setError(null);
-          
-          const response = await fetch('/api/parties?limit=100');
-          
-          if (!response.ok) {
-            throw new Error(`HTTP error! status: ${response.status}`);
-          }
-
-          const data = await response.json();
-          
-          // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング
-          const participatingParties = data.parties.filter((party: { members?: { id: string }[] }) => {
-            if (!user?.id) return false;
-            return party.members && party.members.some((member: { id: string }) => member.id === user.id);
-          });
-          
-          console.log('✅ フォーカス時参加中パーティ取得完了:', participatingParties.length, '件');
-          setParties(participatingParties);
-
-        } catch (err) {
-          console.error('❌ フォーカス時パーティ取得エラー:', err);
-          setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
-          setParties([]);
-        } finally {
-          setRefreshing(false);
-        }
-      };
-      
-      refreshParties();
-    };
-
-    window.addEventListener('focus', handleFocus);
-
-    // クリーンアップ
-    return () => {
-      console.log('🧹 ParticipatingTab useEffect クリーンアップ');
-      window.removeEventListener('focus', handleFocus);
-    };
   }, [user?.id]); // user.idが変更された時に再実行
 
 
@@ -165,12 +157,12 @@ export default function ParticipatingTab() {
   };
 
   // 認証状態の確認を最小限に（サーチページと同様）
-  if (!isInitialized) {
+  if (!isInitialized || isLoggingOut) {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="flex items-center gap-2 text-gray-600">
           <Loader2 className="h-5 w-5 animate-spin" />
-          <span>認証状態を確認中...</span>
+          <span>{isLoggingOut ? 'ログアウト中...' : '認証状態を確認中...'}</span>
         </div>
       </div>
     );

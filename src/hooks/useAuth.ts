@@ -10,6 +10,7 @@ export const useAuth = () => {
     isAuthenticated,
     isLoading,
     isInitialized,
+    isLoggingOut,
     error,
     login,
     logout,
@@ -72,6 +73,7 @@ export const useAuth = () => {
     isAuthenticated,
     isLoading,
     isInitialized,
+    isLoggingOut,
     error,
     
     // アクション

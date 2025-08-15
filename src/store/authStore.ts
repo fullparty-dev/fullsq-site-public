@@ -8,6 +8,7 @@ import type {
 import type { User as SupabaseAuthUser } from "@supabase/supabase-js";
 import { supabase } from '../lib/supabase'
 import { getAuthToken, formatAuthError } from '../lib/auth'
+import { useFocusStore } from './focusStore'
 
 // プライベートブラウジングモードを検出する関数
 const detectPrivateMode = async (): Promise<boolean> => {
@@ -40,6 +41,7 @@ interface AuthState {
   isAuthenticated: boolean
   isLoading: boolean
   isInitialized: boolean
+  isLoggingOut: boolean
   error: AuthError | null
   login: (email: string, password: string) => Promise<AuthError | null>
   logout: () => Promise<AuthError | null>
@@ -57,6 +59,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   isAuthenticated: false,
   isLoading: false,
   isInitialized: false,
+  isLoggingOut: false,
   error: null,
 
   setUser: (user) => {
@@ -178,7 +181,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   },
 
   logout: async () => {
-    set({ isLoading: true, error: null })
+    set({ isLoading: true, isLoggingOut: true, error: null })
+    
+    // フォーカスイベントを無効化
+    useFocusStore.getState().disable();
+    
     try {
       console.log('ログアウト開始...')
       
@@ -194,6 +201,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           userData: null,
           isAuthenticated: false,
           isLoading: false,
+          isLoggingOut: false,
           error: null
         })
         return null
@@ -216,6 +224,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         userData: null,
         isAuthenticated: false,
         isLoading: false,
+        isLoggingOut: false,
         error: null
       })
       
@@ -237,16 +246,27 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         userData: null,
         isAuthenticated: false,
         isLoading: false,
+        isLoggingOut: false,
         error: null
       })
       
       return null
+    } finally {
+      // ログアウト処理完了後、フォーカスイベントを再有効化
+      useFocusStore.getState().enable();
     }
   },
 
   signup: async (email: string, password: string, displayId?: string) => {
     set({ isLoading: true, error: null })
     try {
+      // 環境に応じてリダイレクトURLを設定
+      const redirectUrl = process.env.NEXT_PUBLIC_SITE_URL 
+        ? `${process.env.NEXT_PUBLIC_SITE_URL}/auth/verify`
+        : process.env.NODE_ENV === 'production' 
+          ? 'https://fullsq.gg/auth/verify'
+          : `${window.location.origin}/auth/verify`;
+      
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -255,7 +275,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             displayID: displayId,
             name: email.split('@')[0], // 一時的な名前
           },
-          emailRedirectTo: `${window.location.origin}/auth/verify`,
+          emailRedirectTo: redirectUrl,
         }
       })
       

@@ -38,7 +38,7 @@ import UserProfileView from "@/components/profile/UserProfileView";
 
 import { Button } from "@/components/ui/button";
 
-import { User as UserIcon } from "lucide-react";
+import { User as UserIcon, UserPlus } from "lucide-react";
 import type { User, UserGameProfile } from "@/types/schema";
 
 // Supabase クライアント
@@ -155,12 +155,8 @@ export default function UserProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   
-  // 常にuseRequireAuthを呼び出し、条件分岐は内部で行う
-  useRequireAuth({
-    redirectTo: '/auth/login?next=/profile/me',
-    requireProfileComplete: false,
-    skip: !isMeRoute, // /profile/me以外の場合はスキップ
-  });
+  // 認証状態を取得
+  const { isAuthenticated, isInitialized } = useAuth();
 
   useEffect(() => {
     let mounted = true;
@@ -172,6 +168,17 @@ export default function UserProfilePage() {
         
         // /profile/me → 自分のプロフィール
         if (isMeRoute) {
+          // 認証が完了していない場合は待機
+          if (!isInitialized) {
+            setLoading(false);
+            return;
+          }
+          
+          // 未認証の場合はCTA画面が表示されるので、ここでは何もしない
+          if (!isAuthenticated) {
+            setLoading(false);
+            return;
+          }
           // useRequireAuthで認証チェック済み、userDataがあればそれを使用
           if (userData && userData.id === meUid) {
             setUser(userData);
@@ -183,6 +190,12 @@ export default function UserProfilePage() {
           // userDataがない場合はAPIから取得
           try {
             const headers = await getAuthHeaders();
+            
+            // 認証ヘッダーが空の場合は認証エラー
+            if (!headers.Authorization) {
+              throw new Error('認証が必要です');
+            }
+            
             const response = await fetch('/api/user/profile', {
               headers,
             });
@@ -193,6 +206,8 @@ export default function UserProfilePage() {
               const data = await response.json();
               setUser(data.user);
               setGameProfile(data.user?.gameProfile || null);
+            } else if (response.status === 401) {
+              throw new Error('認証が必要です');
             } else {
               throw new Error('プロフィールの取得に失敗しました');
             }
@@ -239,10 +254,37 @@ export default function UserProfilePage() {
     return () => {
       mounted = false;
     };
-  }, [displayId, isMeRoute, meUid, userData]);
+  }, [displayId, isMeRoute, meUid, userData, isAuthenticated, isInitialized]);
+
+  // /profile/meで未認証の場合はCTA画面を表示
+  if (isMeRoute && isInitialized && !isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background">
+        <main className="px-4 py-8">
+          <div className="max-w-4xl mx-auto">
+            <div className="pt-6">
+              <div className="text-center py-12">
+                <UserIcon className="h-16 w-16 mx-auto mb-6 text-muted-foreground opacity-50" />
+                <h2 className="text-xl font-semibold mb-4">プロフィールを利用するにはアカウントが必要です</h2>
+                <p className="text-muted-foreground mb-8 max-w-md mx-auto">
+                  プロフィールの確認や編集を行うには、アカウントを作成してログインしてください。
+                </p>
+                <Button asChild className="gap-2">
+                  <Link href="/auth/login">
+                    <UserPlus className="h-4 w-4" />
+                    アカウント作成・ログイン
+                  </Link>
+                </Button>
+              </div>
+            </div>
+          </div>
+        </main>
+      </div>
+    );
+  }
 
   // 認証状態の初期化中またはローディング中
-  const showLoading = (!isMeRoute && loading);
+  const showLoading = loading || (isMeRoute && !isInitialized);
     
   if (showLoading) {
     return (
@@ -266,9 +308,17 @@ export default function UserProfilePage() {
             <div className="pt-6">
               <div className="text-center py-12">
                 <div className="text-red-500 mb-4">{error}</div>
-                <Button asChild>
-                  <Link href="/home">ホームに戻る</Link>
-                </Button>
+                <div className="flex gap-4 justify-center">
+                  {error === '認証が必要です' ? (
+                    <Button asChild>
+                      <Link href="/auth/login">ログイン</Link>
+                    </Button>
+                  ) : (
+                    <Button asChild>
+                      <Link href="/home">ホームに戻る</Link>
+                    </Button>
+                  )}
+                </div>
               </div>
             </div>
           </div>
