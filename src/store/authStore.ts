@@ -261,31 +261,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true, error: null })
     try {
       // 環境に応じてリダイレクトURLを設定
-      let redirectUrl: string;
-      
-      // 強制的に本番環境のURLを使用（デバッグ用）
-      if (typeof window !== 'undefined' && window.location.hostname === 'fullsq.gg') {
-        redirectUrl = 'https://fullsq.gg/auth/verify';
-      } else if (process.env.NEXT_PUBLIC_SITE_URL) {
-        redirectUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/auth/verify`;
-      } else if (typeof window !== 'undefined' && window.location.hostname !== 'localhost') {
-        // 本番環境の場合は固定URLを使用
-        redirectUrl = 'https://fullsq.gg/auth/verify';
-      } else {
-        // 開発環境の場合は現在のオリジンを使用
-        redirectUrl = `${window.location.origin}/auth/verify`;
-      }
-      
-      // デバッグ用ログ（本番環境では削除予定）
-      console.log('🔧 メール認証リダイレクトURL設定:', {
-        NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL,
-        NODE_ENV: process.env.NODE_ENV,
-        hostname: typeof window !== 'undefined' ? window.location.hostname : 'undefined',
-        windowLocationOrigin: typeof window !== 'undefined' ? window.location.origin : 'undefined',
-        finalRedirectUrl: redirectUrl,
-        isLocalhost: typeof window !== 'undefined' ? window.location.hostname === 'localhost' : 'undefined',
-        fullUrl: typeof window !== 'undefined' ? window.location.href : 'undefined'
-      });
+      const redirectUrl = process.env.NEXT_PUBLIC_SITE_URL 
+        ? `${process.env.NEXT_PUBLIC_SITE_URL}/auth/verify`
+        : typeof window !== 'undefined' && window.location.hostname !== 'localhost'
+          ? 'https://fullsq.gg/auth/verify'
+          : `${window.location.origin}/auth/verify`;
       
       const { data, error } = await supabase.auth.signUp({
         email,
