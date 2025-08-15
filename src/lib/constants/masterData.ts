@@ -1,4 +1,4 @@
-import type { Game, Plan, Badge, RoleDefinition, VcTool, GameMode, GameRankInfo, GameMaxMembers, GamePlayStyle, Device, AgeStance, PartyStatus, PartyType, UserRole, RelationType, UserStatus } from "@/types/schema";
+import type { Game, Plan, Badge, RoleDefinition, VcTool, GameMode, GameRankInfo, GameMaxMembers, GameStyleTags, Device, AgeGroup, PartyStatus, PartyType, UserRole, RelationType, UserStatus } from "@/types/schema";
 
 export const ALL_GAMES: Game[] = [
   {
@@ -144,14 +144,6 @@ export const ALL_BADGES: Badge[] = [
 
 export const ALL_ROLE_DEFINITIONS: RoleDefinition[] = [
   {
-    gameId: "apex",
-    roles: [
-      { id: "igl", name: "IGL", max: 1 },
-      { id: "entry", name: "エントリー", max: 2 },
-      { id: "cover", name: "カバー", max: 2 }
-    ]
-  },
-  {
     gameId: "valorant",
     roles: [
       { id: "duelist", name: "デュエリスト", max: 5 },
@@ -280,16 +272,16 @@ export const GAME_MAX_MEMBERS: GameMaxMembers[] = [
 // デバイスの選択肢
 export const ALL_DEVICES: Device[] = [
   { id: "PC", name: "PC", iconUrl: "/assets/icons/devices/PC.png" },
-  { id: "PS", name: "PlayStation", iconUrl: "/assets/icons/devices/PS.png" },
+  { id: "PS", name: "PS", iconUrl: "/assets/icons/devices/PS.png" },
   { id: "XBOX", name: "Xbox", iconUrl: "/assets/icons/devices/Xbox.png" },
   { id: "SWITCH", name: "Switch", iconUrl: "/assets/icons/devices/Switch.png" }
 ];
 
-// ゲームごとのプレイスタイル定義
-export const GAME_PLAY_STYLES: GamePlayStyle[] = [
+// ゲームごとのスタイルタグ定義
+export const GAME_PLAY_STYLES: GameStyleTags[] = [
   {
     gameId: "apex",
-    playStyles: [
+    styleTags: [
       { id: "killmove", name: "キルムーブ" },
       { id: "antimove", name: "アンチムーブ" },
       { id: "hide", name: "ハイド" },
@@ -298,7 +290,7 @@ export const GAME_PLAY_STYLES: GamePlayStyle[] = [
   },
   {
     gameId: "valorant",
-    playStyles: [
+    styleTags: [
       { id: "aggressive", name: "アグレッシブ" },
       { id: "tactical", name: "タクティカル" },
       { id: "supportive", name: "サポート重視" },
@@ -308,7 +300,7 @@ export const GAME_PLAY_STYLES: GamePlayStyle[] = [
   },
   {
     gameId: "ow2",
-    playStyles: [
+    styleTags: [
       { id: "dive", name: "ダイブ" },
       { id: "poke", name: "ポーク" },
       { id: "rush", name: "ラッシュ" },
@@ -318,7 +310,7 @@ export const GAME_PLAY_STYLES: GamePlayStyle[] = [
   },
   {
     gameId: "r6s",
-    playStyles: [
+    styleTags: [
       { id: "entry", name: "エントリー" },
       { id: "support", name: "サポート" },
       { id: "intel", name: "情報収集" },
@@ -328,7 +320,7 @@ export const GAME_PLAY_STYLES: GamePlayStyle[] = [
   },
   {
     gameId: "bf",
-    playStyles: [
+    styleTags: [
       { id: "assault", name: "アサルト" },
       { id: "sniper", name: "スナイパー" },
       { id: "support", name: "サポート" },
@@ -338,7 +330,7 @@ export const GAME_PLAY_STYLES: GamePlayStyle[] = [
   },
   {
     gameId: "cod",
-    playStyles: [
+    styleTags: [
       { id: "aggressive", name: "アグレッシブ" },
       { id: "camping", name: "キャンプ" },
       { id: "objective", name: "オブジェクト重視" },
@@ -348,7 +340,7 @@ export const GAME_PLAY_STYLES: GamePlayStyle[] = [
   },
   {
     gameId: "marvelrivals",
-    playStyles: [
+    styleTags: [
       { id: "vanguard", name: "ヴァンガード" },
       { id: "duelist", name: "デュエリスト" },
       { id: "strategist", name: "ストラテジスト" },
@@ -358,7 +350,7 @@ export const GAME_PLAY_STYLES: GamePlayStyle[] = [
   },
   {
     gameId: "fortnite",
-    playStyles: [
+    styleTags: [
       { id: "aggressive", name: "アグレッシブ" },
       { id: "builder", name: "建築重視" },
       { id: "passive", name: "パッシブ" },
@@ -368,7 +360,7 @@ export const GAME_PLAY_STYLES: GamePlayStyle[] = [
   },
   {
     gameId: "csgo2",
-    playStyles: [
+    styleTags: [
       { id: "entry", name: "エントリー" },
       { id: "awper", name: "AWPer" },
       { id: "support", name: "サポート" },
@@ -379,7 +371,7 @@ export const GAME_PLAY_STYLES: GamePlayStyle[] = [
 ];
 
 // 年齢スタンスの選択肢
-export const ALL_AGE_STANCES: AgeStance[] = [
+export const ALL_AGE_STANCES: AgeGroup[] = [
   { id: "10s", name: "10代歓迎" },
   { id: "20s", name: "20代歓迎" },
   { id: "30s", name: "30代以上歓迎" },

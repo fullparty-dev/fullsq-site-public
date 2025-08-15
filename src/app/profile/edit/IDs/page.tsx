@@ -3,7 +3,7 @@
 
 "use client";
 
-import { CenteredContainer } from "@/components/layout/CenteredContainer";
+
 import { ProfileIDForm } from "@/components/profile/ProfileIDForm";
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 
@@ -14,8 +14,8 @@ export default function ProfileEditIDsPage() {
   });
 
   return (
-    <CenteredContainer className="p-4 bg-white">
+    <div className="max-w-2xl mx-auto px-4 p-4 bg-white">
       <ProfileIDForm />
-    </CenteredContainer>
+    </div>
   );
 }

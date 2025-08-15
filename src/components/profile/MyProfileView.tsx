@@ -40,7 +40,7 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
       .map((g) => ({
         short: g.short,
         name: g.name,
-        value: gameProfile?.ingameId?.[g.name]?.trim(),
+        value: (gameProfile?.ingameId as Record<string, string>)?.[g.name]?.trim(),
       }))
       .filter((e) => !!e.value);
 
@@ -48,7 +48,7 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
     ALL_VC_TOOLS
       .map((t) => ({
         name: t.name,
-        value: gameProfile?.vcId?.[t.name]?.trim(),
+        value: (gameProfile?.vcId as Record<string, string>)?.[t.name]?.trim(),
       }))
       .filter((e) => !!e.value);
 

@@ -27,8 +27,8 @@ export async function GET() {
     console.log('デバイス取得中...');
     const devices = await prisma.device.findMany({ orderBy: { name: 'asc' } });
     
-    console.log('年齢スタンス取得中...');
-    const ageStances = await prisma.ageStance.findMany({ orderBy: { id: 'asc' } });
+    console.log('年齢グループ取得中...');
+    const ageGroups = await prisma.ageGroup.findMany({ orderBy: { id: 'asc' } });
     
     console.log('パーティ状態取得中...');
     const partyStatuses = await prisma.partyStatus.findMany({ orderBy: { id: 'asc' } });
@@ -51,8 +51,8 @@ export async function GET() {
     console.log('ゲーム最大人数取得中...');
     const gameMaxMembers = await prisma.gameMaxMembers.findMany({ orderBy: { gameId: 'asc' } });
     
-    console.log('ゲームプレイスタイル取得中...');
-    const gamePlayStyles = await prisma.gamePlayStyle.findMany({ orderBy: { gameId: 'asc' } });
+    console.log('ゲームスタイルタグ取得中...');
+    const gameStyleTags = await prisma.gameStyleTags.findMany({ orderBy: { gameId: 'asc' } });
     
     console.log('ゲームランク情報取得中...');
     const gameRankInfos = await prisma.gameRankInfo.findMany({ orderBy: { gameId: 'asc' } });
@@ -67,7 +67,7 @@ export async function GET() {
       badges,
       vcTools,
       devices,
-      ageStances,
+      ageGroups, // フィールド名を統一
       partyStatuses,
       partyTypes,
       userRoles,
@@ -75,7 +75,7 @@ export async function GET() {
       userStatuses,
       gameModes,
       gameMaxMembers,
-      gamePlayStyles,
+      gameStyleTags,
       gameRankInfos,
       roleDefinitions,
       lastUpdated: new Date().toISOString(),

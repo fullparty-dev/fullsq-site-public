@@ -2,19 +2,28 @@
 
 import React, { useState, useEffect } from 'react';
 import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
+import { FilterBadge } from '@/components/ui/filter-badge';
+import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { ALL_DEVICES, ALL_VC_TOOLS, GAME_PLAY_STYLES, ALL_AGE_STANCES } from '@/lib/constants/masterData';
-import RankRangeSlider from './RankRangeSlider';
+import RankRangeSlider from '../common/RankRangeSlider';
 import Image from 'next/image';
+import { 
+  Settings2, 
+  ShieldUser, 
+  Gamepad2, 
+  Headset, 
+  Swords, 
+  Handshake 
+} from 'lucide-react';
 
 
 export interface ApexFilterState {
   rankRange: [number, number]; // [minIndex, maxIndex]
   devices: string[];
   vcTool: string[];
-  playStyle: string[];
-  ageStance: string[];
+  styleTags: string[];
+  ageGroup: string[];
   requireFull: boolean[];
 }
 
@@ -70,10 +79,14 @@ export default function ApexFilter({
       {/* ランク範囲 - ランクモードの時のみ表示 */}
       {currentMode === 'rank' && (
         <>
-          <div className="flex items-center gap-3">
-            <Label className="text-xs font-medium text-gray-900 min-w-[70px] text-left">ランク範囲</Label>
-            <div className="flex-1">
+          <div className="space-y-2">
+            <Label className="text-xs font-medium text-gray-900 flex items-center gap-1">
+              <Settings2 className="h-3 w-3" />
+              募集ランク帯
+            </Label>
+            <div className="w-full">
               <RankRangeSlider
+                gameId="apex"
                 value={localFilters.rankRange}
                 onChange={handleRankRangeChange}
               />
@@ -83,73 +96,57 @@ export default function ApexFilter({
         </>
       )}
 
-      {/* 成立条件 */}
-      <div className="flex items-center gap-3">
-        <Label className="text-xs font-medium text-gray-900 min-w-[70px] text-left">成立条件</Label>
-        <div className="flex flex-wrap gap-2">
-                      <Badge
-              variant="outline"
-              className={`cursor-pointer ${
-                isSelected('requireFull', true)
-                  ? "bg-yellow-100 text-yellow-800 border-yellow-200"
-                  : "bg-gray-50 text-gray-400 border-gray-100"
-              }`}
-              onClick={() => {
-                const newRequireFull = isSelected('requireFull', true)
-                  ? localFilters.requireFull.filter(r => r !== true)
-                  : [...localFilters.requireFull, true];
-                updateFilter('requireFull', newRequireFull);
-              }}
-            >
-            フルパで成立
-          </Badge>
-                      <Badge
-              variant="outline"
-              className={`cursor-pointer ${
-                isSelected('requireFull', false)
-                  ? "bg-orange-100 text-orange-800 border-orange-200"
-                  : "bg-gray-50 text-gray-400 border-gray-100"
-              }`}
-              onClick={() => {
-                const newRequireFull = isSelected('requireFull', false)
-                  ? localFilters.requireFull.filter(r => r !== false)
-                  : [...localFilters.requireFull, false];
-                updateFilter('requireFull', newRequireFull);
-              }}
-            >
-            集まり次第
-          </Badge>
+      {/* フルパーティで成立のみ */}
+      <div className="space-y-2">
+        <Label className="text-xs font-medium text-gray-900 flex items-center gap-1">
+          <ShieldUser className="h-3 w-3" />
+          フルパーティで成立のみ
+        </Label>
+        <div className="flex justify-center">
+          <Switch
+            checked={localFilters.requireFull.includes(true)}
+            onCheckedChange={(checked) => {
+              if (checked) {
+                // オンの時: フルパーティで成立のみ
+                updateFilter('requireFull', [true]);
+              } else {
+                // オフの時: 両方表示（フィルターなし）
+                updateFilter('requireFull', []);
+              }
+            }}
+            className="data-[state=checked]:bg-blue-600 [&>span]:bg-white"
+          />
         </div>
       </div>
 
       <Separator />
 
       {/* デバイス */}
-      <div className="flex items-center gap-3">
-        <Label className="text-xs font-medium text-gray-900 min-w-[70px] text-left">デバイス</Label>
+      <div className="space-y-2">
+        <Label className="text-xs font-medium text-gray-900 flex items-center gap-1">
+          <Gamepad2 className="h-3 w-3" />
+          募集デバイス
+        </Label>
         <div className="flex flex-wrap gap-2">
           {ALL_DEVICES.map((device) => {
             const selected = localFilters.devices.includes(device.id);
             return (
-              <Badge
+              <FilterBadge
                 key={device.id}
-                variant="outline"
-                className={`cursor-pointer flex items-center gap-1 ${
-                  selected 
-                    ? "bg-purple-100 text-purple-800 border-purple-200" 
-                    : "bg-gray-50 text-gray-400 border-gray-100"
-                }`}
+                selected={selected}
                 onClick={() => toggleDevice(device.id)}
+                icon={
+                  <Image
+                    src={device.iconUrl}
+                    alt={device.name}
+                    width={12}
+                    height={12}
+                    className={`w-3 h-3 ${selected ? '' : 'opacity-50'}`}
+                  />
+                }
               >
-                <Image
-                  src={device.iconUrl}
-                  alt={device.name}
-                  width={12}
-                  height={12}
-                  className={`w-3 h-3 ${selected ? '' : 'opacity-50'}`}
-                />
                 {device.name}
-              </Badge>
+              </FilterBadge>
             );
           })}
         </div>
@@ -158,20 +155,18 @@ export default function ApexFilter({
       <Separator />
 
       {/* VCツール */}
-      <div className="flex items-center gap-3">
-        <Label className="text-xs font-medium text-gray-900 min-w-[70px] text-left">VCツール</Label>
+      <div className="space-y-2">
+        <Label className="text-xs font-medium text-gray-900 flex items-center gap-1">
+          <Headset className="h-3 w-3" />
+          VCツール
+        </Label>
         <div className="flex flex-wrap gap-2">
           {ALL_VC_TOOLS.map((tool) => {
             const selected = isSelected('vcTool', tool.id);
             return (
-              <Badge
+              <FilterBadge
                 key={tool.id}
-                variant="outline"
-                className={`cursor-pointer ${
-                  selected 
-                    ? "bg-purple-100 text-purple-800 border-purple-200" 
-                    : "bg-gray-50 text-gray-400 border-gray-100"
-                }`}
+                selected={selected}
                 onClick={() => {
                   const newVcTools = selected
                     ? localFilters.vcTool.filter(t => t !== tool.id)
@@ -180,7 +175,7 @@ export default function ApexFilter({
                 }}
               >
                 {tool.name}
-              </Badge>
+              </FilterBadge>
             );
           })}
         </div>
@@ -189,29 +184,27 @@ export default function ApexFilter({
       <Separator />
 
       {/* プレイスタイル */}
-      <div className="flex items-center gap-3">
-        <Label className="text-xs font-medium text-gray-900 min-w-[70px] text-left">プレイスタイル</Label>
+      <div className="space-y-2">
+        <Label className="text-xs font-medium text-gray-900 flex items-center gap-1">
+          <Swords className="h-3 w-3" />
+          プレイスタイル
+        </Label>
         <div className="flex flex-wrap gap-2">
-          {(GAME_PLAY_STYLES.find(game => game.gameId === "apex")?.playStyles || []).map((style) => {
-            const selected = isSelected('playStyle', style.id);
+          {(GAME_PLAY_STYLES.find(game => game.gameId === "apex")?.styleTags || []).map((style) => {
+            const selected = isSelected('styleTags', style.id);
             return (
-                            <Badge
+              <FilterBadge
                 key={style.id}
-                variant="outline"
-                className={`cursor-pointer ${
-                  selected
-                    ? "bg-blue-50 text-blue-700 border-blue-200"
-                    : "bg-gray-50 text-gray-400 border-gray-100"
-                }`}
+                selected={selected}
                 onClick={() => {
-                  const newPlayStyles = selected
-                    ? localFilters.playStyle.filter(s => s !== style.id)
-                    : [...localFilters.playStyle, style.id];
-                  updateFilter('playStyle', newPlayStyles);
+                  const newStyleTags = selected
+                    ? localFilters.styleTags.filter(s => s !== style.id)
+                    : [...localFilters.styleTags, style.id];
+                  updateFilter('styleTags', newStyleTags);
                 }}
               >
                 {style.name}
-              </Badge>
+              </FilterBadge>
             );
           })}
         </div>
@@ -220,29 +213,27 @@ export default function ApexFilter({
       <Separator />
 
       {/* 年齢スタンス */}
-      <div className="flex items-center gap-3">
-        <Label className="text-xs font-medium text-gray-900 min-w-[70px] text-left">年齢スタンス</Label>
+      <div className="space-y-2">
+        <Label className="text-xs font-medium text-gray-900 flex items-center gap-1">
+          <Handshake className="h-3 w-3" />
+          年齢スタンス
+        </Label>
         <div className="flex flex-wrap gap-2">
           {ALL_AGE_STANCES.map((stance) => {
-            const selected = isSelected('ageStance', stance.id);
+            const selected = isSelected('ageGroup', stance.id);
             return (
-                            <Badge
+              <FilterBadge
                 key={stance.id}
-                variant="outline"
-                className={`cursor-pointer ${
-                  selected
-                    ? "bg-green-50 text-green-700 border-green-200"
-                    : "bg-gray-50 text-gray-400 border-gray-100"
-                }`}
+                selected={selected}
                 onClick={() => {
-                  const newAgeStances = selected
-                    ? localFilters.ageStance.filter(a => a !== stance.id)
-                    : [...localFilters.ageStance, stance.id];
-                  updateFilter('ageStance', newAgeStances);
+                  const newAgeGroups = selected
+                    ? localFilters.ageGroup.filter(a => a !== stance.id)
+                    : [...localFilters.ageGroup, stance.id];
+                  updateFilter('ageGroup', newAgeGroups);
                 }}
               >
                 {stance.name}
-              </Badge>
+              </FilterBadge>
             );
           })}
         </div>

@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { MessageSquare, UserPlus } from 'lucide-react';
 
-import { CenteredContainer } from '@/components/layout/CenteredContainer';
+
 
 export default function DmPage() {
   const { user, isAuthenticated } = useAuth();
@@ -39,7 +39,7 @@ export default function DmPage() {
   return (
     <div className="min-h-screen bg-background">
       <main className="py-8">
-        <CenteredContainer>
+        <div className="max-w-2xl mx-auto px-4">
           <div className="pt-6">
             <div className="text-center py-12">
               <MessageSquare className="h-16 w-16 mx-auto mb-6 text-muted-foreground opacity-50" />
@@ -49,7 +49,7 @@ export default function DmPage() {
               </p>
             </div>
           </div>
-        </CenteredContainer>
+        </div>
       </main>
     </div>
   );

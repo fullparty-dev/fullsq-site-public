@@ -8,11 +8,12 @@ import { useAuth } from '@/hooks/useAuth';
 import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO } from '@/lib/constants/masterData';
 import SearchHeader from '@/components/search/SearchHeader';
 import PartyList from '@/components/search/PartyList';
-import { mockParties, mockUsers } from '@/lib/mockData';
+import { mockUsers } from '@/lib/mockData';
 import { ApexFilterState } from '@/components/game/apex/Filter';
 import { FloatingActionButton } from '@/components/ui/floating-action-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import type { Party } from '@/types/schema';
 
 export default function SearchPage({ params }: { params: Promise<{ title: string }> }) {
   const resolvedParams = use(params);
@@ -20,17 +21,26 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const searchParams = useSearchParams();
   const router = useRouter();
   const urlMode = searchParams.get('mode');
-  const { isAuthenticated } = useAuth();
+  const urlStartTime = searchParams.get('start') || 'now';
+  const { isAuthenticated, user } = useAuth();
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
-  const [startTimeFilter, setStartTimeFilter] = useState('now');
+  const [startTimeFilter, setStartTimeFilter] = useState(urlStartTime);
+  const [parties, setParties] = useState<Party[]>([]);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  
+  // URLパラメータが変更された場合に状態を更新
+  useEffect(() => {
+    setStartTimeFilter(urlStartTime);
+  }, [urlStartTime]);
   
   // フィルター状態管理
   const [filters, setFilters] = useState<ApexFilterState>({
     rankRange: [0, 7], // 全ランク選択 (Rookie to Predator)
     devices: ['PC', 'PS', 'XBOX', 'SWITCH'],
     vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
-    playStyle: ['killmove', 'antimove', 'hide', 'enjoy'],
-    ageStance: ['10s', '20s', '30s', 'any'],
+    styleTags: ['killmove', 'antimove', 'hide', 'enjoy'],
+    ageGroup: ['10s', '20s', '30s', 'any'],
     requireFull: [true, false]
   });
 
@@ -42,15 +52,47 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   };
 
   // パーティ作成ハンドラー（最適化版）
-  const handleCreateParty = () => {
+  const handleCreateParty = async () => {
     if (!isAuthenticated) {
       setIsAuthDialogOpen(true);
+      return;
+    }
+    
+    // 参加中パーティのチェック
+    try {
+      console.log('🔍 参加中パーティチェック開始（サーチページ）');
+      const response = await fetch('/api/parties?limit=100');
+      
+      if (!response.ok) {
+        throw new Error('パーティ情報の取得に失敗しました');
+      }
+
+      const data = await response.json();
+      
+      // ログイン中のユーザーIDが含まれるパーティをチェック
+      const participatingParties = data.parties.filter((party: { members?: { id: string }[] }) => {
+        if (!user?.id) return false;
+        return party.members && party.members.some((member: { id: string }) => member.id === user.id);
+      });
+
+      if (participatingParties.length > 0) {
+        const partyCount = participatingParties.length;
+        alert(`既に${partyCount}つのパーティに参加中です。新しいパーティを作成する前に、既存のパーティから退出してください。`);
+        return;
+      }
+
+      console.log('✅ 参加中パーティチェック完了 - 新規投稿可能（サーチページ）');
+
+    } catch (error) {
+      console.error('❌ 参加中パーティチェックエラー（サーチページ）:', error);
+      alert('参加中パーティの確認に失敗しました。しばらく時間をおいてから再度お試しください。');
       return;
     }
     
     // シンプルに遷移（状態設定は投稿ページで行う）
     const params = new URLSearchParams();
     if (urlMode) params.set('mode', urlMode);
+    if (urlStartTime) params.set('start', urlStartTime);
     const queryString = params.toString();
     router.push(`/post/${title}${queryString ? `?${queryString}` : ''}`);
   };
@@ -88,8 +130,46 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
   }, [urlMode]);
 
+  // パーティデータを取得
+  useEffect(() => {
+    const fetchParties = async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        
+        const params = new URLSearchParams();
+        params.set('gameTitle', title);
+        if (urlMode) {
+          params.set('mode', urlMode);
+        }
+        params.set('limit', '50');
+        
+        console.log('🔍 パーティ取得開始:', params.toString());
+        const response = await fetch(`/api/parties?${params.toString()}`);
+        
+        if (!response.ok) {
+          throw new Error(`HTTP error! status: ${response.status}`);
+        }
+        
+        const data = await response.json();
+        console.log('✅ パーティ取得完了:', data.parties.length, '件');
+        setParties(data.parties);
+        
+      } catch (err) {
+        console.error('❌ パーティ取得エラー:', err);
+        setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
+        // エラー時はモックデータを使用
+        setParties([]);
+      } finally {
+        setLoading(false);
+      }
+    };
+    
+    fetchParties();
+  }, [title, urlMode]);
+
   // 現在のゲームとモードに応じてパーティをフィルタリング
-  const filteredParties = mockParties.filter(party => {
+  const filteredParties = parties.filter(party => {
     // ゲームタイトルでフィルタリング
     if (party.gameTitle !== title) return false;
     
@@ -133,12 +213,12 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
     
     // プレイスタイルフィルター
-    if (filters.playStyle.length > 0 && party.playStyle && !filters.playStyle.includes(party.playStyle)) {
+    if (filters.styleTags.length > 0 && party.styleTags && party.styleTags.length > 0 && !filters.styleTags.includes(party.styleTags[0])) {
       return false;
     }
     
     // 年齢スタンスフィルター
-    if (filters.ageStance.length > 0 && party.ageStance && !filters.ageStance.includes(party.ageStance)) {
+    if (filters.ageGroup.length > 0 && party.ageGroup && !filters.ageGroup.includes(party.ageGroup)) {
       return false;
     }
     
@@ -232,7 +312,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       <SearchHeader 
         filters={filters}
         onFiltersChange={setFilters}
-        defaultStart={startTimeFilter}
+        defaultStart={urlStartTime}
         onChange={({ start }) => setStartTimeFilter(start)}
         gameId={title}
         modeId={urlMode}
@@ -241,14 +321,22 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       <div className="flex justify-center pt-24 pb-1">
         <div className="w-full max-w-2xl px-2">
           <div className="flex justify-center">
-            <PartyList
-              parties={filteredParties}
-              users={mockUsers}
-              currentUserId="user1" // モック用
-              gameId={title}
-              onJoin={handleJoinParty}
-              className="space-y-2 w-full max-w-md"
-            />
+            {loading && (
+              <div className="text-gray-600 py-8">パーティを読み込み中...</div>
+            )}
+            {error && (
+              <div className="text-red-600 py-8">エラー: {error}</div>
+            )}
+            {!loading && !error && (
+              <PartyList
+                parties={filteredParties}
+                users={mockUsers}
+                currentUserId={user?.id}
+                gameId={title}
+                onJoin={handleJoinParty}
+                className="space-y-2 w-full max-w-md"
+              />
+            )}
           </div>
         </div>
       </div>

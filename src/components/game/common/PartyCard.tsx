@@ -15,9 +15,13 @@ import {
   Headset, 
   Gamepad2,
   CheckCircle,
-  XCircle
+  XCircle,
+  Swords,
+  Handshake,
+  ShieldUser
 } from 'lucide-react';
 import type { Party, User } from '@/types/schema';
+import { GAME_PLAY_STYLES } from '@/lib/constants/masterData';
 
 
 type PartyCardProps = {
@@ -37,10 +41,16 @@ export default function PartyCard({
   showJoinButton = true,
   className = ''
 }: PartyCardProps) {
-  const members = users.filter(user => party.memberIds.includes(user.id));
+  // 参加者データの取得（party.members > users > 空配列の順で優先）
+  const isPreview = party.id === 'preview-party';
+  const members = party.members || users || [];
   const emptySlots = party.maxMembers - members.length;
-  const isCurrentUserInParty = currentUserId && party.memberIds.includes(currentUserId);
-  const isPartyFull = party.memberIds.length >= party.maxMembers;
+  const isCurrentUserInParty = currentUserId && (
+    isPreview || 
+    party.hostId === currentUserId || 
+    members.some(member => member.id === currentUserId)
+  );
+  const isPartyFull = members.length >= party.maxMembers;
 
   // 開始時刻のフォーマット（15分刻み）
   const formatStartTime = (startAt: string) => {
@@ -133,9 +143,12 @@ export default function PartyCard({
             <Clock className="h-4 w-4" />
             <span className="font-medium">{formatStartTime(party.startAt)}</span>
           </div>
-          <Badge variant={party.requireFull ? "default" : "secondary"}>
-            {party.requireFull ? 'フルパで成立' : '集まり次第'}
-          </Badge>
+          {party.requireFull && (
+            <div className="flex items-center gap-1 text-sm text-blue-600 font-medium">
+              <ShieldUser className="h-4 w-4" />
+              <span>フルパで成立</span>
+            </div>
+          )}
         </div>
       </CardHeader>
 
@@ -170,7 +183,7 @@ export default function PartyCard({
             ))}
           </div>
           <div className="flex items-center gap-1 text-sm text-gray-600">
-            <span>{party.memberIds.length}</span>
+            <span>{members.length}</span>
             <span>/</span>
             <span>{party.maxMembers}</span>
           </div>
@@ -209,40 +222,39 @@ export default function PartyCard({
 
           {/* ランク表示 */}
           {party.type === 'RANK' && party.rankRange && party.rankRange.length > 0 && (
-            <div className="flex items-center gap-2">
-              <Badge variant="outline" className="text-xs">
-                <div className="flex items-center gap-1">
-                  {party.rankRange.length === 1 ? (
-                    <>
-                      <div 
-                        className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: getRankColor(party.rankRange[0]) }}
-                      />
-                      <span>{party.rankRange[0]}</span>
-                    </>
-                  ) : (
-                    <>
-                      <div 
-                        className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: getRankColor(party.rankRange[0]) }}
-                      />
-                      <span>{party.rankRange[0]}〜</span>
-                      <div 
-                        className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: getRankColor(party.rankRange[1]) }}
-                      />
-                      <span>{party.rankRange[1]}</span>
-                    </>
-                  )}
-                </div>
-              </Badge>
+            <div className="flex items-center gap-1">
+              {party.rankRange.length === 1 || party.rankRange[0] === party.rankRange[1] ? (
+                // 単一ランクの場合
+                <>
+                  <div 
+                    className="w-2 h-2 rounded-full" 
+                    style={{ backgroundColor: getRankColor(party.rankRange[0]) }}
+                  />
+                  <span className="text-xs text-gray-700">{party.rankRange[0]}</span>
+                </>
+              ) : (
+                // ランクレンジの場合
+                <>
+                  <div 
+                    className="w-2 h-2 rounded-full" 
+                    style={{ backgroundColor: getRankColor(party.rankRange[0]) }}
+                  />
+                  <span className="text-xs text-gray-700">{party.rankRange[0]}</span>
+                  <span className="text-xs text-gray-500 mx-1">〜</span>
+                  <div 
+                    className="w-2 h-2 rounded-full" 
+                    style={{ backgroundColor: getRankColor(party.rankRange[1]) }}
+                  />
+                  <span className="text-xs text-gray-700">{party.rankRange[1]}</span>
+                </>
+              )}
             </div>
           )}
 
           {/* 役割表示 */}
-          {party.roles && party.roles.length > 0 && (
+          {party.roles && Array.isArray(party.roles) && party.roles.length > 0 && (
             <div className="flex flex-wrap gap-1">
-              {party.roles.map((roleDef, index) => (
+              {party.roles.map((roleDef: { role: string; max: number }, index: number) => (
                 <Badge key={index} variant="secondary" className="text-xs">
                   {roleDef.role} ({roleDef.max}人)
                 </Badge>
@@ -250,19 +262,32 @@ export default function PartyCard({
             </div>
           )}
 
-          {/* プレイスタイル */}
-          {party.playStyle && (
-            <Badge variant="outline" className="text-xs bg-blue-50 text-blue-700 border-blue-200">
-              {party.playStyle}
-            </Badge>
-          )}
+          <div className="flex items-center gap-2">
+            {/* プレイスタイル */}
+            {party.styleTags && party.styleTags.length > 0 && (
+              <div className="flex items-center gap-1">
+                <Swords className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-700" />
+                <span className="text-xs sm:text-sm text-gray-700">
+                  {(() => {
+                    // プレイスタイルIDから名前を取得
+                    const styleTagId = party.styleTags[0];
+                    const styleTag = GAME_PLAY_STYLES
+                      .flatMap(game => game.styleTags)
+                      .find(style => style.id === styleTagId);
+                    return styleTag?.name || styleTagId;
+                  })()}
+                </span>
+              </div>
+            )}
 
-          {/* 年齢スタンス */}
-          {party.ageStance && (
-            <Badge variant="outline" className="text-xs bg-green-50 text-green-700 border-green-200">
-              {getAgeLabel(party.ageStance)}
-            </Badge>
-          )}
+            {/* 年齢スタンス */}
+            {party.ageGroup && (
+              <div className="flex items-center gap-1">
+                <Handshake className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-700" />
+                <span className="text-xs sm:text-sm text-gray-700">{getAgeLabel(party.ageGroup)}</span>
+              </div>
+            )}
+          </div>
         </div>
 
         {/* メッセージ */}
@@ -277,8 +302,22 @@ export default function PartyCard({
         {showJoinButton && (
           <div className="flex justify-end">
             {isCurrentUserInParty ? (
-              <Button variant="outline" size="sm" disabled className="bg-green-100 text-green-800 border-green-300 hover:bg-green-100">
-                <CheckCircle className="h-4 w-4 mr-1 text-green-700" />
+              <Button 
+                variant="outline" 
+                size="sm" 
+                disabled 
+                className="bg-white text-blue-600 border-blue-300 hover:bg-white relative overflow-hidden"
+                style={{
+                  backgroundImage: `repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 4px,
+                    rgba(59, 130, 246, 0.1) 4px,
+                    rgba(59, 130, 246, 0.1) 8px
+                  )`
+                }}
+              >
+                <CheckCircle className="h-4 w-4 mr-1 text-blue-600" />
                 参加中
               </Button>
             ) : isPartyFull ? (

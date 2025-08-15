@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 
 import { Button } from '@/components/ui/button';
-import { CenteredContainer } from '@/components/layout/CenteredContainer';
+
 import { ShoppingBag, UserPlus } from 'lucide-react';
 
 export default function ShopPage() {
@@ -40,7 +40,7 @@ export default function ShopPage() {
   return (
     <div className="min-h-screen bg-background">
       <main className="py-8">
-        <CenteredContainer>
+        <div className="max-w-2xl mx-auto px-4">
           <div className="pt-6">
             <div className="text-center py-12">
               <ShoppingBag className="h-16 w-16 mx-auto mb-6 text-muted-foreground opacity-50" />
@@ -50,7 +50,7 @@ export default function ShopPage() {
               </p>
             </div>
           </div>
-        </CenteredContainer>
+        </div>
       </main>
     </div>
   );

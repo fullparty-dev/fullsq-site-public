@@ -35,7 +35,7 @@ import { useRequireAuth } from "@/hooks/useRequireAuth";
 import { getAuthHeaders } from "@/lib/auth";
 import MyProfileView from "@/components/profile/MyProfileView";
 import UserProfileView from "@/components/profile/UserProfileView";
-import { CenteredContainer } from "@/components/layout/CenteredContainer";
+
 import { Button } from "@/components/ui/button";
 
 import { User as UserIcon } from "lucide-react";
@@ -305,12 +305,12 @@ export default function UserProfilePage() {
   const isSelf = meUid !== null && user?.id === meUid;
 
   return (
-    <CenteredContainer className="p-4 bg-white">
+    <div className="max-w-2xl mx-auto px-4 p-4 bg-white">
       {isSelf ? (
         <MyProfileView user={user} gameProfile={gameProfile} isSelf />
       ) : (
         <UserProfileView user={user} gameProfile={gameProfile} />
       )}
-    </CenteredContainer>
+    </div>
   );
 }

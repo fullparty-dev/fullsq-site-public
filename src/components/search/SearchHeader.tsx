@@ -58,15 +58,31 @@ export default function SearchHeader({
   const pathname = usePathname();
   const searchParams = useSearchParams();
 
-  const [start, setStart] = useState<string>(defaultStart);
+  // URLパラメータから時間を取得
+  const urlStartTime = searchParams?.get('start') || defaultStart;
+  const [start, setStart] = useState<string>(urlStartTime);
+  
+  // URLパラメータが変更された場合に状態を更新
+  useEffect(() => {
+    setStart(urlStartTime);
+  }, [urlStartTime]);
   const [isGameSelectOpen, setIsGameSelectOpen] = useState(false);
 
-  // `mode` クエリを書き換えるユーティリティ
-  const replaceModeQuery = React.useCallback(
-    (id: string | null) => {
+  // URLクエリを書き換えるユーティリティ
+  const replaceQuery = React.useCallback(
+    (updates: { mode?: string | null; start?: string | null }) => {
       const params = new URLSearchParams(searchParams?.toString() ?? '');
-      if (id) params.set('mode', id);
-      else params.delete('mode');
+      
+      if (updates.mode !== undefined) {
+        if (updates.mode) params.set('mode', updates.mode);
+        else params.delete('mode');
+      }
+      
+      if (updates.start !== undefined) {
+        if (updates.start) params.set('start', updates.start);
+        else params.delete('start');
+      }
+      
       const qs = params.toString();
       router.replace(qs ? `${pathname}?${qs}` : pathname, { scroll: false });
     },
@@ -77,17 +93,17 @@ export default function SearchHeader({
   useEffect(() => {
     const urlMode = searchParams?.get('mode');
     if (!urlMode && modeId) {
-      replaceModeQuery(modeId);
+      replaceQuery({ mode: modeId });
     }
-  }, [searchParams, modeId, replaceModeQuery]);
+  }, [searchParams, modeId, replaceQuery]);
 
   // フィルター状態管理
   const [internalFilters, setInternalFilters] = useState<ApexFilterState>({
     rankRange: [0, 7],
     devices: ['PC', 'PS', 'XBOX', 'SWITCH'],
     vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
-    playStyle: ['killmove', 'antimove', 'hide', 'enjoy'],
-    ageStance: ['10s', '20s', '30s', 'any'],
+    styleTags: ['killmove', 'antimove', 'hide', 'enjoy'],
+    ageGroup: ['10s', '20s', '30s', 'any'],
     requireFull: [true, false]
   });
 
@@ -109,7 +125,7 @@ export default function SearchHeader({
 
   const handleModeChange = (v: string) => {
     // URLを更新（ストア更新は不要）
-    replaceModeQuery(v);
+    replaceQuery({ mode: v });
     
     // 親コンポーネントに変更を通知
     if (onChange) {
@@ -122,8 +138,8 @@ export default function SearchHeader({
       rankRange: [0, 7] as [number, number],
       devices: ['PC', 'PS', 'XBOX', 'SWITCH'],
       vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
-      playStyle: ['killmove', 'antimove', 'hide', 'enjoy'],
-      ageStance: ['10s', '20s', '30s', 'any'],
+      styleTags: ['killmove', 'antimove', 'hide', 'enjoy'],
+      ageGroup: ['10s', '20s', '30s', 'any'],
       requireFull: [true, false]
     };
     handleFiltersChange(resetFilters);
@@ -164,6 +180,9 @@ export default function SearchHeader({
             <div className="flex-shrink-0 w-[80px] sm:w-[120px]">
               <Select value={start} onValueChange={(v) => {
                 setStart(v);
+                // URLを更新
+                replaceQuery({ start: v });
+                // 親コンポーネントに変更を通知
                 onChange?.({ start: v, modeId });
               }}>
                 <SelectTrigger className="h-8 w-[100px] sm:w-[120px] text-xs text-gray-900">

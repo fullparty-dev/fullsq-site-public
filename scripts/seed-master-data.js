@@ -78,13 +78,13 @@ async function seedMasterData() {
       });
     }
 
-    // 6. 年齢スタンス情報
-    console.log('👥 年齢スタンス情報を投入中...');
-    for (const ageStance of ALL_AGE_STANCES) {
-      await prisma.ageStance.upsert({
-        where: { id: ageStance.id },
-        update: ageStance,
-        create: ageStance,
+    // 6. 年齢グループ情報
+    console.log('👥 年齢グループ情報を投入中...');
+    for (const ageGroup of ALL_AGE_STANCES) {
+      await prisma.ageGroup.upsert({
+        where: { id: ageGroup.id },
+        update: ageGroup,
+        create: ageGroup,
       });
     }
 
@@ -164,15 +164,15 @@ async function seedMasterData() {
       });
     }
 
-    // 9. ゲームプレイスタイル情報
-    console.log('🎯 ゲームプレイスタイル情報を投入中...');
-    for (const playStyle of GAME_PLAY_STYLES) {
-      await prisma.gamePlayStyle.upsert({
-        where: { gameId: playStyle.gameId },
-        update: { playStyles: playStyle.playStyles },
+    // 9. ゲームスタイルタグ情報
+    console.log('🎯 ゲームスタイルタグ情報を投入中...');
+    for (const styleTag of GAME_PLAY_STYLES) {
+      await prisma.gameStyleTags.upsert({
+        where: { gameId: styleTag.gameId },
+        update: { styleTags: styleTag.playStyles },
         create: {
-          gameId: playStyle.gameId,
-          playStyles: playStyle.playStyles,
+          gameId: styleTag.gameId,
+          styleTags: styleTag.playStyles,
         },
       });
     }
@@ -212,10 +212,10 @@ async function seedMasterData() {
       prisma.badge.count(),
       prisma.vcTool.count(),
       prisma.device.count(),
-      prisma.ageStance.count(),
+      prisma.ageGroup.count(),
       prisma.gameMode.count(),
       prisma.gameMaxMembers.count(),
-      prisma.gamePlayStyle.count(),
+      prisma.gameStyleTags.count(),
       prisma.gameRankInfo.count(),
       prisma.roleDefinition.count(),
     ]);
@@ -226,10 +226,10 @@ async function seedMasterData() {
     console.log(`  バッジ: ${counts[2]}件`);
     console.log(`  VCツール: ${counts[3]}件`);
     console.log(`  デバイス: ${counts[4]}件`);
-    console.log(`  年齢スタンス: ${counts[5]}件`);
+    console.log(`  年齢グループ: ${counts[5]}件`);
     console.log(`  ゲームモード: ${counts[6]}件`);
     console.log(`  ゲーム最大人数: ${counts[7]}件`);
-    console.log(`  ゲームプレイスタイル: ${counts[8]}件`);
+    console.log(`  ゲームスタイルタグ: ${counts[8]}件`);
     console.log(`  ゲームランク: ${counts[9]}件`);
     console.log(`  ロール定義: ${counts[10]}件`);
 

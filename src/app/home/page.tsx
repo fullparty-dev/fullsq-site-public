@@ -13,12 +13,46 @@ import { Button } from '@/components/ui/button';
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<'participating' | 'history'>('participating');
   const router = useRouter();
-  const { isAuthenticated } = useAuth();
+  const { isAuthenticated, user } = useAuth();
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
 
-  const handleCreateParty = () => {
+  // デバッグ情報を出力
+  console.log('🏠 HomePage レンダリング:', { activeTab });
+
+  const handleCreateParty = async () => {
     if (!isAuthenticated) {
       setIsAuthDialogOpen(true);
+      return;
+    }
+    
+    // 参加中パーティのチェック
+    try {
+      console.log('🔍 参加中パーティチェック開始（ホームページ）');
+      const response = await fetch('/api/parties?limit=100');
+      
+      if (!response.ok) {
+        throw new Error('パーティ情報の取得に失敗しました');
+      }
+
+      const data = await response.json();
+      
+      // ログイン中のユーザーIDが含まれるパーティをチェック
+      const participatingParties = data.parties.filter((party: { members?: { id: string }[] }) => {
+        if (!user?.id) return false;
+        return party.members && party.members.some((member: { id: string }) => member.id === user.id);
+      });
+
+      if (participatingParties.length > 0) {
+        const partyCount = participatingParties.length;
+        alert(`既に${partyCount}つのパーティに参加中です。新しいパーティを作成する前に、既存のパーティから退出してください。`);
+        return;
+      }
+
+      console.log('✅ 参加中パーティチェック完了 - 新規投稿可能（ホームページ）');
+
+    } catch (error) {
+      console.error('❌ 参加中パーティチェックエラー（ホームページ）:', error);
+      alert('参加中パーティの確認に失敗しました。しばらく時間をおいてから再度お試しください。');
       return;
     }
     
@@ -43,12 +77,8 @@ export default function HomePage() {
         onTabChange={setActiveTab}
       />
       
-      <main className="pt-24 px-4 py-8">
-        <div className="max-w-4xl mx-auto">
-          <div className="pt-6">
-            {activeTab === 'participating' ? <ParticipatingTab /> : <HistoryTab />}
-          </div>
-        </div>
+      <main className="pt-[47px] pb-8">
+        {activeTab === 'participating' ? <ParticipatingTab /> : <HistoryTab />}
       </main>
 
       <FloatingActionButton 

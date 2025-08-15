@@ -4,7 +4,7 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
+
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import {
@@ -12,7 +12,10 @@ import {
   Users,
   Crown,
   Headset,
-  Gamepad2
+  Gamepad2,
+  Swords,
+  Handshake,
+  ShieldUser
 } from 'lucide-react';
 import type { Party, User } from '@/types/schema';
 import { GAME_PLAY_STYLES, ALL_AGE_STANCES, ALL_VC_TOOLS, GAME_RANK_INFO } from '@/lib/constants/masterData';
@@ -34,10 +37,16 @@ export default function PartyCardApex({
   showJoinButton = true,
   className = ''
 }: PartyCardApexProps) {
-  const members = users.filter(user => party.memberIds.includes(user.id));
+  // 参加者データの取得（party.members > users > 空配列の順で優先）
+  const isPreview = party.id === 'preview-party';
+  const members = party.members || users || [];
   const emptySlots = party.maxMembers - members.length;
-  const isCurrentUserInParty = currentUserId && party.memberIds.includes(currentUserId);
-  const isPartyFull = party.memberIds.length >= party.maxMembers;
+  const isCurrentUserInParty = currentUserId && (
+    isPreview || 
+    party.hostId === currentUserId || 
+    members.some(member => member.id === currentUserId)
+  );
+  const isPartyFull = members.length >= party.maxMembers;
 
 
 
@@ -96,16 +105,16 @@ export default function PartyCardApex({
   };
 
   // 年齢スタンスラベルの取得
-  const getAgeStanceLabel = (ageStance: string) => {
-    const stance = ALL_AGE_STANCES.find(a => a.id === ageStance);
-    return stance ? stance.name : ageStance;
+  const getAgeGroupLabel = (ageGroup: string) => {
+    const stance = ALL_AGE_STANCES.find(a => a.id === ageGroup);
+    return stance ? stance.name : ageGroup;
   };
 
   // プレイスタイルラベルの取得
-  const getPlayStyleLabel = (styleId: string) => {
-    const apexPlayStyles = GAME_PLAY_STYLES.find(game => game.gameId === "apex")?.playStyles || [];
-    const playStyle = apexPlayStyles.find(s => s.id === styleId);
-    return playStyle ? playStyle.name : styleId;
+  const getStyleTagLabel = (styleId: string) => {
+    const apexStyleTags = GAME_PLAY_STYLES.find(game => game.gameId === "apex")?.styleTags || [];
+    const styleTag = apexStyleTags.find(s => s.id === styleId);
+    return styleTag ? styleTag.name : styleId;
   };
 
   // VCツールラベルの取得
@@ -132,16 +141,30 @@ export default function PartyCardApex({
             <Clock className="h-4 w-4" />
             <span className="font-medium">{formatStartTime(party.startAt)}</span>
           </div>
-          <Badge 
-            variant={party.requireFull ? "secondary" : "outline"}
-            className={party.requireFull ? "bg-yellow-100 text-yellow-800 border-yellow-200" : "bg-orange-100 text-orange-800 border-orange-200"}
-          >
-            {party.requireFull ? 'フルパで成立' : '集まり次第'}
-          </Badge>
+          {party.requireFull && (
+            <div className="flex items-center gap-1 text-sm text-blue-600 font-medium">
+              <ShieldUser className="h-4 w-4" />
+              <span>フルパで成立</span>
+            </div>
+          )}
           {showJoinButton && (
             <div>
               {isCurrentUserInParty ? (
-                <Button variant="outline" size="sm" disabled className="bg-green-100 text-green-800 border-green-300 hover:bg-green-100">
+                <Button 
+                  variant="outline" 
+                  size="sm" 
+                  disabled 
+                  className="bg-white text-blue-600 border-blue-300 hover:bg-white relative overflow-hidden"
+                  style={{
+                    backgroundImage: `repeating-linear-gradient(
+                      45deg,
+                      transparent,
+                      transparent 4px,
+                      rgba(59, 130, 246, 0.1) 4px,
+                      rgba(59, 130, 246, 0.1) 8px
+                    )`
+                  }}
+                >
                   参加中
                 </Button>
               ) : isPartyFull ? (
@@ -193,7 +216,7 @@ export default function PartyCardApex({
             ))}
           </div>
           <div className="flex items-center gap-1 text-sm text-gray-600">
-            <span>{party.memberIds.length}</span>
+            <span>{members.length}</span>
             <span>/</span>
             <span>{party.maxMembers}</span>
           </div>
@@ -206,33 +229,33 @@ export default function PartyCardApex({
             {/* ランクレンジ - 左寄せ */}
             <div className="flex-1">
               {party.type === 'RANK' && party.rankRange && party.rankRange.length > 0 && (
-                <Badge variant="outline" className="text-[10px] sm:text-xs">
-                  <div className="flex items-center gap-1">
-                    {party.rankRange.length === 1 ? (
-                      <>
-                        <div 
-                          className="w-2 h-2 rounded-full" 
-                          style={{ backgroundColor: rankColors[party.rankRange[0]] || '#gray' }}
-                        />
-                        <span>{getRankName(party.rankRange[0])}</span>
-                      </>
-                    ) : (
-                      <>
-                        <div 
-                          className="w-2 h-2 rounded-full" 
-                          style={{ backgroundColor: rankColors[party.rankRange[0]] || '#gray' }}
-                        />
-                        <span>{getRankName(party.rankRange[0])}</span>
-                        <span> ~ </span>
-                        <div 
-                          className="w-2 h-2 rounded-full" 
-                          style={{ backgroundColor: rankColors[party.rankRange[1]] || '#gray' }}
-                        />
-                        <span>{getRankName(party.rankRange[1])}</span>
-                      </>
-                    )}
-                  </div>
-                </Badge>
+                <div className="flex items-center gap-1">
+                  {party.rankRange.length === 1 || party.rankRange[0] === party.rankRange[1] ? (
+                    // 単一ランクの場合
+                    <>
+                      <div 
+                        className="w-2 h-2 rounded-full" 
+                        style={{ backgroundColor: rankColors[party.rankRange[0]] || '#gray' }}
+                      />
+                      <span className="text-xs text-gray-700">{getRankName(party.rankRange[0])}</span>
+                    </>
+                  ) : (
+                    // ランクレンジの場合
+                    <>
+                      <div 
+                        className="w-2 h-2 rounded-full" 
+                        style={{ backgroundColor: rankColors[party.rankRange[0]] || '#gray' }}
+                      />
+                      <span className="text-xs text-gray-700">{getRankName(party.rankRange[0])}</span>
+                      <span className="text-xs text-gray-500 mx-1">〜</span>
+                      <div 
+                        className="w-2 h-2 rounded-full" 
+                        style={{ backgroundColor: rankColors[party.rankRange[1]] || '#gray' }}
+                      />
+                      <span className="text-xs text-gray-700">{getRankName(party.rankRange[1])}</span>
+                    </>
+                  )}
+                </div>
               )}
             </div>
 
@@ -248,19 +271,21 @@ export default function PartyCardApex({
           {/* 2行目: プレイ傾向&年齢スタンス(左) デバイス(右) */}
           <div className="flex items-center justify-between">
             {/* プレイ傾向と年齢スタンス - 左寄せ */}
-            <div className="flex items-center gap-1 sm:gap-2">
+            <div className="flex items-center gap-4">
               {/* プレイスタイル */}
-              {party.playStyle && (
-                <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 bg-blue-50 text-blue-700 border-blue-200">
-                  {getPlayStyleLabel(party.playStyle)}
-                </Badge>
+              {party.styleTags && party.styleTags.length > 0 && (
+                <div className="flex items-center gap-1">
+                  <Swords className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-700" />
+                  <span className="text-xs sm:text-sm text-gray-700">{getStyleTagLabel(party.styleTags[0])}</span>
+                </div>
               )}
 
               {/* 年齢スタンス */}
-              {party.ageStance && (
-                <Badge variant="outline" className="text-[10px] sm:text-xs px-1.5 sm:px-2 py-0.5 sm:py-1 bg-green-50 text-green-700 border-green-200">
-                  {getAgeStanceLabel(party.ageStance)}
-                </Badge>
+              {party.ageGroup && (
+                <div className="flex items-center gap-1">
+                  <Handshake className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-700" />
+                  <span className="text-xs sm:text-sm text-gray-700">{getAgeGroupLabel(party.ageGroup)}</span>
+                </div>
               )}
             </div>
 

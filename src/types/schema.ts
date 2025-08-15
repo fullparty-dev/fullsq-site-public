@@ -19,7 +19,7 @@ export type User = {
   devices: string[]; // 利用しているデバイスのリスト
   createdAt: string; // アカウント作成日時（ISO文字列）
   updatedAt: string; // 最終更新日時（ISO文字列）
-  createdBy: 'email' | 'discord' | 'google'; // アカウント作成方法
+  createdBy: string; // アカウント作成方法
   termsAcceptedAt: string; // 利用規約同意日時（ISO文字列）
   isFirstLoginComplete: boolean; // 初回ログイン処理完了フラグ
   inviteCode: string; // 招待コード
@@ -48,8 +48,8 @@ export type UserAccount = {
 /* ----------------------------- ユーザーゲーム情報 ----------------------------- */
 export type UserGameProfile = {
   userId: string; // ユーザーID（User.idと対応）
-  ingameId: Record<string, string>; // ゲームごとのインゲームID（例：{ apex: 'tasuku123' }）
-  vcId: Record<string, string>; // ゲームごとのボイスチャットID
+  ingameId: object; // ゲームごとのインゲームID（例：{ apex: 'tasuku123' }）
+  vcId: object; // ゲームごとのボイスチャットID
   ownedGames: string[]; // 所持ゲームのリスト
   ownedVcTools: string[]; // 所持ボイスチャットツールのリスト
   isDiscordLinked: boolean; // Discord連携済みかどうか
@@ -112,9 +112,8 @@ export type Party = {
   startAt: string; // パーティ開始日時（ISO文字列）
   requireFull: boolean; // 定員満員必須かどうか
   maxMembers: number; // 最大メンバー数
-  memberIds: string[]; // 参加メンバーIDリスト
-  acceptedDevices?: string[]; // 許可デバイスリスト（任意）
-  rankRange?: string[]; // 許可ランク帯（任意）
+  acceptedDevices: string[]; // 許可デバイスリスト
+  rankRange: string[]; // 許可ランク帯
   vcTool: string; // ボイスチャットツール（VcTool.idに対応）
   message: string; // パーティ説明メッセージ
 
@@ -126,9 +125,10 @@ export type Party = {
   isRated: boolean; // 評価済みフラグ
   deletedAt?: string; // 削除日時（任意、ISO文字列）
 
-  playStyle?: string; // プレイスタイル（任意）
-  ageStance?: string; // 年齢スタンス（任意、AgeStance.idに対応）
-  roles?: { role: string; max: number }[]; // 役割定義リスト（任意）
+  styleTags: string[]; // プレイスタイルタグ
+  ageGroup?: string; // 年齢スタンス（任意、AgeStance.idに対応）
+  roles?: object; // 役割定義リスト（任意）
+  members?: User[]; // 参加者一覧（フロントエンド表示用）
 };
 
 /* ----------------------------- DM・チャット ----------------------------- */
@@ -246,11 +246,11 @@ export type GameMaxMembers = {
   }[];
 };
 
-/** ゲームごとのプレイスタイル定義 */
-export type GamePlayStyle = {
+/** ゲームごとのスタイルタグ定義 */
+export type GameStyleTags = {
   gameId: string; // Game.id と対応
-  playStyles: {
-    id: string; // プレイスタイルID
+  styleTags: {
+    id: string; // スタイルタグID
     name: string; // 表示名
   }[];
 };
@@ -307,8 +307,8 @@ export type Device = {
   iconUrl: string; // アイコン画像URL
 };
 
-export type AgeStance = {
-  id: string; // 年齢スタンスID
+export type AgeGroup = {
+  id: string; // 年齢グループID
   name: string; // 表示名
 };
 
@@ -335,6 +335,15 @@ export type RelationType = {
 export type UserStatus = {
   id: string; // ユーザー状態ID
   name: string; // 表示名
+};
+
+/* ----------------------------- パーティメンバー ----------------------------- */
+export type PartyMember = {
+  partyId: string; // パーティID
+  userId: string; // ユーザーID
+  joinedAt: string; // 参加日時（ISO文字列）
+  role?: string; // 役割（任意）
+  status: string; // メンバー状態（active等）
 };
 
 /* ----------------------------- 型エイリアス ----------------------------- */

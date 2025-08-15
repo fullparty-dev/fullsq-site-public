@@ -369,11 +369,11 @@ model GameMaxMembers {
   @@map("game_max_members")
 }
 
-model GamePlayStyle {
-  gameId     String @id
-  playStyles Json
+model GameStyleTags {
+  gameId    String @id
+  styleTags Json
 
-  @@map("game_play_styles")
+  @@map("game_style_tags")
 }
 
 model Device {
@@ -384,11 +384,11 @@ model Device {
   @@map("devices")
 }
 
-model AgeStance {
+model AgeGroup {
   id   String @id
   name String
 
-  @@map("age_stances")
+  @@map("age_groups")
 }
 
 model PartyStatus {

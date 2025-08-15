@@ -158,6 +158,149 @@ export const mockUsers: User[] = [
     isFirstLoginComplete: true,
     inviteCode: 'KATE012',
   },
+  {
+    id: 'user13',
+    displayID: 'lucas101',
+    name: 'ルーカス',
+    avatarUrl: undefined,
+    devices: ['ps'],
+    createdAt: '2024-01-13T00:00:00Z',
+    updatedAt: '2024-01-13T00:00:00Z',
+    createdBy: 'google',
+    termsAcceptedAt: '2024-01-13T00:00:00Z',
+    isFirstLoginComplete: true,
+    inviteCode: 'LUCAS013',
+  },
+  {
+    id: 'user14',
+    displayID: 'mia202',
+    name: 'ミア',
+    avatarUrl: undefined,
+    devices: ['switch'],
+    createdAt: '2024-01-14T00:00:00Z',
+    updatedAt: '2024-01-14T00:00:00Z',
+    createdBy: 'email',
+    termsAcceptedAt: '2024-01-14T00:00:00Z',
+    isFirstLoginComplete: true,
+    inviteCode: 'MIA014',
+  },
+  {
+    id: 'user15',
+    displayID: 'noah303',
+    name: 'ノア',
+    avatarUrl: undefined,
+    devices: ['xbox'],
+    createdAt: '2024-01-15T00:00:00Z',
+    updatedAt: '2024-01-15T00:00:00Z',
+    createdBy: 'discord',
+    termsAcceptedAt: '2024-01-15T00:00:00Z',
+    isFirstLoginComplete: true,
+    inviteCode: 'NOAH015',
+  },
+  {
+    id: 'user16',
+    displayID: 'olivia404',
+    name: 'オリビア',
+    avatarUrl: undefined,
+    devices: ['pc'],
+    createdAt: '2024-01-16T00:00:00Z',
+    updatedAt: '2024-01-16T00:00:00Z',
+    createdBy: 'google',
+    termsAcceptedAt: '2024-01-16T00:00:00Z',
+    isFirstLoginComplete: true,
+    inviteCode: 'OLIVIA016',
+  },
+  {
+    id: 'user17',
+    displayID: 'peter505',
+    name: 'ピーター',
+    avatarUrl: undefined,
+    devices: ['ps'],
+    createdAt: '2024-01-17T00:00:00Z',
+    updatedAt: '2024-01-17T00:00:00Z',
+    createdBy: 'email',
+    termsAcceptedAt: '2024-01-17T00:00:00Z',
+    isFirstLoginComplete: true,
+    inviteCode: 'PETER017',
+  },
+  {
+    id: 'user18',
+    displayID: 'quinn606',
+    name: 'クイン',
+    avatarUrl: undefined,
+    devices: ['switch'],
+    createdAt: '2024-01-18T00:00:00Z',
+    updatedAt: '2024-01-18T00:00:00Z',
+    createdBy: 'discord',
+    termsAcceptedAt: '2024-01-18T00:00:00Z',
+    isFirstLoginComplete: true,
+    inviteCode: 'QUINN018',
+  },
+  {
+    id: 'user19',
+    displayID: 'rachel707',
+    name: 'レイチェル',
+    avatarUrl: undefined,
+    devices: ['xbox'],
+    createdAt: '2024-01-19T00:00:00Z',
+    updatedAt: '2024-01-19T00:00:00Z',
+    createdBy: 'google',
+    termsAcceptedAt: '2024-01-19T00:00:00Z',
+    isFirstLoginComplete: true,
+    inviteCode: 'RACHEL019',
+  },
+  {
+    id: 'user20',
+    displayID: 'sam808',
+    name: 'サム',
+    avatarUrl: undefined,
+    devices: ['pc'],
+    createdAt: '2024-01-20T00:00:00Z',
+    updatedAt: '2024-01-20T00:00:00Z',
+    createdBy: 'email',
+    termsAcceptedAt: '2024-01-20T00:00:00Z',
+    isFirstLoginComplete: true,
+    inviteCode: 'SAM020',
+  },
+  {
+    id: 'user21',
+    displayID: 'taylor909',
+    name: 'テイラー',
+    avatarUrl: undefined,
+    devices: ['ps'],
+    createdAt: '2024-01-21T00:00:00Z',
+    updatedAt: '2024-01-21T00:00:00Z',
+    createdBy: 'discord',
+    termsAcceptedAt: '2024-01-21T00:00:00Z',
+    isFirstLoginComplete: true,
+    inviteCode: 'TAYLOR021',
+  },
+  {
+    id: 'user22',
+    displayID: 'uma101',
+    name: 'ウマ',
+    avatarUrl: undefined,
+    devices: ['switch'],
+    createdAt: '2024-01-22T00:00:00Z',
+    updatedAt: '2024-01-22T00:00:00Z',
+    createdBy: 'google',
+    termsAcceptedAt: '2024-01-22T00:00:00Z',
+    isFirstLoginComplete: true,
+    inviteCode: 'UMA022',
+  },
+  {
+    id: 'user23',
+    displayID: 'victor202',
+    name: 'ビクター',
+    avatarUrl: undefined,
+    devices: ['xbox'],
+    createdAt: '2024-01-23T00:00:00Z',
+    updatedAt: '2024-01-23T00:00:00Z',
+    createdBy: 'email',
+    termsAcceptedAt: '2024-01-23T00:00:00Z',
+    isFirstLoginComplete: true,
+    inviteCode: 'VICTOR023',
+  },
 ];
 
 // 現実的な時間を生成するヘルパー関数
@@ -182,7 +325,6 @@ export const mockParties: Party[] = [
     startAt: generateRealisticTime(2), // 2時間後
     requireFull: true,
     maxMembers: 3,
-    memberIds: ['user1', 'user2'],
     acceptedDevices: ['pc', 'ps'],
     rankRange: ['Gold', 'Platinum'],
     vcTool: 'DISCORD',
@@ -192,13 +334,14 @@ export const mockParties: Party[] = [
     isFullConfirmed: false,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'killmove',
-    ageStance: '20s',
+    styleTags: ['killmove'],
+    ageGroup: '20s',
     roles: [
       { role: 'igl', max: 1 },
       { role: 'entry', max: 1 },
       { role: 'cover', max: 1 }
-    ]
+    ],
+    members: [mockUsers.find(u => u.id === 'user1'), mockUsers.find(u => u.id === 'user2')].filter((u): u is User => u !== undefined)
   },
   {
     id: 'party2',
@@ -208,8 +351,8 @@ export const mockParties: Party[] = [
     startAt: generateRealisticTime(0, 30), // 30分後
     requireFull: false,
     maxMembers: 3,
-    memberIds: ['user3'],
     acceptedDevices: ['switch', 'pc'],
+    rankRange: [],
     vcTool: 'NONE',
     message: 'カジュアルで気軽にプレイしましょう！初心者も大歓迎です。',
     createdAt: new Date().toISOString(),
@@ -217,8 +360,9 @@ export const mockParties: Party[] = [
     isFullConfirmed: false,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'enjoy',
-    ageStance: 'any'
+    styleTags: ['enjoy'],
+    ageGroup: 'any',
+    members: [mockUsers.find(u => u.id === 'user3')].filter((u): u is User => u !== undefined)
   },
   {
     id: 'party3',
@@ -228,7 +372,6 @@ export const mockParties: Party[] = [
     startAt: generateRealisticTime(1), // 1時間後
     requireFull: true,
     maxMembers: 3,
-    memberIds: ['user4', 'user5', 'user6'], // 自分は参加していない満員の部屋
     acceptedDevices: ['pc'],
     rankRange: ['Diamond'],
     vcTool: 'DISCORD',
@@ -238,12 +381,13 @@ export const mockParties: Party[] = [
     isFullConfirmed: true,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'killmove',
-    ageStance: '20s',
+    styleTags: ['killmove'],
+    ageGroup: '20s',
     roles: [
       { role: 'igl', max: 1 },
       { role: 'entry', max: 2 }
-    ]
+    ],
+    members: [mockUsers.find(u => u.id === 'user4'), mockUsers.find(u => u.id === 'user5'), mockUsers.find(u => u.id === 'user6')].filter((u): u is User => u !== undefined)
   },
   {
     id: 'party4',
@@ -253,8 +397,8 @@ export const mockParties: Party[] = [
     startAt: generateRealisticTime(0, 5), // 5分後（今すぐ扱い）
     requireFull: false,
     maxMembers: 3,
-    memberIds: ['user9'],
     acceptedDevices: ['ps', 'pc'],
+    rankRange: [],
     vcTool: 'IN_GAME',
     message: '今すぐプレイしましょう！PS Partyでボイスチャットします。',
     createdAt: new Date().toISOString(),
@@ -262,8 +406,9 @@ export const mockParties: Party[] = [
     isFullConfirmed: false,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'enjoy',
-    ageStance: '10s'
+    styleTags: ['enjoy'],
+    ageGroup: '10s',
+    members: [mockUsers.find(u => u.id === 'user7')].filter((u): u is User => u !== undefined)
   },
   {
     id: 'party5',
@@ -273,7 +418,6 @@ export const mockParties: Party[] = [
     startAt: generateRealisticTime(3), // 3時間後
     requireFull: true,
     maxMembers: 2, // 二人で最大になる部屋
-    memberIds: ['user7', 'user8'],
     acceptedDevices: ['xbox', 'pc'],
     rankRange: ['Silver', 'Gold'],
     vcTool: 'DISCORD',
@@ -283,8 +427,9 @@ export const mockParties: Party[] = [
     isFullConfirmed: true,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'antimove',
-    ageStance: '30s'
+    styleTags: ['antimove'],
+    ageGroup: '30s',
+    members: [mockUsers.find(u => u.id === 'user8'), mockUsers.find(u => u.id === 'user9')].filter((u): u is User => u !== undefined)
   },
   {
     id: 'party6',
@@ -294,8 +439,8 @@ export const mockParties: Party[] = [
     startAt: generateRealisticTime(0, 45), // 45分後
     requireFull: false,
     maxMembers: 3,
-    memberIds: ['user10'],
     acceptedDevices: ['pc'],
+    rankRange: [],
     vcTool: 'NONE',
     message: 'アリーナモードで遊びましょう！短時間で楽しめます。',
     createdAt: new Date().toISOString(),
@@ -303,8 +448,9 @@ export const mockParties: Party[] = [
     isFullConfirmed: false,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'hide',
-    ageStance: 'any'
+    styleTags: ['hide'],
+    ageGroup: 'any',
+    members: [mockUsers.find(u => u.id === 'user10')].filter((u): u is User => u !== undefined)
   },
   {
     id: 'party7',
@@ -314,7 +460,6 @@ export const mockParties: Party[] = [
     startAt: generateRealisticTime(4), // 4時間後
     requireFull: true,
     maxMembers: 3,
-    memberIds: ['user11'],
     acceptedDevices: ['ps', 'pc'],
     rankRange: ['Platinum', 'Diamond'],
     vcTool: 'IN_GAME',
@@ -324,8 +469,9 @@ export const mockParties: Party[] = [
     isFullConfirmed: false,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'killmove',
-    ageStance: '20s'
+    styleTags: ['killmove'],
+    ageGroup: '20s',
+    members: [mockUsers.find(u => u.id === 'user11'), mockUsers.find(u => u.id === 'user12')].filter((u): u is User => u !== undefined)
   },
   {
     id: 'party8',
@@ -335,8 +481,8 @@ export const mockParties: Party[] = [
     startAt: generateRealisticTime(1, 30), // 1時間30分後
     requireFull: false,
     maxMembers: 3,
-    memberIds: ['user12'],
     acceptedDevices: ['pc', 'switch'],
+    rankRange: [],
     vcTool: 'NONE',
     message: 'カジュアルで楽しくプレイしましょう！Switchでも参加できます。',
     createdAt: new Date().toISOString(),
@@ -344,8 +490,9 @@ export const mockParties: Party[] = [
     isFullConfirmed: false,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'enjoy',
-    ageStance: '10s'
+    styleTags: ['enjoy'],
+    ageGroup: '10s',
+    members: [mockUsers.find(u => u.id === 'user13')].filter((u): u is User => u !== undefined)
   },
   {
     id: 'party9',
@@ -355,8 +502,8 @@ export const mockParties: Party[] = [
     startAt: generateRealisticTime(0, 2), // 2分後（今すぐ扱い）
     requireFull: true,
     maxMembers: 3,
-    memberIds: ['user1'],
     acceptedDevices: ['pc'],
+    rankRange: [],
     vcTool: 'DISCORD',
     message: '今すぐランクマッチ始めましょう！急いでます！',
     createdAt: new Date().toISOString(),
@@ -364,8 +511,9 @@ export const mockParties: Party[] = [
     isFullConfirmed: false,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'killmove',
-    ageStance: '20s'
+    styleTags: ['killmove'],
+    ageGroup: '20s',
+    members: [mockUsers.find(u => u.id === 'user14'), mockUsers.find(u => u.id === 'user15'), mockUsers.find(u => u.id === 'user16')].filter((u): u is User => u !== undefined)
   },
   {
     id: 'party10',
@@ -375,8 +523,8 @@ export const mockParties: Party[] = [
     startAt: generateRealisticTime(0, -1), // 1分前（今すぐ扱い）
     requireFull: false,
     maxMembers: 3,
-    memberIds: ['user2'],
     acceptedDevices: ['ps', 'pc'],
+    rankRange: [],
     vcTool: 'IN_GAME',
     message: '今ロビーで待ってます！すぐ始めましょう。',
     createdAt: new Date().toISOString(),
@@ -384,8 +532,9 @@ export const mockParties: Party[] = [
     isFullConfirmed: false,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'enjoy',
-    ageStance: 'any'
+    styleTags: ['enjoy'],
+    ageGroup: 'any',
+    members: [mockUsers.find(u => u.id === 'user17')].filter((u): u is User => u !== undefined)
   },
   {
     id: 'party11',
@@ -405,8 +554,8 @@ export const mockParties: Party[] = [
     })(),
     requireFull: true,
     maxMembers: 3,
-    memberIds: ['user3'],
     acceptedDevices: ['pc'],
+    rankRange: [],
     vcTool: 'DISCORD',
     message: '15:00ピッタリ開始！時間厳守でお願いします。',
     createdAt: new Date().toISOString(),
@@ -414,8 +563,9 @@ export const mockParties: Party[] = [
     isFullConfirmed: false,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'killmove',
-    ageStance: '20s'
+    styleTags: ['killmove'],
+    ageGroup: '20s',
+    members: [mockUsers.find(u => u.id === 'user18'), mockUsers.find(u => u.id === 'user19')].filter((u): u is User => u !== undefined)
   },
   {
     id: 'party12',
@@ -433,8 +583,8 @@ export const mockParties: Party[] = [
     })(),
     requireFull: false,
     maxMembers: 3,
-    memberIds: ['user4'],
     acceptedDevices: ['ps', 'switch'],
+    rankRange: [],
     vcTool: 'NONE',
     message: '15:15から始めましょう！',
     createdAt: new Date().toISOString(),
@@ -442,8 +592,9 @@ export const mockParties: Party[] = [
     isFullConfirmed: false,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'enjoy',
-    ageStance: 'any'
+    styleTags: ['enjoy'],
+    ageGroup: 'any',
+    members: [mockUsers.find(u => u.id === 'user20')].filter((u): u is User => u !== undefined)
   },
   {
     id: 'party13',
@@ -461,8 +612,8 @@ export const mockParties: Party[] = [
     })(),
     requireFull: true,
     maxMembers: 3,
-    memberIds: ['user5'],
     acceptedDevices: ['pc'],
+    rankRange: [],
     vcTool: 'DISCORD',
     message: '15:30開始！ランクマッチで真剣にやりましょう。',
     createdAt: new Date().toISOString(),
@@ -470,8 +621,9 @@ export const mockParties: Party[] = [
     isFullConfirmed: false,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'killmove',
-    ageStance: '20s'
+    styleTags: ['killmove'],
+    ageGroup: '20s',
+    members: [mockUsers.find(u => u.id === 'user21'), mockUsers.find(u => u.id === 'user22')].filter((u): u is User => u !== undefined)
   },
   {
     id: 'party14',
@@ -489,8 +641,8 @@ export const mockParties: Party[] = [
     })(),
     requireFull: false,
     maxMembers: 3,
-    memberIds: ['user6'],
     acceptedDevices: ['pc', 'ps'],
+    rankRange: [],
     vcTool: 'IN_GAME',
     message: '16:00からカジュアルで楽しみましょう！',
     createdAt: new Date().toISOString(),
@@ -498,7 +650,8 @@ export const mockParties: Party[] = [
     isFullConfirmed: false,
     status: 'OPEN',
     isRated: false,
-    playStyle: 'enjoy',
-    ageStance: 'any'
+    styleTags: ['enjoy'],
+    ageGroup: 'any',
+    members: [mockUsers.find(u => u.id === 'user23')].filter((u): u is User => u !== undefined)
   }
 ];

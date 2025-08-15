@@ -1,7 +1,7 @@
 "use client";
 
 import ProfileForm from "@/components/profile/ProfileForm";
-import { CenteredContainer } from "@/components/layout/CenteredContainer";
+
 import { useRequireAuth } from "@/hooks/useRequireAuth";
 
 export default function EditProfilePage() {
@@ -11,8 +11,8 @@ export default function EditProfilePage() {
   });
 
   return (
-    <CenteredContainer className="p-4 bg-white">
+    <div className="max-w-2xl mx-auto px-4 p-4 bg-white">
       <ProfileForm />
-    </CenteredContainer>
+    </div>
   );
 }

@@ -3,8 +3,8 @@
  */
 
 import type { 
-  Game, Plan, Badge, VcTool, Device, AgeStance,
-  GameMode, GameMaxMembers, GamePlayStyle, GameRankInfo, RoleDefinition 
+  Game, Plan, Badge, VcTool, Device, AgeGroup,
+  GameMode, GameMaxMembers, GameStyleTags, GameRankInfo, RoleDefinition 
 } from '@/types/schema';
 
 export interface MasterDataResponse {
@@ -13,10 +13,10 @@ export interface MasterDataResponse {
   badges: Badge[];
   vcTools: VcTool[];
   devices: Device[];
-  ageStances: AgeStance[];
+  ageGroups: AgeGroup[];
   gameModes: GameMode[];
   gameMaxMembers: GameMaxMembers[];
-  gamePlayStyles: GamePlayStyle[];
+  gameStyleTags: GameStyleTags[];
   gameRankInfos: GameRankInfo[];
   roleDefinitions: RoleDefinition[];
   lastUpdated: string;
@@ -83,7 +83,7 @@ export async function fetchGameMasterData(gameId: string) {
     game: masterData.games.find(g => g.id === gameId),
     modes: masterData.gameModes.find(gm => gm.gameId === gameId),
     maxMembers: masterData.gameMaxMembers.find(gmm => gmm.gameId === gameId),
-    playStyles: masterData.gamePlayStyles.find(gps => gps.gameId === gameId),
+    styleTags: masterData.gameStyleTags.find(gst => gst.gameId === gameId),
     rankInfo: masterData.gameRankInfos.find(gri => gri.gameId === gameId),
     roleDefinitions: masterData.roleDefinitions.find(rd => rd.gameId === gameId),
   };

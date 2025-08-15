@@ -17,9 +17,21 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
 
   const searchParams = useSearchParams();
   const router = useRouter();
-  const urlMode = searchParams.get('mode');
   const postFormRef = useRef<PostFormRef>(null);
   useRequireAuth({ redirectTo: '/auth/login' });
+  
+  // URLパラメータを安全に取得
+  const urlMode = searchParams?.get('mode') || null;
+  const urlStartTime = searchParams?.get('start') || 'now';
+  
+  // 初期ロード時にURLパラメータが設定されていない場合、デフォルト値を設定
+  useEffect(() => {
+    if (searchParams && !searchParams.get('start')) {
+      const newParams = new URLSearchParams(searchParams.toString());
+      newParams.set('start', 'now');
+      router.replace(`${window.location.pathname}?${newParams.toString()}`);
+    }
+  }, [searchParams, router]);
   
   // URLパラメータから直接ゲーム情報を取得（ハイドレーション不要）
   const game = ALL_GAMES.find((g) => g.id === gameId) || null;
@@ -58,9 +70,20 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     router.replace(`${window.location.pathname}?${newParams.toString()}`);
   };
 
+  const handleStartTimeChange = (newStartTime: string) => {
+    // URLを更新
+    const newParams = new URLSearchParams(searchParams.toString());
+    newParams.set('start', newStartTime);
+    router.replace(`${window.location.pathname}?${newParams.toString()}`);
+  };
+
   const handleGameChange = (newGameId: string) => {
-    // 新しいゲームIDにリダイレクト
-    router.push(`/post/${newGameId}`);
+    // 新しいゲームIDにリダイレクト（開始時刻も引き継ぐ）
+    const newParams = new URLSearchParams();
+    if (urlMode) newParams.set('mode', urlMode);
+    if (urlStartTime) newParams.set('start', urlStartTime);
+    const queryString = newParams.toString();
+    router.push(`/post/${newGameId}${queryString ? `?${queryString}` : ''}`);
   };
 
   return (
@@ -72,14 +95,17 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
         modeId={modeId}
         onModeChange={handleModeChange}
         onGameChange={handleGameChange}
+        onStartTimeChange={handleStartTimeChange}
+        defaultStart={urlStartTime}
       />
       
-      <main className="pt-32 pb-24">
+      <main className="pb-18" style={{ paddingTop: '94px' }}>
         <PostForm 
           ref={postFormRef}
           onSubmit={handleFormSubmit}
           gameId={game?.id}
           modeId={modeId || undefined}
+          startTime={urlStartTime}
         />
       </main>
     </div>

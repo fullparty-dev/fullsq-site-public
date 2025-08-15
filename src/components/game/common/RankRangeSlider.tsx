@@ -4,17 +4,18 @@ import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { GAME_RANK_INFO } from '@/lib/constants/masterData';
 
 interface RankRangeSliderProps {
+  gameId: string;
   value: [number, number];
   onChange: (value: [number, number]) => void;
   className?: string;
 }
 
-export default function RankRangeSlider({ value, onChange, className = '' }: RankRangeSliderProps) {
+export default function RankRangeSlider({ gameId, value, onChange, className = '' }: RankRangeSliderProps) {
   const [isDragging, setIsDragging] = useState<'min' | 'max' | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
   
-  // Apex Legendsのランク情報を取得
-  const APEX_RANK_INFO = GAME_RANK_INFO.find(game => game.gameId === "apex")?.ranks || [];
+  // 指定されたゲームのランク情報を取得
+  const GAME_RANKS = GAME_RANK_INFO.find(game => game.gameId === gameId)?.ranks || [];
 
   const handleMouseDown = (e: React.MouseEvent, handle: 'min' | 'max') => {
     e.preventDefault();
@@ -31,33 +32,36 @@ export default function RankRangeSlider({ value, onChange, className = '' }: Ran
 
     const rect = sliderRef.current.getBoundingClientRect();
     const percentage = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
-    const rankIndex = Math.round((percentage / 100) * (APEX_RANK_INFO.length - 1));
-    const clampedIndex = Math.max(0, Math.min(APEX_RANK_INFO.length - 1, rankIndex));
+    const rankIndex = Math.round((percentage / 100) * (GAME_RANKS.length - 1));
+    const clampedIndex = Math.max(0, Math.min(GAME_RANKS.length - 1, rankIndex));
 
     if (isDragging === 'min' && clampedIndex <= value[1]) {
       onChange([clampedIndex, value[1]]);
     } else if (isDragging === 'max' && clampedIndex >= value[0]) {
       onChange([value[0], clampedIndex]);
     }
-  }, [isDragging, value, onChange, APEX_RANK_INFO.length]);
+  }, [isDragging, value, onChange, GAME_RANKS.length]);
 
   const handleTouchMove = useCallback((e: TouchEvent) => {
     if (!isDragging || !sliderRef.current) return;
 
-    e.preventDefault(); // タッチイベントでスクロールを防ぐ
+    // cancelableがtrueの場合のみpreventDefaultを実行
+    if (e.cancelable) {
+      e.preventDefault(); // タッチイベントでスクロールを防ぐ
+    }
 
     const rect = sliderRef.current.getBoundingClientRect();
     const touch = e.touches[0];
     const percentage = Math.max(0, Math.min(100, ((touch.clientX - rect.left) / rect.width) * 100));
-    const rankIndex = Math.round((percentage / 100) * (APEX_RANK_INFO.length - 1));
-    const clampedIndex = Math.max(0, Math.min(APEX_RANK_INFO.length - 1, rankIndex));
+    const rankIndex = Math.round((percentage / 100) * (GAME_RANKS.length - 1));
+    const clampedIndex = Math.max(0, Math.min(GAME_RANKS.length - 1, rankIndex));
 
     if (isDragging === 'min' && clampedIndex <= value[1]) {
       onChange([clampedIndex, value[1]]);
     } else if (isDragging === 'max' && clampedIndex >= value[0]) {
       onChange([value[0], clampedIndex]);
     }
-  }, [isDragging, value, onChange, APEX_RANK_INFO.length]);
+  }, [isDragging, value, onChange, GAME_RANKS.length]);
 
   const handleMouseUp = () => {
     setIsDragging(null);
@@ -67,7 +71,7 @@ export default function RankRangeSlider({ value, onChange, className = '' }: Ran
     if (isDragging) {
       document.addEventListener('mousemove', handleMouseMove);
       document.addEventListener('mouseup', handleMouseUp);
-      document.addEventListener('touchmove', handleTouchMove, { passive: false });
+      document.addEventListener('touchmove', handleTouchMove, { passive: false, capture: true });
       document.addEventListener('touchend', handleMouseUp);
       return () => {
         document.removeEventListener('mousemove', handleMouseMove);
@@ -81,16 +85,16 @@ export default function RankRangeSlider({ value, onChange, className = '' }: Ran
   const getPosition = (index: number) => {
     // 両端の余白をなくし、正確にランクマーカーに合わせる
     if (index === 0) return 0;
-    if (index === APEX_RANK_INFO.length - 1) return 100;
-    return (index / (APEX_RANK_INFO.length - 1)) * 100;
+    if (index === GAME_RANKS.length - 1) return 100;
+    return (index / (GAME_RANKS.length - 1)) * 100;
   };
 
   const getRankLabel = (index: number) => {
-    return APEX_RANK_INFO[index]?.name || '';
+    return GAME_RANKS[index]?.name || '';
   };
 
   const getRankColor = (index: number) => {
-    return APEX_RANK_INFO[index]?.color || '#666';
+    return GAME_RANKS[index]?.color || '#666';
   };
 
   return (
@@ -98,19 +102,41 @@ export default function RankRangeSlider({ value, onChange, className = '' }: Ran
       {/* 選択されたランクレンジ表示 */}
       <div className="flex justify-between items-center text-sm">
         <div className="flex items-center gap-2">
-          <span 
-            className="font-medium px-2 py-1 rounded text-white text-xs"
-            style={{ backgroundColor: getRankColor(value[0]) }}
-          >
-            {getRankLabel(value[0])}
-          </span>
-          <span className="text-gray-400">〜</span>
-          <span 
-            className="font-medium px-2 py-1 rounded text-white text-xs"
-            style={{ backgroundColor: getRankColor(value[1]) }}
-          >
-            {getRankLabel(value[1])}
-          </span>
+          {value[0] === value[1] ? (
+            // 同じランクの場合
+            <div className="flex items-center gap-1">
+              <div 
+                className="w-2 h-2 rounded-full" 
+                style={{ backgroundColor: getRankColor(value[0]) }}
+              />
+              <span className="font-medium text-black text-xs">
+                {getRankLabel(value[0])}
+              </span>
+            </div>
+          ) : (
+            // 異なるランクの場合
+            <>
+              <div className="flex items-center gap-1">
+                <div 
+                  className="w-2 h-2 rounded-full" 
+                  style={{ backgroundColor: getRankColor(value[0]) }}
+                />
+                <span className="font-medium text-black text-xs">
+                  {getRankLabel(value[0])}
+                </span>
+              </div>
+              <span className="text-gray-400">〜</span>
+              <div className="flex items-center gap-1">
+                <div 
+                  className="w-2 h-2 rounded-full" 
+                  style={{ backgroundColor: getRankColor(value[1]) }}
+                />
+                <span className="font-medium text-black text-xs">
+                  {getRankLabel(value[1])}
+                </span>
+              </div>
+            </>
+          )}
         </div>
       </div>
 
@@ -125,8 +151,8 @@ export default function RankRangeSlider({ value, onChange, className = '' }: Ran
               if (rect) {
                 const percentage = ((e.clientX - rect.left) / rect.width) * 100;
                 // 最も近いランクインデックスを計算
-                const rankIndex = Math.round((percentage / 100) * (APEX_RANK_INFO.length - 1));
-                const clampedIndex = Math.max(0, Math.min(APEX_RANK_INFO.length - 1, rankIndex));
+                const rankIndex = Math.round((percentage / 100) * (GAME_RANKS.length - 1));
+                const clampedIndex = Math.max(0, Math.min(GAME_RANKS.length - 1, rankIndex));
                 
                 // どちらのハンドルに近いか判定
                 const minDistance = Math.abs(clampedIndex - value[0]);
@@ -143,7 +169,7 @@ export default function RankRangeSlider({ value, onChange, className = '' }: Ran
         >
           {/* ランクマーカー（色のみ表示） */}
           <div className="absolute inset-0 flex justify-between items-center">
-            {APEX_RANK_INFO.map((rank, index) => (
+            {GAME_RANKS.map((rank, index) => (
               <div
                 key={rank.id}
                 className="flex flex-col items-center absolute"
