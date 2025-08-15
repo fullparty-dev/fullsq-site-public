@@ -5,44 +5,7 @@
  */
 
 /* ----------------------------- 定数定義 ----------------------------- */
-export const ACCOUNT_STATUS = {
-  ACTIVE: 'active',
-  SUSPENDED: 'suspended',
-  BANNED: 'banned'
-} as const;
-
-export const PARTY_STATUS = {
-  OPEN: 'open',
-  CLOSED: 'closed',
-  CANCELLED: 'cancelled'
-} as const;
-
-export const PLAN_TYPE = {
-  FREE: 'free',
-  EX: 'ex',
-  PRO: 'pro'
-} as const;
-
-export const USER_ROLE = {
-  USER: 'user',
-  MOD: 'mod',
-  ADMIN: 'admin'
-} as const;
-
-export const RELATION_TYPE = {
-  FRIEND: 'friend',
-  BLOCKED: 'blocked',
-  PENDING_SENT: 'pending_sent',
-  PENDING_RECEIVED: 'pending_received'
-} as const;
-
-export const PARTY_TYPE = {
-  CASUAL: 'casual',
-  RANK: 'rank',
-  OTHER: 'other'
-} as const;
-
-// デバイスとVCツールの定義はmasterData.tsに移動
+// 全ての定数定義はmasterData.tsに移動しました
 
 /* ----------------------------- ユーザー基本情報 ----------------------------- */
 export type User = {
@@ -67,7 +30,7 @@ export type User = {
 /* ----------------------------- ユーザーアカウント情報 ----------------------------- */
 export type UserAccount = {
   userId: string; // ユーザーID（User.idと対応）
-  accountStatus: keyof typeof ACCOUNT_STATUS; // アカウント状態（active等）
+  accountStatus: string; // アカウント状態（active等）
   loginCount: number; // ログイン回数
   lastLoginAt: string; // 最終ログイン日時（ISO文字列）
   firstLoginAt: string; // 初回ログイン日時（ISO文字列）
@@ -75,7 +38,7 @@ export type UserAccount = {
   premiumStartAt?: string; // プレミアム開始日時（任意、ISO文字列）
   premiumEndAt?: string; // プレミアム終了日時（任意、ISO文字列）
   coinBalance: number; // 保持コイン残高
-  role: keyof typeof USER_ROLE; // ユーザーロール（権限レベル）
+  role: string; // ユーザーロール（権限レベル）
   accountRestrictionLevel: 'none' | 'suspended' | 'banned' | 'shadowBanned'; // アカウント制限レベル
   specialFlags: string[]; // 特殊フラグのリスト（例：'developer', 'earlyAccess'）
   promoCodeHistory: string[]; // 使用したプロモコード履歴
@@ -111,7 +74,7 @@ export type UserSettings = {
 export type UserRelation = {
   userId: string; // 自分のユーザーID
   targetUserId: string; // 関係対象ユーザーID
-  type: keyof typeof RELATION_TYPE; // 関係タイプ（friend等）
+  type: string; // 関係タイプ（friend等）
   createdAt: string; // 関係作成日時（ISO文字列）
   updatedAt: string; // 関係更新日時（ISO文字列）
   friendMemo?: string; // フレンドメモ（任意）
@@ -346,6 +309,31 @@ export type Device = {
 
 export type AgeStance = {
   id: string; // 年齢スタンスID
+  name: string; // 表示名
+};
+
+export type PartyStatus = {
+  id: string; // パーティ状態ID
+  name: string; // 表示名
+};
+
+export type PartyType = {
+  id: string; // パーティタイプID
+  name: string; // 表示名
+};
+
+export type UserRole = {
+  id: string; // ユーザーロールID
+  name: string; // 表示名
+};
+
+export type RelationType = {
+  id: string; // 関係タイプID
+  name: string; // 表示名
+};
+
+export type UserStatus = {
+  id: string; // ユーザー状態ID
   name: string; // 表示名
 };
 

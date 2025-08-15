@@ -390,3 +390,38 @@ model AgeStance {
 
   @@map("age_stances")
 }
+
+model PartyStatus {
+  id   String @id
+  name String
+
+  @@map("party_statuses")
+}
+
+model PartyType {
+  id   String @id
+  name String
+
+  @@map("party_types")
+}
+
+model UserRole {
+  id   String @id
+  name String
+
+  @@map("user_roles")
+}
+
+model RelationType {
+  id   String @id
+  name String
+
+  @@map("relation_types")
+}
+
+model UserStatus {
+  id   String @id
+  name String
+
+  @@map("user_statuses")
+}

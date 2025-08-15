@@ -1,4 +1,4 @@
-import type { Game, Plan, Badge, RoleDefinition, VcTool, GameMode, GameRankInfo, GameMaxMembers, GamePlayStyle, Device, AgeStance } from "@/types/schema";
+import type { Game, Plan, Badge, RoleDefinition, VcTool, GameMode, GameRankInfo, GameMaxMembers, GamePlayStyle, Device, AgeStance, PartyStatus, PartyType, UserRole, RelationType, UserStatus } from "@/types/schema";
 
 export const ALL_GAMES: Game[] = [
   {
@@ -384,6 +384,43 @@ export const ALL_AGE_STANCES: AgeStance[] = [
   { id: "20s", name: "20代歓迎" },
   { id: "30s", name: "30代以上歓迎" },
   { id: "any", name: "誰でも歓迎" }
+];
+
+// パーティ状態の選択肢
+export const ALL_PARTY_STATUSES: PartyStatus[] = [
+  { id: "open", name: "募集中" },
+  { id: "closed", name: "締切" },
+  { id: "cancelled", name: "キャンセル" }
+];
+
+// パーティタイプの選択肢
+export const ALL_PARTY_TYPES: PartyType[] = [
+  { id: "casual", name: "カジュアル" },
+  { id: "rank", name: "ランク" },
+  { id: "other", name: "その他" }
+];
+
+// ユーザーロールの選択肢
+export const ALL_USER_ROLES: UserRole[] = [
+  { id: "user", name: "一般ユーザー" },
+  { id: "mod", name: "モデレーター" },
+  { id: "admin", name: "管理者" }
+];
+
+// 友達関係タイプの選択肢
+export const ALL_RELATION_TYPES: RelationType[] = [
+  { id: "friend", name: "友達" },
+  { id: "blocked", name: "ブロック" },
+  { id: "pending_sent", name: "申請中" },
+  { id: "pending_received", name: "申請受信" }
+];
+
+// ユーザー状態の選択肢
+export const ALL_USER_STATUSES: UserStatus[] = [
+  { id: "active", name: "アクティブ" },
+  { id: "inactive", name: "非アクティブ" },
+  { id: "suspended", name: "一時停止" },
+  { id: "banned", name: "永久停止" }
 ];
 
 // ゲームごとのモード一覧
