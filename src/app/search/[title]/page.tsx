@@ -46,7 +46,6 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
 
   // パーティ参加ハンドラー
   const handleJoinParty = (partyId: string) => {
-    console.log('参加するパーティ:', partyId);
     // TODO: 実際のAPI呼び出しを実装
     alert(`パーティ ${partyId} に参加しました！`);
   };
@@ -60,7 +59,6 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     
     // 参加中パーティのチェック
     try {
-      console.log('🔍 参加中パーティチェック開始（サーチページ）');
       const response = await fetch('/api/parties?limit=100');
       
       if (!response.ok) {
@@ -81,10 +79,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         return;
       }
 
-      console.log('✅ 参加中パーティチェック完了 - 新規投稿可能（サーチページ）');
-
     } catch (error) {
-      console.error('❌ 参加中パーティチェックエラー（サーチページ）:', error);
+      console.error('参加中パーティチェックエラー:', error);
       alert('参加中パーティの確認に失敗しました。しばらく時間をおいてから再度お試しください。');
       return;
     }
@@ -144,7 +140,6 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         }
         params.set('limit', '50');
         
-        console.log('🔍 パーティ取得開始:', params.toString());
         const response = await fetch(`/api/parties?${params.toString()}`);
         
         if (!response.ok) {
@@ -152,11 +147,10 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         }
         
         const data = await response.json();
-        console.log('✅ パーティ取得完了:', data.parties.length, '件');
         setParties(data.parties);
         
       } catch (err) {
-        console.error('❌ パーティ取得エラー:', err);
+        console.error('パーティ取得エラー:', err);
         setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
         // エラー時はモックデータを使用
         setParties([]);

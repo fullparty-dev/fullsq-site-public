@@ -8,7 +8,6 @@ import type {
 import type { User as SupabaseAuthUser } from "@supabase/supabase-js";
 import { supabase } from '../lib/supabase'
 import { getAuthToken, formatAuthError } from '../lib/auth'
-import { useFocusStore } from './focusStore'
 
 // プライベートブラウジングモードを検出する関数
 const detectPrivateMode = async (): Promise<boolean> => {
@@ -75,6 +74,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         console.warn('プライベートブラウジングモードが検出されました。認証機能が制限される可能性があります。')
       }
       
+      // セッション整合性チェック
+      if (typeof window !== 'undefined') {
+        const hasStoredSession = sessionStorage.getItem('supabase.auth.token') || localStorage.getItem('supabase.auth.token');
+        if (!hasStoredSession) {
+          set({ 
+            user: null, 
+            userData: null,
+            isAuthenticated: false,
+            isLoading: false,
+            isInitialized: true
+          })
+          return;
+        }
+      }
+      
       // 現在のセッションを取得
       const { data: { session }, error } = await supabase.auth.getSession()
       
@@ -104,11 +118,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
       // 認証状態の変更を監視
       supabase.auth.onAuthStateChange(async (event, session) => {
-        console.log('Auth state changed:', event, session?.user?.id)
-        
         if (event === 'SIGNED_IN' && session?.user) {
           // メール認証完了後のサインイン
-          console.log('メール認証完了（サインイン）:', session.user.id)
           set({ 
             user: session.user, 
             isAuthenticated: true,
@@ -119,7 +130,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           set({ isLoading: false })
         } else if (event === 'TOKEN_REFRESHED' && session?.user) {
           // トークン更新時（メール認証完了後）
-          console.log('トークン更新:', session.user.id)
           set({ 
             user: session.user, 
             isAuthenticated: true,
@@ -130,7 +140,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           set({ isLoading: false })
         } else if (event === 'SIGNED_OUT') {
           // ログアウト時はすべてのデータをクリア
-          console.log('認証状態変更: データをクリア', event)
           set({ 
             user: null, 
             userData: null,
@@ -183,18 +192,31 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   logout: async () => {
     set({ isLoading: true, isLoggingOut: true, error: null })
     
-    // フォーカスイベントを無効化
-    useFocusStore.getState().disable();
+    // 強制完了用のタイマーを設定（5秒後）
+    const forceCompleteTimer = setTimeout(() => {
+      // セッションストレージとローカルストレージをクリア
+      if (typeof window !== 'undefined') {
+        sessionStorage.clear();
+        localStorage.clear();
+      }
+      set({ 
+        user: null, 
+        userData: null,
+        isAuthenticated: false,
+        isLoading: false,
+        isLoggingOut: false,
+        error: null
+      });
+      if (typeof window !== 'undefined') {
+        window.location.href = '/auth/login';
+      }
+    }, 5000);
     
     try {
-      console.log('ログアウト開始...')
-      
       // 現在のセッション状態を確認
       const { data: { session } } = await supabase.auth.getSession()
-      console.log('現在のセッション状態:', { hasSession: !!session })
       
       if (!session) {
-        console.log('セッションが既に存在しないため、データのみクリア')
         // セッションが既に存在しない場合は、データのみクリア
         set({ 
           user: null, 
@@ -207,16 +229,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         return null
       }
       
-      const { error } = await supabase.auth.signOut()
-      console.log('Supabase signOut結果:', { error })
-      
-      if (error) {
-        console.error('Supabase signOutエラー:', error)
-        // エラーが発生しても、ローカルの認証状態はクリアする
-        console.log('エラーが発生したが、ローカルデータをクリア')
+      // 確実なログアウト処理
+      try {
+        const { error } = await supabase.auth.signOut()
+        
+        if (error) {
+          console.error('Supabase signOutエラー:', error)
+        }
+      } catch (signOutError) {
+        console.error('Supabase signOut例外:', signOutError)
       }
       
-      console.log('ログアウト成功、データをクリア中...')
+      // 追加のセッションクリア
+      try {
+        await supabase.auth.refreshSession()
+      } catch {
+        // 想定内のエラー
+      }
       
       // すべての認証関連データをクリア
       set({ 
@@ -228,19 +257,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         error: null
       })
       
-      console.log('ログアウト完了')
+      // セッションストレージとローカルストレージをクリア
+      if (typeof window !== 'undefined') {
+        sessionStorage.clear();
+        localStorage.clear();
+      }
+      
+      // ログアウト完了後、即座にリダイレクトを実行
+      if (typeof window !== 'undefined') {
+        window.location.href = '/auth/login';
+      }
+      
+      // 強制完了タイマーをクリア
+      clearTimeout(forceCompleteTimer);
       return null
     } catch (error) {
+      // 強制完了タイマーをクリア
+      clearTimeout(forceCompleteTimer);
       console.error('ログアウト処理エラー:', error)
-      console.error('エラーの詳細:', {
-        name: (error as Error)?.name,
-        message: (error as Error)?.message,
-        stack: (error as Error)?.stack,
-        toString: (error as Error)?.toString()
-      })
       
       // エラーが発生しても、ローカルの認証状態はクリアする
-      console.log('エラーが発生したが、ローカルデータをクリア')
       set({ 
         user: null, 
         userData: null,
@@ -250,10 +286,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         error: null
       })
       
+      // エラーが発生してもストレージをクリアしてリダイレクト
+      if (typeof window !== 'undefined') {
+        sessionStorage.clear();
+        localStorage.clear();
+        window.location.href = '/auth/login';
+      }
+      
       return null
     } finally {
-      // ログアウト処理完了後、フォーカスイベントを再有効化
-      useFocusStore.getState().enable();
+      // 強制完了タイマーをクリア
+      clearTimeout(forceCompleteTimer);
     }
   },
 

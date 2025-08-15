@@ -76,3 +76,18 @@ export const authFetch = async (url: string, options: RequestInit = {}) => {
 
   return response;
 };
+
+/**
+ * ページロード時の認証状態リセット
+ * フォーカスが外れた後の認証状態の不整合を防ぐ
+ */
+export const resetAuthOnPageLoad = () => {
+  if (typeof window !== 'undefined') {
+    // ページロード時にセッション整合性をチェック
+    const hasStoredSession = sessionStorage.getItem('supabase.auth.token') || localStorage.getItem('supabase.auth.token');
+    if (!hasStoredSession) {
+      // 認証状態をリセット
+      supabase.auth.signOut();
+    }
+  }
+};

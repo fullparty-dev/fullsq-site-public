@@ -17,7 +17,7 @@ export default function HomePage() {
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
 
   // デバッグ情報を出力
-  console.log('🏠 HomePage レンダリング:', { activeTab });
+
 
   const handleCreateParty = async () => {
     if (!isAuthenticated) {
@@ -27,7 +27,6 @@ export default function HomePage() {
     
     // 参加中パーティのチェック
     try {
-      console.log('🔍 参加中パーティチェック開始（ホームページ）');
       const response = await fetch('/api/parties?limit=100');
       
       if (!response.ok) {
@@ -48,10 +47,8 @@ export default function HomePage() {
         return;
       }
 
-      console.log('✅ 参加中パーティチェック完了 - 新規投稿可能（ホームページ）');
-
     } catch (error) {
-      console.error('❌ 参加中パーティチェックエラー（ホームページ）:', error);
+      console.error('参加中パーティチェックエラー:', error);
       alert('参加中パーティの確認に失敗しました。しばらく時間をおいてから再度お試しください。');
       return;
     }

@@ -3,84 +3,31 @@
 import { useEffect, useState } from 'react';
 import { Users, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { useFocusManager } from '@/hooks/useFocusManager';
 import PartyList from '@/components/search/PartyList';
 import { mockUsers } from '@/lib/mockData';
 import { Alert, AlertDescription } from '@/components/ui/alert';
 import type { Party } from '@/types/schema';
 
 export default function ParticipatingTab() {
-  const { user, isInitialized, isAuthenticated, isLoggingOut } = useAuth();
+  const { user, isInitialized, isLoggingOut } = useAuth();
   const [parties, setParties] = useState<Party[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
 
-  // デバッグ情報を出力
-  console.log('🔄 ParticipatingTab レンダリング:', {
-    isInitialized,
-    isAuthenticated,
-    isLoggingOut,
-    user: user?.id,
-    loading,
-    partiesCount: parties.length,
-    error
-  });
 
-  // コンポーネントのマウント/アンマウントを追跡
-  useEffect(() => {
-    console.log('🎯 ParticipatingTab マウント');
-    return () => {
-      console.log('🎯 ParticipatingTab アンマウント');
-    };
-  }, []);
 
-  // フォーカスイベント管理
-  const { triggerFocus } = useFocusManager({
-    onFocus: async () => {
-      console.log('📱 ページフォーカス - 参加中パーティを再取得');
-      try {
-        setRefreshing(true);
-        setError(null);
-        
-        const response = await fetch('/api/parties?limit=100');
-        
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
 
-        const data = await response.json();
-        
-        // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング
-        const participatingParties = data.parties.filter((party: { members?: { id: string }[] }) => {
-          if (!user?.id) return false;
-          return party.members && party.members.some((member: { id: string }) => member.id === user.id);
-        });
-        
-        console.log('✅ フォーカス時参加中パーティ取得完了:', participatingParties.length, '件');
-        setParties(participatingParties);
 
-      } catch (err) {
-        console.error('❌ フォーカス時パーティ取得エラー:', err);
-        setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
-        setParties([]);
-      } finally {
-        setRefreshing(false);
-      }
-    },
-    enabled: !!user?.id && !isLoggingOut, // ユーザーが存在し、ログアウト処理中でない場合のみ有効
-  });
+  // フォーカスイベント管理を削除 - 手動更新のみに変更
 
   // サーチページと同様に、パブリックなパーティデータを取得してクライアント側でフィルタリング
   useEffect(() => {
-    console.log('🚀 ParticipatingTab useEffect 実行');
-    
     const fetchParties = async () => {
       try {
         setLoading(true);
         setError(null);
         
-        console.log('🔍 パーティ取得開始（参加中フィルタリング用）');
         const response = await fetch('/api/parties?limit=100');
         
         if (!response.ok) {
@@ -88,7 +35,6 @@ export default function ParticipatingTab() {
         }
 
         const data = await response.json();
-        console.log('✅ パーティ取得完了:', data.parties.length, '件');
         
         // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング
         const participatingParties = data.parties.filter((party: { members?: { id: string }[] }) => {
@@ -96,11 +42,10 @@ export default function ParticipatingTab() {
           return party.members && party.members.some((member: { id: string }) => member.id === user.id);
         });
         
-        console.log('🎯 参加中パーティフィルタリング結果:', participatingParties.length, '件');
         setParties(participatingParties);
 
       } catch (err) {
-        console.error('❌ パーティ取得エラー:', err);
+        console.error('パーティ取得エラー:', err);
         setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
         setParties([]);
       } finally {
@@ -116,7 +61,6 @@ export default function ParticipatingTab() {
 
   // パーティ参加ハンドラー
   const handleJoinParty = (partyId: string) => {
-    console.log('参加するパーティ:', partyId);
     // TODO: 実際のAPI呼び出しを実装
     alert(`パーティ ${partyId} に参加しました！`);
   };
@@ -157,12 +101,24 @@ export default function ParticipatingTab() {
   };
 
   // 認証状態の確認を最小限に（サーチページと同様）
-  if (!isInitialized || isLoggingOut) {
+  if (!isInitialized) {
     return (
       <div className="flex items-center justify-center py-12">
         <div className="flex items-center gap-2 text-gray-600">
           <Loader2 className="h-5 w-5 animate-spin" />
-          <span>{isLoggingOut ? 'ログアウト中...' : '認証状態を確認中...'}</span>
+          <span>認証状態を確認中...</span>
+        </div>
+      </div>
+    );
+  }
+
+  // ログアウト処理中の場合は専用の表示
+  if (isLoggingOut) {
+    return (
+      <div className="flex items-center justify-center py-12">
+        <div className="flex items-center gap-2 text-gray-600">
+          <Loader2 className="h-5 w-5 animate-spin" />
+          <span>ログアウト中...</span>
         </div>
       </div>
     );
@@ -212,10 +168,10 @@ export default function ParticipatingTab() {
           <button
             onClick={handleRefresh}
             disabled={refreshing}
-            className="flex items-center gap-1 px-3 py-1 text-sm text-gray-600 hover:text-gray-800 disabled:opacity-50"
+            className="flex items-center gap-2 px-4 py-2 text-sm bg-blue-500 text-white rounded-md hover:bg-blue-600 disabled:opacity-50 transition-colors"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-            更新
+            {refreshing ? '更新中...' : '最新情報を取得'}
           </button>
         </div>
         <div className="flex justify-center">

@@ -2,16 +2,22 @@
 
 import { useEffect } from 'react';
 import { useAuthStore } from '@/store/authStore';
+import { resetAuthOnPageLoad } from '@/lib/auth';
 
-export default function AuthProvider({ children }: { children: React.ReactNode }) {
-  const initialize = useAuthStore((s) => s.initialize);
-  const isInitialized = useAuthStore((s) => s.isInitialized);
+export default function AuthProvider({
+  children,
+}: {
+  children: React.ReactNode;
+}) {
+  const initialize = useAuthStore((state) => state.initialize);
 
   useEffect(() => {
-    if (!isInitialized) {
-      initialize();
-    }
-  }, [initialize, isInitialized]);
+    // ページロード時の認証状態リセット
+    resetAuthOnPageLoad();
+    
+    // 認証状態の初期化
+    initialize();
+  }, [initialize]);
 
   return <>{children}</>;
 }

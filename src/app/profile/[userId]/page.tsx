@@ -31,7 +31,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
-import { useRequireAuth } from "@/hooks/useRequireAuth";
+
 import { getAuthHeaders } from "@/lib/auth";
 import MyProfileView from "@/components/profile/MyProfileView";
 import UserProfileView from "@/components/profile/UserProfileView";

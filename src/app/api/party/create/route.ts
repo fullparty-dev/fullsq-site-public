@@ -21,9 +21,7 @@ const createPartySchema = z.object({
 });
 
 export async function POST(request: NextRequest) {
-  console.log('🚀 パーティ作成API開始');
   try {
-    console.log('🔐 認証チェック開始');
     // 認証ヘッダーからトークンを取得
     const authHeader = request.headers.get('authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -44,7 +42,6 @@ export async function POST(request: NextRequest) {
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
     
     if (authError || !user) {
-      console.log('❌ 認証エラー:', authError?.message);
       logger.security('Invalid token for party creation', {
         error: authError?.message,
         userAgent: request.headers.get('user-agent')
@@ -54,7 +51,6 @@ export async function POST(request: NextRequest) {
         { status: 401 }
       );
     }
-    console.log('✅ 認証成功:', user.id);
 
     // リクエストボディの取得と検証
     const body = await request.json();
@@ -106,7 +102,6 @@ export async function POST(request: NextRequest) {
     });
 
     if (!userGameProfile) {
-      console.log('UserGameProfileが存在しないため作成します...');
       userGameProfile = await prisma.userGameProfile.create({
         data: {
           userId: user.id,
@@ -118,13 +113,12 @@ export async function POST(request: NextRequest) {
           joinedPartyIds: []
         }
       });
-      console.log('UserGameProfile作成完了');
     }
 
     // パーティIDの生成（一意性保証）
     const partyId = `party_${user.id}_${Date.now()}`;
 
-    console.log('パーティ作成開始...');
+
     // データベースにパーティを保存
     const createdParty = await prisma.party.create({
       data: {
@@ -154,9 +148,6 @@ export async function POST(request: NextRequest) {
         }
       }
     });
-    console.log('パーティ作成完了:', createdParty.id);
-
-    console.log('ユーザーゲームプロフィール更新開始...');
     // ユーザーのゲームプロフィールを更新（主催パーティ数をインクリメント）
     await prisma.userGameProfile.update({
       where: { userId: user.id },
@@ -170,7 +161,6 @@ export async function POST(request: NextRequest) {
         updatedAt: new Date().toISOString()
       }
     });
-    console.log('ユーザーゲームプロフィール更新完了');
 
     // セキュリティログ
     SecurityRequestLogger.logDataAccess('INSERT', 'parties', user.id, 1);
@@ -182,13 +172,11 @@ export async function POST(request: NextRequest) {
       maxMembers: createdParty.maxMembers
     });
 
-    console.log('パーティメンバー情報取得開始...');
     // 作成されたパーティのメンバー情報を取得
     const partyMembers = await prisma.partyMember.findMany({
       where: { partyId: createdParty.id },
       select: { userId: true }
     });
-    console.log('パーティメンバー情報取得完了:', partyMembers.length, '人');
 
     return NextResponse.json({
       success: true,
@@ -203,7 +191,7 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('❌ Party creation error:', error);
+    console.error('Party creation error:', error);
 
     const errorResponse = {
       error: 'Internal server error',

@@ -7,6 +7,7 @@ import { GlobalError } from "@/components/ui/global-error";
 import { Suspense } from "react";
 
 
+
 export const metadata: Metadata = {
   metadataBase: new URL("https://fullsq.gg"),
   title: "FullSq（フルスク）- フルパを当たり前にする世界へ",

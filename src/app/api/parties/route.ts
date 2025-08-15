@@ -5,15 +5,11 @@ import { logger } from '@/lib/logger';
 
 export async function GET(request: NextRequest) {
   try {
-    console.log('🔍 パーティ一覧取得開始');
-    
     // クエリパラメータを取得
     const { searchParams } = new URL(request.url);
     const gameTitle = searchParams.get('gameTitle');
     const mode = searchParams.get('mode');
     const limit = parseInt(searchParams.get('limit') || '50');
-    
-    console.log('📋 検索条件:', { gameTitle, mode, limit });
     
     // 基本クエリ
     const whereClause: {
@@ -42,29 +38,9 @@ export async function GET(request: NextRequest) {
       if (expectedType) {
         whereClause.type = expectedType;
       }
-      console.log('🎯 モードフィルター:', { mode, expectedType });
     }
     
-    console.log('🔍 検索条件:', whereClause);
-    
-    // 全パーティを取得してデバッグ
-    const allParties = await prisma.party.findMany({
-      include: {
-        members: {
-          include: {
-            user: {
-              select: {
-                id: true,
-                displayID: true,
-                name: true,
-                avatarUrl: true
-              }
-            }
-          }
-        }
-      }
-    });
-    console.log('🔍 全パーティ:', allParties.map(p => ({ id: p.id, gameTitle: p.gameTitle, type: p.type, status: p.status })));
+
     
     // パーティ一覧を取得
     const parties = await prisma.party.findMany({
@@ -89,7 +65,7 @@ export async function GET(request: NextRequest) {
       take: limit
     });
     
-    console.log(`✅ パーティ一覧取得完了: ${parties.length}件`);
+
     
     // レスポンス用のデータを整形
     const formattedParties = parties.map(party => ({

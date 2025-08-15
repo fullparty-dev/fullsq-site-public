@@ -6,7 +6,7 @@ import { createCSRFMiddleware } from './src/lib/security/csrfProtection'
 export async function middleware(request: NextRequest) {
   const response = NextResponse.next()
 
-  console.log(`🛡️ Security middleware: ${request.method} ${request.url}`)
+
 
   // ===========================================
   // セキュリティリクエストログ

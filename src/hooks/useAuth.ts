@@ -34,13 +34,7 @@ export const useAuth = () => {
       const error = await logout();
       console.log('useAuth: ログアウト結果:', error);
       
-      if (!error) {
-        console.log('useAuth: ログアウト成功、リダイレクト実行');
-        // ログアウト成功時はログインページにリダイレクト
-        router.push('/auth/login');
-      } else {
-        console.error('useAuth: ログアウトエラー:', error);
-      }
+      // authStore内でリダイレクトが実行されるため、ここでは何もしない
       return error;
     } catch (error) {
       console.error('useAuth: ログアウト処理エラー:', error);
@@ -51,7 +45,7 @@ export const useAuth = () => {
       });
       return { message: 'ログアウト処理中にエラーが発生しました' };
     }
-  }, [logout, router]);
+  }, [logout]);
 
   const handleSignup = useCallback(async (email: string, password: string, displayId?: string) => {
     const error = await signup(email, password, displayId);

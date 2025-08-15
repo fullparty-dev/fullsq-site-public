@@ -116,7 +116,7 @@ export default function Home() {
           Discordコミュニティに参加
         </a>
         <h2 className="mt-12 mb-4 text-white font-bold text-lg">ゲームを選んでパーティを組もう</h2>
-        <GameSelectCard onSelect={(id) => console.log("Selected game:", id)} />
+        <GameSelectCard onSelect={() => {}} />
       </main>
       <LPFooter />
     </div>
