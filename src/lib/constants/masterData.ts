@@ -1,4 +1,4 @@
-import type { Game, RankTier, Plan, Badge, RoleDefinition, VcTool, GameMode, GameRankInfo } from "@/types/schema";
+import type { Game, Plan, Badge, RoleDefinition, VcTool, GameMode, GameRankInfo, GameMaxMembers, GamePlayStyle, Device, AgeStance } from "@/types/schema";
 
 export const ALL_GAMES: Game[] = [
   {
@@ -57,45 +57,60 @@ export const ALL_GAMES: Game[] = [
   }
 ];
 
-export const ALL_RANK_TIERS: RankTier[] = [
-  {
-    gameId: "apex",
-    tiers: ["Rookie", "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Master", "Predator"]
-  },
-  {
-    gameId: "valorant",
-    tiers: ["Iron", "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Ascendant", "Immortal", "Radiant"]
-  },
-  {
-    gameId: "ow2",
-    tiers: ["Bronze", "Silver", "Gold", "Platinum", "Diamond", "Master", "Grandmaster", "Top 500"]
-  },
-  {
-    gameId: "r6s",
-    tiers: ["Copper", "Bronze", "Silver", "Gold", "Platinum", "Emerald", "Diamond", "Champion"]
-  }
-];
-
-// Apex Legends専用のランク配列
-export const APEX_RANK_TIERS = ["Rookie", "Bronze", "Silver", "Gold", "Platinum", "Diamond", "Master", "Predator"];
-
-// Apex Legends専用のランク情報（カラー含む）
-export const APEX_RANK_INFO = [
-  { id: "Rookie", name: "ルーキー", color: "#8B4513" },
-  { id: "Bronze", name: "ブロンズ", color: "#CD7F32" },
-  { id: "Silver", name: "シルバー", color: "#C0C0C0" },
-  { id: "Gold", name: "ゴールド", color: "#FFD700" },
-  { id: "Platinum", name: "プラチナ", color: "#40E0D0" },
-  { id: "Diamond", name: "ダイヤ", color: "#0066CC" },
-  { id: "Master", name: "マスター", color: "#8A2BE2" },
-  { id: "Predator", name: "プレデター", color: "#DC143C" }
-];
-
-// ゲーム別ランク情報（将来的に他のゲームも追加可能）
+// ゲーム別ランク情報
 export const GAME_RANK_INFO: GameRankInfo[] = [
   {
     gameId: "apex",
-    ranks: APEX_RANK_INFO
+    ranks: [
+      { id: "Rookie", name: "ルーキー", color: "#8B4513" },
+      { id: "Bronze", name: "ブロンズ", color: "#CD7F32" },
+      { id: "Silver", name: "シルバー", color: "#C0C0C0" },
+      { id: "Gold", name: "ゴールド", color: "#FFD700" },
+      { id: "Platinum", name: "プラチナ", color: "#40E0D0" },
+      { id: "Diamond", name: "ダイヤ", color: "#0066CC" },
+      { id: "Master", name: "マスター", color: "#8A2BE2" },
+      { id: "Predator", name: "プレデター", color: "#DC143C" }
+    ]
+  },
+  {
+    gameId: "valorant",
+    ranks: [
+      { id: "Iron", name: "アイアン", color: "#4A4A4A" },
+      { id: "Bronze", name: "ブロンズ", color: "#CD7F32" },
+      { id: "Silver", name: "シルバー", color: "#C0C0C0" },
+      { id: "Gold", name: "ゴールド", color: "#FFD700" },
+      { id: "Platinum", name: "プラチナ", color: "#40E0D0" },
+      { id: "Diamond", name: "ダイヤモンド", color: "#0066CC" },
+      { id: "Ascendant", name: "アセンダント", color: "#00FF7F" },
+      { id: "Immortal", name: "イモータル", color: "#FF69B4" },
+      { id: "Radiant", name: "レディアント", color: "#FFFF00" }
+    ]
+  },
+  {
+    gameId: "ow2",
+    ranks: [
+      { id: "Bronze", name: "ブロンズ", color: "#CD7F32" },
+      { id: "Silver", name: "シルバー", color: "#C0C0C0" },
+      { id: "Gold", name: "ゴールド", color: "#FFD700" },
+      { id: "Platinum", name: "プラチナ", color: "#40E0D0" },
+      { id: "Diamond", name: "ダイヤモンド", color: "#0066CC" },
+      { id: "Master", name: "マスター", color: "#8A2BE2" },
+      { id: "Grandmaster", name: "グランドマスター", color: "#FF4500" },
+      { id: "Top 500", name: "トップ500", color: "#DC143C" }
+    ]
+  },
+  {
+    gameId: "r6s",
+    ranks: [
+      { id: "Copper", name: "コッパー", color: "#B87333" },
+      { id: "Bronze", name: "ブロンズ", color: "#CD7F32" },
+      { id: "Silver", name: "シルバー", color: "#C0C0C0" },
+      { id: "Gold", name: "ゴールド", color: "#FFD700" },
+      { id: "Platinum", name: "プラチナ", color: "#40E0D0" },
+      { id: "Emerald", name: "エメラルド", color: "#50C878" },
+      { id: "Diamond", name: "ダイヤモンド", color: "#0066CC" },
+      { id: "Champion", name: "チャンピオン", color: "#DC143C" }
+    ]
   }
 ];
 
@@ -170,36 +185,206 @@ export const ALL_VC_TOOLS: VcTool[] = [
   { id: "NONE", name: "なし", iconUrl: "/assets/icons/vc/other.png" }
 ];
 
-// 募集人数の選択肢
-export const PARTY_MEMBER_COUNTS = [
-  { value: 1, label: "1人" },
-  { value: 2, label: "2人" },
-  { value: 3, label: "3人" }
-] as const;
+// ゲームごと・モードごとの最大人数設定
+export const GAME_MAX_MEMBERS: GameMaxMembers[] = [
+  {
+    gameId: "apex",
+    modes: [
+      { modeId: "casual", maxMembers: 3 },
+      { modeId: "rank", maxMembers: 3 },
+      { modeId: "other", maxMembers: 6 }
+    ]
+  },
+  {
+    gameId: "valorant",
+    modes: [
+      { modeId: "unrated", maxMembers: 5 },
+      { modeId: "competitive", maxMembers: 5 },
+      { modeId: "swiftplay", maxMembers: 5 },
+      { modeId: "spikerush", maxMembers: 5 },
+      { modeId: "custom", maxMembers: 10 },
+      { modeId: "other", maxMembers: 10 }
+    ]
+  },
+  {
+    gameId: "ow2",
+    modes: [
+      { modeId: "quickplay", maxMembers: 6 },
+      { modeId: "competitive", maxMembers: 6 },
+      { modeId: "arcade", maxMembers: 6 },
+      { modeId: "custom", maxMembers: 12 },
+      { modeId: "other", maxMembers: 12 }
+    ]
+  },
+  {
+    gameId: "r6s",
+    modes: [
+      { modeId: "casual", maxMembers: 5 },
+      { modeId: "rank", maxMembers: 5 },
+      { modeId: "event", maxMembers: 5 },
+      { modeId: "custom", maxMembers: 10 },
+      { modeId: "other", maxMembers: 10 }
+    ]
+  },
+  {
+    gameId: "bf",
+    modes: [
+      { modeId: "conquest", maxMembers: 4 },
+      { modeId: "breakthrough", maxMembers: 4 },
+      { modeId: "portal", maxMembers: 4 },
+      { modeId: "other", maxMembers: 8 }
+    ]
+  },
+  {
+    gameId: "cod",
+    modes: [
+      { modeId: "multiplayer", maxMembers: 6 },
+      { modeId: "warzone", maxMembers: 4 },
+      { modeId: "zombies", maxMembers: 4 },
+      { modeId: "rank", maxMembers: 6 },
+      { modeId: "other", maxMembers: 8 }
+    ]
+  },
+  {
+    gameId: "marvelrivals",
+    modes: [
+      { modeId: "quickmatch", maxMembers: 6 },
+      { modeId: "rank", maxMembers: 6 },
+      { modeId: "custom", maxMembers: 12 },
+      { modeId: "other", maxMembers: 12 }
+    ]
+  },
+  {
+    gameId: "fortnite",
+    modes: [
+      { modeId: "br", maxMembers: 4 },
+      { modeId: "zerobuild", maxMembers: 4 },
+      { modeId: "creative", maxMembers: 16 },
+      { modeId: "rank", maxMembers: 4 },
+      { modeId: "other", maxMembers: 16 }
+    ]
+  },
+  {
+    gameId: "csgo2",
+    modes: [
+      { modeId: "casual", maxMembers: 5 },
+      { modeId: "competitive", maxMembers: 5 },
+      { modeId: "deathmatch", maxMembers: 10 },
+      { modeId: "wingman", maxMembers: 2 },
+      { modeId: "custom", maxMembers: 10 },
+      { modeId: "other", maxMembers: 10 }
+    ]
+  }
+];
 
 // デバイスの選択肢
-export const ALL_DEVICES = [
+export const ALL_DEVICES: Device[] = [
   { id: "PC", name: "PC", iconUrl: "/assets/icons/devices/PC.png" },
   { id: "PS", name: "PlayStation", iconUrl: "/assets/icons/devices/PS.png" },
   { id: "XBOX", name: "Xbox", iconUrl: "/assets/icons/devices/Xbox.png" },
   { id: "SWITCH", name: "Switch", iconUrl: "/assets/icons/devices/Switch.png" }
-] as const;
+];
 
-// プレイスタイルの選択肢
-export const ALL_PLAY_STYLES = [
-  { id: "killmove", name: "キルムーブ" },
-  { id: "antimove", name: "アンチムーブ" },
-  { id: "hide", name: "ハイド" },
-  { id: "enjoy", name: "エンジョイ" }
-] as const;
+// ゲームごとのプレイスタイル定義
+export const GAME_PLAY_STYLES: GamePlayStyle[] = [
+  {
+    gameId: "apex",
+    playStyles: [
+      { id: "killmove", name: "キルムーブ" },
+      { id: "antimove", name: "アンチムーブ" },
+      { id: "hide", name: "ハイド" },
+      { id: "enjoy", name: "エンジョイ" }
+    ]
+  },
+  {
+    gameId: "valorant",
+    playStyles: [
+      { id: "aggressive", name: "アグレッシブ" },
+      { id: "tactical", name: "タクティカル" },
+      { id: "supportive", name: "サポート重視" },
+      { id: "lurker", name: "ラーカー" },
+      { id: "enjoy", name: "エンジョイ" }
+    ]
+  },
+  {
+    gameId: "ow2",
+    playStyles: [
+      { id: "dive", name: "ダイブ" },
+      { id: "poke", name: "ポーク" },
+      { id: "rush", name: "ラッシュ" },
+      { id: "defensive", name: "守備重視" },
+      { id: "enjoy", name: "エンジョイ" }
+    ]
+  },
+  {
+    gameId: "r6s",
+    playStyles: [
+      { id: "entry", name: "エントリー" },
+      { id: "support", name: "サポート" },
+      { id: "intel", name: "情報収集" },
+      { id: "anchor", name: "アンカー" },
+      { id: "enjoy", name: "エンジョイ" }
+    ]
+  },
+  {
+    gameId: "bf",
+    playStyles: [
+      { id: "assault", name: "アサルト" },
+      { id: "sniper", name: "スナイパー" },
+      { id: "support", name: "サポート" },
+      { id: "engineer", name: "エンジニア" },
+      { id: "enjoy", name: "エンジョイ" }
+    ]
+  },
+  {
+    gameId: "cod",
+    playStyles: [
+      { id: "aggressive", name: "アグレッシブ" },
+      { id: "camping", name: "キャンプ" },
+      { id: "objective", name: "オブジェクト重視" },
+      { id: "sniper", name: "スナイパー" },
+      { id: "enjoy", name: "エンジョイ" }
+    ]
+  },
+  {
+    gameId: "marvelrivals",
+    playStyles: [
+      { id: "vanguard", name: "ヴァンガード" },
+      { id: "duelist", name: "デュエリスト" },
+      { id: "strategist", name: "ストラテジスト" },
+      { id: "teamplay", name: "チームプレイ" },
+      { id: "enjoy", name: "エンジョイ" }
+    ]
+  },
+  {
+    gameId: "fortnite",
+    playStyles: [
+      { id: "aggressive", name: "アグレッシブ" },
+      { id: "builder", name: "建築重視" },
+      { id: "passive", name: "パッシブ" },
+      { id: "creative", name: "クリエイティブ" },
+      { id: "enjoy", name: "エンジョイ" }
+    ]
+  },
+  {
+    gameId: "csgo2",
+    playStyles: [
+      { id: "entry", name: "エントリー" },
+      { id: "awper", name: "AWPer" },
+      { id: "support", name: "サポート" },
+      { id: "lurker", name: "ラーカー" },
+      { id: "enjoy", name: "エンジョイ" }
+    ]
+  }
+];
 
 // 年齢スタンスの選択肢
-export const ALL_AGE_STANCES = [
+export const ALL_AGE_STANCES: AgeStance[] = [
   { id: "10s", name: "10代歓迎" },
   { id: "20s", name: "20代歓迎" },
   { id: "30s", name: "30代以上歓迎" },
   { id: "any", name: "誰でも歓迎" }
-] as const;
+];
 
 // ゲームごとのモード一覧
 export const ALL_GAME_MODES: GameMode[] = [

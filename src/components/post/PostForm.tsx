@@ -1,12 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogHeader, DialogFooter } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
 import { 
   Users, 
   Mic, 
@@ -15,7 +17,7 @@ import {
   Crown
 } from 'lucide-react';
 import Image from 'next/image';
-import { ALL_VC_TOOLS, ALL_PLAY_STYLES, ALL_AGE_STANCES } from '@/lib/constants/masterData';
+import { ALL_VC_TOOLS, GAME_PLAY_STYLES, ALL_AGE_STANCES, ALL_ROLE_DEFINITIONS, GAME_MAX_MEMBERS } from '@/lib/constants/masterData';
 
 interface PostFormProps {
   onSubmit: () => void;
@@ -23,9 +25,46 @@ interface PostFormProps {
   modeId?: string;
 }
 
-export default function PostForm({ onSubmit, gameId, modeId }: PostFormProps) {
+export interface PostFormRef {
+  triggerPreview: () => void;
+}
+
+const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, modeId }, ref) => {
+  // ゲーム・モードごとの最大メンバー数を取得
+  const getMaxMembersForGameMode = (gameId?: string, modeId?: string): number => {
+    if (!gameId || !modeId) return 6; // デフォルト値
+
+    const gameData = GAME_MAX_MEMBERS.find(game => game.gameId === gameId);
+    if (!gameData) return 6;
+
+    const modeData = gameData.modes.find(mode => mode.modeId === modeId);
+    return modeData?.maxMembers || 6;
+  };
+
+  // 最大メンバー数の選択肢を生成
+  const getMaxMembersOptions = (gameId?: string, modeId?: string) => {
+    const maxForGameMode = getMaxMembersForGameMode(gameId, modeId);
+    const options = [];
+    for (let i = 2; i <= maxForGameMode; i++) {
+      options.push({ value: i, label: `${i}人` });
+    }
+    return options;
+  };
+
+  const maxMembersOptions = getMaxMembersOptions(gameId, modeId);
+  const defaultMaxMembers = Math.min(3, getMaxMembersForGameMode(gameId, modeId));
+
+  // ゲームごとのプレイスタイルを取得
+  const getPlayStylesForGame = (gameId?: string) => {
+    if (!gameId) return [];
+    const gameData = GAME_PLAY_STYLES.find(game => game.gameId === gameId);
+    return gameData?.playStyles || [];
+  };
+
+  const playStyleOptions = getPlayStylesForGame(gameId);
+
   const [formData, setFormData] = useState({
-    maxMembers: 3,
+    maxMembers: defaultMaxMembers,
     requireFull: false,
     vcTool: 'DISCORD',
     acceptedDevices: ['PC'],
@@ -34,6 +73,15 @@ export default function PostForm({ onSubmit, gameId, modeId }: PostFormProps) {
     message: '',
     roles: [] as string[]
   });
+
+  // gameIdやmodeIdが変更された時にmaxMembersを適切な値にリセット
+  useEffect(() => {
+    const newDefaultMaxMembers = Math.min(3, getMaxMembersForGameMode(gameId, modeId));
+    setFormData(prev => ({
+      ...prev,
+      maxMembers: newDefaultMaxMembers
+    }));
+  }, [gameId, modeId]);
 
   // デバイスアイコンの取得
   const getDeviceIcon = (device: string) => {
@@ -56,6 +104,9 @@ export default function PostForm({ onSubmit, gameId, modeId }: PostFormProps) {
     }));
   };
 
+  // ゲーム別の役割定義を取得
+  const gameRoles = gameId ? ALL_ROLE_DEFINITIONS.find(def => def.gameId === gameId)?.roles ?? [] : [];
+
   // 役割の追加/削除
   const toggleRole = (role: string) => {
     setFormData(prev => ({
@@ -66,12 +117,39 @@ export default function PostForm({ onSubmit, gameId, modeId }: PostFormProps) {
     }));
   };
 
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
+    // プレビューモーダルを表示
+    setShowPreviewModal(true);
+  };
+
+  const handleConfirmPost = () => {
     // TODO: 実際のAPI呼び出しでformDataを使用
     console.log('Form data:', { ...formData, gameId, modeId });
+    setShowPreviewModal(false);
     onSubmit();
   };
+
+  const handleCancelPost = () => {
+    setShowPreviewModal(false);
+  };
+
+  // ゲームが変更された時に役割をリセット
+  React.useEffect(() => {
+    setFormData(prev => ({
+      ...prev,
+      roles: [] // ゲームが変わったら役割をリセット
+    }));
+  }, [gameId]);
+
+  // ヘッダーからの投稿ボタンクリック用
+  useImperativeHandle(ref, () => ({
+    triggerPreview: () => {
+      setShowPreviewModal(true);
+    }
+  }), []);
 
   return (
     <div className="max-w-2xl mx-auto p-4 space-y-6">
@@ -98,11 +176,11 @@ export default function PostForm({ onSubmit, gameId, modeId }: PostFormProps) {
                   <SelectValue />
                 </SelectTrigger>
                 <SelectContent>
-                  <SelectItem value="2">2人</SelectItem>
-                  <SelectItem value="3">3人</SelectItem>
-                  <SelectItem value="4">4人</SelectItem>
-                  <SelectItem value="5">5人</SelectItem>
-                  <SelectItem value="6">6人</SelectItem>
+                  {maxMembersOptions.map(option => (
+                    <SelectItem key={option.value} value={option.value.toString()}>
+                      {option.label}
+                    </SelectItem>
+                  ))}
                 </SelectContent>
               </Select>
             </div>
@@ -183,7 +261,7 @@ export default function PostForm({ onSubmit, gameId, modeId }: PostFormProps) {
                   <SelectValue placeholder="プレイスタイルを選択" />
                 </SelectTrigger>
                 <SelectContent>
-                  {ALL_PLAY_STYLES.map(style => (
+                  {playStyleOptions.map(style => (
                     <SelectItem key={style.id} value={style.id}>
                       {style.name}
                     </SelectItem>
@@ -227,34 +305,49 @@ export default function PostForm({ onSubmit, gameId, modeId }: PostFormProps) {
             </div>
 
             {/* 役割 */}
-            <div className="space-y-2">
-              <Label>募集役割</Label>
-              <div className="flex flex-wrap gap-2">
-                {['IGL', 'Fragger', 'Support', 'Flex'].map(role => (
-                  <button
-                    key={role}
-                    type="button"
-                    onClick={() => toggleRole(role)}
-                    className={`
-                      px-3 py-1 rounded-full text-sm transition-colors
-                      ${formData.roles.includes(role)
-                        ? 'bg-blue-100 text-blue-700 border border-blue-200'
-                        : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200'
-                      }
-                    `}
-                  >
-                    {role}
-                  </button>
-                ))}
+            {gameRoles.length > 0 && (
+              <div className="space-y-2">
+                <Label>募集役割</Label>
+                <div className="flex flex-wrap gap-2">
+                  {gameRoles.map(role => (
+                    <button
+                      key={role.id}
+                      type="button"
+                      onClick={() => toggleRole(role.id)}
+                      className={`
+                        px-3 py-1 rounded-full text-sm transition-colors
+                        ${formData.roles.includes(role.id)
+                          ? 'bg-blue-100 text-blue-700 border border-blue-200'
+                          : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200'
+                        }
+                      `}
+                    >
+                      {role.name}
+                    </button>
+                  ))}
+                </div>
               </div>
-            </div>
+            )}
 
-            {/* プレビュー */}
+
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* プレビューモーダル */}
+      <Dialog open={showPreviewModal} onOpenChange={setShowPreviewModal}>
+        <DialogContent className="max-w-lg">
+          <DialogHeader>
+            <DialogTitle>投稿内容を確認</DialogTitle>
+            <DialogDescription>
+              この内容で投稿しますか？
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {/* プレビュー内容 */}
             <Card className="bg-gray-50">
-              <CardHeader>
-                <CardTitle className="text-sm">プレビュー</CardTitle>
-              </CardHeader>
-              <CardContent className="space-y-3">
+              <CardContent className="p-4 space-y-3">
                 <div className="flex items-center gap-2">
                   <Badge variant={formData.requireFull ? "default" : "secondary"}>
                     {formData.requireFull ? 'フルパで成立' : '集まり次第'}
@@ -269,11 +362,56 @@ export default function PostForm({ onSubmit, gameId, modeId }: PostFormProps) {
                     <p className="text-sm text-gray-700">{formData.message}</p>
                   </div>
                 )}
+
+                {formData.vcTool && (
+                  <div className="text-sm text-gray-600">
+                    <strong>VCツール:</strong> {ALL_VC_TOOLS.find(tool => tool.id === formData.vcTool)?.name}
+                  </div>
+                )}
+
+                {formData.acceptedDevices.length > 0 && (
+                  <div className="text-sm text-gray-600">
+                    <strong>対応デバイス:</strong> {formData.acceptedDevices.join(', ')}
+                  </div>
+                )}
+
+                {formData.playStyle && (
+                  <div className="text-sm text-gray-600">
+                    <strong>プレイスタイル:</strong> {playStyleOptions.find(style => style.id === formData.playStyle)?.name}
+                  </div>
+                )}
+
+                {formData.ageStance && (
+                  <div className="text-sm text-gray-600">
+                    <strong>年齢スタンス:</strong> {ALL_AGE_STANCES.find(stance => stance.id === formData.ageStance)?.name}
+                  </div>
+                )}
+
+                {formData.roles.length > 0 && (
+                  <div className="text-sm text-gray-600">
+                    <strong>募集役割:</strong> {formData.roles.map(roleId => 
+                      gameRoles.find(r => r.id === roleId)?.name || roleId
+                    ).join(', ')}
+                  </div>
+                )}
               </CardContent>
             </Card>
-          </form>
-        </CardContent>
-      </Card>
+          </div>
+
+          <DialogFooter className="flex gap-2">
+            <Button variant="outline" onClick={handleCancelPost}>
+              キャンセル
+            </Button>
+            <Button onClick={handleConfirmPost} className="bg-blue-600 hover:bg-blue-700">
+              投稿
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
-}
+});
+
+PostForm.displayName = 'PostForm';
+
+export default PostForm;

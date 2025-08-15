@@ -17,6 +17,11 @@ export default function GameSelectCard({
         <button
           key={game.id}
           onClick={async () => {
+            // まず onSelect コールバックを実行
+            if (onSelect) {
+              onSelect(game.id);
+            }
+            
             // ストア更新は任意（必須ではない）
             try {
               const { useGameStore } = await import('@/store/useGameStore');
@@ -26,9 +31,6 @@ export default function GameSelectCard({
               // ストア更新エラーは無視
             }
             
-            if (onSelect) {
-              onSelect(game.id);
-            }
             if (!disableNavigation) {
               router.push(`/search/${game.id}`);
             }

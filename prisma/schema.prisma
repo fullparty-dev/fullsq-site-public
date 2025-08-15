@@ -316,11 +316,11 @@ model Game {
   @@map("games")
 }
 
-model RankTier {
-  gameId String   @id
-  tiers  String[] @default([])
+model GameRankInfo {
+  gameId String @id
+  ranks  Json
 
-  @@map("rank_tiers")
+  @@map("game_rank_infos")
 }
 
 model Plan {
@@ -360,4 +360,33 @@ model GameMode {
   modes  Json
 
   @@map("game_modes")
+}
+
+model GameMaxMembers {
+  gameId String @id
+  modes  Json
+
+  @@map("game_max_members")
+}
+
+model GamePlayStyle {
+  gameId     String @id
+  playStyles Json
+
+  @@map("game_play_styles")
+}
+
+model Device {
+  id      String @id
+  name    String
+  iconUrl String
+
+  @@map("devices")
+}
+
+model AgeStance {
+  id   String @id
+  name String
+
+  @@map("age_stances")
 }

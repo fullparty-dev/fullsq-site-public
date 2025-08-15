@@ -1,21 +1,24 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { use } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useGameStore } from '@/store/useGameStore';
 import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
 import PostHeader from '@/components/post/PostHeader';
-import PostForm from '@/components/post/PostForm';
+import PostForm, { PostFormRef } from '@/components/post/PostForm';
 
 
 export default function PostGamePage({ params }: { params: Promise<{ game: string }> }) {
   const resolvedParams = use(params);
   const { game: gameId } = resolvedParams;
+  
+
   const searchParams = useSearchParams();
   const router = useRouter();
   const urlMode = searchParams.get('mode');
+  const postFormRef = useRef<PostFormRef>(null);
   useRequireAuth({ redirectTo: '/auth/login' });
   
   // URLパラメータから直接ゲーム情報を取得（ハイドレーション不要）
@@ -38,9 +41,8 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
   }, [game, modes, urlMode]);
 
   const handleSubmitHost = () => {
-    // TODO: 実際のAPI呼び出しを実装
-    alert('パーティが作成されました！');
-    router.push('/home');
+    // フォームのプレビューモーダルを表示
+    postFormRef.current?.triggerPreview();
   };
 
   const handleFormSubmit = () => {
@@ -56,6 +58,11 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     router.replace(`${window.location.pathname}?${newParams.toString()}`);
   };
 
+  const handleGameChange = (newGameId: string) => {
+    // 新しいゲームIDにリダイレクト
+    router.push(`/post/${newGameId}`);
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <PostHeader 
@@ -64,10 +71,12 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
         modes={modes}
         modeId={modeId}
         onModeChange={handleModeChange}
+        onGameChange={handleGameChange}
       />
       
       <main className="pt-32 pb-24">
         <PostForm 
+          ref={postFormRef}
           onSubmit={handleFormSubmit}
           gameId={game?.id}
           modeId={modeId || undefined}

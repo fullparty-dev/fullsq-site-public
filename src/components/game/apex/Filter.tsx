@@ -4,7 +4,7 @@ import React, { useState, useEffect } from 'react';
 import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Separator } from '@/components/ui/separator';
-import { ALL_DEVICES, ALL_VC_TOOLS, ALL_PLAY_STYLES, ALL_AGE_STANCES } from '@/lib/constants/masterData';
+import { ALL_DEVICES, ALL_VC_TOOLS, GAME_PLAY_STYLES, ALL_AGE_STANCES } from '@/lib/constants/masterData';
 import RankRangeSlider from './RankRangeSlider';
 import Image from 'next/image';
 
@@ -192,7 +192,7 @@ export default function ApexFilter({
       <div className="flex items-center gap-3">
         <Label className="text-xs font-medium text-gray-900 min-w-[70px] text-left">プレイスタイル</Label>
         <div className="flex flex-wrap gap-2">
-          {ALL_PLAY_STYLES.map((style) => {
+          {(GAME_PLAY_STYLES.find(game => game.gameId === "apex")?.playStyles || []).map((style) => {
             const selected = isSelected('playStyle', style.id);
             return (
                             <Badge

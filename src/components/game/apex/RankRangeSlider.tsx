@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { APEX_RANK_INFO } from '@/lib/constants/masterData';
+import { GAME_RANK_INFO } from '@/lib/constants/masterData';
 
 interface RankRangeSliderProps {
   value: [number, number];
@@ -12,6 +12,9 @@ interface RankRangeSliderProps {
 export default function RankRangeSlider({ value, onChange, className = '' }: RankRangeSliderProps) {
   const [isDragging, setIsDragging] = useState<'min' | 'max' | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
+  
+  // Apex Legendsのランク情報を取得
+  const APEX_RANK_INFO = GAME_RANK_INFO.find(game => game.gameId === "apex")?.ranks || [];
 
   const handleMouseDown = (e: React.MouseEvent, handle: 'min' | 'max') => {
     e.preventDefault();
@@ -36,7 +39,7 @@ export default function RankRangeSlider({ value, onChange, className = '' }: Ran
     } else if (isDragging === 'max' && clampedIndex >= value[0]) {
       onChange([value[0], clampedIndex]);
     }
-  }, [isDragging, value, onChange]);
+  }, [isDragging, value, onChange, APEX_RANK_INFO.length]);
 
   const handleTouchMove = useCallback((e: TouchEvent) => {
     if (!isDragging || !sliderRef.current) return;
@@ -54,7 +57,7 @@ export default function RankRangeSlider({ value, onChange, className = '' }: Ran
     } else if (isDragging === 'max' && clampedIndex >= value[0]) {
       onChange([value[0], clampedIndex]);
     }
-  }, [isDragging, value, onChange]);
+  }, [isDragging, value, onChange, APEX_RANK_INFO.length]);
 
   const handleMouseUp = () => {
     setIsDragging(null);

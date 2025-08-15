@@ -37,6 +37,7 @@ type SearchHeaderProps = {
   defaultModeId?: string;
   gameId?: string;
   modeId?: string | null;
+  onGameChange?: (gameId: string) => void;
 };
 
 export default function SearchHeader({
@@ -46,6 +47,7 @@ export default function SearchHeader({
   onChange,
   gameId,
   modeId: propModeId,
+  onGameChange,
 }: SearchHeaderProps) {
   // URLパラメータから直接取得（ストア依存を削除）
   const game = gameId ? ALL_GAMES.find((g) => g.id === gameId) || null : null;
@@ -198,7 +200,10 @@ export default function SearchHeader({
                   <DialogTitle>ゲーム選択</DialogTitle>
                   <DialogDescription id="game-select-description">プレイしたいゲームを選択してください。</DialogDescription>
                   <GameSelectCard
-                    onSelect={() => {
+                    onSelect={(gameId) => {
+                      if (onGameChange) {
+                        onGameChange(gameId);
+                      }
                       setIsGameSelectOpen(false);
                     }}
                     disableNavigation={true}

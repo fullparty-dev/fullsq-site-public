@@ -23,6 +23,7 @@ type PostHeaderProps = {
   modes?: { id: string; name: string }[];
   modeId?: string | null;
   onModeChange?: (modeId: string) => void;
+  onGameChange?: (gameId: string) => void;
 };
 
 export default function PostHeader({
@@ -32,7 +33,9 @@ export default function PostHeader({
   modes = [],
   modeId,
   onModeChange,
+  onGameChange,
 }: PostHeaderProps) {
+
 
   const [start, setStart] = useState<string>(defaultStart);
   const [isGameSelectOpen, setIsGameSelectOpen] = useState(false);
@@ -105,7 +108,12 @@ export default function PostHeader({
                   <DialogTitle>ゲーム選択</DialogTitle>
                   <DialogDescription id="game-select-description">プレイしたいゲームを選択してください。</DialogDescription>
                   <GameSelectCard
-                    onSelect={() => {
+                    onSelect={(gameId) => {
+                      // ゲーム選択後の処理
+                      // 親コンポーネント（PostPage）にゲームIDを通知
+                      if (onGameChange) {
+                        onGameChange(gameId);
+                      }
                       setIsGameSelectOpen(false);
                     }}
                     disableNavigation={true}

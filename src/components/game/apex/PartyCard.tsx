@@ -15,7 +15,7 @@ import {
   Gamepad2
 } from 'lucide-react';
 import type { Party, User } from '@/types/schema';
-import { ALL_PLAY_STYLES, ALL_AGE_STANCES, ALL_VC_TOOLS, APEX_RANK_INFO } from '@/lib/constants/masterData';
+import { GAME_PLAY_STYLES, ALL_AGE_STANCES, ALL_VC_TOOLS, GAME_RANK_INFO } from '@/lib/constants/masterData';
 
 type PartyCardApexProps = {
   party: Party;
@@ -103,7 +103,8 @@ export default function PartyCardApex({
 
   // プレイスタイルラベルの取得
   const getPlayStyleLabel = (styleId: string) => {
-    const playStyle = ALL_PLAY_STYLES.find(s => s.id === styleId);
+    const apexPlayStyles = GAME_PLAY_STYLES.find(game => game.gameId === "apex")?.playStyles || [];
+    const playStyle = apexPlayStyles.find(s => s.id === styleId);
     return playStyle ? playStyle.name : styleId;
   };
 
@@ -117,7 +118,8 @@ export default function PartyCardApex({
 
   // ランクの日本語名を取得
   const getRankName = (rankId: string) => {
-    const rankInfo = APEX_RANK_INFO.find(r => r.id === rankId);
+    const apexRankInfo = GAME_RANK_INFO.find(game => game.gameId === "apex")?.ranks || [];
+    const rankInfo = apexRankInfo.find(r => r.id === rankId);
     return rankInfo ? rankInfo.name : rankId;
   };
 

@@ -5,7 +5,7 @@ import { use } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useGameStore } from '@/store/useGameStore';
 import { useAuth } from '@/hooks/useAuth';
-import { ALL_GAMES, ALL_GAME_MODES, APEX_RANK_TIERS } from '@/lib/constants/masterData';
+import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO } from '@/lib/constants/masterData';
 import SearchHeader from '@/components/search/SearchHeader';
 import PartyList from '@/components/search/PartyList';
 import { mockParties, mockUsers } from '@/lib/mockData';
@@ -65,6 +65,11 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     router.push('/auth/register');
   };
 
+  const handleGameChange = (newGameId: string) => {
+    // 新しいゲームIDの検索ページにリダイレクト
+    router.push(`/search/${newGameId}`);
+  };
+
   useEffect(() => {
     const found = ALL_GAMES.find((g) => g.id === title);
     if (found) {
@@ -105,7 +110,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     // ランク範囲フィルター
     if (party.rankRange && party.rankRange.length > 0) {
       const hasMatchingRank = party.rankRange.some(rank => {
-        const rankIndex = APEX_RANK_TIERS.indexOf(rank);
+        const apexRanks = GAME_RANK_INFO.find(game => game.gameId === "apex")?.ranks.map(rank => rank.id) || [];
+        const rankIndex = apexRanks.indexOf(rank);
         return rankIndex >= filters.rankRange[0] && rankIndex <= filters.rankRange[1];
       });
       if (!hasMatchingRank) return false;
@@ -230,6 +236,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         onChange={({ start }) => setStartTimeFilter(start)}
         gameId={title}
         modeId={urlMode}
+        onGameChange={handleGameChange}
       />
       <div className="flex justify-center pt-24 pb-1">
         <div className="w-full max-w-2xl px-2">

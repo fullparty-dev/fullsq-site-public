@@ -42,19 +42,7 @@ export const PARTY_TYPE = {
   OTHER: 'other'
 } as const;
 
-export const DEVICE = {
-  PC: 'PC',
-  PS5: 'PS5',
-  XBOX: 'Xbox',
-  SWITCH: 'Switch'
-} as const;
-
-export const VC_TOOL = {
-  DISCORD: 'discord',
-  LINE: 'line',
-  IN_GAME: 'inGame',
-  NONE: 'none'
-} as const;
+// デバイスとVCツールの定義はmasterData.tsに移動
 
 /* ----------------------------- ユーザー基本情報 ----------------------------- */
 export type User = {
@@ -83,7 +71,7 @@ export type UserAccount = {
   loginCount: number; // ログイン回数
   lastLoginAt: string; // 最終ログイン日時（ISO文字列）
   firstLoginAt: string; // 初回ログイン日時（ISO文字列）
-  planType: keyof typeof PLAN_TYPE; // 利用プランタイプ
+  planType: string; // 利用プランタイプ
   premiumStartAt?: string; // プレミアム開始日時（任意、ISO文字列）
   premiumEndAt?: string; // プレミアム終了日時（任意、ISO文字列）
   coinBalance: number; // 保持コイン残高
@@ -157,26 +145,26 @@ export type Party = {
   id: string; // パーティID
   hostId: string; // ホストユーザーID
   gameTitle: string; // ゲームタイトル名
-  type: keyof typeof PARTY_TYPE; // パーティタイプ（casual等）
+  type: string; // パーティタイプ（casual等）
   startAt: string; // パーティ開始日時（ISO文字列）
   requireFull: boolean; // 定員満員必須かどうか
   maxMembers: number; // 最大メンバー数
   memberIds: string[]; // 参加メンバーIDリスト
   acceptedDevices?: string[]; // 許可デバイスリスト（任意）
   rankRange?: string[]; // 許可ランク帯（任意）
-  vcTool: keyof typeof VC_TOOL; // ボイスチャットツール
+  vcTool: string; // ボイスチャットツール（VcTool.idに対応）
   message: string; // パーティ説明メッセージ
 
   createdAt: string; // 作成日時（ISO文字列）
   updatedAt: string; // 更新日時（ISO文字列）
   isFullConfirmed: boolean; // 定員満員確認済みフラグ
-  status: keyof typeof PARTY_STATUS; // パーティ状態（open等）
+  status: string; // パーティ状態（open等）
   endedAt?: string; // 終了日時（任意、ISO文字列）
   isRated: boolean; // 評価済みフラグ
   deletedAt?: string; // 削除日時（任意、ISO文字列）
 
   playStyle?: string; // プレイスタイル（任意）
-  ageStance?: '10s' | '20s' | '30s' | 'any'; // 年齢スタンス（任意）
+  ageStance?: string; // 年齢スタンス（任意、AgeStance.idに対応）
   roles?: { role: string; max: number }[]; // 役割定義リスト（任意）
 };
 
@@ -286,16 +274,29 @@ export type GameMode = {
   }[];
 };
 
+/** ゲームごと・モードごとの最大人数定義 */
+export type GameMaxMembers = {
+  gameId: string; // Game.id と対応
+  modes: {
+    modeId: string; // GameMode.modes[].id と対応
+    maxMembers: number; // そのモードでの最大人数
+  }[];
+};
+
+/** ゲームごとのプレイスタイル定義 */
+export type GamePlayStyle = {
+  gameId: string; // Game.id と対応
+  playStyles: {
+    id: string; // プレイスタイルID
+    name: string; // 表示名
+  }[];
+};
+
 export type Game = {
   id: string; // ゲームID
   name: string; // ゲーム名
   short: string; // ゲーム略称
   iconUrl: string; // アイコン画像URL
-};
-
-export type RankTier = {
-  gameId: string; // ゲームID
-  tiers: string[]; // ランクティアのリスト
 };
 
 export type RankInfo = {
@@ -310,7 +311,7 @@ export type GameRankInfo = {
 };
 
 export type Plan = {
-  id: keyof typeof PLAN_TYPE; // プランID（free/ex/pro）
+  id: string; // プランID（free/ex/pro）
   name: string; // プラン名
   price: number; // 価格
   features: string[]; // プラン特徴のリスト
@@ -335,6 +336,17 @@ export type VcTool = {
   id: string; // VCツールID
   name: string; // VCツール名
   iconUrl: string; // アイコン画像URL
+};
+
+export type Device = {
+  id: string; // デバイスID
+  name: string; // デバイス名
+  iconUrl: string; // アイコン画像URL
+};
+
+export type AgeStance = {
+  id: string; // 年齢スタンスID
+  name: string; // 表示名
 };
 
 /* ----------------------------- 型エイリアス ----------------------------- */
