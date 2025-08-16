@@ -347,7 +347,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             displayID: displayId,
             name: email.split('@')[0], // 一時的な名前
           },
-          emailRedirectTo: redirectUrl,
+          // メール認証を一時的に無効にする
+          // emailRedirectTo: redirectUrl,
         }
       })
       
