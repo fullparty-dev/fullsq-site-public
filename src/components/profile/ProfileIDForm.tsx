@@ -10,6 +10,7 @@ import { ErrorMessage } from "@/components/ui/error-message";
 import { SuccessMessage } from "@/components/ui/success-message";
 import { useAuth } from "@/hooks/useAuth";
 import { getAuthHeaders } from "@/lib/auth";
+import { isRecordString } from "@/types/schema";
 
 // 未使用の型定義をコメントアウト
 /*
@@ -52,8 +53,22 @@ export function ProfileIDForm() {
     // ユーザーデータが読み込まれたら初期化
     if (userData?.gameProfile) {
       const gameProfile = userData.gameProfile;
-      setIngameId((gameProfile.ingameId ?? {}) as Record<string, string>);
-      setVcId((gameProfile.vcId ?? {}) as Record<string, string>);
+      
+      // 型安全な初期化
+      const ingameIdData = gameProfile.ingameId ?? {};
+      const vcIdData = gameProfile.vcId ?? {};
+      
+      if (isRecordString(ingameIdData)) {
+        setIngameId(ingameIdData);
+      } else {
+        setIngameId({});
+      }
+      
+      if (isRecordString(vcIdData)) {
+        setVcId(vcIdData);
+      } else {
+        setVcId({});
+      }
     }
     setLoading(false);
   }, [userData]);
@@ -111,12 +126,12 @@ export function ProfileIDForm() {
       const cleanIngame = Object.fromEntries(
         Object.entries(ingameId)
           .map(([k, v]) => [k, (v ?? "").trim()])
-          .filter(([, v]) => (v as string).length > 0)
+          .filter(([, v]) => typeof v === 'string' && v.length > 0)
       );
       const cleanVc = Object.fromEntries(
         Object.entries(vcId)
           .map(([k, v]) => [k, (v ?? "").trim()])
-          .filter(([, v]) => (v as string).length > 0)
+          .filter(([, v]) => typeof v === 'string' && v.length > 0)
       );
 
       // APIルート経由で保存

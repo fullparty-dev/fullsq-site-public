@@ -352,3 +352,43 @@ export type UserStatus = {
 /* ----------------------------- 型エイリアス ----------------------------- */
 export type SystemTag = string; // システムタグの文字列
 export type Timestamp = string; // ISO 8601形式の日時文字列
+
+/* ----------------------------- 型ガード関数 ----------------------------- */
+export function isGameProfile(obj: unknown): obj is UserGameProfile {
+  if (typeof obj !== 'object' || obj === null) return false;
+  const typedObj = obj as Record<string, unknown>;
+  return (
+    (typedObj.ingameId === undefined || typeof typedObj.ingameId === 'object') &&
+    (typedObj.vcId === undefined || typeof typedObj.vcId === 'object')
+  );
+}
+
+export function isRecordString(obj: unknown): obj is Record<string, string> {
+  return (
+    typeof obj === 'object' &&
+    obj !== null &&
+    Object.entries(obj).every(([key, value]) => 
+      typeof key === 'string' && typeof value === 'string'
+    )
+  );
+}
+
+export function isNavigatorStandalone(navigator: Navigator): navigator is Navigator & { standalone: boolean } {
+  return 'standalone' in navigator;
+}
+
+export function isStringOrNull(value: unknown): value is string | null {
+  return typeof value === 'string' || value === null;
+}
+
+export function isStringOrUndefined(value: unknown): value is string | undefined {
+  return typeof value === 'string' || value === undefined;
+}
+
+export function isStringArray(value: unknown): value is string[] {
+  return Array.isArray(value) && value.every(item => typeof item === 'string');
+}
+
+export function isNumber(value: unknown): value is number {
+  return typeof value === 'number' && !isNaN(value);
+}

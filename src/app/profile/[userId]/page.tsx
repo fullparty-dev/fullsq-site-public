@@ -41,6 +41,7 @@ import { Button } from "@/components/ui/button";
 import { User as UserIcon, UserPlus } from "lucide-react";
 import type { User, UserGameProfile } from "@/types/schema";
 
+
 // Supabase クライアント
 
 // 未使用の型定義をコメントアウト
@@ -92,31 +93,35 @@ type ProfileRow = {
 // 未使用の関数をコメントアウト
 /*
 function normalizeGameProfile(row: UserGameProfileRow | null, userId: string): UserGameProfile {
-  const ingameId = (row?.ingame_id ?? row?.ingameId ?? {}) as Record<string, string>;
-  const vcId = (row?.vc_id ?? row?.vcId ?? {}) as Record<string, string>;
+  // 型安全な初期化
+  const ingameIdRaw = row?.ingame_id ?? row?.ingameId ?? {};
+  const vcIdRaw = row?.vc_id ?? row?.vcId ?? {};
+  
+  const ingameId = isRecordString(ingameIdRaw) ? ingameIdRaw : {};
+  const vcId = isRecordString(vcIdRaw) ? vcIdRaw : {};
 
   const og = row?.owned_games ?? row?.ownedGames;
-  const ownedGames: string[] = Array.isArray(og) ? (og as string[]) : [];
+  const ownedGames: string[] = isStringArray(og) ? og : [];
 
   const ovt = row?.owned_vc_tools ?? row?.ownedVcTools;
-  const ownedVcTools: string[] = Array.isArray(ovt) ? (ovt as string[]) : [];
+  const ownedVcTools: string[] = isStringArray(ovt) ? ovt : [];
 
   const isDiscordLinked = !!(row?.is_discord_linked ?? row?.isDiscordLinked);
 
   const lmu = row?.last_matched_user_ids ?? row?.lastMatchedUserIds;
-  const lastMatchedUserIds: string[] = Array.isArray(lmu) ? (lmu as string[]) : [];
+  const lastMatchedUserIds: string[] = isStringArray(lmu) ? lmu : [];
 
   const hpcRaw = row?.hosted_party_count ?? row?.hostedPartyCount;
-  const hostedPartyCount: number = typeof hpcRaw === 'number' ? hpcRaw : 0;
+  const hostedPartyCount: number = isNumber(hpcRaw) ? hpcRaw : 0;
 
   const jpcRaw = row?.joined_party_count ?? row?.joinedPartyCount;
-  const joinedPartyCount: number = typeof jpcRaw === 'number' ? jpcRaw : 0;
+  const joinedPartyCount: number = isNumber(jpcRaw) ? jpcRaw : 0;
 
   const rsRaw = row?.reputation_score ?? row?.reputationScore;
-  const reputationScore: number = typeof rsRaw === 'number' ? rsRaw : 0;
+  const reputationScore: number = isNumber(rsRaw) ? rsRaw : 0;
 
   const jpi = row?.joined_party_ids ?? row?.joinedPartyIds;
-  const joinedPartyIds: string[] = Array.isArray(jpi) ? (jpi as string[]) : [];
+  const joinedPartyIds: string[] = isStringArray(jpi) ? jpi : [];
 
   const updatedAtRaw = row?.updated_at ?? row?.updatedAt;
   const updatedAt: string = typeof updatedAtRaw === 'string' ? updatedAtRaw : new Date().toISOString();

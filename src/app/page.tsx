@@ -10,6 +10,7 @@ declare global {
 
 import GameSelectCard from "@/components/GameSelectCard";
 import LPFooter from "@/components/LPFooter";
+import { isNavigatorStandalone, isStringOrNull } from "@/types/schema";
 
 export default function Home() {
   const [os, setOs] = useState<"ios" | "android" | "other">("other");
@@ -33,7 +34,7 @@ export default function Home() {
     try {
       const isStandalone =
         window.matchMedia('(display-mode: standalone)').matches ||
-        (window.navigator as { standalone?: boolean }).standalone === true; // iOS Safari PWA
+        (isNavigatorStandalone(window.navigator) && window.navigator.standalone === true);
       if (!isStandalone) return; // 通常ブラウザ表示ではLPに留まる
 
       const raw = localStorage.getItem('game-storage');
@@ -41,11 +42,28 @@ export default function Home() {
         window.location.replace('/home');
         return;
       }
-      const parsed = JSON.parse(raw);
-      const state = parsed?.state ?? parsed; // zustand-persist 形式を両対応
-      const game = state?.selectedGame;
-      const title = game?.id || game?.slug || game?.title;
-      const mode = state?.selectedModeId as string | null | undefined;
+      
+      let parsed: unknown;
+      try {
+        parsed = JSON.parse(raw);
+      } catch {
+        console.warn('Invalid game-storage data');
+        window.location.replace('/home');
+        return;
+      }
+      
+      // 型安全な状態の取得
+      const state = (parsed as Record<string, unknown>)?.state ?? parsed; // zustand-persist 形式を両対応
+      const typedState = state as Record<string, unknown>;
+      const game = typedState?.selectedGame as Record<string, unknown> | undefined;
+      const title = (game?.id || game?.slug || game?.title) as string | undefined;
+      const mode = typedState?.selectedModeId;
+      
+      // 型安全なモード値の検証
+      if (mode !== undefined && !isStringOrNull(mode)) {
+        console.warn('Invalid mode value:', mode);
+        return;
+      }
 
       if (title) {
         const qs = mode ? `?mode=${encodeURIComponent(mode)}` : '';
