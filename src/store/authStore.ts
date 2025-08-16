@@ -347,28 +347,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             displayID: displayId,
             name: email.split('@')[0], // 一時的な名前
           },
-          // メール認証を一時的に無効にする
-          // emailRedirectTo: redirectUrl,
+          // メール認証を無効にして即座にログイン
+          emailRedirectTo: redirectUrl,
         }
       })
       
       if (error) throw error
-      
-      // メール認証が必要な場合
-      if (data.user && !data.session) {
-        set({ 
-          user: null, 
-          isAuthenticated: false,
-          isLoading: false 
-        })
-        
-        // メールアドレスを保存（再送信用）
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('pendingEmail', email);
-        }
-        
-        return null // メール認証待ち
-      }
       
       // メール認証が不要で即座にログインされる場合
       if (data.user && data.session) {
@@ -380,6 +364,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         
         // ユーザー情報を取得
         await get().fetchUserData()
+      } else {
+        // メール認証が必要な場合（通常は発生しない）
+        set({ 
+          user: null, 
+          isAuthenticated: false,
+          isLoading: false 
+        })
+        
+        // メールアドレスを保存（再送信用）
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('pendingEmail', email);
+        }
       }
       
       return null
