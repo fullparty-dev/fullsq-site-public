@@ -49,11 +49,10 @@ async function testEmailAuth() {
     console.log('📝 新規登録テスト中...');
     
     // リダイレクトURLを設定
-    const redirectUrl = process.env.NODE_ENV === 'development' 
-      ? 'http://localhost:3000/auth/verify'
-      : 'https://fullsq.gg/auth/verify';
+    const redirectUrl = 'http://localhost:3000/auth/verify';
     
     console.log('🔗 リダイレクトURL:', redirectUrl);
+    console.log('🔗 環境:', process.env.NODE_ENV);
     
     const { data, error } = await supabase.auth.signUp({
       email: testEmail,

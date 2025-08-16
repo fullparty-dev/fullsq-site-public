@@ -165,6 +165,11 @@ function VerifyPageContent() {
           setStatus('success');
           setMessage('メール認証が完了しました！');
           
+          // 保存したメールアドレスをクリア
+          if (typeof window !== 'undefined') {
+            localStorage.removeItem('pendingEmail');
+          }
+          
           // 認証成功時の処理を改善
           setTimeout(() => {
             // 複数の方法でリダイレクトを試行
