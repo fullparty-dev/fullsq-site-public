@@ -82,7 +82,7 @@ function VerifyPageContent() {
                     window.location.href = '/home';
                   }
                 }, 1000);
-              } catch (error) {
+              } catch (_redirectError) {
                 // エラーが発生した場合は直接window.locationを使用
                 window.location.href = '/home';
               }
@@ -97,13 +97,13 @@ function VerifyPageContent() {
 
         // access_tokenがある場合は、Supabaseのセッションを設定
         if (accessToken && refreshToken) {
-          const { error } = await supabase.auth.setSession({
+          const { error: sessionError } = await supabase.auth.setSession({
             access_token: accessToken,
             refresh_token: refreshToken
           });
           
-          if (error) {
-            console.error('セッション設定エラー:', error);
+          if (sessionError) {
+            console.error('セッション設定エラー:', sessionError);
             setStatus('error');
             setMessage('メール認証に失敗しました。もう一度お試しください。');
             return;
@@ -130,7 +130,7 @@ function VerifyPageContent() {
                   window.location.href = '/home';
                 }
               }, 1000);
-            } catch (error) {
+            } catch (_redirectError) {
               // エラーが発生した場合は直接window.locationを使用
               window.location.href = '/home';
             }
@@ -144,14 +144,21 @@ function VerifyPageContent() {
           return;
         }
 
+        // tokenがnullの場合はエラー
+        if (!token) {
+          setStatus('error');
+          setMessage('無効な認証リンクです。');
+          return;
+        }
+
         // Supabaseでメール認証を完了
-        const { error } = await supabase.auth.verifyOtp({
+        const { error: verifyError } = await supabase.auth.verifyOtp({
           token_hash: token,
           type: 'signup'
         });
 
-        if (error) {
-          console.error('verifyOtpエラー:', error);
+        if (verifyError) {
+          console.error('verifyOtpエラー:', verifyError);
           setStatus('error');
           setMessage('メール認証に失敗しました。もう一度お試しください。');
         } else {
@@ -171,14 +178,14 @@ function VerifyPageContent() {
                   window.location.href = '/home';
                 }
               }, 1000);
-            } catch (error) {
+            } catch (_redirectError) {
               // エラーが発生した場合は直接window.locationを使用
               window.location.href = '/home';
             }
           }, 2000); // 2秒後にリダイレクト
         }
-      } catch (error) {
-        console.error('認証処理エラー:', error);
+      } catch (authError) {
+        console.error('認証処理エラー:', authError);
         setStatus('error');
         setMessage('メール認証中にエラーが発生しました。');
       }
@@ -231,11 +238,11 @@ function VerifyPageContent() {
                       // 新しいメール送信の処理
                       const email = localStorage.getItem('pendingEmail');
                       if (email) {
-                        const { error } = await supabase.auth.resend({
+                        const { error: resendError } = await supabase.auth.resend({
                           type: 'signup',
                           email: email
                         });
-                        if (error) {
+                        if (resendError) {
                           setMessage('メール送信に失敗しました。もう一度お試しください。');
                         } else {
                           setMessage('新しいメールを送信しました。メールボックスを確認してください。');
@@ -243,7 +250,7 @@ function VerifyPageContent() {
                       } else {
                         setMessage('メールアドレスが見つかりません。新規登録ページからやり直してください。');
                       }
-                    } catch (error) {
+                    } catch (_resendAuthError) {
                       setMessage('メール送信に失敗しました。もう一度お試しください。');
                     }
                   }}
