@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 
 import { useAuth } from '@/hooks/useAuth';
-import { Settings, Users, History, Bell, Menu, LogIn, CircleUserRound, GlobeLock, LogOut, BellPlus, FileText, RectangleEllipsis } from 'lucide-react';
+import { Settings, Users, History, Bell, Menu, LogIn, CircleUserRound, GlobeLock, LogOut, BellPlus, FileText, RectangleEllipsis, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
@@ -117,6 +117,14 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
                         友達紹介
                       </Link>
                     </Button>
+                    {userData?.account?.role === 'admin' && (
+                      <Button variant="ghost" className="w-full justify-start text-red-600 hover:text-red-700 hover:bg-red-50" asChild>
+                        <Link href="/admin/users">
+                          <Shield className="h-4 w-4 mr-2" />
+                          管理者画面
+                        </Link>
+                      </Button>
+                    )}
                     <Separator />
                     <Button 
                       variant="ghost" 

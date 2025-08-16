@@ -347,12 +347,27 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             displayID: displayId,
             name: email.split('@')[0], // 一時的な名前
           },
-          // メール認証を無効にして即座にログイン
           emailRedirectTo: redirectUrl,
         }
       })
       
       if (error) throw error
+      
+      // メール認証が必要な場合
+      if (data.user && !data.session) {
+        set({ 
+          user: null, 
+          isAuthenticated: false,
+          isLoading: false 
+        })
+        
+        // メールアドレスを保存（再送信用）
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('pendingEmail', email);
+        }
+        
+        return null // メール認証待ち
+      }
       
       // メール認証が不要で即座にログインされる場合
       if (data.user && data.session) {
@@ -364,18 +379,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         
         // ユーザー情報を取得
         await get().fetchUserData()
-      } else {
-        // メール認証が必要な場合（通常は発生しない）
-        set({ 
-          user: null, 
-          isAuthenticated: false,
-          isLoading: false 
-        })
-        
-        // メールアドレスを保存（再送信用）
-        if (typeof window !== 'undefined') {
-          localStorage.setItem('pendingEmail', email);
-        }
       }
       
       return null
@@ -410,9 +413,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         set({ userData: data.user })
         return null
       } else if (response.status === 404) {
-        // ユーザー情報が存在しない場合、新規作成を試行
-        // ユーザー情報が見つからない場合、新規作成を試行
+        // メール認証が完了しているかチェック
+        if (!user.email_confirmed_at) {
+          const authError = { message: 'メール認証が完了していません' }
+          set({ error: authError })
+          return authError
+        }
         
+        // メール認証完了後にのみユーザー情報を作成
         const createResponse = await fetch('/api/user/create', {
           method: 'POST',
           headers: {

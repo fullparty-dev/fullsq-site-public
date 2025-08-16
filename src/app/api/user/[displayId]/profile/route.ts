@@ -12,7 +12,11 @@ export async function GET(
 
     // Prismaで型安全にユーザー情報を取得
     const userData = await prisma.user.findUnique({
-      where: { displayID: displayId },
+      where: { 
+        displayID: displayId,
+        // 退会していないユーザーのみ取得
+        deletedAt: null
+      },
       include: {
         account: true,
         gameProfile: true,
@@ -22,7 +26,7 @@ export async function GET(
     });
 
     if (!userData) {
-      console.log('❌ User not found:', displayId);
+      console.log('❌ User not found or withdrawn:', displayId);
       return NextResponse.json(
         { error: 'User not found' },
         { status: 404 }

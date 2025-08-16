@@ -1,3 +1,455 @@
-export default function UsersPage() {
-  return <div>/admin/users</div>;
+'use client';
+
+import { useState, useEffect } from 'react';
+import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
+import { Card, CardContent } from '@/components/ui/card';
+import { Badge } from '@/components/ui/badge';
+import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { useToast } from '@/components/ui/toast';
+import { Search, Trash2, User, AlertTriangle, Shield, Database, Users } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/lib/supabase';
+
+interface AdminUser {
+  id: string;
+  displayID: string;
+  name: string;
+  email: string;
+  createdAt: string;
+  accountStatus: string;
+  role: string;
+  loginCount: number;
+  lastLoginAt?: string;
+  hostedPartyCount: number;
+  joinedPartyCount: number;
+  deletedAt?: string;
+}
+
+interface AuthUser {
+  id: string;
+  email: string;
+  createdAt: string;
+  lastSignInAt?: string;
+  emailConfirmedAt?: string;
+  isIncomplete: boolean;
+}
+
+export default function AdminUsersPage() {
+  const [users, setUsers] = useState<AdminUser[]>([]);
+  const [authUsers, setAuthUsers] = useState<AuthUser[]>([]);
+  const [filteredUsers, setFilteredUsers] = useState<AdminUser[]>([]);
+  const [filteredAuthUsers, setFilteredAuthUsers] = useState<AuthUser[]>([]);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [activeTab, setActiveTab] = useState<'database' | 'auth'>('database');
+  const [loading, setLoading] = useState(true);
+  const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
+  const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
+  const [selectedAuthUser, setSelectedAuthUser] = useState<AuthUser | null>(null);
+  const [deleting, setDeleting] = useState(false);
+  const { userData } = useAuth();
+  const toast = useToast();
+
+  // 管理者権限チェック
+  useEffect(() => {
+    if (userData?.account?.role !== 'admin') {
+      toast.error('アクセス拒否', '管理者権限が必要です');
+      // 管理者でない場合はリダイレクト
+      window.location.href = '/home';
+    }
+  }, [userData, toast]);
+
+  // ユーザー一覧取得
+  useEffect(() => {
+    fetchUsers();
+    fetchAuthUsers();
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
+
+  // 検索フィルタリング
+  useEffect(() => {
+    const filtered = users.filter(user =>
+      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.displayID.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.email.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setFilteredUsers(filtered);
+
+    const filteredAuth = authUsers.filter(user =>
+      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.id.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setFilteredAuthUsers(filteredAuth);
+  }, [users, authUsers, searchTerm]);
+
+  const fetchUsers = async () => {
+    try {
+      setLoading(true);
+      const response = await fetch('/api/admin/users', {
+        headers: {
+          'Authorization': `Bearer ${await getAuthToken()}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setUsers(data.users);
+      } else {
+        toast.error('エラー', 'ユーザー一覧の取得に失敗しました');
+      }
+    } catch {
+      toast.error('エラー', 'ユーザー一覧の取得に失敗しました');
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const fetchAuthUsers = async () => {
+    try {
+      const response = await fetch('/api/admin/auth-users', {
+        headers: {
+          'Authorization': `Bearer ${await getAuthToken()}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setAuthUsers(data.users);
+      } else {
+        console.error('Auth users fetch failed');
+      }
+    } catch (error) {
+      console.error('Auth users fetch error:', error);
+    }
+  };
+
+  const handleDeleteUser = (user: AdminUser) => {
+    setSelectedUser(user);
+    setSelectedAuthUser(null);
+    setDeleteDialogOpen(true);
+  };
+
+  const handleDeleteAuthUser = (user: AuthUser) => {
+    setSelectedAuthUser(user);
+    setSelectedUser(null);
+    setDeleteDialogOpen(true);
+  };
+
+  const confirmDelete = async () => {
+    if (!selectedUser && !selectedAuthUser) return;
+
+    try {
+      setDeleting(true);
+      
+      let response;
+      if (selectedUser) {
+        // データベースユーザーの削除
+        response = await fetch(`/api/admin/users/${selectedUser.id}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${await getAuthToken()}`,
+          },
+        });
+      } else if (selectedAuthUser) {
+        // Supabase Authユーザーの削除
+        response = await fetch(`/api/admin/auth-users/${selectedAuthUser.id}`, {
+          method: 'DELETE',
+          headers: {
+            'Authorization': `Bearer ${await getAuthToken()}`,
+          },
+        });
+      }
+
+      if (response && response.ok) {
+        const targetName = selectedUser?.name || selectedAuthUser?.email || 'ユーザー';
+        toast.success('削除完了', `${targetName}のアカウントを削除しました`);
+        fetchUsers();
+        fetchAuthUsers();
+        setDeleteDialogOpen(false);
+        setSelectedUser(null);
+        setSelectedAuthUser(null);
+      } else if (response) {
+        const error = await response.json();
+        toast.error('削除失敗', error.message || 'ユーザーの削除に失敗しました');
+      }
+    } catch {
+      toast.error('削除失敗', 'ユーザーの削除に失敗しました');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const getAuthToken = async () => {
+    // 認証トークンを取得する処理
+    const { data: { session } } = await supabase.auth.getSession();
+    return session?.access_token;
+  };
+
+  const formatDate = (dateString: string) => {
+    return new Date(dateString).toLocaleDateString('ja-JP', {
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
+  if (userData?.account?.role !== 'admin') {
+    return (
+      <div className="min-h-screen flex items-center justify-center">
+        <Card className="w-full max-w-md">
+          <CardContent className="pt-6">
+            <div className="text-center">
+              <Shield className="mx-auto h-12 w-12 text-red-500 mb-4" />
+              <h2 className="text-xl font-semibold mb-2">アクセス拒否</h2>
+              <p className="text-muted-foreground">管理者権限が必要です</p>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    );
+  }
+
+  return (
+    <div className="container mx-auto py-8 px-4">
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold mb-2">ユーザー管理</h1>
+        <p className="text-muted-foreground">アカウントの管理と削除を行います</p>
+      </div>
+
+      {/* タブ */}
+      <div className="mb-6">
+        <Tabs value={activeTab} onValueChange={(value) => setActiveTab(value as 'database' | 'auth')}>
+          <TabsList className="grid w-full grid-cols-2">
+            <TabsTrigger value="database" className="flex items-center gap-2">
+              <Database className="h-4 w-4" />
+              データベース ({users.length})
+            </TabsTrigger>
+            <TabsTrigger value="auth" className="flex items-center gap-2">
+              <Users className="h-4 w-4" />
+              Supabase Auth ({authUsers.length})
+            </TabsTrigger>
+          </TabsList>
+        </Tabs>
+      </div>
+
+      {/* 検索バー */}
+      <div className="mb-6">
+        <div className="relative">
+          <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
+          <Input
+            placeholder={activeTab === 'database' ? "名前、表示ID、メールアドレスで検索..." : "メールアドレス、ユーザーIDで検索..."}
+            value={searchTerm}
+            onChange={(e) => setSearchTerm(e.target.value)}
+            className="pl-10"
+          />
+        </div>
+      </div>
+
+      {/* ユーザー一覧 */}
+      {loading ? (
+        <div className="text-center py-8">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
+          <p className="mt-2 text-muted-foreground">読み込み中...</p>
+        </div>
+      ) : (
+        <>
+          {activeTab === 'database' && (
+            <div className="grid gap-4">
+              {filteredUsers.map((user) => (
+                <Card key={user.id} className="hover:shadow-md transition-shadow">
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-4">
+                        <div className="w-12 h-12 bg-primary/10 rounded-full flex items-center justify-center">
+                          <User className="h-6 w-6 text-primary" />
+                        </div>
+                        <div>
+                          <div className="flex items-center space-x-2 mb-1">
+                            <h3 className="font-semibold">{user.name}</h3>
+                            <Badge 
+                              variant={user.role === 'admin' ? 'destructive' : 'secondary'}
+                              className={user.role === 'admin' ? 'bg-red-100 text-red-800 border-red-200' : ''}
+                            >
+                              {user.role}
+                            </Badge>
+                            <Badge 
+                              variant={user.accountStatus === 'active' ? 'secondary' : 'outline'}
+                              className={
+                                user.accountStatus === 'active' ? 'bg-green-100 text-green-800 border-green-200' :
+                                user.accountStatus === 'withdrawn' ? 'bg-gray-100 text-gray-800 border-gray-200' : ''
+                              }
+                            >
+                              {user.accountStatus}
+                            </Badge>
+                            {user.deletedAt && (
+                              <Badge variant="outline" className="bg-gray-100 text-gray-600 border-gray-200">
+                                退会済み
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-muted-foreground">
+                            @{user.displayID} • {user.email}
+                          </p>
+                          <div className="flex items-center space-x-4 mt-2 text-xs text-muted-foreground">
+                            <span>作成: {formatDate(user.createdAt)}</span>
+                            <span>ログイン: {user.loginCount}回</span>
+                            <span>パーティ主催: {user.hostedPartyCount}回</span>
+                            <span>パーティ参加: {user.joinedPartyCount}回</span>
+                          </div>
+                        </div>
+                      </div>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        onClick={() => handleDeleteUser(user)}
+                        className="flex items-center space-x-1"
+                      >
+                        <Trash2 className="h-4 w-4" />
+                        <span>削除</span>
+                      </Button>
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+
+          {activeTab === 'auth' && (
+            <div className="grid gap-4">
+              {filteredAuthUsers.map((user) => (
+                <Card key={user.id} className={`hover:shadow-md transition-shadow ${user.isIncomplete ? 'border-orange-200 bg-orange-50' : ''}`}>
+                  <CardContent className="p-6">
+                    <div className="flex items-center justify-between">
+                      <div className="flex items-center space-x-4">
+                        <div className={`w-12 h-12 rounded-full flex items-center justify-center ${user.isIncomplete ? 'bg-orange-100' : 'bg-primary/10'}`}>
+                          <Users className={`h-6 w-6 ${user.isIncomplete ? 'text-orange-600' : 'text-primary'}`} />
+                        </div>
+                        <div>
+                          <div className="flex items-center space-x-2 mb-1">
+                            <h3 className="font-semibold">{user.email}</h3>
+                            {user.isIncomplete && (
+                              <Badge variant="outline" className="bg-orange-100 text-orange-800 border-orange-200">
+                                登録未完了
+                              </Badge>
+                            )}
+                            {user.emailConfirmedAt && (
+                              <Badge variant="outline" className="bg-blue-100 text-blue-800 border-blue-200">
+                                メール確認済み
+                              </Badge>
+                            )}
+                          </div>
+                          <p className="text-sm text-muted-foreground">
+                            ID: {user.id}
+                          </p>
+                          <div className="flex items-center space-x-4 mt-2 text-xs text-muted-foreground">
+                            <span>作成: {formatDate(user.createdAt)}</span>
+                            {user.lastSignInAt && (
+                              <span>最終ログイン: {formatDate(user.lastSignInAt)}</span>
+                            )}
+                            {user.emailConfirmedAt && (
+                              <span>確認日: {formatDate(user.emailConfirmedAt)}</span>
+                            )}
+                          </div>
+                        </div>
+                      </div>
+                      {user.isIncomplete && (
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          className="text-orange-600 border-orange-200 hover:bg-orange-50"
+                          onClick={() => handleDeleteAuthUser(user)}
+                        >
+                          <Trash2 className="h-4 w-4 mr-1" />
+                          <span>削除</span>
+                        </Button>
+                      )}
+                    </div>
+                  </CardContent>
+                </Card>
+              ))}
+            </div>
+          )}
+        </>
+      )}
+
+      {/* 削除確認ダイアログ */}
+      <Dialog open={deleteDialogOpen} onOpenChange={setDeleteDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <AlertTriangle className="h-5 w-5 text-red-500" />
+              <span>アカウント削除の確認</span>
+            </DialogTitle>
+            <DialogDescription>
+              以下のユーザーアカウントを完全に削除します。この操作は取り消せません。
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedUser && (
+            <div className="bg-destructive/10 p-4 rounded-lg">
+              <h4 className="font-semibold mb-2">削除対象ユーザー（データベース）</h4>
+              <div className="space-y-1 text-sm">
+                <p><strong>名前:</strong> {selectedUser.name}</p>
+                <p><strong>表示ID:</strong> @{selectedUser.displayID}</p>
+                <p><strong>メール:</strong> {selectedUser.email}</p>
+                <p><strong>作成日:</strong> {formatDate(selectedUser.createdAt)}</p>
+                <p><strong>ログイン回数:</strong> {selectedUser.loginCount}回</p>
+                <p><strong>パーティ主催:</strong> {selectedUser.hostedPartyCount}回</p>
+                <p><strong>パーティ参加:</strong> {selectedUser.joinedPartyCount}回</p>
+              </div>
+            </div>
+          )}
+
+          {selectedAuthUser && (
+            <div className="bg-orange-100 p-4 rounded-lg">
+              <h4 className="font-semibold mb-2">削除対象ユーザー（Supabase Auth）</h4>
+              <div className="space-y-1 text-sm">
+                <p><strong>メール:</strong> {selectedAuthUser.email}</p>
+                <p><strong>ユーザーID:</strong> {selectedAuthUser.id}</p>
+                <p><strong>作成日:</strong> {formatDate(selectedAuthUser.createdAt)}</p>
+                {selectedAuthUser.lastSignInAt && (
+                  <p><strong>最終ログイン:</strong> {formatDate(selectedAuthUser.lastSignInAt)}</p>
+                )}
+                {selectedAuthUser.emailConfirmedAt && (
+                  <p><strong>メール確認日:</strong> {formatDate(selectedAuthUser.emailConfirmedAt)}</p>
+                )}
+                <p><strong>状態:</strong> <span className="text-orange-600 font-medium">登録未完了</span></p>
+              </div>
+            </div>
+          )}
+
+          <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-lg">
+            <h4 className="font-semibold text-yellow-800 mb-2">削除されるデータ</h4>
+            <ul className="text-sm text-yellow-700 space-y-1">
+              <li>• Supabase Auth アカウント</li>
+              <li>• プロフィール情報</li>
+              <li>• パーティ参加履歴</li>
+              <li>• メッセージ履歴</li>
+              <li>• 通知履歴</li>
+              <li>• ストレージファイル</li>
+            </ul>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setDeleteDialogOpen(false)}
+              disabled={deleting}
+            >
+              キャンセル
+            </Button>
+            <Button
+              variant="destructive"
+              onClick={confirmDelete}
+              disabled={deleting}
+            >
+              {deleting ? '削除中...' : '削除を実行'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
 }
