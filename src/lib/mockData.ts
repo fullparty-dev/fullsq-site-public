@@ -1,4 +1,19 @@
-import type { Party, User } from '@/types/schema';
+import type { Party, User, PartyMember } from '@/types/schema';
+
+// ユーザーIDからPartyMemberを生成するヘルパー関数
+const createPartyMember = (userId: string, partyId: string): PartyMember | undefined => {
+  const user = mockUsers.find(u => u.id === userId);
+  if (!user) return undefined;
+  
+  return {
+    id: `member_${partyId}_${userId}`,
+    partyId: partyId,
+    userId: userId,
+    joinedAt: new Date().toISOString(),
+    leftAt: undefined,
+    user: user
+  };
+};
 
 // モックユーザーデータ
 export const mockUsers: User[] = [
@@ -341,7 +356,7 @@ export const mockParties: Party[] = [
       { role: 'entry', max: 1 },
       { role: 'cover', max: 1 }
     ],
-    members: [mockUsers.find(u => u.id === 'user1'), mockUsers.find(u => u.id === 'user2')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user1', 'party1'), createPartyMember('user2', 'party1')].filter((m): m is PartyMember => m !== undefined)
   },
   {
     id: 'party2',
@@ -362,7 +377,7 @@ export const mockParties: Party[] = [
     isRated: false,
     styleTags: ['enjoy'],
     ageGroup: 'any',
-    members: [mockUsers.find(u => u.id === 'user3')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user3', 'party2')].filter((m): m is PartyMember => m !== undefined)
   },
   {
     id: 'party3',
@@ -387,7 +402,7 @@ export const mockParties: Party[] = [
       { role: 'igl', max: 1 },
       { role: 'entry', max: 2 }
     ],
-    members: [mockUsers.find(u => u.id === 'user4'), mockUsers.find(u => u.id === 'user5'), mockUsers.find(u => u.id === 'user6')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user4', 'party3'), createPartyMember('user5', 'party3'), createPartyMember('user6', 'party3')].filter((m): m is PartyMember => m !== undefined)
   },
   {
     id: 'party4',
@@ -408,7 +423,7 @@ export const mockParties: Party[] = [
     isRated: false,
     styleTags: ['enjoy'],
     ageGroup: '10s',
-    members: [mockUsers.find(u => u.id === 'user7')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user7', 'party4')].filter((m): m is PartyMember => m !== undefined)
   },
   {
     id: 'party5',
@@ -429,7 +444,7 @@ export const mockParties: Party[] = [
     isRated: false,
     styleTags: ['antimove'],
     ageGroup: '30s',
-    members: [mockUsers.find(u => u.id === 'user8'), mockUsers.find(u => u.id === 'user9')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user8', 'party5'), createPartyMember('user9', 'party5')].filter((m): m is PartyMember => m !== undefined)
   },
   {
     id: 'party6',
@@ -450,7 +465,7 @@ export const mockParties: Party[] = [
     isRated: false,
     styleTags: ['hide'],
     ageGroup: 'any',
-    members: [mockUsers.find(u => u.id === 'user10')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user10', 'party6')].filter((m): m is PartyMember => m !== undefined)
   },
   {
     id: 'party7',
@@ -471,7 +486,7 @@ export const mockParties: Party[] = [
     isRated: false,
     styleTags: ['killmove'],
     ageGroup: '20s',
-    members: [mockUsers.find(u => u.id === 'user11'), mockUsers.find(u => u.id === 'user12')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user11', 'party7'), createPartyMember('user12', 'party7')].filter((m): m is PartyMember => m !== undefined)
   },
   {
     id: 'party8',
@@ -492,7 +507,7 @@ export const mockParties: Party[] = [
     isRated: false,
     styleTags: ['enjoy'],
     ageGroup: '10s',
-    members: [mockUsers.find(u => u.id === 'user13')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user13', 'party8')].filter((m): m is PartyMember => m !== undefined)
   },
   {
     id: 'party9',
@@ -513,7 +528,7 @@ export const mockParties: Party[] = [
     isRated: false,
     styleTags: ['killmove'],
     ageGroup: '20s',
-    members: [mockUsers.find(u => u.id === 'user14'), mockUsers.find(u => u.id === 'user15'), mockUsers.find(u => u.id === 'user16')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user14', 'party9'), createPartyMember('user15', 'party9'), createPartyMember('user16', 'party9')].filter((m): m is PartyMember => m !== undefined)
   },
   {
     id: 'party10',
@@ -534,7 +549,7 @@ export const mockParties: Party[] = [
     isRated: false,
     styleTags: ['enjoy'],
     ageGroup: 'any',
-    members: [mockUsers.find(u => u.id === 'user17')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user17', 'party10')].filter((m): m is PartyMember => m !== undefined)
   },
   {
     id: 'party11',
@@ -565,7 +580,7 @@ export const mockParties: Party[] = [
     isRated: false,
     styleTags: ['killmove'],
     ageGroup: '20s',
-    members: [mockUsers.find(u => u.id === 'user18'), mockUsers.find(u => u.id === 'user19')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user18', 'party11'), createPartyMember('user19', 'party11')].filter((m): m is PartyMember => m !== undefined)
   },
   {
     id: 'party12',
@@ -594,7 +609,7 @@ export const mockParties: Party[] = [
     isRated: false,
     styleTags: ['enjoy'],
     ageGroup: 'any',
-    members: [mockUsers.find(u => u.id === 'user20')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user20', 'party12')].filter((m): m is PartyMember => m !== undefined)
   },
   {
     id: 'party13',
@@ -623,7 +638,7 @@ export const mockParties: Party[] = [
     isRated: false,
     styleTags: ['killmove'],
     ageGroup: '20s',
-    members: [mockUsers.find(u => u.id === 'user21'), mockUsers.find(u => u.id === 'user22')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user21', 'party13'), createPartyMember('user22', 'party13')].filter((m): m is PartyMember => m !== undefined)
   },
   {
     id: 'party14',
@@ -652,6 +667,6 @@ export const mockParties: Party[] = [
     isRated: false,
     styleTags: ['enjoy'],
     ageGroup: 'any',
-    members: [mockUsers.find(u => u.id === 'user23')].filter((u): u is User => u !== undefined)
+    members: [createPartyMember('user23', 'party14')].filter((m): m is PartyMember => m !== undefined)
   }
 ];

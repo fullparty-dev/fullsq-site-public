@@ -83,8 +83,11 @@ export const authFetch = async (url: string, options: RequestInit = {}) => {
  */
 export const resetAuthOnPageLoad = () => {
   if (typeof window !== 'undefined') {
-    // ページロード時にセッション整合性をチェック
-    const hasStoredSession = sessionStorage.getItem('supabase.auth.token') || localStorage.getItem('supabase.auth.token');
+    // Supabaseの実際のストレージキーをチェック
+    const hasStoredSession = Object.keys(sessionStorage).some(key => key.startsWith('sb-')) ||
+                            Object.keys(localStorage).some(key => key.startsWith('sb-'));
+    
+    // セッションが存在しない場合のみリセット
     if (!hasStoredSession) {
       // 認証状態をリセット
       supabase.auth.signOut();

@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { Users, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { getAuthToken } from '@/lib/auth';
 import PartyList from '@/components/search/PartyList';
 import { mockUsers } from '@/lib/mockData';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -36,11 +37,27 @@ export default function ParticipatingTab() {
 
         const data = await response.json();
         
-        // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング
-        const participatingParties = data.parties.filter((party: { members?: { id: string }[] }) => {
+
+        
+        // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング（leftAtがnullまたはundefinedのメンバーのみ）
+        const participatingParties = data.parties.filter((party: Party) => {
           if (!user?.id) return false;
-          return party.members && party.members.some((member: { id: string }) => member.id === user.id);
+          return party.members && party.members.some((member: { user?: { id: string }; id?: string; leftAt?: string | null }) => {
+            // APIレスポンスの構造に合わせて型チェック
+            if ('user' in member && member.user) {
+              // PartyMember型の場合
+              return member.user.id === user.id && 
+                (member.leftAt === null || member.leftAt === undefined);
+            } else if ('id' in member) {
+              // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
+              return member.id === user.id && 
+                (member.leftAt === null || member.leftAt === undefined);
+            }
+            return false;
+          });
         });
+        
+
         
         setParties(participatingParties);
 
@@ -53,51 +70,218 @@ export default function ParticipatingTab() {
       }
     };
 
-    // 即座に実行
-    fetchParties();
-  }, [user?.id]); // user.idが変更された時に再実行
+    // 認証状態が初期化され、ユーザーIDが取得できた場合のみ実行
+    if (isInitialized && user?.id) {
+      fetchParties();
+    }
+  }, [user?.id, isInitialized]); // user.idまたはisInitializedが変更された時に再実行
 
 
 
   // パーティ参加ハンドラー
-  const handleJoinParty = (partyId: string) => {
-    // TODO: 実際のAPI呼び出しを実装
-    alert(`パーティ ${partyId} に参加しました！`);
+  const handleJoinParty = async (partyId: string) => {
+    if (!user) {
+      alert('ログインが必要です');
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/party/${partyId}/join`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${await getAuthToken()}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'パーティの参加に失敗しました');
+      }
+
+      // 成功時の処理
+      alert('パーティに参加しました！');
+      
+      // 参加中パーティ一覧を再取得
+      const refreshResponse = await fetch('/api/parties?limit=100');
+      
+      if (!refreshResponse.ok) {
+        throw new Error(`HTTP error! status: ${refreshResponse.status}`);
+      }
+
+      const refreshData = await refreshResponse.json();
+      
+      // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング（leftAtがnullまたはundefinedのメンバーのみ）
+      const participatingParties = refreshData.parties.filter((party: Party) => {
+        if (!user?.id) return false;
+        return party.members && party.members.some((member: { user?: { id: string }; id?: string; leftAt?: string | null }) => {
+          // APIレスポンスの構造に合わせて型チェック
+          if ('user' in member && member.user) {
+            // PartyMember型の場合
+            return member.user.id === user.id && 
+              (member.leftAt === null || member.leftAt === undefined);
+          } else if ('id' in member) {
+            // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
+            return member.id === user.id && 
+              (member.leftAt === null || member.leftAt === undefined);
+          }
+          return false;
+        });
+      });
+      
+      setParties(participatingParties);
+
+    } catch (error) {
+      console.error('パーティ参加エラー:', error);
+      alert(error instanceof Error ? error.message : 'パーティの参加に失敗しました');
+    }
   };
 
-  // 手動リフレッシュハンドラー
-  const handleRefresh = () => {
-    setRefreshing(true);
-    // データを再取得
-    const fetchParties = async () => {
-      try {
-        setError(null);
-        
-        const response = await fetch('/api/parties?limit=100');
-        
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
+  // パーティ退出ハンドラー
+  const handleLeaveParty = async (partyId: string) => {
+    if (!user) {
+      alert('ログインが必要です');
+      return;
+    }
+
+    const party = parties.find(p => p.id === partyId);
+    if (!party) return;
+
+    const isHost = party.hostId === user.id;
+    const confirmed = confirm(
+      isHost 
+        ? 'このパーティを解散しますか？\n※パーティ全体が削除されます'
+        : 'このパーティから退出しますか？'
+    );
+    if (!confirmed) return;
+
+    try {
+      const response = await fetch(`/api/party/${partyId}/leave`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${await getAuthToken()}`
         }
+      });
 
-        const data = await response.json();
-        
-        // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング
-        const participatingParties = data.parties.filter((party: { members?: { id: string }[] }) => {
-          if (!user?.id) return false;
-          return party.members && party.members.some((member: { id: string }) => member.id === user.id);
-        });
-        
-        setParties(participatingParties);
+      const data = await response.json();
 
-      } catch (err) {
-        setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
-        setParties([]);
-      } finally {
-        setRefreshing(false);
+      if (!response.ok) {
+        throw new Error(data.error || 'パーティからの退出に失敗しました');
       }
-    };
 
-    fetchParties();
+      // 成功時の処理
+      alert(isHost ? 'パーティを解散しました' : 'パーティから退出しました');
+      
+      // 参加中パーティ一覧を再取得
+      const refreshResponse = await fetch('/api/parties?limit=100');
+      
+      if (!refreshResponse.ok) {
+        throw new Error(`HTTP error! status: ${refreshResponse.status}`);
+      }
+
+      const refreshData = await refreshResponse.json();
+      
+      // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング（leftAtがnullまたはundefinedのメンバーのみ）
+      const participatingParties = refreshData.parties.filter((party: Party) => {
+        if (!user?.id) return false;
+        return party.members && party.members.some((member: { user?: { id: string }; id?: string; leftAt?: string | null }) => {
+          // APIレスポンスの構造に合わせて型チェック
+          if ('user' in member && member.user) {
+            // PartyMember型の場合
+            return member.user.id === user.id && 
+              (member.leftAt === null || member.leftAt === undefined);
+          } else if ('id' in member) {
+            // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
+            return member.id === user.id && 
+              (member.leftAt === null || member.leftAt === undefined);
+          }
+          return false;
+        });
+      });
+      
+      setParties(participatingParties);
+
+    } catch (error) {
+      console.error('パーティ退出エラー:', error);
+      alert(error instanceof Error ? error.message : 'パーティからの退出に失敗しました');
+    }
+  };
+
+  // 全ての参加中パーティから退出するハンドラー
+  const handleLeaveAllParties = async () => {
+    if (!user || parties.length === 0) return;
+
+    // ホストパーティの数を計算
+    const hostParties = parties.filter(party => party.hostId === user.id);
+
+    const confirmed = confirm(
+      `参加中の${parties.length}つのパーティから退出しますか？\n` +
+      (hostParties.length > 0 ? `※ ${hostParties.length}つのホストパーティは解散されます` : '')
+    );
+    if (!confirmed) return;
+
+    setRefreshing(true);
+    
+    try {
+      // 全てのパーティから順次退出（ホストも含む）
+      for (const party of parties) {
+        try {
+          const response = await fetch(`/api/party/${party.id}/leave`, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${await getAuthToken()}`
+            }
+          });
+
+          if (!response.ok) {
+            const errorData = await response.json();
+            console.error(`パーティ ${party.id} からの退出に失敗:`, response.status, errorData);
+          }
+        } catch (error) {
+          console.error(`パーティ ${party.id} からの退出エラー:`, error);
+        }
+      }
+
+      // 退出完了後、パーティ一覧を再取得
+      const leaveResponse = await fetch('/api/parties?limit=100');
+      
+      if (!leaveResponse.ok) {
+        throw new Error(`HTTP error! status: ${leaveResponse.status}`);
+      }
+
+      const leaveData = await leaveResponse.json();
+      
+      // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング（leftAtがnullまたはundefinedのメンバーのみ）
+      const participatingParties = leaveData.parties.filter((party: Party) => {
+        if (!user?.id) return false;
+        return party.members && party.members.some((member: { user?: { id: string }; id?: string; leftAt?: string | null }) => {
+          // APIレスポンスの構造に合わせて型チェック
+          if ('user' in member && member.user) {
+            // PartyMember型の場合
+            return member.user.id === user.id && 
+              (member.leftAt === null || member.leftAt === undefined);
+          } else if ('id' in member) {
+            // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
+            return member.id === user.id && 
+              (member.leftAt === null || member.leftAt === undefined);
+          }
+          return false;
+        });
+      });
+      
+      setParties(participatingParties);
+      
+      alert(`${parties.length}つのパーティから退出しました`);
+
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
+      setParties([]);
+    } finally {
+      setRefreshing(false);
+    }
   };
 
   // 認証状態の確認を最小限に（サーチページと同様）
@@ -164,25 +348,29 @@ export default function ParticipatingTab() {
   return (
     <div className="flex justify-center pb-1">
       <div className="w-full max-w-2xl px-2">
-        <div className="flex justify-center items-center gap-2 mb-4">
-          <button
-            onClick={handleRefresh}
-            disabled={refreshing}
-            className="flex items-center gap-2 px-4 py-2 text-sm bg-blue-500 text-white rounded-md hover:bg-blue-600 disabled:opacity-50 transition-colors"
-          >
-            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-            {refreshing ? '更新中...' : '最新情報を取得'}
-          </button>
-        </div>
+
         <div className="flex justify-center">
           <PartyList
             parties={parties}
             users={mockUsers}
             currentUserId={user?.id}
             onJoin={handleJoinParty}
+            onLeave={handleLeaveParty}
             className="space-y-2 w-full max-w-md"
             gameId="apex"
           />
+        </div>
+        
+        {/* 全てのパーティから退出ボタン - 一番下に配置 */}
+        <div className="flex justify-center items-center gap-2 mt-6">
+          <button
+            onClick={handleLeaveAllParties}
+            disabled={refreshing || parties.length === 0}
+            className="flex items-center gap-2 px-4 py-2 text-sm bg-red-500 text-white rounded-md hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+          >
+            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+            {refreshing ? '退出中...' : `全てのパーティから退出 (${parties.length}つ)`}
+          </button>
         </div>
       </div>
     </div>

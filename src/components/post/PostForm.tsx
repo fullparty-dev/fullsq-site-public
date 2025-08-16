@@ -28,7 +28,7 @@ import { SuccessMessage } from '@/components/ui/success-message';
 import PartyCard from '@/components/game/common/PartyCard';
 import PartyCardApex from '@/components/game/apex/PartyCard';
 import RankRangeSlider from '@/components/game/common/RankRangeSlider';
-import type { Party, User } from '@/types/schema';
+import type { Party, User, PartyMember } from '@/types/schema';
 import { useAuth } from '@/hooks/useAuth';
 
 interface PostFormProps {
@@ -209,13 +209,13 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       styleTags: formData.styleTags,
       ageGroup: formData.ageGroup || undefined,
       roles: formData.roles.length > 0 ? formData.roles.map(roleId => ({ role: roleId, max: 1 })) : undefined,
-      members: [generatePreviewUser()] // プレビュー時は自分を参加者として追加
+      members: [generatePreviewPartyMember()] // プレビュー時は自分を参加者として追加
     };
   };
 
-  // プレビュー用のユーザーデータを生成
-  const generatePreviewUser = (): User => {
-    return {
+  // プレビュー用のパーティメンバーデータを生成
+  const generatePreviewPartyMember = (): PartyMember => {
+    const previewUser: User = {
       id: user?.id || 'current-user',
       displayID: userData?.displayID || 'あなた',
       name: userData?.name || 'あなたの名前',
@@ -232,6 +232,15 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       inviteCode: 'INVITE123',
       usedInviteCode: undefined,
       deletedAt: undefined
+    };
+
+    return {
+      id: 'preview-member',
+      partyId: 'preview-party',
+      userId: user?.id || 'current-user',
+      joinedAt: new Date().toISOString(),
+      leftAt: undefined,
+      user: previewUser
     };
   };
 

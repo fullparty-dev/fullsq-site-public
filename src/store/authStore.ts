@@ -76,7 +76,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       
       // セッション整合性チェック
       if (typeof window !== 'undefined') {
-        const hasStoredSession = sessionStorage.getItem('supabase.auth.token') || localStorage.getItem('supabase.auth.token');
+        const hasStoredSession = Object.keys(sessionStorage).some(key => key.startsWith('sb-')) ||
+                                Object.keys(localStorage).some(key => key.startsWith('sb-'));
         if (!hasStoredSession) {
           set({ 
             user: null, 

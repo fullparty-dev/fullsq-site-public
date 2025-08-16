@@ -5,6 +5,7 @@ import { use } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useGameStore } from '@/store/useGameStore';
 import { useAuth } from '@/hooks/useAuth';
+import { getAuthToken } from '@/lib/auth';
 import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO } from '@/lib/constants/masterData';
 import SearchHeader from '@/components/search/SearchHeader';
 import PartyList from '@/components/search/PartyList';
@@ -45,9 +46,41 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   });
 
   // パーティ参加ハンドラー
-  const handleJoinParty = (partyId: string) => {
-    // TODO: 実際のAPI呼び出しを実装
-    alert(`パーティ ${partyId} に参加しました！`);
+  const handleJoinParty = async (partyId: string) => {
+    if (!isAuthenticated) {
+      setIsAuthDialogOpen(true);
+      return;
+    }
+
+    try {
+      const response = await fetch(`/api/party/${partyId}/join`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${await getAuthToken()}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'パーティの参加に失敗しました');
+      }
+
+      // 成功時の処理
+      alert('パーティに参加しました！');
+      
+      // パーティ一覧を再取得
+      const partiesResponse = await fetch(`/api/parties?gameTitle=${title}&limit=50`);
+      if (partiesResponse.ok) {
+        const partiesData = await partiesResponse.json();
+        setParties(partiesData.parties);
+      }
+
+    } catch (error) {
+      console.error('パーティ参加エラー:', error);
+      alert(error instanceof Error ? error.message : 'パーティの参加に失敗しました');
+    }
   };
 
   // パーティ作成ハンドラー（最適化版）
@@ -67,10 +100,22 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
 
       const data = await response.json();
       
-      // ログイン中のユーザーIDが含まれるパーティをチェック
-      const participatingParties = data.parties.filter((party: { members?: { id: string }[] }) => {
+      // ログイン中のユーザーIDが含まれるパーティをチェック（leftAtがnullまたはundefinedのメンバーのみ）
+      const participatingParties = data.parties.filter((party: Party) => {
         if (!user?.id) return false;
-        return party.members && party.members.some((member: { id: string }) => member.id === user.id);
+        return party.members && party.members.some((member: { user?: { id: string }; id?: string; leftAt?: string | null }) => {
+          // APIレスポンスの構造に合わせて型チェック
+          if ('user' in member && member.user) {
+            // PartyMember型の場合
+            return member.user.id === user.id && 
+              (member.leftAt === null || member.leftAt === undefined);
+          } else if ('id' in member) {
+            // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
+            return member.id === user.id && 
+              (member.leftAt === null || member.leftAt === undefined);
+          }
+          return false;
+        });
       });
 
       if (participatingParties.length > 0) {

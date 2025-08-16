@@ -25,6 +25,7 @@ type PartyCardApexProps = {
   users?: User[];
   currentUserId?: string;
   onJoin?: (partyId: string) => void;
+  onLeave?: (partyId: string) => void;
   showJoinButton?: boolean;
   className?: string;
 };
@@ -34,19 +35,45 @@ export default function PartyCardApex({
   users = [],
   currentUserId,
   onJoin,
+  onLeave,
   showJoinButton = true,
   className = ''
 }: PartyCardApexProps) {
   // 参加者データの取得（party.members > users > 空配列の順で優先）
   const isPreview = party.id === 'preview-party';
-  const members = party.members || users || [];
-  const emptySlots = party.maxMembers - members.length;
+  const allMembers = party.members || users || [];
+  // leftAtがnullまたはundefinedのメンバーのみをカウント
+  const activeMembers = allMembers.filter((member) => {
+    // APIレスポンスの構造に合わせて型チェック
+    if ('leftAt' in member && 'user' in member) {
+      // PartyMember型の場合
+      return member.user && (member.leftAt === null || member.leftAt === undefined);
+    } else if ('leftAt' in member) {
+      // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
+      return (member.leftAt === null || member.leftAt === undefined);
+    }
+    return false;
+  });
+  const emptySlots = party.maxMembers - activeMembers.length;
   const isCurrentUserInParty = currentUserId && (
     isPreview || 
     party.hostId === currentUserId || 
-    members.some(member => member.id === currentUserId)
+    allMembers.some((member) => {
+      // APIレスポンスの構造に合わせて型チェック
+      if ('leftAt' in member && 'user' in member) {
+        // PartyMember型の場合
+        return member.user && 
+          member.user.id === currentUserId && 
+          (member.leftAt === null || member.leftAt === undefined);
+      } else if ('leftAt' in member && 'id' in member) {
+        // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
+        return member.id === currentUserId && 
+          (member.leftAt === null || member.leftAt === undefined);
+      }
+      return false;
+    })
   );
-  const isPartyFull = members.length >= party.maxMembers;
+  const isPartyFull = activeMembers.length >= party.maxMembers;
 
 
 
@@ -148,25 +175,35 @@ export default function PartyCardApex({
             </div>
           )}
           {showJoinButton && (
-            <div>
+            <div className="flex gap-2">
               {isCurrentUserInParty ? (
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  disabled 
-                  className="bg-white text-blue-600 border-blue-300 hover:bg-white relative overflow-hidden"
-                  style={{
-                    backgroundImage: `repeating-linear-gradient(
-                      45deg,
-                      transparent,
-                      transparent 4px,
-                      rgba(59, 130, 246, 0.1) 4px,
-                      rgba(59, 130, 246, 0.1) 8px
-                    )`
-                  }}
-                >
-                  参加中
-                </Button>
+                <>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    disabled 
+                    className="bg-white text-blue-600 border-blue-300 hover:bg-white relative overflow-hidden"
+                    style={{
+                      backgroundImage: `repeating-linear-gradient(
+                        45deg,
+                        transparent,
+                        transparent 4px,
+                        rgba(59, 130, 246, 0.1) 4px,
+                        rgba(59, 130, 246, 0.1) 8px
+                      )`
+                    }}
+                  >
+                    参加中
+                  </Button>
+                  <Button 
+                    variant="outline" 
+                    size="sm" 
+                    onClick={() => onLeave?.(party.id)}
+                    className="text-red-600 border-red-300 hover:bg-red-50"
+                  >
+                    {party.hostId === currentUserId ? '解散' : '退出'}
+                  </Button>
+                </>
               ) : isPartyFull ? (
                 <Button variant="outline" size="sm" disabled>
                   満員
@@ -189,23 +226,32 @@ export default function PartyCardApex({
         {/* メンバー表示 */}
         <div className="flex items-center gap-2">
           <div className="flex gap-1">
-            {members.map((member, index) => (
-              <Link
-                key={member.id}
-                href={`/profile/${member.id}`}
-                className="relative group"
-              >
-                <Avatar className="h-10 w-10 border-2 border-white">
-                  <AvatarImage src={member.avatarUrl} alt={member.name} />
-                  <AvatarFallback className="text-xs">
-                    {member.name.slice(0, 2)}
-                  </AvatarFallback>
-                </Avatar>
-                {index === 0 && (
-                  <Crown className="absolute -top-1 -left-1 h-4 w-4 text-yellow-500 bg-white rounded-full p-0.5" />
-                )}
-              </Link>
-            ))}
+            {activeMembers.map((member, index) => {
+              // APIレスポンスの構造に合わせてプロパティアクセス
+              const userId = 'user' in member ? member.user?.id : member.id;
+              const userName = 'user' in member ? member.user?.name : member.name;
+              const userAvatarUrl = 'user' in member ? member.user?.avatarUrl : member.avatarUrl;
+              
+              if (!userId || !userName) return null;
+              
+              return (
+                <Link
+                  key={member.id}
+                  href={`/profile/${userId}`}
+                  className="relative group"
+                >
+                  <Avatar className="h-10 w-10 border-2 border-white">
+                    <AvatarImage src={userAvatarUrl} alt={userName} />
+                    <AvatarFallback className="text-xs">
+                      {userName.slice(0, 2)}
+                    </AvatarFallback>
+                  </Avatar>
+                  {index === 0 && (
+                    <Crown className="absolute -top-1 -left-1 h-4 w-4 text-yellow-500 bg-white rounded-full p-0.5" />
+                  )}
+                </Link>
+              );
+            })}
             {Array.from({ length: emptySlots }).map((_, index) => (
               <div
                 key={`empty-${index}`}
@@ -216,7 +262,7 @@ export default function PartyCardApex({
             ))}
           </div>
           <div className="flex items-center gap-1 text-sm text-gray-600">
-            <span>{members.length}</span>
+            <span>{activeMembers.length}</span>
             <span>/</span>
             <span>{party.maxMembers}</span>
           </div>
@@ -318,6 +364,7 @@ export default function PartyCardApex({
             <p className="text-xs sm:text-sm text-gray-700 leading-relaxed">{party.message}</p>
           </div>
         )}
+
 
 
       </CardContent>

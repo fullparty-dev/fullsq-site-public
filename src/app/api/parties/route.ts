@@ -91,10 +91,17 @@ export async function GET(request: NextRequest) {
       ageGroup: party.ageGroup,
       roles: party.roles,
       members: party.members.map(member => ({
-        id: member.user.id,
-        displayID: member.user.displayID,
-        name: member.user.name,
-        avatarUrl: member.user.avatarUrl
+        id: member.id,
+        partyId: member.partyId,
+        userId: member.userId,
+        joinedAt: member.joinedAt.toISOString(),
+        leftAt: member.leftAt?.toISOString() || null,
+        user: {
+          id: member.user.id,
+          displayID: member.user.displayID,
+          name: member.user.name,
+          avatarUrl: member.user.avatarUrl
+        }
       }))
     }));
     

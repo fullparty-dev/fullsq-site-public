@@ -103,6 +103,16 @@ export type UserProfile = {
   joinStyleTags: string[]; // 参加スタイルタグ
 };
 
+/* ----------------------------- パーティメンバー ----------------------------- */
+export type PartyMember = {
+  id: string; // パーティメンバーID
+  partyId: string; // パーティID
+  userId: string; // ユーザーID
+  joinedAt: string; // 参加日時（ISO文字列）
+  leftAt?: string; // 退出日時（任意、ISO文字列）
+  user: User; // ユーザー情報
+};
+
 /* ----------------------------- パーティ ----------------------------- */
 export type Party = {
   id: string; // パーティID
@@ -128,7 +138,7 @@ export type Party = {
   styleTags: string[]; // プレイスタイルタグ
   ageGroup?: string; // 年齢スタンス（任意、AgeStance.idに対応）
   roles?: object; // 役割定義リスト（任意）
-  members?: User[]; // 参加者一覧（フロントエンド表示用）
+  members?: PartyMember[]; // 参加者一覧（フロントエンド表示用）
 };
 
 /* ----------------------------- DM・チャット ----------------------------- */
@@ -337,14 +347,7 @@ export type UserStatus = {
   name: string; // 表示名
 };
 
-/* ----------------------------- パーティメンバー ----------------------------- */
-export type PartyMember = {
-  partyId: string; // パーティID
-  userId: string; // ユーザーID
-  joinedAt: string; // 参加日時（ISO文字列）
-  role?: string; // 役割（任意）
-  status: string; // メンバー状態（active等）
-};
+
 
 /* ----------------------------- 型エイリアス ----------------------------- */
 export type SystemTag = string; // システムタグの文字列

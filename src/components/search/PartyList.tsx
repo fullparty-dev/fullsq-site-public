@@ -15,6 +15,7 @@ type PartyListProps = {
   isLoading?: boolean;
   error?: string | null;
   onJoin?: (partyId: string) => void;
+  onLeave?: (partyId: string) => void;
   className?: string;
 };
 
@@ -26,6 +27,7 @@ export default function PartyList({
   isLoading = false,
   error = null,
   onJoin,
+  onLeave,
   className = ''
 }: PartyListProps) {
   // ゲームに応じたパーティカードコンポーネントを取得
@@ -88,6 +90,7 @@ export default function PartyList({
           users={users}
           currentUserId={currentUserId}
           onJoin={onJoin}
+          onLeave={onLeave}
           showJoinButton={true}
         />
       ))}
