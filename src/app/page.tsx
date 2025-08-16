@@ -47,7 +47,6 @@ export default function Home() {
       try {
         parsed = JSON.parse(raw);
       } catch {
-        console.warn('Invalid game-storage data');
         window.location.replace('/home');
         return;
       }
@@ -61,7 +60,6 @@ export default function Home() {
       
       // 型安全なモード値の検証
       if (mode !== undefined && !isStringOrNull(mode)) {
-        console.warn('Invalid mode value:', mode);
         return;
       }
 

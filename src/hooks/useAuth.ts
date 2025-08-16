@@ -30,19 +30,10 @@ export const useAuth = () => {
 
   const handleLogout = useCallback(async () => {
     try {
-      console.log('useAuth: ログアウト開始');
       const error = await logout();
-      console.log('useAuth: ログアウト結果:', error);
-      
-      // authStore内でリダイレクトが実行されるため、ここでは何もしない
       return error;
     } catch (error) {
       console.error('useAuth: ログアウト処理エラー:', error);
-      console.error('useAuth: キャッチしたエラーの詳細:', {
-        name: (error as Error)?.name,
-        message: (error as Error)?.message,
-        stack: (error as Error)?.stack
-      });
       return { message: 'ログアウト処理中にエラーが発生しました' };
     }
   }, [logout]);

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Loader2, AlertCircle } from 'lucide-react';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+import { useToast } from '@/components/ui/toast';
 import PartyCard from '@/components/game/common/PartyCard';
 import PartyCardApex from '@/components/game/apex/PartyCard';
 import type { Party, User } from '@/types/schema';
@@ -30,6 +30,7 @@ export default function PartyList({
   onLeave,
   className = ''
 }: PartyListProps) {
+  const toast = useToast();
   // ゲームに応じたパーティカードコンポーネントを取得
   const getPartyCardComponent = (gameId?: string) => {
     switch (gameId) {
@@ -59,13 +60,15 @@ export default function PartyList({
   }
 
   if (error) {
+    toast.error('パーティの読み込みに失敗しました', error);
     return (
-      <Alert variant="destructive" className={className}>
-        <AlertCircle className="h-4 w-4" />
-        <AlertDescription>
-          パーティの読み込みに失敗しました: {error}
-        </AlertDescription>
-      </Alert>
+      <div className={`text-center py-12 ${className}`}>
+        <AlertCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
+        <p className="text-gray-600">パーティの読み込みに失敗しました</p>
+        <p className="text-sm text-gray-500 mt-2">
+          しばらく時間をおいてから再度お試しください
+        </p>
+      </div>
     );
   }
 

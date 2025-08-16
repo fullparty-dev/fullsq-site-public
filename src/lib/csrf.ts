@@ -41,10 +41,7 @@ class CSRFManager {
       this.sessionId = data.sessionId
       this.expiresAt = Date.now() + data.expiresIn - 60000 // 1分前に期限切れとして扱う
 
-      console.log('✅ CSRF token obtained:', {
-        sessionId: this.sessionId,
-        expiresIn: data.expiresIn
-      })
+
 
       return this.token
 

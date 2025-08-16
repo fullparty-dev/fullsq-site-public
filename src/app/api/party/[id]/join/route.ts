@@ -68,8 +68,11 @@ export async function POST(
       );
     }
 
-    // 既に参加しているかチェック
-    const existingMember = party.members.find(member => member.userId === user.id);
+    // 既に参加しているかチェック（leftAtがnullまたはundefinedのメンバーのみ）
+    const existingMember = party.members.find(member => 
+      member.userId === user.id && 
+      (member.leftAt === null || member.leftAt === undefined)
+    );
     if (existingMember) {
       return NextResponse.json(
         { error: '既にこのパーティに参加しています' },
@@ -77,8 +80,48 @@ export async function POST(
       );
     }
 
-    // パーティの満員チェック
-    if (party.members.length >= party.maxMembers) {
+    // 他のパーティに参加中かチェック
+    const otherActiveParties = await prisma.partyMember.findMany({
+      where: {
+        userId: user.id,
+        leftAt: null
+      },
+      include: {
+        party: {
+          select: {
+            id: true,
+            gameTitle: true,
+            hostId: true
+          }
+        }
+      }
+    });
+
+    // 現在のパーティ以外に参加中の場合
+    const otherParties = otherActiveParties.filter(member => member.partyId !== partyId);
+
+    if (otherParties.length > 0) {
+      const otherParty = otherParties[0];
+      const isHost = otherParty.party.hostId === user.id;
+      const partyType = isHost ? '主催している' : '参加している';
+      return NextResponse.json(
+        { 
+          error: `既に他のパーティに${partyType}ため、このパーティに参加できません。先に既存のパーティから退出してください。`,
+          details: {
+            otherPartyId: otherParty.partyId,
+            otherPartyGame: otherParty.party.gameTitle,
+            isHost: isHost
+          }
+        },
+        { status: 400 }
+      );
+    }
+
+    // パーティの満員チェック（leftAtがnullまたはundefinedのメンバーのみをカウント）
+    const activeMembers = party.members.filter(member => 
+      member.leftAt === null || member.leftAt === undefined
+    );
+    if (activeMembers.length >= party.maxMembers) {
       return NextResponse.json(
         { error: 'このパーティは満員です' },
         { status: 400 }
@@ -93,24 +136,53 @@ export async function POST(
       );
     }
 
-    // パーティに参加
-    const partyMember = await prisma.partyMember.create({
-      data: {
-        partyId: partyId,
-        userId: user.id,
-        joinedAt: new Date()
-      },
-      include: {
-        user: {
-          select: {
-            id: true,
-            displayID: true,
-            name: true,
-            avatarUrl: true
+    // 過去に参加していたが退出したユーザーの場合は既存レコードを更新、そうでなければ新規作成
+    let partyMember;
+    const existingLeftMember = party.members.find(member => 
+      member.userId === user.id && 
+      member.leftAt !== null && 
+      member.leftAt !== undefined
+    );
+
+    if (existingLeftMember) {
+      // 退出済みのユーザーが再度参加する場合、leftAtをnullにリセット
+      partyMember = await prisma.partyMember.update({
+        where: { id: existingLeftMember.id },
+        data: {
+          leftAt: null,
+          joinedAt: new Date()
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              displayID: true,
+              name: true,
+              avatarUrl: true
+            }
           }
         }
-      }
-    });
+      });
+    } else {
+      // 初回参加の場合は新規作成
+      partyMember = await prisma.partyMember.create({
+        data: {
+          partyId: partyId,
+          userId: user.id,
+          joinedAt: new Date()
+        },
+        include: {
+          user: {
+            select: {
+              id: true,
+              displayID: true,
+              name: true,
+              avatarUrl: true
+            }
+          }
+        }
+      });
+    }
 
     // ユーザーのゲームプロフィールを更新
     await prisma.userGameProfile.update({

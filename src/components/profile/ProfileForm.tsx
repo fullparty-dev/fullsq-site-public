@@ -7,10 +7,10 @@ import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
-import { ErrorMessage } from "@/components/ui/error-message";
-import { SuccessMessage } from "@/components/ui/success-message";
 import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/components/ui/toast";
 import { getImageUrl } from "@/lib/constants/defaultImages";
+import { uploadProfileImage, uploadProfileVideo } from "@/lib/storage";
 
 // 未使用の型定義をコメントアウト
 /*
@@ -45,6 +45,7 @@ const RESERVED = new Set(["me", "settings", "admin"]);
 export default function ProfileForm() {
   const router = useRouter();
   const { user, userData, updateProfile } = useAuth();
+  const toast = useToast();
 
   const [displayId, setDisplayId] = useState(""); // サービスID（displayID）
   const [name, setName] = useState("");
@@ -56,8 +57,6 @@ export default function ProfileForm() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
@@ -95,8 +94,6 @@ export default function ProfileForm() {
     if (!user) return;
 
     setSaving(true);
-    setError(null);
-    setMessage(null);
 
     try {
       // displayID を小文字正規化 & バリデーション
@@ -114,21 +111,70 @@ export default function ProfileForm() {
         throw new Error("このサービスIDは既に使用されています。");
       }
 
-      const updateError = await updateProfile({
+      // blob URLを実際のURLに変換
+      let finalAvatarUrl = avatarUrl;
+      let finalBannerUrl = bannerUrl;
+      let finalClipUrl = clipUrl;
+
+      // blob URLの場合はアップロード処理を実行
+      if (avatarUrl?.startsWith('blob:')) {
+        console.log('📸 Uploading avatar...');
+        const result = await uploadProfileImage(avatarUrl, 'avatar');
+        if (result.success && result.url) {
+          finalAvatarUrl = result.url;
+          console.log('✅ Avatar uploaded:', result.url);
+        } else {
+          console.error('❌ Avatar upload failed:', result.error);
+          toast.error('アバターのアップロードに失敗しました', result.error);
+        }
+      }
+      
+      if (bannerUrl?.startsWith('blob:')) {
+        console.log('📸 Uploading banner...');
+        const result = await uploadProfileImage(bannerUrl, 'banner');
+        if (result.success && result.url) {
+          finalBannerUrl = result.url;
+          console.log('✅ Banner uploaded:', result.url);
+        } else {
+          console.error('❌ Banner upload failed:', result.error);
+          toast.error('バナーのアップロードに失敗しました', result.error);
+        }
+      }
+      
+      if (clipUrl?.startsWith('blob:')) {
+        console.log('📸 Uploading clip...');
+        const result = await uploadProfileVideo(clipUrl);
+        if (result.success && result.url) {
+          finalClipUrl = result.url;
+          console.log('✅ Clip uploaded:', result.url);
+        } else {
+          console.error('❌ Clip upload failed:', result.error);
+          toast.error('クリップのアップロードに失敗しました', result.error);
+        }
+      }
+
+      const profileData = {
         name: (name || "").trim(),
         bio: (bio || "").trim() || undefined,
         devices: devices,
-      });
+        avatarUrl: finalAvatarUrl || undefined,
+        bannerUrl: finalBannerUrl || undefined,
+        clipUrl: finalClipUrl || undefined,
+      };
+      
+      console.log('📸 Sending profile data:', profileData);
+      
+      const updateError = await updateProfile(profileData);
 
       if (updateError) {
         throw new Error(updateError.message);
       }
 
-      setMessage("保存しました。");
+      toast.success("保存しました");
       // 必要ならマイページへ戻す: router.push("/profile/me");
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "保存に失敗しました";
-      setError(msg);
+      toast.error("保存に失敗しました", msg);
     } finally {
       setSaving(false);
     }
@@ -153,16 +199,6 @@ export default function ProfileForm() {
             <h2 className="text-sm font-semibold text-gray-800">プロフィール編集</h2>
           </div>
           <div className="flex items-center gap-3">
-            <SuccessMessage 
-              message={message} 
-              onDismiss={() => setMessage(null)}
-              className="text-xs"
-            />
-            <ErrorMessage 
-              error={error} 
-              onDismiss={() => setError(null)}
-              className="text-xs"
-            />
             <Button
               type="submit"
               form="profile-form"

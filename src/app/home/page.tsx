@@ -9,12 +9,14 @@ import HistoryTab from '@/components/home/HistoryTab';
 import { FloatingActionButton } from '@/components/ui/floating-action-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/toast';
 
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<'participating' | 'history'>('participating');
   const router = useRouter();
   const { isAuthenticated, user } = useAuth();
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
+  const toast = useToast();
 
   // デバッグ情報を出力
 
@@ -43,13 +45,12 @@ export default function HomePage() {
 
       if (participatingParties.length > 0) {
         const partyCount = participatingParties.length;
-        alert(`既に${partyCount}つのパーティに参加中です。新しいパーティを作成する前に、既存のパーティから退出してください。`);
+        toast.warning(`既に${partyCount}つのパーティに参加中です`, '新しいパーティを作成する前に、既存のパーティから退出してください。');
         return;
       }
 
     } catch (error) {
-      console.error('参加中パーティチェックエラー:', error);
-      alert('参加中パーティの確認に失敗しました。しばらく時間をおいてから再度お試しください。');
+      toast.error('参加中パーティの確認に失敗しました', 'しばらく時間をおいてから再度お試しください。');
       return;
     }
     
@@ -74,7 +75,7 @@ export default function HomePage() {
         onTabChange={setActiveTab}
       />
       
-      <main className="pt-[47px] pb-8">
+      <main className="pt-[91px] pb-8">
         {activeTab === 'participating' ? <ParticipatingTab /> : <HistoryTab />}
       </main>
 

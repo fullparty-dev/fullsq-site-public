@@ -27,8 +27,8 @@ type UserGameProfileRow = {
   updatedAt?: string | null;
 }
 */
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { useEffect, useState, useCallback } from "react";
+import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import { useAuth } from "@/hooks/useAuth";
 
@@ -145,6 +145,7 @@ function normalizeGameProfile(row: UserGameProfileRow | null, userId: string): U
 
 export default function UserProfilePage() {
   const { userId } = useParams<{ userId: string }>();
+  const router = useRouter();
 
   // `/profile/me` は自分、それ以外は displayID として扱う
   const raw = String(userId || "");
@@ -162,6 +163,11 @@ export default function UserProfilePage() {
   
   // 認証状態を取得
   const { isAuthenticated, isInitialized } = useAuth();
+
+  // プロフィールをリロードする関数
+  const reloadProfile = useCallback(() => {
+    router.refresh();
+  }, [router]);
 
   useEffect(() => {
     let mounted = true;

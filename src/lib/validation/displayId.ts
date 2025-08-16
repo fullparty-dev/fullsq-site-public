@@ -118,10 +118,7 @@ export function validateDisplayId(displayId: string): DisplayIdValidationResult 
   }
 
   // 8. 先頭は英字で始まることを推奨（必須ではない）
-  if (!/^[a-zA-Z]/.test(trimmedId)) {
-    // 警告のみ、エラーにはしない
-    console.warn(`displayID "${trimmedId}" は英字で始まることを推奨します`);
-  }
+
 
   return {
     isValid: true

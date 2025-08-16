@@ -9,11 +9,12 @@ import { getAuthToken } from '@/lib/auth';
 import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO } from '@/lib/constants/masterData';
 import SearchHeader from '@/components/search/SearchHeader';
 import PartyList from '@/components/search/PartyList';
-import { mockUsers } from '@/lib/mockData';
 import { ApexFilterState } from '@/components/game/apex/Filter';
 import { FloatingActionButton } from '@/components/ui/floating-action-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/toast';
+import { useConfirmModal } from '@/components/ui/confirm-modal';
 import type { Party } from '@/types/schema';
 
 export default function SearchPage({ params }: { params: Promise<{ title: string }> }) {
@@ -29,6 +30,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const [parties, setParties] = useState<Party[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const toast = useToast();
+  const { confirmWarning } = useConfirmModal();
   
   // URLパラメータが変更された場合に状態を更新
   useEffect(() => {
@@ -68,7 +71,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       }
 
       // 成功時の処理
-      alert('パーティに参加しました！');
+      toast.success('パーティに参加しました！');
       
       // パーティ一覧を再取得
       const partiesResponse = await fetch(`/api/parties?gameTitle=${title}&limit=50`);
@@ -79,7 +82,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
 
     } catch (error) {
       console.error('パーティ参加エラー:', error);
-      alert(error instanceof Error ? error.message : 'パーティの参加に失敗しました');
+      toast.error('パーティの参加に失敗しました', error instanceof Error ? error.message : undefined);
     }
   };
 
@@ -120,13 +123,13 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
 
       if (participatingParties.length > 0) {
         const partyCount = participatingParties.length;
-        alert(`既に${partyCount}つのパーティに参加中です。新しいパーティを作成する前に、既存のパーティから退出してください。`);
+        toast.warning(`既に${partyCount}つのパーティに参加中です`, '新しいパーティを作成する前に、既存のパーティから退出してください。');
         return;
       }
 
     } catch (error) {
       console.error('参加中パーティチェックエラー:', error);
-      alert('参加中パーティの確認に失敗しました。しばらく時間をおいてから再度お試しください。');
+      toast.error('参加中パーティの確認に失敗しました', 'しばらく時間をおいてから再度お試しください。');
       return;
     }
     
@@ -369,7 +372,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
             {!loading && !error && (
               <PartyList
                 parties={filteredParties}
-                users={mockUsers}
+                users={[]}
                 currentUserId={user?.id}
                 gameId={title}
                 onJoin={handleJoinParty}

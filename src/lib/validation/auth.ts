@@ -8,6 +8,18 @@ import {
   sanitizedUrl 
 } from '@/lib/security/inputSanitizer'
 
+// プロフィール用のURLバリデーション（blob URLも許可）
+const profileUrlSchema = z.string().transform((val) => {
+  // blob URLの場合はそのまま返す
+  if (val.startsWith('blob:')) {
+    return val;
+  }
+  
+  // 通常のURLの場合は既存のサニタイザーを使用
+  const sanitized = sanitizedUrl.parse(val);
+  return sanitized;
+}).optional();
+
 // displayIDのバリデーション（※先に定義してから下で参照する）
 export const displayIdSchema = z.string()
   .min(3, 'displayIDは3文字以上で入力してください')
@@ -65,8 +77,9 @@ export const profileUpdateSchema = z.object({
     .transform(val => sanitizedBio.parse(val))
     .optional(),
   devices: z.array(z.string()).optional(),
-  avatarUrl: z.string().transform(val => sanitizedUrl.parse(val)).optional(),
-  bannerUrl: z.string().transform(val => sanitizedUrl.parse(val)).optional(),
+  avatarUrl: profileUrlSchema,
+  bannerUrl: profileUrlSchema,
+  clipUrl: profileUrlSchema,
 })
 
 export type ProfileUpdateFormData = z.infer<typeof profileUpdateSchema>

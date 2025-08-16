@@ -8,6 +8,7 @@ import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
 import PostHeader from '@/components/post/PostHeader';
 import PostForm, { PostFormRef } from '@/components/post/PostForm';
+import { useToast } from '@/components/ui/toast';
 
 
 export default function PostGamePage({ params }: { params: Promise<{ game: string }> }) {
@@ -18,6 +19,7 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
   const searchParams = useSearchParams();
   const router = useRouter();
   const postFormRef = useRef<PostFormRef>(null);
+  const toast = useToast();
   useRequireAuth({ redirectTo: '/auth/login' });
   
   // URLパラメータを安全に取得
@@ -59,7 +61,7 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
 
   const handleFormSubmit = () => {
     // TODO: 実際のAPI呼び出しを実装
-    alert('パーティが作成されました！');
+    toast.success('パーティが作成されました！');
     router.push('/home');
   };
 

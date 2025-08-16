@@ -6,9 +6,8 @@ import { Button } from "@/components/ui/button";
 import { ChevronLeft, X, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { ALL_GAMES, ALL_VC_TOOLS } from "@/lib/constants/masterData";
-import { ErrorMessage } from "@/components/ui/error-message";
-import { SuccessMessage } from "@/components/ui/success-message";
 import { useAuth } from "@/hooks/useAuth";
+import { useToast } from "@/components/ui/toast";
 import { getAuthHeaders } from "@/lib/auth";
 import { isRecordString } from "@/types/schema";
 
@@ -35,7 +34,8 @@ type UserGameProfilesUpsert = {
 
 export function ProfileIDForm() {
   const router = useRouter();
-  const { user, userData } = useAuth();
+  const { user, userData, fetchUserData } = useAuth();
+  const toast = useToast();
 
   const [ingameId, setIngameId] = useState<Record<string, string>>({});
   const [vcId, setVcId] = useState<Record<string, string>>({});
@@ -43,8 +43,6 @@ export function ProfileIDForm() {
   const [isVcModalOpen, setIsVcModalOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
-  const [message, setMessage] = useState<string | null>(null);
 
   const gameNames = ALL_GAMES.map((g) => g.name);
   const vcToolNames = ALL_VC_TOOLS.map((v) => v.name);
@@ -114,11 +112,9 @@ export function ProfileIDForm() {
 
   const handleSubmit = async () => {
     setSaving(true);
-    setMessage(null);
-    setError(null);
     try {
       if (!user) {
-        setError("未ログインです。ログイン後に保存してください。");
+        toast.error("未ログインです", "ログイン後に保存してください。");
         return;
       }
 
@@ -134,29 +130,44 @@ export function ProfileIDForm() {
           .filter(([, v]) => typeof v === 'string' && v.length > 0)
       );
 
+
+
       // APIルート経由で保存
       const headers = await getAuthHeaders();
+      const requestBody = {
+        ingameId: cleanIngame,
+        vcId: cleanVc,
+      };
+      
+
+      
       const response = await fetch('/api/user/game-profile', {
         method: 'PUT',
         headers: {
           'Content-Type': 'application/json',
           ...headers,
         },
-        body: JSON.stringify({
-          ingameId: cleanIngame,
-          vcId: cleanVc,
-        }),
+        body: JSON.stringify(requestBody),
       });
 
+
+      
       if (response.ok) {
-        setMessage("保存しました。");
+        const responseData = await response.json();
+  
+        toast.success("保存しました");
+        
+        // 保存後にユーザーデータを再取得して状態を更新
+        await fetchUserData();
+  
       } else {
         const errorData = await response.json();
+        console.error('🎮 Error response:', errorData);
         throw new Error(errorData.error || "保存に失敗しました");
       }
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "保存に失敗しました";
-      setError(msg);
+      toast.error("保存に失敗しました", msg);
     } finally {
       setSaving(false);
     }
@@ -183,16 +194,6 @@ export function ProfileIDForm() {
             <h2 className="text-sm font-semibold text-gray-800">ゲームID・VCツールID</h2>
           </div>
           <div className="flex items-center gap-3">
-            <SuccessMessage 
-              message={message} 
-              onDismiss={() => setMessage(null)}
-              className="text-xs"
-            />
-            <ErrorMessage 
-              error={error} 
-              onDismiss={() => setError(null)}
-              className="text-xs"
-            />
             <Button
               type="submit"
               form="id-form"
@@ -209,9 +210,9 @@ export function ProfileIDForm() {
       <form
         id="id-form"
         className="space-y-6 pt-16"
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
-          handleSubmit();
+          await handleSubmit();
         }}
       >
         <div>

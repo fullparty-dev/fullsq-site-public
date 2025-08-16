@@ -129,6 +129,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           })
           await get().fetchUserData()
           set({ isLoading: false })
+          
+          // メール認証完了時の自動リダイレクト
+          if (typeof window !== 'undefined') {
+            // 現在のページが認証ページ以外の場合、ホームにリダイレクト
+            const currentPath = window.location.pathname
+            if (!currentPath.includes('/auth/verify') && !currentPath.includes('/home')) {
+              window.location.href = '/home'
+            }
+          }
         } else if (event === 'TOKEN_REFRESHED' && session?.user) {
           // トークン更新時（メール認証完了後）
           set({ 
@@ -139,6 +148,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           })
           await get().fetchUserData()
           set({ isLoading: false })
+          
+          // メール認証完了時の自動リダイレクト
+          if (typeof window !== 'undefined') {
+            // 現在のページが認証ページ以外の場合、ホームにリダイレクト
+            const currentPath = window.location.pathname
+            if (!currentPath.includes('/auth/verify') && !currentPath.includes('/home')) {
+              window.location.href = '/home'
+            }
+          }
         } else if (event === 'SIGNED_OUT') {
           // ログアウト時はすべてのデータをクリア
           set({ 
@@ -305,11 +323,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     set({ isLoading: true, error: null })
     try {
       // 環境に応じてリダイレクトURLを設定
-      const redirectUrl = process.env.NEXT_PUBLIC_SITE_URL 
-        ? `${process.env.NEXT_PUBLIC_SITE_URL}/auth/verify`
-        : typeof window !== 'undefined' && window.location.hostname !== 'localhost'
-          ? 'https://fullsq.gg/auth/verify'
-          : `${window.location.origin}/auth/verify`;
+      let redirectUrl;
+      
+      if (process.env.NEXT_PUBLIC_SITE_URL) {
+        redirectUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/auth/verify`;
+      } else if (typeof window !== 'undefined') {
+        // 開発環境では現在のオリジンを使用
+        redirectUrl = `${window.location.origin}/auth/verify`;
+      } else {
+        // フォールバック
+        redirectUrl = 'https://fullsq.gg/auth/verify';
+      }
+      
+      console.log('🔗 メール認証リダイレクトURL:', redirectUrl);
+      console.log('🔗 現在の環境:', process.env.NODE_ENV);
+      console.log('🔗 NEXT_PUBLIC_SITE_URL:', process.env.NEXT_PUBLIC_SITE_URL);
       
       const { data, error } = await supabase.auth.signUp({
         email,
@@ -333,7 +361,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           isLoading: false 
         })
         
-
+        // メールアドレスを保存（再送信用）
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('pendingEmail', email);
+        }
         
         return null // メール認証待ち
       }
@@ -418,7 +449,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  updateProfile: async (data: { name: string; bio?: string; devices?: string[] }) => {
+  updateProfile: async (data: { name: string; bio?: string; devices?: string[]; avatarUrl?: string; bannerUrl?: string; clipUrl?: string }) => {
     const { user } = get()
     if (!user) {
       const authError = { message: 'User not authenticated' }

@@ -13,12 +13,12 @@ export async function GET(request: NextRequest) {
     
     // 基本クエリ
     const whereClause: {
-      status: string;
+      status: { in: string[] };
       deletedAt: null;
       gameTitle?: string;
       type?: string;
     } = {
-      status: 'OPEN',
+      status: { in: ['OPEN', 'open'] },
       deletedAt: null
     };
     

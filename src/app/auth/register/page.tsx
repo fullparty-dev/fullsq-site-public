@@ -5,7 +5,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { ErrorMessage } from '@/components/ui/error-message';
+import { useToast } from '@/components/ui/toast';
 import Link from 'next/link';
 import { CheckCircle, XCircle, Loader2 } from 'lucide-react';
 
@@ -15,12 +15,12 @@ export default function RegisterPage() {
   const [confirmPassword, setConfirmPassword] = useState('');
   const [displayId, setDisplayId] = useState('');
   const [displayIdInput, setDisplayIdInput] = useState('');
-  const [localError, setLocalError] = useState('');
   const [isCheckingDisplayId, setIsCheckingDisplayId] = useState(false);
   const [displayIdStatus, setDisplayIdStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
   const [displayIdError, setDisplayIdError] = useState<string>('');
   
   const { signup, isLoading, error, clearError, isAuthenticated } = useAuth();
+  const toast = useToast();
 
   // 既にログインしている場合はホームにリダイレクト
   useEffect(() => {
@@ -29,12 +29,12 @@ export default function RegisterPage() {
     }
   }, [isAuthenticated]);
 
-  // エラーが変更されたらローカルエラーを更新
+  // エラーが変更されたらトーストで表示
   useEffect(() => {
     if (error) {
-      setLocalError(error.message);
+      toast.error('アカウント作成に失敗しました', error.message);
     }
-  }, [error]);
+  }, [error, toast]);
 
   // サービスIDの一意性チェック
   const checkDisplayId = async (id: string) => {
@@ -95,27 +95,27 @@ export default function RegisterPage() {
 
   const validateForm = () => {
     if (!email || !password || !confirmPassword || !displayId) {
-      setLocalError('すべての項目を入力してください');
+      toast.error('入力エラー', 'すべての項目を入力してください');
       return false;
     }
 
     if (password !== confirmPassword) {
-      setLocalError('パスワードが一致しません');
+      toast.error('入力エラー', 'パスワードが一致しません');
       return false;
     }
 
     if (password.length < 6) {
-      setLocalError('パスワードは6文字以上で入力してください');
+      toast.error('入力エラー', 'パスワードは6文字以上で入力してください');
       return false;
     }
 
     if (displayId.length < 3) {
-      setLocalError('サービスIDは3文字以上で入力してください');
+      toast.error('入力エラー', 'サービスIDは3文字以上で入力してください');
       return false;
     }
 
     if (displayIdStatus !== 'available') {
-      setLocalError('利用可能なサービスIDを入力してください');
+      toast.error('入力エラー', '利用可能なサービスIDを入力してください');
       return false;
     }
 
@@ -124,7 +124,6 @@ export default function RegisterPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLocalError('');
     clearError();
 
     if (!validateForm()) {
@@ -133,10 +132,10 @@ export default function RegisterPage() {
 
     const authError = await signup(email, password, displayId);
     if (authError) {
-      setLocalError(authError.message);
+      toast.error('アカウント作成に失敗しました', authError.message);
     } else {
-      // メール認証待ちの場合
-      setLocalError('確認メールを送信しました。メールボックスを確認して、メール内のリンクをクリックしてアカウントを有効化してください。');
+      // メール認証待ちの場合 - 無期限で表示
+      toast.success('確認メールを送信しました', 'メールボックスを確認して、メール内のリンクをクリックしてアカウントを有効化してください。', 0);
     }
   };
 
@@ -276,10 +275,7 @@ export default function RegisterPage() {
             </div>
           </div>
 
-          <ErrorMessage 
-            error={localError} 
-            onDismiss={() => setLocalError('')}
-          />
+
 
           <div>
             <Button

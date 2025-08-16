@@ -44,29 +44,13 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
   const handleLogout = async () => {
     try {
       setIsLoggingOut(true);
-      console.log('HomeHeader: ログアウト開始');
       const error = await logout();
-      console.log('HomeHeader: ログアウト結果:', error);
       
       if (!error) {
         setIsSettingsOpen(false);
-        console.log('HomeHeader: ログアウト成功、メニューを閉じる');
-        // ログアウト成功時は自動的にリダイレクトされる（useAuthフック内で処理）
-      } else {
-        console.error('HomeHeader: ログアウトエラー:', error);
-        console.error('HomeHeader: エラーの詳細:', {
-          message: error.message,
-          code: error.code,
-          fullError: error
-        });
       }
     } catch (error) {
       console.error('HomeHeader: ログアウト処理エラー:', error);
-      console.error('HomeHeader: キャッチしたエラーの詳細:', {
-        name: (error as Error)?.name,
-        message: (error as Error)?.message,
-        stack: (error as Error)?.stack
-      });
     } finally {
       setIsLoggingOut(false);
     }

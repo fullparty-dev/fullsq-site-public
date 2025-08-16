@@ -4,6 +4,8 @@ import "./globals.css";
 import Footer from "@/components/Footer";
 import AuthProvider from "@/components/AuthProvider";
 import { GlobalError } from "@/components/ui/global-error";
+import { ToastProvider } from "@/components/ui/toast";
+import { ConfirmModalProvider } from "@/components/ui/confirm-modal";
 import { Suspense } from "react";
 
 
@@ -49,13 +51,17 @@ export default function RootLayout({
       </head>
       <body suppressHydrationWarning={true}>
         <AuthProvider>
-          <GlobalError />
-          <div className="min-h-screen pb-20">
-            {children}
-          </div>
-          <Suspense fallback={null}>
-            <Footer />
-          </Suspense>
+          <ToastProvider>
+            <ConfirmModalProvider>
+              <GlobalError />
+              <div className="min-h-screen pb-20">
+                {children}
+              </div>
+              <Suspense fallback={null}>
+                <Footer />
+              </Suspense>
+            </ConfirmModalProvider>
+          </ToastProvider>
         </AuthProvider>
       </body>
     </html>

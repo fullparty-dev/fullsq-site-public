@@ -5,8 +5,9 @@ import { Users, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthToken } from '@/lib/auth';
 import PartyList from '@/components/search/PartyList';
-import { mockUsers } from '@/lib/mockData';
-import { Alert, AlertDescription } from '@/components/ui/alert';
+
+import { useToast } from '@/components/ui/toast';
+import { useConfirmModal } from '@/components/ui/confirm-modal';
 import type { Party } from '@/types/schema';
 
 export default function ParticipatingTab() {
@@ -15,6 +16,8 @@ export default function ParticipatingTab() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [refreshing, setRefreshing] = useState(false);
+  const toast = useToast();
+  const { confirmWarning, confirmDestructive } = useConfirmModal();
 
 
 
@@ -81,7 +84,7 @@ export default function ParticipatingTab() {
   // パーティ参加ハンドラー
   const handleJoinParty = async (partyId: string) => {
     if (!user) {
-      alert('ログインが必要です');
+      toast.error('ログインが必要です');
       return;
     }
 
@@ -101,7 +104,7 @@ export default function ParticipatingTab() {
       }
 
       // 成功時の処理
-      alert('パーティに参加しました！');
+      toast.success('パーティに参加しました！');
       
       // 参加中パーティ一覧を再取得
       const refreshResponse = await fetch('/api/parties?limit=100');
@@ -134,14 +137,14 @@ export default function ParticipatingTab() {
 
     } catch (error) {
       console.error('パーティ参加エラー:', error);
-      alert(error instanceof Error ? error.message : 'パーティの参加に失敗しました');
+      toast.error('パーティの参加に失敗しました', error instanceof Error ? error.message : undefined);
     }
   };
 
   // パーティ退出ハンドラー
   const handleLeaveParty = async (partyId: string) => {
     if (!user) {
-      alert('ログインが必要です');
+      toast.error('ログインが必要です');
       return;
     }
 
@@ -149,10 +152,9 @@ export default function ParticipatingTab() {
     if (!party) return;
 
     const isHost = party.hostId === user.id;
-    const confirmed = confirm(
-      isHost 
-        ? 'このパーティを解散しますか？\n※パーティ全体が削除されます'
-        : 'このパーティから退出しますか？'
+    const confirmed = await (isHost 
+      ? confirmDestructive('パーティ解散の確認', 'このパーティを解散しますか？\n※パーティ全体が削除されます')
+      : confirmWarning('パーティ退出の確認', 'このパーティから退出しますか？')
     );
     if (!confirmed) return;
 
@@ -172,7 +174,7 @@ export default function ParticipatingTab() {
       }
 
       // 成功時の処理
-      alert(isHost ? 'パーティを解散しました' : 'パーティから退出しました');
+      toast.success(isHost ? 'パーティを解散しました' : 'パーティから退出しました');
       
       // 参加中パーティ一覧を再取得
       const refreshResponse = await fetch('/api/parties?limit=100');
@@ -205,57 +207,56 @@ export default function ParticipatingTab() {
 
     } catch (error) {
       console.error('パーティ退出エラー:', error);
-      alert(error instanceof Error ? error.message : 'パーティからの退出に失敗しました');
+      toast.error('パーティからの退出に失敗しました', error instanceof Error ? error.message : undefined);
     }
   };
 
-  // 全ての参加中パーティから退出するハンドラー
+  // 参加中パーティから退出するハンドラー
   const handleLeaveAllParties = async () => {
     if (!user || parties.length === 0) return;
 
-    // ホストパーティの数を計算
-    const hostParties = parties.filter(party => party.hostId === user.id);
+    // 最初のパーティ（ユーザーは一つのパーティにしか参加できない）
+    const party = parties[0];
+    const isHost = party.hostId === user.id;
 
-    const confirmed = confirm(
-      `参加中の${parties.length}つのパーティから退出しますか？\n` +
-      (hostParties.length > 0 ? `※ ${hostParties.length}つのホストパーティは解散されます` : '')
+    const confirmed = await confirmDestructive(
+      'パーティから退出確認',
+      '参加中のパーティから退出しますか？\n' +
+      (isHost ? '※ホストなのでこのパーティは解散になります' : '')
     );
     if (!confirmed) return;
 
     setRefreshing(true);
     
     try {
-      // 全てのパーティから順次退出（ホストも含む）
-      for (const party of parties) {
-        try {
-          const response = await fetch(`/api/party/${party.id}/leave`, {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${await getAuthToken()}`
-            }
-          });
-
-          if (!response.ok) {
-            const errorData = await response.json();
-            console.error(`パーティ ${party.id} からの退出に失敗:`, response.status, errorData);
-          }
-        } catch (error) {
-          console.error(`パーティ ${party.id} からの退出エラー:`, error);
+      const response = await fetch(`/api/party/${party.id}/leave`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${await getAuthToken()}`
         }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'パーティからの退出に失敗しました');
       }
 
-      // 退出完了後、パーティ一覧を再取得
-      const leaveResponse = await fetch('/api/parties?limit=100');
+      // 成功時の処理
+      toast.success(isHost ? 'パーティを解散しました' : 'パーティから退出しました');
       
-      if (!leaveResponse.ok) {
-        throw new Error(`HTTP error! status: ${leaveResponse.status}`);
+      // 参加中パーティ一覧を再取得
+      const refreshResponse = await fetch('/api/parties?limit=100');
+      
+      if (!refreshResponse.ok) {
+        throw new Error(`HTTP error! status: ${refreshResponse.status}`);
       }
 
-      const leaveData = await leaveResponse.json();
+      const refreshData = await refreshResponse.json();
       
       // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング（leftAtがnullまたはundefinedのメンバーのみ）
-      const participatingParties = leaveData.parties.filter((party: Party) => {
+      const participatingParties = refreshData.parties.filter((party: Party) => {
         if (!user?.id) return false;
         return party.members && party.members.some((member: { user?: { id: string }; id?: string; leftAt?: string | null }) => {
           // APIレスポンスの構造に合わせて型チェック
@@ -273,8 +274,6 @@ export default function ParticipatingTab() {
       });
       
       setParties(participatingParties);
-      
-      alert(`${parties.length}つのパーティから退出しました`);
 
     } catch (err) {
       setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
@@ -320,13 +319,18 @@ export default function ParticipatingTab() {
   }
 
   if (error) {
+    toast.error('参加中パーティの読み込みに失敗しました', error);
     return (
-      <Alert variant="destructive" className="max-w-md mx-auto">
-        <AlertCircle className="h-4 w-4" />
-        <AlertDescription>
-          参加中パーティの読み込みに失敗しました: {error}
-        </AlertDescription>
-      </Alert>
+      <div className="text-center py-12 text-muted-foreground">
+        <AlertCircle className="h-16 w-16 mx-auto mb-6 opacity-50" />
+        <h2 className="text-xl font-semibold mb-4">エラーが発生しました</h2>
+        <p className="mb-8 max-w-md mx-auto">
+          参加中パーティの読み込みに失敗しました
+        </p>
+        <p className="text-sm">
+          しばらく時間をおいてから再度お試しください
+        </p>
+      </div>
     );
   }
 
@@ -352,7 +356,7 @@ export default function ParticipatingTab() {
         <div className="flex justify-center">
           <PartyList
             parties={parties}
-            users={mockUsers}
+            users={[]}
             currentUserId={user?.id}
             onJoin={handleJoinParty}
             onLeave={handleLeaveParty}
@@ -369,7 +373,7 @@ export default function ParticipatingTab() {
             className="flex items-center gap-2 px-4 py-2 text-sm bg-red-500 text-white rounded-md hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
           >
             <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-            {refreshing ? '退出中...' : `全てのパーティから退出 (${parties.length}つ)`}
+            {refreshing ? '退出中...' : 'パーティから退出'}
           </button>
         </div>
       </div>

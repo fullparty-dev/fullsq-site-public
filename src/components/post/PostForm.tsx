@@ -24,7 +24,7 @@ import Image from 'next/image';
 import { ALL_VC_TOOLS, GAME_PLAY_STYLES, ALL_AGE_STANCES, ALL_ROLE_DEFINITIONS, GAME_MAX_MEMBERS, GAME_RANK_INFO, ALL_DEVICES } from '@/lib/constants/masterData';
 import { FilterBadge } from '@/components/ui/filter-badge';
 import { supabase } from '@/lib/supabase';
-import { SuccessMessage } from '@/components/ui/success-message';
+
 import PartyCard from '@/components/game/common/PartyCard';
 import PartyCardApex from '@/components/game/apex/PartyCard';
 import RankRangeSlider from '@/components/game/common/RankRangeSlider';
@@ -292,19 +292,14 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     setSubmitStatus(null);
     
     try {
-      console.log('投稿処理開始...');
-      
       // Supabaseから認証トークンを取得
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       if (sessionError || !session?.access_token) {
-        console.error('認証エラー:', sessionError);
         setErrorToastMessage('ログインが必要です');
         setShowErrorToast(true);
         setTimeout(() => setShowErrorToast(false), 3000);
         return;
       }
-
-      console.log('認証トークン取得成功');
 
       // API呼び出し用のデータを準備
       const postData = {
@@ -321,10 +316,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
         rankRange: hasRankInfo && isRankMode ? formData.rankRange.map(index => GAME_RANK_INFO.find(g => g.gameId === gameId)?.ranks[index]?.id || '').filter(Boolean) : undefined
       };
 
-      console.log('送信データ:', postData);
-
       // パーティ作成APIを呼び出し
-      console.log('API呼び出し開始...');
       const response = await fetch('/api/party/create', {
         method: 'POST',
         headers: {
@@ -333,19 +325,14 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
         },
         body: JSON.stringify(postData)
       });
-      console.log('API呼び出し完了');
-
-      console.log('APIレスポンス:', response.status, response.statusText);
 
       const result = await response.json();
-      console.log('API結果:', result);
 
       if (!response.ok) {
         throw new Error(result.error || `パーティの作成に失敗しました (${response.status})`);
       }
 
       // 成功時の処理
-      console.log('パーティが作成されました:', result.party);
       setSubmitStatus({ type: 'success', message: 'パーティを作成しました！募集が開始されました。' });
       
       // 1.5秒後にモーダルを閉じてリダイレクト
@@ -355,13 +342,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       }, 1500);
 
     } catch (error) {
-      console.error('パーティ作成エラー:', error);
       const errorMessage = error instanceof Error ? error.message : 'パーティの作成に失敗しました';
       setErrorToastMessage(errorMessage);
       setShowErrorToast(true);
       setTimeout(() => setShowErrorToast(false), 3000);
     } finally {
-      console.log('投稿処理完了');
       setIsSubmitting(false);
     }
   };
@@ -696,11 +681,6 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
           </DialogHeader>
           
           <div className="space-y-4">
-            {/* ステータスメッセージ（成功時のみモーダル内に表示） */}
-            {submitStatus?.type === 'success' && (
-              <SuccessMessage message={submitStatus.message} />
-            )}
-            
             {/* エラーメッセージ（モーダル内にも表示） */}
             {showErrorToast && (
               <div className="bg-red-50 border border-red-200 rounded-lg p-3">

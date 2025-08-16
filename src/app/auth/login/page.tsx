@@ -3,15 +3,15 @@
 import { useState, useEffect } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
-import { ErrorMessage } from '@/components/ui/error-message';
+import { useToast } from '@/components/ui/toast';
 import Link from 'next/link';
 
 export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [localError, setLocalError] = useState('');
   
   const { login, isLoading, error, clearError, isAuthenticated } = useAuth();
+  const toast = useToast();
 
   // 既にログインしている場合はホームにリダイレクト
   useEffect(() => {
@@ -20,26 +20,25 @@ export default function LoginPage() {
     }
   }, [isAuthenticated]);
 
-  // エラーが変更されたらローカルエラーを更新
+  // エラーが変更されたらトーストで表示
   useEffect(() => {
     if (error) {
-      setLocalError(error.message);
+      toast.error('ログインに失敗しました', error.message);
     }
-  }, [error]);
+  }, [error, toast]);
 
   const handleLogin = async (e: React.FormEvent) => {
     e.preventDefault();
-    setLocalError('');
     clearError();
 
     if (!email || !password) {
-      setLocalError('メールアドレスとパスワードを入力してください');
+      toast.error('入力エラー', 'メールアドレスとパスワードを入力してください');
       return;
     }
 
     const authError = await login(email, password);
     if (authError) {
-      setLocalError(authError.message);
+      toast.error('ログインに失敗しました', authError.message);
     }
   };
 
@@ -98,10 +97,7 @@ export default function LoginPage() {
             </div>
           </div>
 
-          <ErrorMessage 
-            error={localError} 
-            onDismiss={() => setLocalError('')}
-          />
+
 
           <div>
             <Button

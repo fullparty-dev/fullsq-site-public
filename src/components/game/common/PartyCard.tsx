@@ -186,6 +186,7 @@ export default function PartyCard({
             {activeMembers.map((member, index) => {
               // APIレスポンスの構造に合わせてプロパティアクセス
               const userId = 'user' in member ? member.user?.id : member.id;
+              const userDisplayId = 'user' in member ? member.user?.displayID : member.displayID;
               const userName = 'user' in member ? member.user?.name : member.name;
               const userAvatarUrl = 'user' in member ? member.user?.avatarUrl : member.avatarUrl;
               
@@ -194,7 +195,7 @@ export default function PartyCard({
               return (
                 <Link
                   key={member.id}
-                  href={`/profile/${userId}`}
+                  href={`/profile/${userDisplayId || userId}`}
                   className="relative group"
                 >
                   <Avatar className="h-10 w-10 border-2 border-white">
@@ -338,34 +339,24 @@ export default function PartyCard({
         {showJoinButton && (
           <div className="flex justify-end gap-2">
             {isCurrentUserInParty ? (
-              <>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  disabled 
-                  className="bg-white text-blue-600 border-blue-300 hover:bg-white relative overflow-hidden"
-                  style={{
-                    backgroundImage: `repeating-linear-gradient(
-                      45deg,
-                      transparent,
-                      transparent 4px,
-                      rgba(59, 130, 246, 0.1) 4px,
-                      rgba(59, 130, 246, 0.1) 8px
-                    )`
-                  }}
-                >
-                  <CheckCircle className="h-4 w-4 mr-1 text-blue-600" />
-                  参加中
-                </Button>
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  onClick={() => onLeave?.(party.id)}
-                  className="text-red-600 border-red-300 hover:bg-red-50"
-                >
-                  {party.hostId === currentUserId ? '解散' : '退出'}
-                </Button>
-              </>
+              <Button 
+                variant="outline" 
+                size="sm" 
+                disabled 
+                className="bg-white text-blue-600 border-blue-300 hover:bg-white relative overflow-hidden"
+                style={{
+                  backgroundImage: `repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 4px,
+                    rgba(59, 130, 246, 0.1) 4px,
+                    rgba(59, 130, 246, 0.1) 8px
+                  )`
+                }}
+              >
+                <CheckCircle className="h-4 w-4 mr-1 text-blue-600" />
+                参加中
+              </Button>
             ) : isPartyFull ? (
               <Button variant="outline" size="sm" disabled>
                 <XCircle className="h-4 w-4 mr-1" />

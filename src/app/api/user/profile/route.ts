@@ -156,6 +156,9 @@ export async function PUT(request: NextRequest) {
         name: validatedData.name,
         bio: validatedData.bio,
         devices: validatedData.devices || [],
+        avatarUrl: validatedData.avatarUrl,
+        bannerUrl: validatedData.bannerUrl,
+        clipUrl: validatedData.clipUrl,
         updatedAt: new Date(),
       },
       include: {
@@ -171,6 +174,12 @@ export async function PUT(request: NextRequest) {
     return NextResponse.json({
       user: updatedUser,
       message: 'Profile updated successfully'
+    }, {
+      headers: {
+        'Cache-Control': 'no-cache, no-store, must-revalidate',
+        'Pragma': 'no-cache',
+        'Expires': '0'
+      }
     })
     
   } catch (error) {
