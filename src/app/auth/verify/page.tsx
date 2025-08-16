@@ -29,7 +29,13 @@ function VerifyPageContent() {
         const errorCode = hashParams.get('error_code');
         const errorDescription = hashParams.get('error_description');
         
+        // フラグメントパラメータから認証情報を取得
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
+        const tokenType = hashParams.get('type');
+        
         console.log('🔍 フラグメントパラメータ:', { error, errorCode, errorDescription });
+        console.log('🔍 認証情報:', { accessToken: accessToken ? '存在' : 'なし', refreshToken: refreshToken ? '存在' : 'なし', tokenType });
         
         // エラーがある場合は処理
         if (error) {
@@ -51,13 +57,13 @@ function VerifyPageContent() {
         const type = searchParams.get('type') || new URLSearchParams(window.location.search).get('type');
         
         // Supabaseの標準的なパラメータも確認
-        const accessToken = searchParams.get('access_token');
-        const refreshToken = searchParams.get('refresh_token');
+        const urlAccessToken = searchParams.get('access_token');
+        const urlRefreshToken = searchParams.get('refresh_token');
         
-        console.log('🔍 取得したパラメータ:', { token, type, accessToken, refreshToken });
+        console.log('🔍 取得したパラメータ:', { token, type, urlAccessToken, urlRefreshToken });
 
         // トークンがない場合は、Supabaseの認証状態を確認
-        if (!token && !accessToken) {
+        if (!token && !accessToken && !urlAccessToken) {
           const { data: { session } } = await supabase.auth.getSession();
           
           if (session?.user) {
@@ -96,10 +102,15 @@ function VerifyPageContent() {
         }
 
         // access_tokenがある場合は、Supabaseのセッションを設定
-        if (accessToken && refreshToken) {
+        if ((accessToken && refreshToken) || (urlAccessToken && urlRefreshToken)) {
+          const finalAccessToken = accessToken || urlAccessToken;
+          const finalRefreshToken = refreshToken || urlRefreshToken;
+          
+          console.log('🔍 セッション設定開始:', { finalAccessToken: finalAccessToken ? '存在' : 'なし', finalRefreshToken: finalRefreshToken ? '存在' : 'なし' });
+          
           const { error: sessionError } = await supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken
+            access_token: finalAccessToken!,
+            refresh_token: finalRefreshToken!
           });
           
           if (sessionError) {
@@ -109,6 +120,7 @@ function VerifyPageContent() {
             return;
           }
           
+          console.log('🔍 セッション設定成功');
           setStatus('success');
           setMessage('メール認証が完了しました！');
           
