@@ -106,9 +106,9 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
                       アクセシビリティ
                     </Button>
                     <Button variant="ghost" className="w-full justify-start text-gray-700 hover:text-gray-900 hover:bg-gray-100" asChild>
-                      <Link href="/terms">
+                      <Link href="/">
                         <FileText className="h-4 w-4 mr-2" />
-                        利用規約
+                        LPに移動
                       </Link>
                     </Button>
                     <Button variant="ghost" className="w-full justify-start text-gray-700 hover:text-gray-900 hover:bg-gray-100" asChild>
