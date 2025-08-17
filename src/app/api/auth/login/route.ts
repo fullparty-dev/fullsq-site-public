@@ -70,12 +70,12 @@ export async function POST(request: NextRequest) {
     });
 
     logger.userAction('login_count_updated', user.id, 'user', {
-      loginCount: updatedAccount.loginCount + 1
+      loginCount: updatedAccount.loginCount
     });
 
     return NextResponse.json({
       success: true,
-      loginCount: updatedAccount.loginCount + 1
+      loginCount: updatedAccount.loginCount
     })
     
   } catch (error) {
