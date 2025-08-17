@@ -305,7 +305,7 @@ export default function RegisterPage() {
                 />
                 <label htmlFor="agreeToTerms" className="text-sm text-muted-foreground">
                   <Link href="/terms" className="text-primary hover:text-primary/80 underline font-medium">利用規約</Link>、
-                  <Link href="/privacy" className="text-primary hover:text-primary/80 underline font-medium">プライバシーポリシー</Link>、
+                  <Link href="/privacy-policy" className="text-primary hover:text-primary/80 underline font-medium">プライバシーポリシー</Link>、
                   <Link href="/cookies" className="text-primary hover:text-primary/80 underline font-medium">Cookieポリシー</Link>を確認し、内容に同意します
                 </label>
               </div>
