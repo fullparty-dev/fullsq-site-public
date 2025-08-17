@@ -42,7 +42,7 @@ export default function LPFooter() {
   }, [])
 
   return (
-    <footer className="bg-[var(--header-color)] text-white py-4 px-8 text-center">
+    <footer className="bg-[var(--header-color)] text-white py-4 px-8 text-center" style={{ margin: 0, marginTop: 'auto' }}>
       <div className="max-w-4xl mx-auto">
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="text-sm text-gray-300">
@@ -59,6 +59,9 @@ export default function LPFooter() {
             </a>
             <a href="/privacy" className="hover:text-white transition-colors">
               プライバシーポリシー
+            </a>
+            <a href="/cookies" className="hover:text-white transition-colors">
+              Cookieポリシー
             </a>
             <a href="/support" className="hover:text-white transition-colors">
               サポート

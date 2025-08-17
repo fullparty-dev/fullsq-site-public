@@ -97,7 +97,7 @@ export async function POST(request: NextRequest) {
     console.log(`📤 Uploading to bucket: ${bucketName}, path: ${filePath}`)
     
     // Supabase Storageにアップロード
-    const { data, error } = await supabase.storage
+    const { error } = await supabase.storage
       .from(bucketName)
       .upload(filePath, file, {
         cacheControl: '3600',

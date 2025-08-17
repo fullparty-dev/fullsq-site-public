@@ -76,7 +76,8 @@ export default function Home() {
 
   return (
     <div
-      className="font-sans text-white bg-[var(--primary)] flex flex-col min-h-screen"
+      className="font-sans text-white bg-[var(--primary)] flex flex-col min-h-screen h-screen"
+      style={{ margin: 0, padding: 0 }}
     >
       <header className="fixed top-0 left-0 right-0 flex items-center gap-4 p-4 bg-[var(--header-color)] z-50">
         <Image
@@ -120,7 +121,7 @@ export default function Home() {
           </div>
         )}
       </header>
-      <main className="flex flex-col items-center justify-center flex-grow gap-6 text-center pt-24 p-8 sm:p-20">
+      <main className="flex flex-col items-center justify-center gap-6 text-center pt-24 p-8 sm:p-20 flex-1">
         <p className="text-[var(--text-main)] text-lg">フルパを当たり前に</p>
         <p className="text-[var(--text-main)] text-lg">FPS専用パーティ結成サービス</p>
         <a

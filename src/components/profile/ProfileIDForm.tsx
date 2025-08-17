@@ -153,7 +153,7 @@ export function ProfileIDForm() {
 
       
       if (response.ok) {
-        const responseData = await response.json();
+        await response.json();
   
         toast.success("保存しました");
         

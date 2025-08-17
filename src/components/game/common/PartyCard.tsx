@@ -39,7 +39,7 @@ export default function PartyCard({
   users = [],
   currentUserId,
   onJoin,
-  onLeave,
+
   showJoinButton = true,
   className = ''
 }: PartyCardProps) {

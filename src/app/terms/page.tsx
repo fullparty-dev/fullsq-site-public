@@ -29,7 +29,31 @@ export default function TermsPage() {
         <li>システムの保守点検または更新を行う場合</li>
         <li>地震・火災・停電などの不可抗力により提供が困難となった場合</li>
       </ul>
-      <p className="text-sm text-gray-400 mt-10">最終更新日：2025年8月1日</p>
+
+      <h2 className="text-xl font-semibold mt-8 mb-2">第4条（関連ポリシー）</h2>
+      <p className="mb-4">
+        本サービスの利用に関しては、以下のポリシーも適用されます：
+      </p>
+      <ul className="list-disc list-inside mb-4">
+        <li><a href="/privacy" className="text-primary hover:text-primary/80 underline">プライバシーポリシー</a>: 個人情報の取り扱いについて</li>
+        <li><a href="/cookies" className="text-primary hover:text-primary/80 underline">Cookieポリシー</a>: Cookieの使用について</li>
+      </ul>
+
+      <h2 className="text-xl font-semibold mt-8 mb-2">第5条（サービスの変更・拡張）</h2>
+      <p className="mb-4">
+        本サービスは、ユーザー体験の向上とサービス運営の持続可能性のため、以下の機能を追加・変更する可能性があります：
+      </p>
+      <ul className="list-disc list-inside mb-4">
+        <li><strong>広告配信</strong>: サービス運営費の一部として、関連性の高い広告を表示</li>
+        <li><strong>有料機能</strong>: プレミアム機能や追加サービスの提供</li>
+        <li><strong>分析・改善</strong>: 利用状況の分析によるサービス改善</li>
+        <li><strong>新機能</strong>: ユーザー要望に基づく新機能の追加</li>
+      </ul>
+      <p className="mb-4">
+        これらの変更を行う際は、事前にお知らせし、適切な同意を取得いたします。また、ユーザーはこれらの機能を無効化するオプションを提供いたします。
+      </p>
+
+      <p className="text-sm text-gray-400 mt-10">最終更新日：2025年8月17日</p>
     </main>
   );
 }

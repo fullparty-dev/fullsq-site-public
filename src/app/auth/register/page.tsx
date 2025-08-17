@@ -18,6 +18,7 @@ export default function RegisterPage() {
   const [isCheckingDisplayId, setIsCheckingDisplayId] = useState(false);
   const [displayIdStatus, setDisplayIdStatus] = useState<'idle' | 'checking' | 'available' | 'taken' | 'invalid'>('idle');
   const [displayIdError, setDisplayIdError] = useState<string>('');
+  const [agreeToTerms, setAgreeToTerms] = useState(false);
   
   const { signup, isLoading, error, clearError, isAuthenticated } = useAuth();
   const toast = useToast();
@@ -99,6 +100,11 @@ export default function RegisterPage() {
       return false;
     }
 
+    if (!agreeToTerms) {
+      toast.error('入力エラー', '利用規約とプライバシーポリシーに同意してください');
+      return false;
+    }
+
     if (password !== confirmPassword) {
       toast.error('入力エラー', 'パスワードが一致しません');
       return false;
@@ -135,7 +141,7 @@ export default function RegisterPage() {
       toast.error('アカウント作成に失敗しました', authError.message);
     } else {
       // メール認証待ちの場合 - 無期限で表示
-      toast.success('確認メールを送信しました', 'メールボックスを確認して、メール内のリンクをクリックしてアカウントを有効化してください。', 0);
+      toast.success('確認メールを送信しました', 'メールボックスを確認して、メール内のリンクをクリックしてアカウントを有効化してください。\n\n※ メールリンクの有効期限は1時間です。', 0);
     }
   };
 
@@ -280,16 +286,30 @@ export default function RegisterPage() {
           <div>
             <Button
               type="submit"
-              disabled={isLoading || displayIdStatus !== 'available' || isCheckingDisplayId}
+              disabled={isLoading || displayIdStatus !== 'available' || isCheckingDisplayId || !agreeToTerms}
               className="w-full"
             >
               {isLoading ? 'アカウント作成中...' : 'アカウント作成'}
             </Button>
           </div>
 
-          <div className="text-center text-xs text-muted-foreground">
-            アカウント作成により、<Link href="/terms" className="text-primary hover:text-primary/80">利用規約</Link>と
-            <Link href="/privacy" className="text-primary hover:text-primary/80">プライバシーポリシー</Link>に同意したものとみなされます。
+                      <div className="space-y-4">
+              {/* 利用規約同意チェックボックス */}
+              <div className="flex items-start space-x-2">
+                <input
+                  type="checkbox"
+                  id="agreeToTerms"
+                  checked={agreeToTerms}
+                  onChange={(e) => setAgreeToTerms(e.target.checked)}
+                  className="mt-1 h-4 w-4 text-primary border-gray-300 rounded focus:ring-primary focus:ring-2"
+                />
+                <label htmlFor="agreeToTerms" className="text-sm text-muted-foreground">
+                  <Link href="/terms" className="text-primary hover:text-primary/80 underline font-medium">利用規約</Link>、
+                  <Link href="/privacy" className="text-primary hover:text-primary/80 underline font-medium">プライバシーポリシー</Link>、
+                  <Link href="/cookies" className="text-primary hover:text-primary/80 underline font-medium">Cookieポリシー</Link>を確認し、内容に同意します
+                </label>
+              </div>
+
           </div>
         </form>
       </div>

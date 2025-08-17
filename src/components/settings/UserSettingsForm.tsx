@@ -118,7 +118,7 @@ export default function UserSettingsForm() {
               <li>• アクティブなパーティから自動退出します</li>
               <li>• ホストしているパーティはキャンセルされます</li>
               <li>• 表示IDは再利用できなくなります</li>
-              <li>• データは保持されますが、アクセスできなくなります</li>
+              <li>• データは保持されますが、二度とアクセスできなくなります</li>
             </ul>
           </div>
 
@@ -173,7 +173,7 @@ export default function UserSettingsForm() {
         const error = await response.json();
         toast.error('退会失敗', error.message || '退会手続きに失敗しました');
       }
-    } catch (error) {
+    } catch {
       toast.error('退会失敗', '退会手続きに失敗しました');
     } finally {
       setWithdrawing(false);

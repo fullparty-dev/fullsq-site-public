@@ -14,7 +14,7 @@ import { FloatingActionButton } from '@/components/ui/floating-action-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
-import { useConfirmModal } from '@/components/ui/confirm-modal';
+
 import type { Party } from '@/types/schema';
 
 export default function SearchPage({ params }: { params: Promise<{ title: string }> }) {
@@ -31,7 +31,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
-  const { confirmWarning } = useConfirmModal();
+
   
   // URLパラメータが変更された場合に状態を更新
   useEffect(() => {

@@ -101,7 +101,7 @@ export async function DELETE(
       const buckets = ['user-assets', 'avatars', 'banners', 'clips'];
       for (const bucketName of buckets) {
         try {
-          const { data: files, error: listError } = await supabase.storage.from(bucketName).list('', { limit: 1000 });
+          const { data: files } = await supabase.storage.from(bucketName).list('', { limit: 1000 });
           if (files && files.length > 0) {
             const userFiles = files.filter(file => 
               file.name.toLowerCase().includes(userId.toLowerCase()) || 

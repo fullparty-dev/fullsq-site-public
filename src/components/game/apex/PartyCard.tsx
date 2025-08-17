@@ -35,7 +35,7 @@ export default function PartyCardApex({
   users = [],
   currentUserId,
   onJoin,
-  onLeave,
+
   showJoinButton = true,
   className = ''
 }: PartyCardApexProps) {

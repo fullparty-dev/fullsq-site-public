@@ -49,7 +49,7 @@ export default function HomePage() {
         return;
       }
 
-    } catch (error) {
+    } catch {
       toast.error('参加中パーティの確認に失敗しました', 'しばらく時間をおいてから再度お試しください。');
       return;
     }
