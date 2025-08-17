@@ -38,16 +38,13 @@ type ProfileUpdate = {
 };
 */
 
-// displayID バリデーション（小文字化前提でOK）
-const DISPLAY_ID_REGEX = /^[a-z0-9._]{3,20}$/;
-const RESERVED = new Set(["me", "settings", "admin"]);
+
 
 export default function ProfileForm() {
   const router = useRouter();
   const { user, userData, updateProfile } = useAuth();
   const toast = useToast();
 
-  const [displayId, setDisplayId] = useState(""); // サービスID（displayID）
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
   const [devices, setDevices] = useState<string[]>([]);
@@ -65,7 +62,6 @@ export default function ProfileForm() {
   useEffect(() => {
     // ユーザーデータが読み込まれたら初期化
     if (userData) {
-      setDisplayId(userData.displayID || "");
       setName(userData.name || "");
       setBio(userData.bio || "");
       setDevices(userData.devices || []);
@@ -96,20 +92,6 @@ export default function ProfileForm() {
     setSaving(true);
 
     try {
-      // displayID を小文字正規化 & バリデーション
-      const raw = (displayId || "").trim();
-      const lc = raw.toLowerCase();
-      if (!DISPLAY_ID_REGEX.test(lc) || RESERVED.has(lc)) {
-        throw new Error("サービスIDの形式が正しくありません。");
-      }
-
-      // 一意チェック（自分以外に同一display_idが無いこと）
-      const response = await fetch(`/api/user/displayid/check?id=${encodeURIComponent(lc)}&currentUserId=${user.id}`);
-      const data = await response.json();
-      
-      if (response.ok && !data.available) {
-        throw new Error("このサービスIDは既に使用されています。");
-      }
 
       // blob URLを実際のURLに変換
       let finalAvatarUrl = avatarUrl;
@@ -323,16 +305,7 @@ export default function ProfileForm() {
           </div>
         </div>
 
-        <div className="flex justify-between items-start bg-white border rounded p-3">
-          <label className="text-xs font-medium text-gray-800 w-24 pt-1">サービスID</label>
-          <input
-            type="text"
-            value={displayId}
-            onChange={(e) => setDisplayId(e.target.value)}
-            className="w-full border rounded px-2 py-1 text-black text-sm"
-            placeholder="例: tasuku"
-          />
-        </div>
+
 
         <div className="flex justify-between items-start bg-white border rounded p-3">
           <label className="text-xs font-medium text-gray-800 w-24 pt-1">名前</label>
