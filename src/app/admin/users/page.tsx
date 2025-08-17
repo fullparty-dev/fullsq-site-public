@@ -60,12 +60,6 @@ export default function AdminUsersPage() {
     if (userData === null && isAuthenticated) return;
     
     if (userData?.account?.role !== 'admin') {
-      console.log('🔍 管理者権限チェック失敗:', { 
-        isInitialized, 
-        isAuthenticated, 
-        userData: !!userData, 
-        role: userData?.account?.role 
-      });
       toast.error('アクセス拒否', '管理者権限が必要です');
       // 管理者でない場合はリダイレクト
       window.location.href = '/home';

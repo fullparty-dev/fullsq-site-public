@@ -133,26 +133,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           try {
             const token = await getAuthToken()
             if (token) {
-              console.log('🔄 SIGNED_IN時のログイン回数を更新中...')
-              const response = await fetch('/api/auth/login', {
+              await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: {
                   'Authorization': `Bearer ${token}`,
                 },
               })
-              
-              if (response.ok) {
-                const result = await response.json()
-                console.log('✅ SIGNED_IN時のログイン回数更新成功:', result)
-              } else {
-                console.error('❌ SIGNED_IN時のログイン回数更新失敗:', response.status, await response.text())
-              }
-            } else {
-              console.warn('⚠️ SIGNED_IN時: 認証トークンが取得できません')
             }
           } catch (loginCountError) {
             // ログイン回数の更新に失敗してもログインは成功とする
-            console.error('❌ SIGNED_IN時のログイン回数更新エラー:', loginCountError)
+            console.warn('Login count update failed:', loginCountError)
           }
           
           set({ isLoading: false })
@@ -179,26 +169,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           try {
             const token = await getAuthToken()
             if (token) {
-              console.log('🔄 TOKEN_REFRESHED時のログイン回数を更新中...')
-              const response = await fetch('/api/auth/login', {
+              await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: {
                   'Authorization': `Bearer ${token}`,
                 },
               })
-              
-              if (response.ok) {
-                const result = await response.json()
-                console.log('✅ TOKEN_REFRESHED時のログイン回数更新成功:', result)
-              } else {
-                console.error('❌ TOKEN_REFRESHED時のログイン回数更新失敗:', response.status, await response.text())
-              }
-            } else {
-              console.warn('⚠️ TOKEN_REFRESHED時: 認証トークンが取得できません')
             }
           } catch (loginCountError) {
             // ログイン回数の更新に失敗してもログインは成功とする
-            console.error('❌ TOKEN_REFRESHED時のログイン回数更新エラー:', loginCountError)
+            console.warn('Login count update failed:', loginCountError)
           }
           
           set({ isLoading: false })
@@ -256,26 +236,16 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         try {
           const token = await getAuthToken()
           if (token) {
-            console.log('🔄 ログイン回数を更新中...')
-            const response = await fetch('/api/auth/login', {
+            await fetch('/api/auth/login', {
               method: 'POST',
               headers: {
                 'Authorization': `Bearer ${token}`,
               },
             })
-            
-            if (response.ok) {
-              const result = await response.json()
-              console.log('✅ ログイン回数更新成功:', result)
-            } else {
-              console.error('❌ ログイン回数更新失敗:', response.status, await response.text())
-            }
-          } else {
-            console.warn('⚠️ 認証トークンが取得できません')
           }
         } catch (loginCountError) {
           // ログイン回数の更新に失敗してもログインは成功とする
-          console.error('❌ ログイン回数更新エラー:', loginCountError)
+          console.warn('Login count update failed:', loginCountError)
         }
       }
       
