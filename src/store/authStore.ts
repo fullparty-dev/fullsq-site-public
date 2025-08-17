@@ -128,6 +128,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             isLoading: true
           })
           await get().fetchUserData()
+          
+          // ログイン回数を更新
+          try {
+            const token = await getAuthToken()
+            if (token) {
+              await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: {
+                  'Authorization': `Bearer ${token}`,
+                },
+              })
+            }
+          } catch (loginCountError) {
+            // ログイン回数の更新に失敗してもログインは成功とする
+            console.warn('Login count update failed:', loginCountError)
+          }
+          
           set({ isLoading: false })
           
           // メール認証完了時の自動リダイレクト
@@ -147,6 +164,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             isLoading: true
           })
           await get().fetchUserData()
+          
+          // ログイン回数を更新
+          try {
+            const token = await getAuthToken()
+            if (token) {
+              await fetch('/api/auth/login', {
+                method: 'POST',
+                headers: {
+                  'Authorization': `Bearer ${token}`,
+                },
+              })
+            }
+          } catch (loginCountError) {
+            // ログイン回数の更新に失敗してもログインは成功とする
+            console.warn('Login count update failed:', loginCountError)
+          }
+          
           set({ isLoading: false })
           
           // メール認証完了時の自動リダイレクト
@@ -196,6 +230,22 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         if (userDataError) {
           set({ isLoading: false, error: userDataError })
           return userDataError
+        }
+
+        // ログイン回数を更新
+        try {
+          const token = await getAuthToken()
+          if (token) {
+            await fetch('/api/auth/login', {
+              method: 'POST',
+              headers: {
+                'Authorization': `Bearer ${token}`,
+              },
+            })
+          }
+        } catch (loginCountError) {
+          // ログイン回数の更新に失敗してもログインは成功とする
+          console.warn('Login count update failed:', loginCountError)
         }
       }
       
