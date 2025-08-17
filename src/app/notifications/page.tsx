@@ -32,7 +32,7 @@ export default function NotificationsPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="px-4 py-8">
+      <main className="px-4 py-8 pb-32">
         <div className="max-w-4xl mx-auto">
           <div className="text-center mb-8">
             <h1 className="text-2xl font-bold mb-2">通知設定</h1>
