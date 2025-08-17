@@ -35,7 +35,7 @@ export default function TermsPage() {
         本サービスの利用に関しては、以下のポリシーも適用されます：
       </p>
       <ul className="list-disc list-inside mb-4">
-        <li><a href="/privacy" className="text-primary hover:text-primary/80 underline">プライバシーポリシー</a>: 個人情報の取り扱いについて</li>
+        <li><a href="/privacy-policy" className="text-primary hover:text-primary/80 underline">プライバシーポリシー</a>: 個人情報の取り扱いについて</li>
         <li><a href="/cookies" className="text-primary hover:text-primary/80 underline">Cookieポリシー</a>: Cookieの使用について</li>
       </ul>
 

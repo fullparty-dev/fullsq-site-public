@@ -57,7 +57,7 @@ export default function LPFooter() {
             <a href="/terms" className="hover:text-white transition-colors">
               利用規約
             </a>
-            <a href="/privacy" className="hover:text-white transition-colors">
+            <a href="/privacy-policy" className="hover:text-white transition-colors">
               プライバシーポリシー
             </a>
             <a href="/cookies" className="hover:text-white transition-colors">
