@@ -48,7 +48,7 @@ export default function AdminUsersPage() {
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [selectedAuthUser, setSelectedAuthUser] = useState<AuthUser | null>(null);
   const [deleting, setDeleting] = useState(false);
-  const { userData, isInitialized } = useAuth();
+  const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
   // 管理者権限チェック
@@ -56,21 +56,33 @@ export default function AdminUsersPage() {
     // 認証状態の初期化を待つ
     if (!isInitialized) return;
     
+    // userDataがまだ取得されていない場合は待つ
+    if (userData === null && isAuthenticated) return;
+    
     if (userData?.account?.role !== 'admin') {
+      console.log('🔍 管理者権限チェック失敗:', { 
+        isInitialized, 
+        isAuthenticated, 
+        userData: !!userData, 
+        role: userData?.account?.role 
+      });
       toast.error('アクセス拒否', '管理者権限が必要です');
       // 管理者でない場合はリダイレクト
       window.location.href = '/home';
     }
-  }, [userData, isInitialized, toast]);
+  }, [userData, isInitialized, isAuthenticated, toast]);
 
   // ユーザー一覧取得
   useEffect(() => {
     // 認証状態の初期化と管理者権限の確認を待つ
     if (!isInitialized || userData?.account?.role !== 'admin') return;
     
+    // userDataが取得されていることを確認
+    if (!userData) return;
+    
     fetchUsers();
     fetchAuthUsers();
-  }, [isInitialized, userData?.account?.role]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isInitialized, userData?.account?.role, userData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 検索フィルタリング
   useEffect(() => {
@@ -202,15 +214,19 @@ export default function AdminUsersPage() {
   };
 
   // 認証状態の初期化を待つ
-  if (!isInitialized) {
+  if (!isInitialized || (isAuthenticated && userData === null)) {
     return (
       <div className="min-h-screen flex items-center justify-center">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
             <div className="text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-              <h2 className="text-xl font-semibold mb-2">認証中...</h2>
-              <p className="text-muted-foreground">認証状態を確認しています</p>
+              <h2 className="text-xl font-semibold mb-2">
+                {!isInitialized ? '認証中...' : 'ユーザー情報取得中...'}
+              </h2>
+              <p className="text-muted-foreground">
+                {!isInitialized ? '認証状態を確認しています' : 'ユーザー情報を読み込んでいます'}
+              </p>
             </div>
           </CardContent>
         </Card>
