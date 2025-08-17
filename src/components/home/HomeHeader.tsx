@@ -4,7 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 
 import { useAuth } from '@/hooks/useAuth';
-import { Settings, Users, History, Bell, Menu, LogIn, CircleUserRound, GlobeLock, LogOut, BellPlus, FileText, RectangleEllipsis, Shield } from 'lucide-react';
+import { Users, History, Bell, Menu, LogIn, CircleUserRound, GlobeLock, LogOut, BellPlus, FileText, RectangleEllipsis, Shield } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
@@ -86,7 +86,7 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
                     <Button variant="ghost" className="w-full justify-start text-gray-700 hover:text-gray-900 hover:bg-gray-100" asChild>
                       <Link href="/account">
                         <CircleUserRound className="h-4 w-4 mr-2" />
-                        アカウント
+                        アカウント管理
                       </Link>
                     </Button>
                     <Button variant="ghost" className="w-full justify-start text-gray-700 hover:text-gray-900 hover:bg-gray-100" asChild>
@@ -101,10 +101,7 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
                         プライバシー
                       </Link>
                     </Button>
-                    <Button variant="ghost" className="w-full justify-start text-gray-700 hover:text-gray-900 hover:bg-gray-100">
-                      <Settings className="h-4 w-4 mr-2" />
-                      アクセシビリティ
-                    </Button>
+
                     <Button variant="ghost" className="w-full justify-start text-gray-700 hover:text-gray-900 hover:bg-gray-100" asChild>
                       <Link href="/">
                         <FileText className="h-4 w-4 mr-2" />
