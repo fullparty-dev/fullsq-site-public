@@ -98,7 +98,7 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
                     <Button variant="ghost" className="w-full justify-start text-gray-700 hover:text-gray-900 hover:bg-gray-100" asChild>
                       <Link href="/privacy">
                         <GlobeLock className="h-4 w-4 mr-2" />
-                        プライバシー
+                        プライバシー設定
                       </Link>
                     </Button>
 
