@@ -1,44 +1,43 @@
-
-
 'use client'
 
 import { useState, useEffect } from 'react'
-import { Switch } from '@/components/ui/switch'
-import { Label } from '@/components/ui/label'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
+import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/toast'
-import { AlertTriangle, LogOut, User, Mail, Settings } from 'lucide-react'
+import { AlertTriangle, LogOut, User, Mail } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 
-export default function UserSettingsForm() {
-  const [dmEnabled, setDmEnabled] = useState(true)
-  const [friendRequestSetting, setFriendRequestSetting] = useState<'anyone' | 'mutualGameOnly' | 'none'>('anyone')
-  const [withdrawDialogOpen, setWithdrawDialogOpen] = useState(false)
-  const [withdrawing, setWithdrawing] = useState(false)
-  
+export default function AccountSettingsForm() {
   // アカウント管理用の状態
   const [emailDialogOpen, setEmailDialogOpen] = useState(false)
   const [displayIdDialogOpen, setDisplayIdDialogOpen] = useState(false)
+  const [withdrawDialogOpen, setWithdrawDialogOpen] = useState(false)
   const [newEmail, setNewEmail] = useState('')
   const [newDisplayId, setNewDisplayId] = useState('')
   const [password, setPassword] = useState('')
   const [updating, setUpdating] = useState(false)
+  const [withdrawing, setWithdrawing] = useState(false)
   
   const toast = useToast()
   const { userData, user } = useAuth()
 
   return (
     <div className="max-w-md mx-auto py-8 space-y-6">
-      {/* アカウント管理セクション */}
+      <div className="text-center mb-8">
+        <h1 className="text-2xl font-bold mb-2">アカウント管理</h1>
+        <p className="text-muted-foreground">アカウント情報の変更と退会手続きを行います</p>
+      </div>
+
+      {/* アカウント情報セクション */}
       <Card>
         <CardHeader>
           <CardTitle className="flex items-center gap-2">
             <User className="h-5 w-5" />
-            アカウント管理
+            アカウント情報
           </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -68,60 +67,6 @@ export default function UserSettingsForm() {
             >
               変更
             </Button>
-          </div>
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>ダイレクトメッセージ設定</CardTitle>
-        </CardHeader>
-        <CardContent className="flex items-center justify-between">
-          <Label htmlFor="dm-switch">DMを受け取る</Label>
-          <Switch
-            id="dm-switch"
-            checked={dmEnabled}
-            onCheckedChange={setDmEnabled}
-          />
-        </CardContent>
-      </Card>
-
-      <Card>
-        <CardHeader>
-          <CardTitle>フレンド申請設定</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <div className="space-y-2">
-            <label className="flex items-center justify-between">
-              <span>誰でも許可</span>
-              <input
-                type="radio"
-                name="friend-request"
-                value="anyone"
-                checked={friendRequestSetting === 'anyone'}
-                onChange={() => setFriendRequestSetting('anyone')}
-              />
-            </label>
-            <label className="flex items-center justify-between">
-              <span>同じゲームを遊ぶ人のみ</span>
-              <input
-                type="radio"
-                name="friend-request"
-                value="mutualGameOnly"
-                checked={friendRequestSetting === 'mutualGameOnly'}
-                onChange={() => setFriendRequestSetting('mutualGameOnly')}
-              />
-            </label>
-            <label className="flex items-center justify-between">
-              <span>すべて拒否</span>
-              <input
-                type="radio"
-                name="friend-request"
-                value="none"
-                checked={friendRequestSetting === 'none'}
-                onChange={() => setFriendRequestSetting('none')}
-              />
-            </label>
           </div>
         </CardContent>
       </Card>
