@@ -19,11 +19,14 @@ export async function POST(request: NextRequest) {
 
     const token = authHeader.substring(7)
     
+    console.log('🔍 ログイン回数更新API呼び出し:', { token: token.substring(0, 20) + '...' });
+    
     // Supabaseでトークンを検証
     const supabase = createServerSupabaseClient()
     const { data: { user }, error } = await supabase.auth.getUser(token)
     
     if (error || !user) {
+      console.error('❌ トークン検証失敗:', error);
       logger.security('Invalid token used for login count update', {
         userAgent: request.headers.get('user-agent')
       });
@@ -33,6 +36,22 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    console.log('✅ トークン検証成功:', { userId: user.id });
+
+    // まず現在のユーザーアカウント情報を取得
+    const currentAccount = await prisma.userAccount.findUnique({
+      where: { userId: user.id }
+    });
+
+    // 初回ログインかどうかを判定
+    const isFirstLogin = !currentAccount?.firstLoginAt;
+
+    console.log('📊 現在のアカウント情報:', { 
+      currentLoginCount: currentAccount?.loginCount || 0,
+      isFirstLogin,
+      hasFirstLoginAt: !!currentAccount?.firstLoginAt
+    });
+
     // ユーザーアカウントのloginCountを更新
     const updatedAccount = await prisma.userAccount.update({
       where: { userId: user.id },
@@ -41,21 +60,14 @@ export async function POST(request: NextRequest) {
           increment: 1
         },
         lastLoginAt: new Date(),
-        firstLoginAt: {
-          set: undefined // 初回ログイン時のみ設定
-        }
+        ...(isFirstLogin && { firstLoginAt: new Date() })
       }
     });
 
-    // 初回ログインの場合はfirstLoginAtを設定
-    if (!updatedAccount.firstLoginAt) {
-      await prisma.userAccount.update({
-        where: { userId: user.id },
-        data: {
-          firstLoginAt: new Date()
-        }
-      });
-    }
+    console.log('✅ ログイン回数更新完了:', { 
+      newLoginCount: updatedAccount.loginCount,
+      isFirstLogin 
+    });
 
     logger.userAction('login_count_updated', user.id, 'user', {
       loginCount: updatedAccount.loginCount + 1
@@ -67,6 +79,7 @@ export async function POST(request: NextRequest) {
     })
     
   } catch (error) {
+    console.error('❌ Login count update error:', error);
     logger.error('Login count update error', error as Error);
     return NextResponse.json(
       { error: 'Internal server error' },
