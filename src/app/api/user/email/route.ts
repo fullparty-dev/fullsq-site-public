@@ -118,9 +118,9 @@ export async function PUT(request: NextRequest) {
       )
     }
 
-    // メール確認を送信
+    // メールアドレス変更確認メールを送信
     const { error: emailError } = await supabase.auth.admin.generateLink({
-      type: 'signup',
+      type: 'email_change',
       email: newEmail,
       options: {
         redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/auth/verify`
@@ -138,7 +138,7 @@ export async function PUT(request: NextRequest) {
     });
 
     return NextResponse.json({
-      message: 'メールアドレスが変更されました。新しいメールアドレスでログインしてください。',
+      message: 'メールアドレス変更の確認メールを送信しました。新しいメールアドレスを確認して、メール内のリンクをクリックしてください。',
       newEmail: newEmail
     })
     
