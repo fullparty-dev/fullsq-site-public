@@ -26,7 +26,7 @@ export default function AccountSettingsForm() {
   const { userData, user } = useAuth()
 
   return (
-    <div className="max-w-md mx-auto py-8 space-y-6">
+    <div className="max-w-md mx-auto space-y-6">
       <div className="text-center mb-8">
         <h1 className="text-2xl font-bold mb-2">アカウント管理</h1>
         <p className="text-muted-foreground">アカウント情報の変更と退会手続きを行います</p>

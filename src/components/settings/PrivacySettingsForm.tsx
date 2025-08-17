@@ -27,7 +27,7 @@ export default function PrivacySettingsForm() {
   }
 
   return (
-    <div className="max-w-md mx-auto py-8 space-y-6">
+    <div className="max-w-md mx-auto space-y-6">
       <div className="text-center mb-8">
         <h1 className="text-2xl font-bold mb-2">プライバシー設定</h1>
         <p className="text-muted-foreground">プライバシーとセキュリティの設定を管理します</p>
