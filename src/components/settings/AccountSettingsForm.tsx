@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -16,10 +16,10 @@ export default function AccountSettingsForm() {
   const [emailDialogOpen, setEmailDialogOpen] = useState(false)
   const [displayIdDialogOpen, setDisplayIdDialogOpen] = useState(false)
   const [withdrawDialogOpen, setWithdrawDialogOpen] = useState(false)
-  const [newEmail, setNewEmail] = useState('')
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  const [newEmail] = useState('')
   const [newDisplayId, setNewDisplayId] = useState('')
   const [password, setPassword] = useState('')
-  const [updating, setUpdating] = useState(false)
   const [withdrawing, setWithdrawing] = useState(false)
   
   const toast = useToast()
@@ -28,8 +28,7 @@ export default function AccountSettingsForm() {
   return (
     <div className="max-w-md mx-auto space-y-6">
       <div className="text-center mb-8">
-        <h1 className="text-2xl font-bold mb-2">アカウント管理</h1>
-        <p className="text-muted-foreground">アカウント情報の変更と退会手続きを行います</p>
+        <h1 className="text-2xl font-bold">アカウント管理</h1>
       </div>
 
       {/* アカウント情報セクション */}
@@ -50,8 +49,9 @@ export default function AccountSettingsForm() {
               variant="outline"
               size="sm"
               onClick={() => setEmailDialogOpen(true)}
+              disabled
             >
-              変更
+              開発中
             </Button>
           </div>
           
@@ -103,50 +103,29 @@ export default function AccountSettingsForm() {
               メールアドレス変更
             </DialogTitle>
             <DialogDescription>
-              新しいメールアドレスを入力してください。変更後、新しいメールアドレスでログインするようになります。
+              メールアドレス変更機能は現在開発中です。後日リリース予定です。
             </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4">
-            <div>
-              <Label htmlFor="new-email">新しいメールアドレス</Label>
-              <Input
-                id="new-email"
-                type="email"
-                value={newEmail}
-                onChange={(e) => setNewEmail(e.target.value)}
-                placeholder="new@example.com"
-              />
-            </div>
-            <div>
-              <Label htmlFor="password-email">現在のパスワード</Label>
-              <Input
-                id="password-email"
-                type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
-                placeholder="パスワードを入力"
-              />
+            <div className="text-center py-8">
+              <p className="text-muted-foreground">
+                この機能は現在開発中です。
+                <br />
+                後日リリース予定です。
+              </p>
             </div>
           </div>
 
           <DialogFooter>
             <Button
-              variant="outline"
               onClick={() => {
                 setEmailDialogOpen(false)
-                setNewEmail('')
                 setPassword('')
               }}
-              disabled={updating}
+              className="w-full"
             >
-              キャンセル
-            </Button>
-            <Button
-              onClick={handleEmailChange}
-              disabled={updating || !newEmail || !password}
-            >
-              {updating ? '変更中...' : '変更する'}
+              閉じる
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -195,15 +174,15 @@ export default function AccountSettingsForm() {
                 setNewDisplayId('')
                 setPassword('')
               }}
-              disabled={updating}
+              disabled={false}
             >
               キャンセル
             </Button>
             <Button
               onClick={handleDisplayIdChange}
-              disabled={updating || !newDisplayId || !password}
+              disabled={false}
             >
-              {updating ? '変更中...' : '変更する'}
+              変更する
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -254,84 +233,15 @@ export default function AccountSettingsForm() {
     </div>
   )
 
+  // メールアドレス変更機能は現在開発中
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
   async function handleEmailChange() {
-    try {
-      setUpdating(true);
-      
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) {
-        toast.error('エラー', '認証トークンが取得できません');
-        return;
-      }
-
-      const response = await fetch('/api/user/email', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          newEmail,
-          password,
-        }),
-      });
-
-      if (response.ok) {
-        toast.success('変更完了', 'メールアドレスが変更されました');
-        setEmailDialogOpen(false);
-        setNewEmail('');
-        setPassword('');
-        // ページをリロードしてユーザー情報を更新
-        window.location.reload();
-      } else {
-        const error = await response.json();
-        toast.error('変更失敗', error.message || 'メールアドレスの変更に失敗しました');
-      }
-    } catch {
-      toast.error('変更失敗', 'メールアドレスの変更に失敗しました');
-    } finally {
-      setUpdating(false);
-    }
+    toast.error('開発中', 'メールアドレス変更機能は現在開発中です');
   }
 
+  // サービスID変更機能は現在開発中
   async function handleDisplayIdChange() {
-    try {
-      setUpdating(true);
-      
-      const { data: { session } } = await supabase.auth.getSession();
-      if (!session?.access_token) {
-        toast.error('エラー', '認証トークンが取得できません');
-        return;
-      }
-
-      const response = await fetch('/api/user/display-id', {
-        method: 'PUT',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${session.access_token}`,
-        },
-        body: JSON.stringify({
-          newDisplayId,
-          password,
-        }),
-      });
-
-      if (response.ok) {
-        toast.success('変更完了', 'サービスIDが変更されました');
-        setDisplayIdDialogOpen(false);
-        setNewDisplayId('');
-        setPassword('');
-        // ページをリロードしてユーザー情報を更新
-        window.location.reload();
-      } else {
-        const error = await response.json();
-        toast.error('変更失敗', error.message || 'サービスIDの変更に失敗しました');
-      }
-    } catch {
-      toast.error('変更失敗', 'サービスIDの変更に失敗しました');
-    } finally {
-      setUpdating(false);
-    }
+    toast.error('開発中', 'サービスID変更機能は現在開発中です');
   }
 
   async function handleWithdraw() {

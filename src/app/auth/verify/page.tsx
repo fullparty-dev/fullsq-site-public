@@ -151,7 +151,7 @@ function VerifyPageContent() {
           return;
         }
 
-        if (type !== 'signup') {
+        if (type !== 'signup' && type !== 'email_change') {
           setStatus('error');
           setMessage('無効な認証リンクです。');
           return;
@@ -167,7 +167,7 @@ function VerifyPageContent() {
         // Supabaseでメール認証を完了
         const { error: verifyError } = await supabase.auth.verifyOtp({
           token_hash: token,
-          type: 'signup'
+          type: type as 'signup' | 'email_change'
         });
 
         if (verifyError) {
@@ -176,7 +176,7 @@ function VerifyPageContent() {
           setMessage('メール認証に失敗しました。もう一度お試しください。');
         } else {
           setStatus('success');
-          setMessage('メール認証が完了しました！');
+          setMessage(type === 'email_change' ? 'メールアドレス変更が完了しました！' : 'メール認証が完了しました！');
           
           // 保存したメールアドレスをクリア
           if (typeof window !== 'undefined') {
@@ -285,6 +285,7 @@ function VerifyPageContent() {
               )}
               
               <Button 
+                variant="outline"
                 onClick={handleResendEmail}
                 className="w-full"
                 disabled={resendCount >= 3}

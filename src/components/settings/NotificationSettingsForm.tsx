@@ -4,7 +4,6 @@ import { useState } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Switch } from '@/components/ui/switch';
 import { Label } from '@/components/ui/label';
-import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
 import { Bell, MessageSquare, Settings } from 'lucide-react';
 
@@ -14,27 +13,23 @@ export default function NotificationSettingsForm() {
   const [partyInvites, setPartyInvites] = useState(true);
   const [messages, setMessages] = useState(true);
   const [systemNotifications, setSystemNotifications] = useState(true);
-  const [saving, setSaving] = useState(false);
   
   const toast = useToast();
 
-  const handleSave = async () => {
+  const handleSettingChange = async (settingName: string) => {
     try {
-      setSaving(true);
-      // TODO: 通知設定を保存するAPIを実装
-      toast.success('保存完了', '通知設定が保存されました');
-    } catch (error) {
+      // TODO: 設定を保存するAPIを実装
+      toast.success('保存完了', `${settingName}が保存されました`);
+    } catch {
       toast.error('保存失敗', '設定の保存に失敗しました');
-    } finally {
-      setSaving(false);
     }
   };
 
   return (
     <div className="max-w-md mx-auto space-y-6">
       <div className="text-center mb-8">
-        <h1 className="text-2xl font-bold mb-2">通知設定</h1>
-        <p className="text-muted-foreground">通知の種類と方法を管理します</p>
+        <h1 className="text-2xl font-bold">通知設定</h1>
+        <p className="text-sm text-muted-foreground mt-2">この機能は現在開発中です</p>
       </div>
 
       <div className="space-y-6">
@@ -51,7 +46,11 @@ export default function NotificationSettingsForm() {
             <Switch
               id="push-notifications"
               checked={pushNotifications}
-              onCheckedChange={setPushNotifications}
+              onCheckedChange={(value) => {
+                setPushNotifications(value);
+                handleSettingChange('プッシュ通知');
+              }}
+              disabled
             />
           </CardContent>
         </Card>
@@ -69,7 +68,11 @@ export default function NotificationSettingsForm() {
             <Switch
               id="email-notifications"
               checked={emailNotifications}
-              onCheckedChange={setEmailNotifications}
+              onCheckedChange={(value) => {
+                setEmailNotifications(value);
+                handleSettingChange('メール通知');
+              }}
+              disabled
             />
           </CardContent>
         </Card>
@@ -85,39 +88,44 @@ export default function NotificationSettingsForm() {
           <CardContent className="space-y-4">
             <div className="flex items-center justify-between">
               <Label htmlFor="party-invites">パーティ招待</Label>
-              <Switch
-                id="party-invites"
-                checked={partyInvites}
-                onCheckedChange={setPartyInvites}
-              />
+                                <Switch
+                    id="party-invites"
+                    checked={partyInvites}
+                    onCheckedChange={(value) => {
+                      setPartyInvites(value);
+                      handleSettingChange('パーティ招待');
+                    }}
+                    disabled
+                  />
             </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="messages">メッセージ</Label>
-              <Switch
-                id="messages"
-                checked={messages}
-                onCheckedChange={setMessages}
-              />
-            </div>
-            <div className="flex items-center justify-between">
-              <Label htmlFor="system-notifications">システム通知</Label>
-              <Switch
-                id="system-notifications"
-                checked={systemNotifications}
-                onCheckedChange={setSystemNotifications}
-              />
-            </div>
+                            <div className="flex items-center justify-between">
+                  <Label htmlFor="messages">メッセージ</Label>
+                  <Switch
+                    id="messages"
+                    checked={messages}
+                    onCheckedChange={(value) => {
+                      setMessages(value);
+                      handleSettingChange('メッセージ');
+                    }}
+                    disabled
+                  />
+                </div>
+                <div className="flex items-center justify-between">
+                  <Label htmlFor="system-notifications">システム通知</Label>
+                  <Switch
+                    id="system-notifications"
+                    checked={systemNotifications}
+                    onCheckedChange={(value) => {
+                      setSystemNotifications(value);
+                      handleSettingChange('システム通知');
+                    }}
+                    disabled
+                  />
+                </div>
           </CardContent>
         </Card>
 
-        {/* 保存ボタン */}
-        <Button 
-          onClick={handleSave} 
-          disabled={saving}
-          className="w-full"
-        >
-          {saving ? '保存中...' : '設定を保存'}
-        </Button>
+        
       </div>
     </div>
   );

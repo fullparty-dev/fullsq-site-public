@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
-import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
 import { z } from 'zod'
 
@@ -104,41 +103,22 @@ export async function PUT(request: NextRequest) {
       )
     }
 
-    // Supabase Authでメールアドレスを更新
-    const { error: updateError } = await supabase.auth.admin.updateUserById(
-      user.id,
-      { email: newEmail }
-    )
-
-    if (updateError) {
-      logger.error('Supabase email update error', updateError);
-      return NextResponse.json(
-        { error: 'メールアドレスの更新に失敗しました' },
-        { status: 500 }
-      )
-    }
-
-    // メールアドレス変更確認メールを送信
-    const { error: emailError } = await supabase.auth.admin.generateLink({
-      type: 'email_change',
-      email: newEmail,
-      options: {
-        redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL || 'http://localhost:3000'}/auth/verify`
-      }
-    })
-
-    if (emailError) {
-      logger.error('Email confirmation send error', emailError);
-      // メール送信に失敗しても更新は成功とする
-    }
-
-    logger.userAction('email_changed', user.id, 'user', {
-      oldEmail: user.email,
+    // メールアドレス変更機能は現在開発中
+    // TODO: 後で実装予定
+    logger.info('Email change requested but not implemented yet', {
+      userId: user.id,
       newEmail: newEmail
     });
 
+    // メールアドレス変更機能は現在開発中
+    return NextResponse.json(
+      { error: 'メールアドレス変更機能は現在開発中です' },
+      { status: 501 }
+    )
+
+    // メールアドレス変更機能は現在開発中のため、ログは記録しない
     return NextResponse.json({
-      message: 'メールアドレス変更の確認メールを送信しました。新しいメールアドレスを確認して、メール内のリンクをクリックしてください。',
+      message: 'メールアドレス変更機能は現在開発中です',
       newEmail: newEmail
     })
     
