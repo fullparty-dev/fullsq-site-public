@@ -84,7 +84,7 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
                   <Separator />
                   <div className="space-y-2">
                     <Button variant="ghost" className="w-full justify-start text-gray-700 hover:text-gray-900 hover:bg-gray-100" asChild>
-                      <Link href="/profile/me">
+                      <Link href="/account">
                         <CircleUserRound className="h-4 w-4 mr-2" />
                         アカウント
                       </Link>
@@ -96,7 +96,7 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
                       </Link>
                     </Button>
                     <Button variant="ghost" className="w-full justify-start text-gray-700 hover:text-gray-900 hover:bg-gray-100" asChild>
-                      <Link href="/settings">
+                      <Link href="/privacy">
                         <GlobeLock className="h-4 w-4 mr-2" />
                         プライバシー
                       </Link>
