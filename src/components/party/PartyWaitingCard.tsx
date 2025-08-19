@@ -3,22 +3,53 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
 import { Progress } from '@/components/ui/progress'
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { Button } from '@/components/ui/button'
 import { 
   Clock, 
   Users, 
   UserX, 
-  AlertCircle, 
   Timer,
-  Info
+  Info,
+  Crown,
+  LogOut,
+  Gamepad2,
+  Headset
 } from 'lucide-react'
+import { useRouter } from 'next/navigation'
 import type { Party } from '@/types/schema'
+
+// ゲーム名マッピング
+const GAME_NAMES: Record<string, string> = {
+  'apex': 'Apex Legends',
+  'valorant': 'VALORANT',
+  'ow2': 'Overwatch 2',
+  'r6s': 'Rainbow Six Siege',
+  'bf': 'Battlefield',
+  'cod': 'Call of Duty',
+  'marvelrivals': 'Marvel Rivals',
+  'fortnite': 'Fortnite',
+  'csgo2': 'CS:GO 2'
+};
+
+const VC_TOOL_NAMES: Record<string, string> = {
+  'discord': 'Discord',
+  'ps_party': 'PlayStation Party',
+  'switch': 'Nintendo Switch',
+  'xbox': 'Xbox Live',
+  'in_game': 'ゲーム内VC',
+  'none': 'なし'
+};
 
 interface PartyWaitingCardProps {
   party: Party
   currentUserId: string
+  onLeaveParty?: (skipConfirmation?: boolean) => void
 }
 
-export default function PartyWaitingCard({ party }: PartyWaitingCardProps) {
+export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCardProps) {
+  const router = useRouter()
+  
   // アクティブメンバー数を計算
   const activeMembers = party.members?.filter(member => 
     member.leftAt === null || member.leftAt === undefined
@@ -127,8 +158,20 @@ export default function PartyWaitingCard({ party }: PartyWaitingCardProps) {
           )}
           {isWaitingForMembers && (
             <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-orange-200">
-              条件未達成
+              {party.requireFull ? "フルパーティ待ち" : "参加者待ち"}
             </Badge>
+          )}
+        </div>
+        <div className="flex justify-center space-x-4 text-sm text-gray-600">
+          <div className="flex items-center space-x-1">
+            <Gamepad2 className="h-4 w-4" />
+            <span>{GAME_NAMES[party.gameTitle] || party.gameTitle}</span>
+          </div>
+          {party.vcTool && party.vcTool !== 'なし' && (
+            <div className="flex items-center space-x-1">
+              <Headset className="h-4 w-4" />
+              <span>{VC_TOOL_NAMES[party.vcTool.toLowerCase()] || party.vcTool}</span>
+            </div>
           )}
         </div>
       </CardHeader>
@@ -158,7 +201,7 @@ export default function PartyWaitingCard({ party }: PartyWaitingCardProps) {
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center space-x-2">
               <Users className="h-4 w-4 text-gray-600" />
-              <span className="text-sm font-medium text-gray-700">メンバー状況</span>
+              <span className="text-sm font-medium text-gray-700">参加メンバー</span>
             </div>
             <span className="text-sm font-semibold text-gray-800">
               {activeMemberCount}/{party.maxMembers}人
@@ -167,61 +210,89 @@ export default function PartyWaitingCard({ party }: PartyWaitingCardProps) {
           
           <Progress value={getProgressValue()} className="h-2 mb-3" />
           
-          <div className="flex items-center justify-between text-xs text-gray-600">
-            <span>現在</span>
-            <span>
-              {party.requireFull 
-                ? (activeMemberCount >= party.maxMembers ? '満員' : `${party.maxMembers}人必要`)
-                : (activeMemberCount >= 2 ? '条件達成' : '最低2人')
-              }
-            </span>
+          {/* 参加メンバー一覧 */}
+          <div className="space-y-2">
+            {activeMembers.length > 0 ? (
+              activeMembers.map((member) => (
+                <button
+                  key={member.user?.id}
+                  onClick={() => {
+                    router.push(`/profile/${member.user?.displayID}`)
+                  }}
+                  className="flex items-center space-x-2 w-full text-left hover:bg-gray-50 rounded-lg p-1 transition-colors"
+                >
+                  <div className="relative">
+                    <Avatar className="h-6 w-6">
+                      <AvatarImage src={member.user?.avatarUrl} alt={member.user?.name} />
+                      <AvatarFallback className="bg-gray-100 text-gray-600 text-xs">
+                        {member.user?.name?.charAt(0).toUpperCase()}
+                      </AvatarFallback>
+                    </Avatar>
+                    {member.user?.id === party.hostId && (
+                      <div className="absolute -top-0.5 -left-0.5 bg-yellow-500 rounded-full p-0.5 shadow-sm">
+                        <Crown className="h-2 w-2 text-white" />
+                      </div>
+                    )}
+                  </div>
+                  <span className="text-sm text-gray-700 truncate">
+                    {member.user?.name || `User ${member.user?.id?.slice(0, 8)}`}
+                  </span>
+                </button>
+              ))
+            ) : (
+              <p className="text-xs text-gray-500 text-center py-2">
+                まだ参加メンバーがいません
+              </p>
+            )}
           </div>
         </div>
 
-        {/* 成立条件 */}
-        <div className="bg-gray-50 rounded-lg p-3 border border-gray-200">
-          <div className="flex items-start space-x-2">
-            <Info className="h-4 w-4 text-gray-500 mt-0.5 flex-shrink-0" />
-            <div className="text-xs text-gray-600">
-              <p className="font-medium mb-1">
-                {party.requireFull ? (
-                  <>
-                    <span className="text-gray-800">成立条件:</span> {party.maxMembers}人全員が揃うこと
-                  </>
-                ) : (
-                  <>
-                    <span className="text-gray-800">成立条件:</span> 最低2人が揃うこと
-                  </>
-                )}
-              </p>
-              <p className="text-gray-500">
-                {party.requireFull 
-                  ? "満員にならないとID交換は開始されません"
-                  : "2人以上になるとID交換が開始されます"
-                }
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* 注意事項 */}
-        <div className={`flex items-center space-x-2 text-xs rounded-lg p-2 border ${
+        {/* お知らせ */}
+        <div className={`flex items-start space-x-2 text-xs rounded-lg p-3 border ${
           isWaitingForTime && isWaitingForMembers
             ? "text-orange-600 bg-orange-50 border-orange-100"
             : isWaitingForTime
             ? "text-blue-600 bg-blue-50 border-blue-100"
             : "text-orange-600 bg-orange-50 border-orange-100"
         }`}>
-          <AlertCircle className="h-3 w-3 flex-shrink-0" />
-          <span>
-            {isWaitingForTime && isWaitingForMembers
-              ? "開始時間とパーティ成立条件の両方を満たすまでID交換は開始されません"
-              : isWaitingForTime
-              ? "5分前からID交換が開始されます"
-              : "条件を満たすまでID交換は開始されません"
-            }
-          </span>
+          <Info className="h-4 w-4 mt-0.5 flex-shrink-0" />
+          <div className="space-y-1">
+            <p className="font-medium">
+              {party.requireFull ? (
+                <>
+                  <span className="text-gray-800">成立条件:</span> フルパーティで成立
+                </>
+              ) : (
+                <>
+                  <span className="text-gray-800">成立条件:</span> 参加者が揃えば成立
+                </>
+              )}
+            </p>
+            <p>
+              {isWaitingForTime && isWaitingForMembers
+                ? "開始時間と成立条件の両方を満たすまでID交換は開始されません"
+                : isWaitingForTime
+                ? "5分前からID交換が開始されます"
+                : "成立条件を満たすまでID交換は開始されません"
+              }
+            </p>
+          </div>
         </div>
+
+        {/* 退出ボタン */}
+        {onLeaveParty && (
+          <div className="text-center pt-2">
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => onLeaveParty(false)}
+              className="text-gray-600 border-gray-300 hover:bg-gray-50"
+            >
+              <LogOut className="h-4 w-4 mr-2" />
+              パーティから退出
+            </Button>
+          </div>
+        )}
       </CardContent>
     </Card>
   )

@@ -100,37 +100,28 @@ export default function ProfileForm() {
 
       // blob URLの場合はアップロード処理を実行
       if (avatarUrl?.startsWith('blob:')) {
-        console.log('📸 Uploading avatar...');
         const result = await uploadProfileImage(avatarUrl, 'avatar');
         if (result.success && result.url) {
           finalAvatarUrl = result.url;
-          console.log('✅ Avatar uploaded:', result.url);
         } else {
-          console.error('❌ Avatar upload failed:', result.error);
           toast.error('アバターのアップロードに失敗しました', result.error);
         }
       }
       
       if (bannerUrl?.startsWith('blob:')) {
-        console.log('📸 Uploading banner...');
         const result = await uploadProfileImage(bannerUrl, 'banner');
         if (result.success && result.url) {
           finalBannerUrl = result.url;
-          console.log('✅ Banner uploaded:', result.url);
         } else {
-          console.error('❌ Banner upload failed:', result.error);
           toast.error('バナーのアップロードに失敗しました', result.error);
         }
       }
       
       if (clipUrl?.startsWith('blob:')) {
-        console.log('📸 Uploading clip...');
         const result = await uploadProfileVideo(clipUrl);
         if (result.success && result.url) {
           finalClipUrl = result.url;
-          console.log('✅ Clip uploaded:', result.url);
         } else {
-          console.error('❌ Clip upload failed:', result.error);
           toast.error('クリップのアップロードに失敗しました', result.error);
         }
       }
@@ -143,8 +134,6 @@ export default function ProfileForm() {
         bannerUrl: finalBannerUrl || undefined,
         clipUrl: finalClipUrl || undefined,
       };
-      
-      console.log('📸 Sending profile data:', profileData);
       
       const updateError = await updateProfile(profileData);
 

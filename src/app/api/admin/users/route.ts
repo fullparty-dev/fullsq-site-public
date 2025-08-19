@@ -72,7 +72,8 @@ export async function GET(request: NextRequest) {
         gameProfile: {
           select: {
             hostedPartyCount: true,
-            joinedPartyCount: true
+            joinedPartyCount: true,
+            reputationScore: true
           }
         }
       },
@@ -103,6 +104,7 @@ export async function GET(request: NextRequest) {
         lastLoginAt: user.account?.lastLoginAt?.toISOString(),
         hostedPartyCount: user.gameProfile?.hostedPartyCount || 0,
         joinedPartyCount: user.gameProfile?.joinedPartyCount || 0,
+        reputationScore: user.gameProfile?.reputationScore || 0,
         deletedAt: user.deletedAt?.toISOString() || null
       };
     });

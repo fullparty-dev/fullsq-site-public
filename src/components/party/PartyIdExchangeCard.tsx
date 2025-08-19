@@ -20,6 +20,7 @@ import {
   Crown
 } from 'lucide-react'
 import { useToast } from '@/components/ui/toast'
+import { getAuthToken } from '@/lib/auth'
 import type { Party } from '@/types/schema'
 
 // APIレスポンス用の型定義
@@ -42,13 +43,15 @@ interface UserWithGameProfile {
 
 // ゲーム名とVCツール名のマッピング
 const GAME_NAMES: Record<string, string> = {
-  'apex': 'APEX',
-  'valorant': 'Valorant',
+  'apex': 'Apex Legends',
+  'valorant': 'VALORANT',
   'ow2': 'Overwatch 2',
   'r6s': 'Rainbow Six Siege',
   'bf': 'Battlefield',
   'cod': 'Call of Duty',
-  'marvelrivals': 'Marvel Rivals'
+  'marvelrivals': 'Marvel Rivals',
+  'fortnite': 'Fortnite',
+  'csgo2': 'CS:GO 2'
 };
 
 const VC_TOOL_NAMES: Record<string, string> = {
@@ -56,7 +59,7 @@ const VC_TOOL_NAMES: Record<string, string> = {
   'ps_party': 'PlayStation Party',
   'switch': 'Nintendo Switch',
   'xbox': 'Xbox Live',
-  'in_game': 'インゲームVC',
+  'in_game': 'ゲーム内VC',
   'none': 'なし'
 };
 
@@ -220,7 +223,37 @@ export default function PartyIdExchangeCard({
     setConfirmDialogOpen(false)
     
     try {
-      // TODO: 評価をAPIに送信
+      // 評価データを準備
+      const evaluationData = Object.entries(evaluations)
+        .filter(([, rating]) => rating !== null)
+        .map(([memberId, rating]) => ({
+          targetUserId: memberId,
+          rating: rating as 'up' | 'down',
+          partyId: party.id
+        }))
+
+      // 評価がある場合のみAPIに送信
+      if (evaluationData.length > 0) {
+        const promises = evaluationData.map(async (data) => {
+          const response = await fetch('/api/party/evaluate', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${await getAuthToken()}`,
+            },
+            body: JSON.stringify(data)
+          })
+
+          if (!response.ok) {
+            const errorData = await response.json()
+            throw new Error(errorData.error || '評価の送信に失敗しました')
+          }
+
+          return response.json()
+        })
+
+        await Promise.all(promises)
+      }
       
       // 評価完了のトースト表示
       toast.success('評価を完了しました', 'パーティから退出します')
@@ -231,8 +264,7 @@ export default function PartyIdExchangeCard({
       }, 1000)
       
     } catch (error) {
-      console.error('評価送信エラー:', error)
-      toast.error('評価の送信に失敗しました')
+      toast.error(error instanceof Error ? error.message : '評価の送信に失敗しました')
       setIsEvaluating(false)
     }
   }
@@ -251,22 +283,43 @@ export default function PartyIdExchangeCard({
             {isFullParty ? "フルパーティ成立!" : "パーティ成立!"}
           </CardTitle>
         </div>
-        <div className="flex justify-center space-x-2">
-          <Badge variant="secondary" className="bg-green-100 text-green-700 border-green-200">
-            <Users className="h-3 w-3 mr-1" />
-            {activeMemberCount}/{party.maxMembers}人
-          </Badge>
-          {party.requireFull && !isFullParty && (
+        <div className="flex justify-center space-x-4 text-sm text-gray-600">
+          <div className="flex items-center space-x-1">
+            <Gamepad2 className="h-4 w-4" />
+            <span>{GAME_NAMES[party.gameTitle] || party.gameTitle}</span>
+          </div>
+          {party.vcTool && party.vcTool !== 'なし' && (
+            <div className="flex items-center space-x-1">
+              <Headset className="h-4 w-4" />
+              <span>{VC_TOOL_NAMES[party.vcTool.toLowerCase()] || party.vcTool}</span>
+            </div>
+          )}
+        </div>
+        {party.requireFull && !isFullParty && (
+          <div className="flex justify-center">
             <Badge variant="outline" className="text-orange-600 border-orange-300">
               部分成立
             </Badge>
-          )}
-        </div>
+          </div>
+        )}
       </CardHeader>
       <CardContent className="space-y-4">
         <p className="text-center text-sm text-gray-600">
           メンバーとIDを交換して、さっそく一緒に遊びましょう！
         </p>
+
+        {/* メンバー状況 */}
+        <div className="bg-white rounded-lg p-4 border border-gray-100">
+          <div className="flex items-center justify-between mb-3">
+            <div className="flex items-center space-x-2">
+              <Users className="h-4 w-4 text-gray-600" />
+              <span className="text-sm font-medium text-gray-700">参加メンバー</span>
+            </div>
+            <span className="text-sm font-semibold text-gray-800">
+              {activeMemberCount}/{party.maxMembers}人
+            </span>
+          </div>
+        </div>
 
         {/* ID交換表示 */}
         <div className="space-y-3">
@@ -295,7 +348,7 @@ export default function PartyIdExchangeCard({
                 {/* メンバー情報 */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center space-x-2 mb-2">
-                    <h3 className="font-medium text-gray-900 truncate">
+                    <h3 className="font-medium text-gray-900 truncate text-sm sm:text-base">
                       {member.name}
                     </h3>
                     {member.isCurrentUser && (
@@ -304,33 +357,64 @@ export default function PartyIdExchangeCard({
                         あなた
                       </Badge>
                     )}
+                    {!member.isCurrentUser && (
+                      <div className="flex space-x-1">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEvaluation(member.id, 'up')}
+                          disabled={evaluations[member.id] === 'down'}
+                          className={`h-6 w-6 p-0 ${
+                            evaluations[member.id] === 'down' 
+                              ? 'opacity-50 cursor-not-allowed' 
+                              : 'hover:bg-gray-100'
+                          }`}
+                        >
+                          <ThumbsUp className={`h-3 w-3 ${
+                            evaluations[member.id] === 'up' ? 'text-blue-500' : 'text-gray-500'
+                          }`} />
+                        </Button>
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={() => handleEvaluation(member.id, 'down')}
+                          disabled={evaluations[member.id] === 'up'}
+                          className={`h-6 w-6 p-0 ${
+                            evaluations[member.id] === 'up' 
+                              ? 'opacity-50 cursor-not-allowed' 
+                              : 'hover:bg-gray-100'
+                          }`}
+                        >
+                          <ThumbsDown className={`h-3 w-3 ${
+                            evaluations[member.id] === 'down' ? 'text-blue-500' : 'text-gray-500'
+                          }`} />
+                        </Button>
+                      </div>
+                    )}
                   </div>
 
                   {/* ゲームID */}
                   <div className="space-y-2">
-                    <div className="flex items-center space-x-2">
+                                        <div className="flex items-center space-x-2">
                       <Gamepad2 className="h-4 w-4 text-gray-500" />
-                      <span className="text-sm font-medium text-gray-700">
-                        {GAME_NAMES[party.gameTitle] || party.gameTitle}
-                      </span>
-                    </div>
-                    <div className="flex items-center space-x-2">
-                      <code className="text-sm bg-gray-100 px-2 py-1 rounded font-mono">
-                        {member.getGameId?.(party.gameTitle) || '未設定'}
-                      </code>
-                      {member.getGameId?.(party.gameTitle) && (
-                        <Button
-                          variant="ghost"
-                          size="sm"
-                          onClick={() => copyToClipboard(
-                            member.getGameId?.(party.gameTitle) || '', 
-                            'ゲームID'
-                          )}
-                          className="h-6 w-6 p-0"
-                        >
-                          <Copy className="h-3 w-3" />
-                        </Button>
-                      )}
+                      <div className="relative inline-block">
+                        <code className="text-xs sm:text-sm bg-gray-100 px-2 py-1 pr-8 rounded font-mono">
+                          {member.getGameId?.(party.gameTitle) || '未設定'}
+                        </code>
+                        {member.getGameId?.(party.gameTitle) && (
+                          <Button
+                            variant="ghost"
+                            size="sm"
+                            onClick={() => copyToClipboard(
+                              member.getGameId?.(party.gameTitle) || '', 
+                              'ゲームID'
+                            )}
+                            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-5 w-5 p-0 hover:bg-gray-200"
+                          >
+                            <Copy className="h-3 w-3" />
+                          </Button>
+                        )}
+                      </div>
                     </div>
                     {!member.getGameId?.(party.gameTitle) && (
                       <p className="text-xs text-red-500">
@@ -346,29 +430,32 @@ export default function PartyIdExchangeCard({
                       <div className="space-y-2">
                         <div className="flex items-center space-x-2">
                           <Headset className="h-4 w-4 text-gray-500" />
-                          <span className="text-sm font-medium text-gray-700">
-                            {VC_TOOL_NAMES[party.vcTool.toLowerCase()] || party.vcTool}
-                          </span>
-                        </div>
-                        <div className="flex items-center space-x-2">
-                          <code className="text-sm bg-gray-100 px-2 py-1 rounded font-mono">
-                            {member.getVcId?.(party.vcTool.toLowerCase()) || '未設定'}
-                          </code>
-                          {member.getVcId?.(party.vcTool.toLowerCase()) && (
-                            <Button
-                              variant="ghost"
-                              size="sm"
-                              onClick={() => copyToClipboard(
-                                member.getVcId?.(party.vcTool.toLowerCase()) || '', 
-                                'VCツールID'
+                          {party.vcTool.toLowerCase() === 'in_game' ? (
+                            <p className="text-xs text-blue-600">
+                              上記ゲームID内で交換してください
+                            </p>
+                          ) : (
+                            <div className="relative inline-block">
+                              <code className="text-xs sm:text-sm bg-gray-100 px-2 py-1 pr-8 rounded font-mono">
+                                {member.getVcId?.(party.vcTool.toLowerCase()) || '未設定'}
+                              </code>
+                              {member.getVcId?.(party.vcTool.toLowerCase()) && (
+                                <Button
+                                  variant="ghost"
+                                  size="sm"
+                                  onClick={() => copyToClipboard(
+                                    member.getVcId?.(party.vcTool.toLowerCase()) || '', 
+                                    'VCツールID'
+                                  )}
+                                  className="absolute right-1 top-1/2 transform -translate-y-1/2 h-5 w-5 p-0 hover:bg-gray-200"
+                                >
+                                  <Copy className="h-3 w-3" />
+                                </Button>
                               )}
-                              className="h-6 w-6 p-0"
-                            >
-                              <Copy className="h-3 w-3" />
-                            </Button>
+                            </div>
                           )}
                         </div>
-                        {!member.getVcId?.(party.vcTool.toLowerCase()) && (
+                        {party.vcTool.toLowerCase() !== 'in_game' && !member.getVcId?.(party.vcTool.toLowerCase()) && (
                           <p className="text-xs text-red-500">
                             プロフィールで設定してください
                           </p>
@@ -378,27 +465,7 @@ export default function PartyIdExchangeCard({
                   )}
                 </div>
                 
-                {/* 評価ボタン（自分以外のみ） */}
-                {!member.isCurrentUser && (
-                  <div className="flex flex-col space-y-1">
-                    <Button
-                      variant={evaluations[member.id] === 'up' ? 'default' : 'outline'}
-                      size="sm"
-                      onClick={() => handleEvaluation(member.id, 'up')}
-                      className="h-8 w-8 p-0"
-                    >
-                      <ThumbsUp className="h-4 w-4" />
-                    </Button>
-                    <Button
-                      variant={evaluations[member.id] === 'down' ? 'default' : 'outline'}
-                      size="sm"
-                      onClick={() => handleEvaluation(member.id, 'down')}
-                      className="h-8 w-8 p-0"
-                    >
-                      <ThumbsDown className="h-4 w-4" />
-                    </Button>
-                  </div>
-                )}
+
               </div>
             </div>
           ))}
@@ -419,6 +486,9 @@ export default function PartyIdExchangeCard({
           
           <p className="text-xs text-gray-500">
             評価は相手に通知されず、次回以降のマッチング最適化のために使用されます
+          </p>
+          <p className="text-xs text-gray-400">
+            {Object.values(evaluations).filter(rating => rating !== null).length}人のメンバーを評価済み
           </p>
         </div>
       </CardContent>

@@ -24,6 +24,7 @@ interface AdminUser {
   lastLoginAt?: string;
   hostedPartyCount: number;
   joinedPartyCount: number;
+  reputationScore: number;
   deletedAt?: string;
 }
 
@@ -43,6 +44,8 @@ export default function AdminUsersPage() {
   const [filteredAuthUsers, setFilteredAuthUsers] = useState<AuthUser[]>([]);
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'database' | 'auth'>('database');
+  const [sortBy, setSortBy] = useState<'createdAt' | 'reputationScore'>('createdAt');
+  const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
   const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
@@ -78,21 +81,44 @@ export default function AdminUsersPage() {
     fetchAuthUsers();
   }, [isInitialized, userData?.account?.role, userData]); // eslint-disable-line react-hooks/exhaustive-deps
 
-  // 検索フィルタリング
+  // 検索フィルタリングとソート
   useEffect(() => {
     const filtered = users.filter(user =>
       user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.displayID.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.email.toLowerCase().includes(searchTerm.toLowerCase())
     );
-    setFilteredUsers(filtered);
+
+    // ソート
+    const sorted = [...filtered].sort((a, b) => {
+      let aValue: number, bValue: number;
+      
+      if (sortBy === 'createdAt') {
+        aValue = new Date(a.createdAt).getTime();
+        bValue = new Date(b.createdAt).getTime();
+      } else if (sortBy === 'reputationScore') {
+        aValue = a.reputationScore;
+        bValue = b.reputationScore;
+      } else {
+        aValue = 0;
+        bValue = 0;
+      }
+      
+      if (sortOrder === 'asc') {
+        return aValue - bValue;
+      } else {
+        return bValue - aValue;
+      }
+    });
+
+    setFilteredUsers(sorted);
 
     const filteredAuth = authUsers.filter(user =>
       user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
       user.id.toLowerCase().includes(searchTerm.toLowerCase())
     );
     setFilteredAuthUsers(filteredAuth);
-  }, [users, authUsers, searchTerm]);
+  }, [users, authUsers, searchTerm, sortBy, sortOrder]);
 
   const fetchUsers = async () => {
     try {
@@ -267,8 +293,8 @@ export default function AdminUsersPage() {
         </Tabs>
       </div>
 
-      {/* 検索バー */}
-      <div className="mb-6">
+      {/* 検索バーとソート */}
+      <div className="mb-6 space-y-4">
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
           <Input
@@ -278,6 +304,39 @@ export default function AdminUsersPage() {
             className="pl-10"
           />
         </div>
+        
+        {activeTab === 'database' && (
+          <div className="flex space-x-2">
+            <Button
+              variant={sortBy === 'createdAt' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => {
+                if (sortBy === 'createdAt') {
+                  setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+                } else {
+                  setSortBy('createdAt');
+                  setSortOrder('desc');
+                }
+              }}
+            >
+              作成日時 {sortBy === 'createdAt' && (sortOrder === 'asc' ? '↑' : '↓')}
+            </Button>
+            <Button
+              variant={sortBy === 'reputationScore' ? 'default' : 'outline'}
+              size="sm"
+              onClick={() => {
+                if (sortBy === 'reputationScore') {
+                  setSortOrder(sortOrder === 'asc' ? 'desc' : 'asc');
+                } else {
+                  setSortBy('reputationScore');
+                  setSortOrder('desc');
+                }
+              }}
+            >
+              評価スコア {sortBy === 'reputationScore' && (sortOrder === 'asc' ? '↑' : '↓')}
+            </Button>
+          </div>
+        )}
       </div>
 
       {/* ユーザー一覧 */}
@@ -330,6 +389,12 @@ export default function AdminUsersPage() {
                             <span>ログイン: {user.loginCount}回</span>
                             <span>パーティ主催: {user.hostedPartyCount}回</span>
                             <span>パーティ参加: {user.joinedPartyCount}回</span>
+                            <span className={`font-medium ${
+                              user.reputationScore > 0 ? 'text-green-600' : 
+                              user.reputationScore < 0 ? 'text-red-600' : 'text-gray-600'
+                            }`}>
+                              評価スコア: {user.reputationScore}
+                            </span>
                           </div>
                         </div>
                       </div>

@@ -4,12 +4,9 @@ import { logger } from '@/lib/logger'
 
 export async function POST(request: NextRequest) {
   try {
-    console.log('🔄 Profile upload API called')
-    
     // 認証チェック
     const authHeader = request.headers.get('authorization')
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      console.log('❌ No authorization header')
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
@@ -17,35 +14,23 @@ export async function POST(request: NextRequest) {
     }
 
     const token = authHeader.substring(7)
-    console.log('🔑 Token received:', token.substring(0, 20) + '...')
     
     const supabase = createServerSupabaseClient()
     const { data: { user }, error: authError } = await supabase.auth.getUser(token)
     
     if (authError || !user) {
-      console.log('❌ Auth error:', authError?.message || 'No user')
       return NextResponse.json(
         { error: 'Invalid token' },
         { status: 401 }
       )
     }
 
-    console.log('✅ User authenticated:', user.id)
-
     // フォームデータを取得
     const formData = await request.formData()
     const file = formData.get('file') as File
     const type = formData.get('type') as string
 
-    console.log('📁 File info:', {
-      name: file?.name,
-      size: file?.size,
-      type: file?.type
-    })
-    console.log('🏷️ Upload type:', type)
-
     if (!file || !type) {
-      console.log('❌ Missing file or type')
       return NextResponse.json(
         { error: 'File and type are required' },
         { status: 400 }
@@ -94,8 +79,6 @@ export async function POST(request: NextRequest) {
     const fileName = `${timestamp}_${user.id}.${fileExt}`
     const filePath = `${user.id}/${fileName}`
 
-    console.log(`📤 Uploading to bucket: ${bucketName}, path: ${filePath}`)
-    
     // Supabase Storageにアップロード
     const { error } = await supabase.storage
       .from(bucketName)
@@ -105,15 +88,12 @@ export async function POST(request: NextRequest) {
       })
 
     if (error) {
-      console.error('❌ Storage upload error:', error)
       logger.error('Storage upload error:', error)
       return NextResponse.json(
         { error: 'Upload failed: ' + error.message },
         { status: 500 }
       )
     }
-
-    console.log('✅ File uploaded successfully')
 
     // 公開URLを取得
     const { data: urlData } = supabase.storage

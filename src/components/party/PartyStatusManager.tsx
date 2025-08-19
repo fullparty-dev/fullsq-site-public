@@ -50,6 +50,7 @@ export default function PartyStatusManager({
     <PartyWaitingCard
       party={party}
       currentUserId={currentUserId}
+      onLeaveParty={onLeaveParty}
     />
   )
 }

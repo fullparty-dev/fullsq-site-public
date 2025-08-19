@@ -67,10 +67,18 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                   </Button>
                 ) : (
                   <>
-                    <Button variant="outline" size="sm">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => router.push("/friends")}
+                    >
                       <UserPlus className="w-5 h-5" />
                     </Button>
-                    <Button variant="outline" size="sm">
+                    <Button 
+                      variant="outline" 
+                      size="sm"
+                      onClick={() => router.push("/dm")}
+                    >
                       <Mail className="w-5 h-5" />
                     </Button>
                   </>

@@ -38,7 +38,6 @@ export async function POST(request: NextRequest) {
 
     const token = authHeader.substring(7);
 
-    console.log('🔑 Supabase認証開始');
     // Supabaseで認証確認
     const supabase = createServerSupabaseClient();
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
@@ -56,12 +55,10 @@ export async function POST(request: NextRequest) {
 
     // リクエストボディの取得と検証
     const body = await request.json();
-    console.log('🔍 Received party creation data:', body);
     
     const validationResult = createPartySchema.safeParse(body);
     
     if (!validationResult.success) {
-      console.error('❌ Validation failed:', validationResult.error.issues);
       logger.warn('Invalid party creation data', {
         userId: user.id,
         errors: validationResult.error.issues
@@ -74,8 +71,6 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
-    
-    console.log('✅ Validation successful:', validationResult.data);
 
     const {
       gameId,
@@ -227,9 +222,6 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('💥 Party creation error:', error);
-    console.error('💥 Error stack:', error instanceof Error ? error.stack : 'No stack trace');
-
     const errorResponse = {
       error: 'Internal server error',
       details: error instanceof Error ? error.message : 'Unknown error',

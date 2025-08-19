@@ -1,5 +1,5 @@
 import type { NextConfig } from "next";
-import withPWA from "next-pwa";
+import withPWA from "@ducanh2912/next-pwa";
 
 const nextConfig: NextConfig = {
   env: {
@@ -26,9 +26,14 @@ const nextConfig: NextConfig = {
   },
 };
 
+// PWA設定を型安全に適用
 export default withPWA({
   dest: "public",
-  register: true,
-  skipWaiting: true,
   disable: process.env.NODE_ENV === "development",
-})(nextConfig as any);
+  register: true,
+  sw: "/sw.js",
+  workboxOptions: {
+    skipWaiting: true,
+    clientsClaim: true,
+  },
+})(nextConfig);
