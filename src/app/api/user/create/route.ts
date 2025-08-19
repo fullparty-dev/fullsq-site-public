@@ -164,8 +164,7 @@ export async function POST(request: NextRequest) {
       await tx.userGameProfile.create({
         data: {
           userId: createdUser.id,
-          ingameId: {},
-          vcId: {},
+                  // ingameId, vcId は構造化テーブルに移行済み
           ownedGames: [],
           ownedVcTools: [],
           isDiscordLinked: false,

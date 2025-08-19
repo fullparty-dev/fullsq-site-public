@@ -82,6 +82,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
 
     } catch (error) {
       console.error('パーティ参加エラー:', error);
+      console.error('パーティID:', partyId);
       toast.error('パーティの参加に失敗しました', error instanceof Error ? error.message : undefined);
     }
   };

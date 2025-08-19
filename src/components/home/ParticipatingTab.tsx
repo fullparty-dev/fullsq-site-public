@@ -5,10 +5,32 @@ import { Users, Loader2, AlertCircle, RefreshCw } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthToken } from '@/lib/auth';
 import PartyList from '@/components/search/PartyList';
+import PartyStatusManager from '@/components/party/PartyStatusManager';
 
 import { useToast } from '@/components/ui/toast';
 import { useConfirmModal } from '@/components/ui/confirm-modal';
 import type { Party } from '@/types/schema';
+
+// パーティ成立判定関数
+const isPartyEstablished = (party: Party): boolean => {
+  const activeMembers = party.members?.filter(member => 
+    member.leftAt === null || member.leftAt === undefined
+  ) || []
+  const activeMemberCount = activeMembers.length
+  
+  // 開始時間の判定（5分前から）
+  const isStartTimeReached = () => {
+    const startDate = new Date(party.startAt);
+    const now = new Date();
+    const diffMinutes = Math.floor((startDate.getTime() - now.getTime()) / (1000 * 60));
+    return diffMinutes <= 5; // 5分以内なら「今すぐ」と判定
+  }
+  
+  const isFullParty = party.requireFull && activeMemberCount === party.maxMembers
+  const isPartialParty = !party.requireFull && activeMemberCount >= 2
+  
+  return (isFullParty || isPartialParty) && isStartTimeReached()
+}
 
 export default function ParticipatingTab() {
   const { user, isInitialized, isLoggingOut } = useAuth();
@@ -142,7 +164,7 @@ export default function ParticipatingTab() {
   };
 
   // パーティ退出ハンドラー
-  const handleLeaveParty = async (partyId: string) => {
+  const handleLeaveParty = async (partyId: string, skipConfirmation = false) => {
     if (!user) {
       toast.error('ログインが必要です');
       return;
@@ -151,12 +173,15 @@ export default function ParticipatingTab() {
     const party = parties.find(p => p.id === partyId);
     if (!party) return;
 
-    const isHost = party.hostId === user.id;
-    const confirmed = await (isHost 
-      ? confirmDestructive('パーティ解散の確認', 'このパーティを解散しますか？\n※パーティ全体が削除されます')
-      : confirmWarning('パーティ退出の確認', 'このパーティから退出しますか？')
-    );
-    if (!confirmed) return;
+    // 確認をスキップしない場合のみモーダル表示
+    if (!skipConfirmation) {
+      const isHost = party.hostId === user.id;
+      const confirmed = await (isHost 
+        ? confirmDestructive('パーティ解散の確認', 'このパーティを解散しますか？\n※パーティ全体が削除されます')
+        : confirmWarning('パーティ退出の確認', 'このパーティから退出しますか？')
+      );
+      if (!confirmed) return;
+    }
 
     try {
       const response = await fetch(`/api/party/${partyId}/leave`, {
@@ -174,6 +199,7 @@ export default function ParticipatingTab() {
       }
 
       // 成功時の処理
+      const isHost = party.hostId === user.id;
       toast.success(isHost ? 'パーティを解散しました' : 'パーティから退出しました');
       
       // 参加中パーティ一覧を再取得
@@ -353,29 +379,43 @@ export default function ParticipatingTab() {
     <div className="flex justify-center pb-1">
       <div className="w-full max-w-2xl px-2">
 
+                            {/* パーティ状態管理コンポーネントを最初に表示 */}
+                    {parties.map((party) => (
+                      <PartyStatusManager
+                        key={`status-${party.id}`}
+                        party={party}
+                        currentUserId={user?.id || ''}
+                        onLeaveParty={(skipConfirmation) => handleLeaveParty(party.id, skipConfirmation)}
+                      />
+                    ))}
+
+                    {/* 既存のパーティカード（参考・詳細情報用） */}
+
         <div className="flex justify-center">
           <PartyList
             parties={parties}
             users={[]}
             currentUserId={user?.id}
             onJoin={handleJoinParty}
-            onLeave={handleLeaveParty}
+            onLeave={(partyId) => handleLeaveParty(partyId, false)}
             className="space-y-2 w-full max-w-md"
             gameId="apex"
           />
         </div>
         
-        {/* 全てのパーティから退出ボタン - 一番下に配置 */}
-        <div className="flex justify-center items-center gap-2 mt-6">
-          <button
-            onClick={handleLeaveAllParties}
-            disabled={refreshing || parties.length === 0}
-            className="flex items-center gap-2 px-4 py-2 text-sm bg-red-500 text-white rounded-md hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
-          >
-            <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
-            {refreshing ? '退出中...' : 'パーティから退出'}
-          </button>
-        </div>
+        {/* 全てのパーティから退出ボタン - パーティ成立時は非表示 */}
+        {parties.length > 0 && !parties.some(isPartyEstablished) && (
+          <div className="flex justify-center items-center gap-2 mt-6">
+            <button
+              onClick={handleLeaveAllParties}
+              disabled={refreshing || parties.length === 0}
+              className="flex items-center gap-2 px-4 py-2 text-sm bg-red-500 text-white rounded-md hover:bg-red-600 disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
+            >
+              <RefreshCw className={`h-4 w-4 ${refreshing ? 'animate-spin' : ''}`} />
+              {refreshing ? '退出中...' : 'パーティから退出'}
+            </button>
+          </div>
+        )}
       </div>
     </div>
   );

@@ -60,7 +60,12 @@ export async function GET(request: NextRequest) {
       where: { id: user.id },
       include: {
         account: true,
-        gameProfile: true,
+        gameProfile: {
+          include: {
+            gameIds: true,
+            vcIds: true,
+          },
+        },
         settings: true,
         profile: true
       }
@@ -163,7 +168,12 @@ export async function PUT(request: NextRequest) {
       },
       include: {
         account: true,
-        gameProfile: true,
+        gameProfile: {
+          include: {
+            gameIds: true,
+            vcIds: true,
+          },
+        },
         settings: true,
         profile: true
       }

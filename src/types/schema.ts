@@ -45,11 +45,28 @@ export type UserAccount = {
   updatedAt: string; // 最終更新日時（ISO文字列）
 };
 
+/* ----------------------------- 新しい構造化ID管理 ----------------------------- */
+export type UserGameId = {
+  id: string; // ユニークID
+  userId: string; // ユーザーID
+  gameId: string; // ゲームID（"apex", "valorant" など）
+  value: string; // 実際のゲーム内ID
+  createdAt: string; // 作成日時（ISO文字列）
+  updatedAt: string; // 更新日時（ISO文字列）
+};
+
+export type UserVcId = {
+  id: string; // ユニークID
+  userId: string; // ユーザーID
+  vcToolId: string; // VCツールID（"discord", "ps_party" など）
+  value: string; // 実際のVCツールID
+  createdAt: string; // 作成日時（ISO文字列）
+  updatedAt: string; // 更新日時（ISO文字列）
+};
+
 /* ----------------------------- ユーザーゲーム情報 ----------------------------- */
 export type UserGameProfile = {
   userId: string; // ユーザーID（User.idと対応）
-  ingameId: object; // ゲームごとのインゲームID（例：{ apex: 'tasuku123' }）
-  vcId: object; // ゲームごとのボイスチャットID
   ownedGames: string[]; // 所持ゲームのリスト
   ownedVcTools: string[]; // 所持ボイスチャットツールのリスト
   isDiscordLinked: boolean; // Discord連携済みかどうか
@@ -59,6 +76,8 @@ export type UserGameProfile = {
   reputationScore: number; // 評価スコア
   joinedPartyIds: string[]; // 参加中または参加済みのパーティIDリスト
   updatedAt: string; // 最終更新日時（ISO文字列）
+  gameIds?: UserGameId[]; // 構造化されたゲームIDリスト
+  vcIds?: UserVcId[]; // 構造化されたVCツールIDリスト
 };
 
 /* ----------------------------- ユーザー設定 ----------------------------- */
@@ -358,8 +377,9 @@ export function isGameProfile(obj: unknown): obj is UserGameProfile {
   if (typeof obj !== 'object' || obj === null) return false;
   const typedObj = obj as Record<string, unknown>;
   return (
-    (typedObj.ingameId === undefined || typeof typedObj.ingameId === 'object') &&
-    (typedObj.vcId === undefined || typeof typedObj.vcId === 'object')
+    typeof typedObj.userId === 'string' &&
+    Array.isArray(typedObj.ownedGames) &&
+    Array.isArray(typedObj.ownedVcTools)
   );
 }
 

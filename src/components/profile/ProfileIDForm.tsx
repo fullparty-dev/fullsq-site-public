@@ -5,11 +5,11 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, X, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { ALL_GAMES, ALL_VC_TOOLS } from "@/lib/constants/masterData";
+import { ALL_GAMES, PROFILE_VC_TOOLS } from "@/lib/constants/masterData";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/components/ui/toast";
 import { getAuthHeaders } from "@/lib/auth";
-import { isRecordString } from "@/types/schema";
+// isRecordString は不要になったため削除
 
 // 未使用の型定義をコメントアウト
 /*
@@ -44,29 +44,38 @@ export function ProfileIDForm() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const gameNames = ALL_GAMES.map((g) => g.name);
-  const vcToolNames = ALL_VC_TOOLS.map((v) => v.name);
+  const gameNames = ALL_GAMES.map((g) => ({ id: g.id, name: g.name }));
+  const vcToolNames = PROFILE_VC_TOOLS.map((v) => ({ id: v.id, name: v.name }));
+
+  // IDから名前へのマッピング
+  const gameIdToName = Object.fromEntries(gameNames.map(g => [g.id, g.name]));
+  const vcIdToName = Object.fromEntries(vcToolNames.map(v => [v.id, v.name]));
 
   useEffect(() => {
     // ユーザーデータが読み込まれたら初期化
     if (userData?.gameProfile) {
       const gameProfile = userData.gameProfile;
       
-      // 型安全な初期化
-      const ingameIdData = gameProfile.ingameId ?? {};
-      const vcIdData = gameProfile.vcId ?? {};
+      // 構造化データから初期化
+      const ingameIdData: Record<string, string> = {};
+      const vcIdData: Record<string, string> = {};
       
-      if (isRecordString(ingameIdData)) {
-        setIngameId(ingameIdData);
-      } else {
-        setIngameId({});
+      // gameIdsからingameIdを構築
+      if (gameProfile.gameIds) {
+        gameProfile.gameIds.forEach(item => {
+          ingameIdData[item.gameId] = item.value;
+        });
       }
       
-      if (isRecordString(vcIdData)) {
-        setVcId(vcIdData);
-      } else {
-        setVcId({});
+      // vcIdsからvcIdを構築
+      if (gameProfile.vcIds) {
+        gameProfile.vcIds.forEach(item => {
+          vcIdData[item.vcToolId] = item.value;
+        });
       }
+      
+      setIngameId(ingameIdData);
+      setVcId(vcIdData);
     }
     setLoading(false);
   }, [userData]);
@@ -100,13 +109,13 @@ export function ProfileIDForm() {
     });
   };
 
-  const handleSelectIngameId = (game: string) => {
-    setIngameId((prev) => ({ ...prev, [game]: "" }));
+  const handleSelectIngameId = (gameId: string) => {
+    setIngameId((prev) => ({ ...prev, [gameId]: "" }));
     setIsGameModalOpen(false);
   };
 
-  const handleSelectVcId = (tool: string) => {
-    setVcId((prev) => ({ ...prev, [tool]: "" }));
+  const handleSelectVcId = (toolId: string) => {
+    setVcId((prev) => ({ ...prev, [toolId]: "" }));
     setIsVcModalOpen(false);
   };
 
@@ -228,20 +237,20 @@ export function ProfileIDForm() {
               <Plus className="w-4 h-4" />
             </Button>
           </div>
-          {Object.entries(ingameId).map(([game, id]) => (
-            <div key={game} className="mb-2 border rounded p-3 bg-white shadow-sm">
+          {Object.entries(ingameId).map(([gameId, id]) => (
+            <div key={gameId} className="mb-2 border rounded p-3 bg-white shadow-sm">
               <div className="flex items-center gap-3">
-                <label className="text-xs font-semibold text-gray-700 w-24">{game}</label>
+                <label className="text-xs font-semibold text-gray-700 w-24">{gameIdToName[gameId] || gameId}</label>
                 <Input
                   value={id}
-                  onChange={(e) => handleChange("ingameId", game, e.target.value)}
+                  onChange={(e) => handleChange("ingameId", gameId, e.target.value)}
                   className="text-black text-sm h-8 px-2 py-1 flex-1"
                 />
                 <Button
                   size="sm"
                   variant="ghost"
                   className="text-red-500 hover:bg-transparent p-1"
-                  onClick={() => handleDeleteIngameId(game)}
+                  onClick={() => handleDeleteIngameId(gameId)}
                   type="button"
                 >
                   <X className="w-4 h-4" />
@@ -265,20 +274,20 @@ export function ProfileIDForm() {
               <Plus className="w-4 h-4" />
             </Button>
           </div>
-          {Object.entries(vcId).map(([tool, id]) => (
-            <div key={tool} className="mb-2 border rounded p-3 bg-white shadow-sm">
+          {Object.entries(vcId).map(([toolId, id]) => (
+            <div key={toolId} className="mb-2 border rounded p-3 bg-white shadow-sm">
               <div className="flex items-center gap-3">
-                <label className="text-xs font-semibold text-gray-700 w-24">{tool}</label>
+                <label className="text-xs font-semibold text-gray-700 w-24">{vcIdToName[toolId] || toolId}</label>
                 <Input
                   value={id}
-                  onChange={(e) => handleChange("vcId", tool, e.target.value)}
+                  onChange={(e) => handleChange("vcId", toolId, e.target.value)}
                   className="text-black text-sm h-8 px-2 py-1 flex-1"
                 />
                 <Button
                   size="sm"
                   variant="ghost"
                   className="text-red-500 hover:bg-transparent p-1"
-                  onClick={() => handleDeleteVcId(tool)}
+                  onClick={() => handleDeleteVcId(toolId)}
                   type="button"
                 >
                   <X className="w-4 h-4" />
@@ -296,14 +305,14 @@ export function ProfileIDForm() {
             <h4 className="text-sm font-semibold mb-2">ゲームを選択</h4>
             <ul className="space-y-1">
               {gameNames
-                .filter((g) => !(g in ingameId))
+                .filter((g) => !(g.id in ingameId))
                 .map((g) => (
-                  <li key={g}>
+                  <li key={g.id}>
                     <button
-                      onClick={() => handleSelectIngameId(g)}
+                      onClick={() => handleSelectIngameId(g.id)}
                       className="w-full text-left px-2 py-1 rounded hover:bg-gray-100 text-sm text-black"
                     >
-                      {g}
+                      {g.name}
                     </button>
                   </li>
                 ))}
@@ -327,14 +336,14 @@ export function ProfileIDForm() {
             <h4 className="text-sm font-semibold mb-2">VCツールを選択</h4>
             <ul className="space-y-1">
               {vcToolNames
-                .filter((v) => !(v in vcId))
+                .filter((v) => !(v.id in vcId))
                 .map((v) => (
-                  <li key={v}>
+                  <li key={v.id}>
                     <button
-                      onClick={() => handleSelectVcId(v)}
+                      onClick={() => handleSelectVcId(v.id)}
                       className="w-full text-left px-2 py-1 rounded hover:bg-gray-100 text-sm text-black"
                     >
-                      {v}
+                      {v.name}
                     </button>
                   </li>
                 ))}

@@ -69,29 +69,75 @@ export async function PUT(request: NextRequest) {
 
     const { ingameId, vcId, ownedGames, ownedVcTools } = validatedData
 
-    // ゲームプロファイルを更新または作成
-    const updatedGameProfile = await prisma.userGameProfile.upsert({
-      where: { userId: user.id },
-      update: {
-        ingameId: ingameId || {},
-        vcId: vcId || {},
-        ownedGames: ownedGames || undefined,
-        ownedVcTools: ownedVcTools || undefined,
-        updatedAt: new Date(),
-      },
-      create: {
-        userId: user.id,
-        ingameId: ingameId || {},
-        vcId: vcId || {},
-        ownedGames: ownedGames || [],
-        ownedVcTools: ownedVcTools || [],
-        isDiscordLinked: false,
-        lastMatchedUserIds: [],
-        hostedPartyCount: 0,
-        joinedPartyCount: 0,
-        reputationScore: 0,
-        joinedPartyIds: [],
-      },
+    // トランザクションで安全に更新
+    const updatedGameProfile = await prisma.$transaction(async (tx) => {
+      // プロフィールを更新または作成
+      await tx.userGameProfile.upsert({
+        where: { userId: user.id },
+        update: {
+          ownedGames: ownedGames || undefined,
+          ownedVcTools: ownedVcTools || undefined,
+          updatedAt: new Date(),
+        },
+        create: {
+          userId: user.id,
+          ownedGames: ownedGames || [],
+          ownedVcTools: ownedVcTools || [],
+          isDiscordLinked: false,
+          lastMatchedUserIds: [],
+          hostedPartyCount: 0,
+          joinedPartyCount: 0,
+          reputationScore: 0,
+          joinedPartyIds: [],
+        },
+      });
+
+      // 既存の構造化IDを削除
+      await tx.userGameId.deleteMany({
+        where: { userId: user.id },
+      });
+      
+      await tx.userVcId.deleteMany({
+        where: { userId: user.id },
+      });
+
+      // 新しい構造化IDを作成
+      if (ingameId) {
+        for (const [gameId, value] of Object.entries(ingameId)) {
+          if (typeof value === 'string' && value.trim()) {
+            await tx.userGameId.create({
+              data: {
+                userId: user.id,
+                gameId,
+                value: value.trim(),
+              },
+            });
+          }
+        }
+      }
+
+      if (vcId) {
+        for (const [vcToolId, value] of Object.entries(vcId)) {
+          if (typeof value === 'string' && value.trim()) {
+            await tx.userVcId.create({
+              data: {
+                userId: user.id,
+                vcToolId,
+                value: value.trim(),
+              },
+            });
+          }
+        }
+      }
+
+      // 更新されたプロフィールを構造化IDと一緒に返す
+      return await tx.userGameProfile.findUnique({
+        where: { userId: user.id },
+        include: {
+          gameIds: true,
+          vcIds: true,
+        },
+      });
     })
 
     logger.userAction('game_profile_update', user.id, 'game_profile', {

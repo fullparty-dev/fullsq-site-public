@@ -83,7 +83,7 @@ export default function PartyCardApex({
     const now = new Date();
     const diffMinutes = Math.floor((date.getTime() - now.getTime()) / (1000 * 60));
     
-    if (diffMinutes <= 7) return '今すぐ';
+    if (diffMinutes <= 0) return '今すぐ';
     
     // 15分刻みの時刻表示 (例: 7:15, 14:30)
     const hours = date.getHours();

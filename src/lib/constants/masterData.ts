@@ -177,6 +177,14 @@ export const ALL_VC_TOOLS: VcTool[] = [
   { id: "NONE", name: "なし", iconUrl: "/assets/icons/vc/other.png" }
 ];
 
+// プロフィール編集用（ゲーム内VCを除外）
+export const PROFILE_VC_TOOLS: VcTool[] = [
+  { id: "discord", name: "Discord", iconUrl: "/assets/icons/vc/discord.png" },
+  { id: "ps_party", name: "PlayStation Party", iconUrl: "/assets/icons/vc/psparty.png" },
+  { id: "switch", name: "Nintendo Switch", iconUrl: "/assets/icons/vc/switch.png" },
+  { id: "xbox", name: "Xbox Live", iconUrl: "/assets/icons/vc/xbox.png" }
+];
+
 // ゲームごと・モードごとの最大人数設定
 export const GAME_MAX_MEMBERS: GameMaxMembers[] = [
   {
@@ -384,6 +392,11 @@ export const ALL_PARTY_STATUSES: PartyStatus[] = [
   { id: "closed", name: "締切" },
   { id: "cancelled", name: "キャンセル" }
 ];
+
+// パーティ状態の定数
+export const PARTY_STATUS_OPEN = 'open' as const;
+export const PARTY_STATUS_CLOSED = 'closed' as const;
+export const PARTY_STATUS_CANCELLED = 'cancelled' as const;
 
 // パーティタイプの選択肢
 export const ALL_PARTY_TYPES: PartyType[] = [

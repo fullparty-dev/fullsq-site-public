@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
+import { PARTY_STATUS_OPEN } from '@/lib/constants/masterData';
 
 export async function GET(request: NextRequest) {
   try {
@@ -45,18 +46,20 @@ export async function GET(request: NextRequest) {
             }
           } // メンバーとして参加
         ],
-        status: 'OPEN',
+        status: PARTY_STATUS_OPEN,
         deletedAt: null
       },
       include: {
         members: {
           include: {
             user: {
-              select: {
-                id: true,
-                displayID: true,
-                name: true,
-                avatarUrl: true
+              include: {
+                gameProfile: {
+                  include: {
+                    gameIds: true,
+                    vcIds: true,
+                  },
+                }
               }
             }
           }
@@ -96,7 +99,11 @@ export async function GET(request: NextRequest) {
         id: member.user.id,
         displayID: member.user.displayID,
         name: member.user.name,
-        avatarUrl: member.user.avatarUrl
+        avatarUrl: member.user.avatarUrl,
+                  gameProfile: member.user.gameProfile ? {
+            gameIds: member.user.gameProfile.gameIds,
+            vcIds: member.user.gameProfile.vcIds
+          } : null
       }))
     }));
 

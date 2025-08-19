@@ -5,7 +5,6 @@ generator client {
 datasource db {
   provider = "postgresql"
   url      = env("DATABASE_URL")
-  // Supabase直接接続のため、directUrlは使用しない
 }
 
 model User {
@@ -63,29 +62,29 @@ model UserAccount {
   accountRestrictionLevel String    @default("none")
   specialFlags            String[]  @default([])
   promoCodeHistory        String[]  @default([])
+  updatedAt               DateTime  @updatedAt
   emailChangeToken        String?
   emailChangeTokenExpires DateTime?
   pendingEmailChange      String?
-  updatedAt               DateTime  @updatedAt
   user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("user_accounts")
 }
 
 model UserGameProfile {
-  userId             String   @id
-  ingameId           Json
-  vcId               Json
-  ownedGames         String[] @default([])
-  ownedVcTools       String[] @default([])
-  isDiscordLinked    Boolean  @default(false)
-  lastMatchedUserIds String[] @default([])
-  hostedPartyCount   Int      @default(0)
-  joinedPartyCount   Int      @default(0)
-  reputationScore    Int      @default(0)
-  joinedPartyIds     String[] @default([])
-  updatedAt          DateTime @updatedAt
-  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId             String       @id
+  ownedGames         String[]     @default([])
+  ownedVcTools       String[]     @default([])
+  isDiscordLinked    Boolean      @default(false)
+  lastMatchedUserIds String[]     @default([])
+  hostedPartyCount   Int          @default(0)
+  joinedPartyCount   Int          @default(0)
+  reputationScore    Int          @default(0)
+  joinedPartyIds     String[]     @default([])
+  updatedAt          DateTime     @updatedAt
+  gameIds            UserGameId[] @relation("UserGameIds")
+  user               User         @relation(fields: [userId], references: [id], onDelete: Cascade)
+  vcIds              UserVcId[]   @relation("UserVcIds")
 
   @@map("user_game_profiles")
 }
@@ -427,4 +426,30 @@ model UserStatus {
   name String
 
   @@map("user_statuses")
+}
+
+model UserGameId {
+  id        String          @id @default(cuid())
+  userId    String
+  gameId    String
+  value     String
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  user      UserGameProfile @relation("UserGameIds", fields: [userId], references: [userId], onDelete: Cascade, map: "user_game_id_user_fkey")
+
+  @@unique([userId, gameId])
+  @@map("user_game_ids")
+}
+
+model UserVcId {
+  id        String          @id @default(cuid())
+  userId    String
+  vcToolId  String
+  value     String
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+  user      UserGameProfile @relation("UserVcIds", fields: [userId], references: [userId], onDelete: Cascade, map: "user_vc_id_user_fkey")
+
+  @@unique([userId, vcToolId])
+  @@map("user_vc_ids")
 }

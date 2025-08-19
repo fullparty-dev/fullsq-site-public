@@ -21,7 +21,7 @@ import {
   Settings2
 } from 'lucide-react';
 import Image from 'next/image';
-import { ALL_VC_TOOLS, GAME_PLAY_STYLES, ALL_AGE_STANCES, ALL_ROLE_DEFINITIONS, GAME_MAX_MEMBERS, GAME_RANK_INFO, ALL_DEVICES } from '@/lib/constants/masterData';
+import { ALL_VC_TOOLS, GAME_PLAY_STYLES, ALL_AGE_STANCES, ALL_ROLE_DEFINITIONS, GAME_MAX_MEMBERS, GAME_RANK_INFO, ALL_DEVICES, PARTY_STATUS_OPEN } from '@/lib/constants/masterData';
 import { FilterBadge } from '@/components/ui/filter-badge';
 import { supabase } from '@/lib/supabase';
 
@@ -202,7 +202,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       isFullConfirmed: false,
-      status: 'open',
+              status: PARTY_STATUS_OPEN,
       endedAt: undefined,
       isRated: false,
       deletedAt: undefined,
@@ -313,7 +313,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
         ageGroup: formData.ageGroup || undefined,
         message: formData.message,
         roles: formData.roles.length > 0 ? formData.roles : undefined,
-        rankRange: hasRankInfo && isRankMode ? formData.rankRange.map(index => GAME_RANK_INFO.find(g => g.gameId === gameId)?.ranks[index]?.id || '').filter(Boolean) : undefined
+        rankRange: hasRankInfo && isRankMode ? formData.rankRange.map(index => GAME_RANK_INFO.find(g => g.gameId === gameId)?.ranks[index]?.id || '').filter(Boolean) : undefined,
+        startTime: startTime // 開始時間を追加
       };
 
       // パーティ作成APIを呼び出し

@@ -11,7 +11,12 @@ export async function GET() {
     const users = await prisma.user.findMany({
       include: {
         account: true,
-        gameProfile: true,
+        gameProfile: {
+          include: {
+            gameIds: true,
+            vcIds: true,
+          },
+        },
         settings: true,
         profile: true,
       },
@@ -46,8 +51,8 @@ export async function GET() {
         specialFlags: user.account.specialFlags,
       } : null,
       gameProfile: user.gameProfile ? {
-        ingameId: user.gameProfile.ingameId,
-        vcId: user.gameProfile.vcId,
+        gameIds: user.gameProfile.gameIds,
+        vcIds: user.gameProfile.vcIds,
         ownedGames: user.gameProfile.ownedGames,
         ownedVcTools: user.gameProfile.ownedVcTools,
         isDiscordLinked: user.gameProfile.isDiscordLinked,

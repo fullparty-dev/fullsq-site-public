@@ -13,12 +13,12 @@ export async function GET(request: NextRequest) {
     
     // 基本クエリ
     const whereClause: {
-      status: { in: string[] };
+      status: string;
       deletedAt: null;
       gameTitle?: string;
       type?: string;
     } = {
-      status: { in: ['OPEN', 'open'] },
+      status: 'open',
       deletedAt: null
     };
     
@@ -49,14 +49,26 @@ export async function GET(request: NextRequest) {
         members: {
           include: {
             user: {
-              select: {
-                id: true,
-                displayID: true,
-                name: true,
-                avatarUrl: true
-              }
-            }
-          }
+              include: {
+                gameProfile: {
+                  include: {
+                    gameIds: true,
+                    vcIds: true,
+                  },
+                },
+              },
+            },
+          },
+        },
+        host: {
+          include: {
+            gameProfile: {
+              include: {
+                gameIds: true,
+                vcIds: true,
+              },
+            },
+          },
         }
       },
       orderBy: {
@@ -100,7 +112,11 @@ export async function GET(request: NextRequest) {
           id: member.user.id,
           displayID: member.user.displayID,
           name: member.user.name,
-          avatarUrl: member.user.avatarUrl
+          avatarUrl: member.user.avatarUrl,
+          gameProfile: member.user.gameProfile ? {
+            gameIds: member.user.gameProfile.gameIds,
+            vcIds: member.user.gameProfile.vcIds
+          } : null
         }
       }))
     }));

@@ -7,7 +7,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
-import { ALL_GAMES, ALL_VC_TOOLS } from "@/lib/constants/masterData";
+import { ALL_GAMES, PROFILE_VC_TOOLS } from "@/lib/constants/masterData";
 
 type MyProfileViewProps = {
   user: User;
@@ -21,8 +21,6 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
   // 型安全なデフォルトのゲームプロフィール（表示用の空値）
   const fallbackGameProfile: UserGameProfile = {
     userId: user.id,
-    ingameId: {},
-    vcId: {},
     ownedGames: [],
     ownedVcTools: [],
     isDiscordLinked: false,
@@ -32,31 +30,39 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
     reputationScore: 0,
     joinedPartyIds: [],
     updatedAt: new Date().toISOString(),
+    gameIds: [],
+    vcIds: [],
   };
 
-  // Gracefully handle missing DB fields
-  const ingameEntries =
-    ALL_GAMES
-      .map((g) => ({
+  // 構造化データからIDを取得
+  const ingameEntries = ALL_GAMES
+    .map((g) => {
+      const value = gameProfile?.gameIds?.find(item => item.gameId === g.id)?.value;
+      
+      return {
         short: g.short,
         name: g.name,
-        value: (gameProfile?.ingameId as Record<string, string>)?.[g.name]?.trim(),
-      }))
-      .filter((e) => !!e.value);
+        value: value?.trim(),
+      };
+    })
+    .filter((e) => !!e.value);
 
-  const vcEntries =
-    ALL_VC_TOOLS
-      .map((t) => ({
+  const vcEntries = PROFILE_VC_TOOLS
+    .map((t) => {
+      const value = gameProfile?.vcIds?.find(item => item.vcToolId === t.id)?.value;
+      
+      return {
         name: t.name,
-        value: (gameProfile?.vcId as Record<string, string>)?.[t.name]?.trim(),
-      }))
-      .filter((e) => !!e.value);
+        value: value?.trim(),
+      };
+    })
+    .filter((e) => !!e.value);
 
   return (
     <ProfileLayout user={user} userGameProfile={gameProfile ?? fallbackGameProfile} isSelf={!!isSelf}>
       <Card className="p-4 mt-4 space-y-2">
         <div className="flex items-center justify-between mb-2">
-          <p className="text-xs text-gray-500">※ パーティ結成時のみ他者に公開されます</p>
+          <p className="text-xs text-gray-500">※ パーティ成立時のみ他者に公開されます</p>
           {isSelf && (
             <Button variant="outline" size="sm" onClick={() => router.push("/profile/edit/IDs")}> 
               <Pencil className="w-4 h-4" />

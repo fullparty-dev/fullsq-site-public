@@ -3,7 +3,17 @@ import { PrismaClient, Prisma } from '@prisma/client';
 
 // Helper type: user with all optional relations (safe for optional chaining)
 type UserWithRelations = Prisma.UserGetPayload<{
-  include: { account: true; gameProfile: true; settings: true; profile: true };
+  include: { 
+    account: true; 
+    gameProfile: { 
+      include: { 
+        gameIds: true; 
+        vcIds: true; 
+      } 
+    }; 
+    settings: true; 
+    profile: true; 
+  };
 }>;
 
 const prisma = new PrismaClient();
@@ -38,12 +48,17 @@ export async function GET(
     // include 設定（Prismaの型に準拠）
     const includeOptions: Prisma.UserInclude = {};
     if (includeParam.includes('account')) includeOptions.account = true;
-    if (includeParam.includes('gameProfile')) includeOptions.gameProfile = true;
+    if (includeParam.includes('gameProfile')) includeOptions.gameProfile = {
+      include: {
+        gameIds: true,
+        vcIds: true,
+      },
+    };
     if (includeParam.includes('settings')) includeOptions.settings = true;
     if (includeParam.includes('profile')) includeOptions.profile = true;
 
     // ユーザーを取得 (idまたはnameで検索、大文字小文字を区別しない)
-    const user = (await prisma.user.findFirst({
+    const user = await prisma.user.findFirst({
       where: {
         OR: [
           { id: displayId },
@@ -51,7 +66,7 @@ export async function GET(
         ],
       },
       include: includeOptions,
-    })) as UserWithRelations | null;
+    }) as UserWithRelations | null;
 
     if (!user) {
       console.log(`❌ displayID "${displayId}" のユーザーが見つかりません`);
@@ -93,8 +108,8 @@ export async function GET(
       }),
       ...(includeOptions.gameProfile && user.gameProfile && {
         gameProfile: {
-          ingameId: user.gameProfile.ingameId,
-          vcId: user.gameProfile.vcId,
+          gameIds: user.gameProfile.gameIds || [],
+          vcIds: user.gameProfile.vcIds || [],
           ownedGames: user.gameProfile.ownedGames,
           ownedVcTools: user.gameProfile.ownedVcTools,
           isDiscordLinked: user.gameProfile.isDiscordLinked,

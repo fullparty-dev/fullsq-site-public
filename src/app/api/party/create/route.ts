@@ -4,6 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import SecurityRequestLogger from '@/lib/security/requestLogger';
 import { z } from 'zod';
+import { PARTY_STATUS_OPEN } from '@/lib/constants/masterData';
 
 // パーティ作成リクエストの型定義
 const createPartySchema = z.object({
@@ -17,7 +18,8 @@ const createPartySchema = z.object({
   ageGroup: z.string().optional(),
   message: z.string().max(500, 'メッセージは500文字以内で入力してください'),
   roles: z.array(z.string()).optional(),
-  rankRange: z.array(z.string()).optional()
+  rankRange: z.array(z.string()).optional(),
+  startTime: z.string().optional() // 開始時間を追加
 });
 
 export async function POST(request: NextRequest) {
@@ -54,9 +56,12 @@ export async function POST(request: NextRequest) {
 
     // リクエストボディの取得と検証
     const body = await request.json();
+    console.log('🔍 Received party creation data:', body);
+    
     const validationResult = createPartySchema.safeParse(body);
     
     if (!validationResult.success) {
+      console.error('❌ Validation failed:', validationResult.error.issues);
       logger.warn('Invalid party creation data', {
         userId: user.id,
         errors: validationResult.error.issues
@@ -69,6 +74,8 @@ export async function POST(request: NextRequest) {
         { status: 400 }
       );
     }
+    
+    console.log('✅ Validation successful:', validationResult.data);
 
     const {
       gameId,
@@ -81,7 +88,8 @@ export async function POST(request: NextRequest) {
       ageGroup,
       message,
       roles,
-      rankRange
+      rankRange,
+      startTime
     } = validationResult.data;
 
     // ユーザー存在確認
@@ -105,8 +113,10 @@ export async function POST(request: NextRequest) {
       userGameProfile = await prisma.userGameProfile.create({
         data: {
           userId: user.id,
-          ingameId: {},
-          vcId: {},
+          ownedGames: [],
+          ownedVcTools: [],
+          isDiscordLinked: false,
+          lastMatchedUserIds: [],
           hostedPartyCount: 0,
           joinedPartyCount: 0,
           reputationScore: 0,
@@ -119,21 +129,45 @@ export async function POST(request: NextRequest) {
     const partyId = `party_${user.id}_${Date.now()}`;
 
 
+    // 開始時間の処理
+    let startAtDate: Date;
+    
+    if (startTime && startTime !== 'now') {
+      // startTimeが"HH:MM"形式の場合は現在の日付に適用
+      if (startTime.includes(':') && startTime.length === 5) {
+        const [hours, minutes] = startTime.split(':').map(Number);
+        startAtDate = new Date();
+        startAtDate.setHours(hours, minutes, 0, 0);
+        
+        // 過去の時間の場合は翌日に設定
+        if (startAtDate <= new Date()) {
+          startAtDate.setDate(startAtDate.getDate() + 1);
+        }
+      } else {
+        // ISO形式または他の形式の場合はそのまま使用
+        startAtDate = new Date(startTime);
+      }
+    } else {
+      // startTimeが'now'または未指定の場合は現在時刻を使用
+      startAtDate = new Date();
+    }
+
     // データベースにパーティを保存
+    
     const createdParty = await prisma.party.create({
       data: {
         id: partyId,
         hostId: user.id,
         gameTitle: gameId,
         type: modeId.toUpperCase(),
-        startAt: new Date(),
+        startAt: startAtDate,
         requireFull,
         maxMembers,
         acceptedDevices,
         vcTool,
         message,
         isFullConfirmed: false,
-        status: 'OPEN',
+                        status: PARTY_STATUS_OPEN,
         isRated: false,
         styleTags: styleTags || [],
         ageGroup: ageGroup || null,
@@ -148,6 +182,8 @@ export async function POST(request: NextRequest) {
         }
       }
     });
+    
+    // パーティ作成完了
     // ユーザーのゲームプロフィールを更新（主催パーティ数をインクリメント）
     await prisma.userGameProfile.update({
       where: { userId: user.id },
@@ -191,7 +227,8 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
-    console.error('Party creation error:', error);
+    console.error('💥 Party creation error:', error);
+    console.error('💥 Error stack:', error instanceof Error ? error.stack : 'No stack trace');
 
     const errorResponse = {
       error: 'Internal server error',
