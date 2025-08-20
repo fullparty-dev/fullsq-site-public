@@ -2,17 +2,18 @@
 
 export default function TermsPage() {
   return (
-    <main className="max-w-screen-md mx-auto px-4 py-12 text-[var(--foreground)]">
-      <h1 className="text-2xl font-bold mb-6">利用規約</h1>
+    <div className="min-h-screen bg-background">
+      <main className="max-w-screen-md mx-auto px-4 py-12 text-foreground">
+        <h1 className="text-2xl font-bold mb-6 text-foreground">利用規約</h1>
       <p className="mb-4">
         この利用規約（以下、「本規約」といいます。）は、FullSq（以下、「本サービス」といいます。）の利用に関する条件を定めるものです。
         ユーザーの皆さまには、本規約に同意いただいたうえで、本サービスをご利用いただきます。
       </p>
-      <h2 className="text-xl font-semibold mt-8 mb-2">第1条（適用）</h2>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">第1条（適用）</h2>
       <p className="mb-4">
         本規約は、ユーザーと運営者との間の本サービスの利用に関わる一切の関係に適用されるものとします。
       </p>
-      <h2 className="text-xl font-semibold mt-8 mb-2">第2条（禁止事項）</h2>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">第2条（禁止事項）</h2>
       <p className="mb-4">
         ユーザーは、以下の行為をしてはなりません：
       </p>
@@ -21,7 +22,7 @@ export default function TermsPage() {
         <li>他のユーザーまたは第三者に不利益や損害を与える行為</li>
         <li>本サービスの運営を妨害する行為</li>
       </ul>
-      <h2 className="text-xl font-semibold mt-8 mb-2">第3条（本サービスの提供の停止等）</h2>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">第3条（本サービスの提供の停止等）</h2>
       <p className="mb-4">
         本サービスは、以下のいずれかに該当する場合、ユーザーに事前に通知することなく本サービスの全部または一部の提供を停止または中断することがあります。
       </p>
@@ -30,16 +31,16 @@ export default function TermsPage() {
         <li>地震・火災・停電などの不可抗力により提供が困難となった場合</li>
       </ul>
 
-      <h2 className="text-xl font-semibold mt-8 mb-2">第4条（関連ポリシー）</h2>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">第4条（関連ポリシー）</h2>
       <p className="mb-4">
         本サービスの利用に関しては、以下のポリシーも適用されます：
       </p>
       <ul className="list-disc list-inside mb-4">
-        <li><a href="/privacy-policy" className="text-primary hover:text-primary/80 underline">プライバシーポリシー</a>: 個人情報の取り扱いについて</li>
-        <li><a href="/cookies" className="text-primary hover:text-primary/80 underline">Cookieポリシー</a>: Cookieの使用について</li>
+          <li><a href="/privacy-policy" className="text-secondary hover:text-secondary/80 underline">プライバシーポリシー</a>: 個人情報の取り扱いについて</li>
+          <li><a href="/cookies" className="text-secondary hover:text-secondary/80 underline">Cookieポリシー</a>: Cookieの使用について</li>
       </ul>
 
-      <h2 className="text-xl font-semibold mt-8 mb-2">第5条（サービスの変更・拡張）</h2>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">第5条（サービスの変更・拡張）</h2>
       <p className="mb-4">
         本サービスは、ユーザー体験の向上とサービス運営の持続可能性のため、以下の機能を追加・変更する可能性があります：
       </p>
@@ -53,7 +54,8 @@ export default function TermsPage() {
         これらの変更を行う際は、事前にお知らせし、適切な同意を取得いたします。また、ユーザーはこれらの機能を無効化するオプションを提供いたします。
       </p>
 
-      <p className="text-sm text-gray-400 mt-10">最終更新日：2025年8月17日</p>
-    </main>
+        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年8月17日</p>
+      </main>
+    </div>
   );
 }

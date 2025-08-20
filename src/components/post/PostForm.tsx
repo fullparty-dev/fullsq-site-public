@@ -22,7 +22,7 @@ import {
 } from 'lucide-react';
 import Image from 'next/image';
 import { ALL_VC_TOOLS, GAME_PLAY_STYLES, ALL_AGE_STANCES, ALL_ROLE_DEFINITIONS, GAME_MAX_MEMBERS, GAME_RANK_INFO, ALL_DEVICES, PARTY_STATUS_OPEN } from '@/lib/constants/masterData';
-import { FilterBadge } from '@/components/ui/filter-badge';
+import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/lib/supabase';
 
 import PartyCard from '@/components/game/common/PartyCard';
@@ -422,7 +422,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     <div className="max-w-2xl mx-auto p-2">
       {/* エラートーストポップアップ */}
       {showErrorToast && (
-        <div className="fixed top-4 right-4 z-50 bg-red-500 text-white px-4 py-3 rounded-lg shadow-lg max-w-sm transform transition-all duration-300 ease-in-out translate-x-0">
+        <div className="fixed top-4 right-4 z-50 bg-destructive text-destructive-foreground px-4 py-3 rounded-lg shadow-lg max-w-sm transform transition-all duration-300 ease-in-out translate-x-0">
           <div className="flex items-start gap-2">
             <div className="flex-1">
               {errorToastMessage.split('\n').map((line, index) => (
@@ -431,7 +431,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
             </div>
             <button 
               onClick={() => setShowErrorToast(false)}
-              className="text-white hover:text-gray-200 ml-2"
+              className="text-destructive-foreground hover:opacity-70 ml-2"
             >
               ✕
             </button>
@@ -441,8 +441,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       
       <Card>
         <CardHeader>
-          <CardTitle className="flex items-center gap-2">
-            <Crown className="h-5 w-5 text-yellow-500" />
+          <CardTitle className="flex items-center gap-2 text-foreground">
+            <Crown className="h-5 w-5 text-secondary" />
             パーティ設定
           </CardTitle>
         </CardHeader>
@@ -510,7 +510,6 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                   <Switch
                     checked={formData.requireFull}
                     onCheckedChange={(checked) => setFormData(prev => ({ ...prev, requireFull: checked }))}
-                    className="data-[state=checked]:bg-blue-600 [&>span]:bg-white"
                   />
                 </div>
               </div>
@@ -550,23 +549,21 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                 {ALL_DEVICES.map(device => {
                   const isSelected = formData.acceptedDevices.includes(device.id);
                   return (
-                    <FilterBadge
+                    <Badge
                       key={device.id}
-                      selected={isSelected}
+                      variant={isSelected ? "filterSelected" : "filter"}
+                      className={`cursor-pointer ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'}`}
                       onClick={() => toggleDevice(device.id)}
-                      icon={
-                        <Image 
-                          src={device.iconUrl} 
-                          alt={device.name} 
-                          width={16} 
-                          height={16} 
-                          className={isMobile ? "h-3 w-3" : "h-4 w-4"} 
-                        />
-                      }
-                      className={isMobile ? 'px-2 py-1.5' : 'px-3 py-2'}
                     >
+                      <Image 
+                        src={device.iconUrl} 
+                        alt={device.name} 
+                        width={16} 
+                        height={16} 
+                        className={`${isMobile ? "h-3 w-3" : "h-4 w-4"} mr-1`} 
+                      />
                       <span className={isMobile ? "text-xs" : "text-sm"}>{device.name}</span>
-                    </FilterBadge>
+                    </Badge>
                   );
                 })}
               </div>
@@ -654,8 +651,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                       className={`
                         px-3 py-1 rounded-full text-sm transition-colors
                         ${formData.roles.includes(role.id)
-                          ? 'bg-blue-100 text-blue-700 border border-blue-200'
-                          : 'bg-gray-100 text-gray-600 border border-gray-200 hover:bg-gray-200'
+                          ? 'bg-secondary/20 text-secondary border border-secondary/30'
+                          : 'bg-muted text-muted-foreground border border-border hover:bg-accent hover:text-foreground'
                         }
                       `}
                     >
@@ -684,8 +681,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
           <div className="space-y-4">
             {/* エラーメッセージ（モーダル内にも表示） */}
             {showErrorToast && (
-              <div className="bg-red-50 border border-red-200 rounded-lg p-3">
-                <div className="text-red-800 text-sm">
+              <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-3">
+                <div className="text-destructive text-sm">
                   {errorToastMessage.split('\n').map((line, index) => (
                     <div key={index}>{line}</div>
                   ))}
@@ -719,7 +716,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
             </Button>
             <Button 
               onClick={handleConfirmPost} 
-              className="bg-blue-600 hover:bg-blue-700"
+              className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
               disabled={isSubmitting || submitStatus?.type === 'success'}
             >
               {isSubmitting ? '投稿中...' : '投稿'}

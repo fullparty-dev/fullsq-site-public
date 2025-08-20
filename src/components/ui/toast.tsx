@@ -88,13 +88,13 @@ function ToastIcon({ type }: { type: ToastType }) {
     case 'success':
       return <CheckCircle className={cn(iconClasses, "text-green-500")} />;
     case 'error':
-      return <AlertCircle className={cn(iconClasses, "text-red-500")} />;
+      return <AlertCircle className={cn(iconClasses, "text-destructive")} />;
     case 'warning':
       return <AlertTriangle className={cn(iconClasses, "text-yellow-500")} />;
     case 'info':
-      return <Info className={cn(iconClasses, "text-blue-500")} />;
+      return <Info className={cn(iconClasses, "text-secondary")} />;
     default:
-      return <Info className={cn(iconClasses, "text-blue-500")} />;
+      return <Info className={cn(iconClasses, "text-secondary")} />;
   }
 }
 
@@ -130,24 +130,24 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
   }, [toast.duration, toast.startTime, toast.id, onRemove]);
 
   const bgColor = {
-    success: 'bg-green-50 border-green-200',
-    error: 'bg-red-50 border-red-200',
-    warning: 'bg-yellow-50 border-yellow-200',
-    info: 'bg-blue-50 border-blue-200',
+    success: 'bg-green-500/10 border-green-500/20',
+    error: 'bg-destructive/10 border-destructive/20',
+    warning: 'bg-yellow-500/10 border-yellow-500/20',
+    info: 'bg-secondary/10 border-secondary/20',
   }[toast.type];
 
   const textColor = {
-    success: 'text-green-800',
-    error: 'text-red-800',
-    warning: 'text-yellow-800',
-    info: 'text-blue-800',
+    success: 'text-green-500',
+    error: 'text-destructive',
+    warning: 'text-yellow-500',
+    info: 'text-secondary',
   }[toast.type];
 
   const progressColor = {
     success: 'text-green-500',
-    error: 'text-red-500',
+    error: 'text-destructive',
     warning: 'text-yellow-500',
-    info: 'text-blue-500',
+    info: 'text-secondary',
   }[toast.type];
 
   if (!isVisible) return null;
@@ -155,7 +155,7 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
   return (
     <div
       className={cn(
-        'flex items-start gap-3 p-4 rounded-lg border shadow-lg max-w-sm w-full relative',
+        'flex items-start gap-3 p-4 rounded-lg border border-border shadow-lg max-w-sm w-full relative',
         'transform transition-all duration-300 ease-in-out',
         'animate-in slide-in-from-right-full',
         bgColor
@@ -168,7 +168,7 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
           {toast.title}
         </h4>
         {toast.message && (
-          <p className={cn('text-sm mt-1 opacity-90', textColor)}>
+          <p className={cn('text-sm mt-1 opacity-90 text-muted-foreground')}>
             {toast.message}
           </p>
         )}
@@ -209,7 +209,7 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
         <button
           onClick={() => onRemove(toast.id)}
           className={cn(
-            'relative p-1 rounded-md hover:bg-black/5 transition-colors',
+            'relative p-1 rounded-md hover:bg-muted transition-colors',
             textColor
           )}
         >
@@ -230,7 +230,7 @@ function ToastContainer() {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed top-4 right-4 z-50 space-y-2">
+    <div className="fixed top-4 right-4 z-50 space-y-2 bg-background/80 backdrop-blur-sm rounded-lg p-2">
       {toasts.map(toast => (
         <ToastItem
           key={toast.id}

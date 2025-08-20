@@ -125,7 +125,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
                 className="w-2 h-2 rounded-full" 
                 style={{ backgroundColor: getRankColor(value[0]) }}
               />
-              <span className="font-medium text-black text-xs">
+              <span className="font-medium text-foreground text-xs">
                 {getRankLabel(value[0])}
               </span>
             </div>
@@ -137,17 +137,17 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
                   className="w-2 h-2 rounded-full" 
                   style={{ backgroundColor: getRankColor(value[0]) }}
                 />
-                <span className="font-medium text-black text-xs">
+                <span className="font-medium text-foreground text-xs">
                   {getRankLabel(value[0])}
                 </span>
               </div>
-              <span className="text-gray-400">〜</span>
+              <span className="text-muted-foreground">〜</span>
               <div className="flex items-center gap-1">
                 <div 
                   className="w-2 h-2 rounded-full" 
                   style={{ backgroundColor: getRankColor(value[1]) }}
                 />
-                <span className="font-medium text-black text-xs">
+                <span className="font-medium text-foreground text-xs">
                   {getRankLabel(value[1])}
                 </span>
               </div>
@@ -160,7 +160,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
       <div className="relative">
         <div
           ref={sliderRef}
-          className="relative h-8 bg-gray-200 rounded-lg cursor-pointer"
+          className="relative h-8 bg-muted rounded-lg cursor-pointer"
           onMouseDown={(e) => {
             if (!isDragging) {
               const rect = sliderRef.current?.getBoundingClientRect();
@@ -201,7 +201,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
 
           {/* 選択範囲の背景 */}
           <div
-            className="absolute h-full bg-blue-200/50 rounded-lg"
+            className="absolute h-full bg-secondary/30 rounded-lg"
             style={{
               left: `${getPosition(value[0])}%`,
               width: `${getPosition(value[1]) - getPosition(value[0])}%`
@@ -210,7 +210,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
 
           {/* 最小値ハンドル */}
           <div
-            className="absolute top-1/2 w-6 h-6 bg-white border-2 border-blue-500 rounded-full cursor-pointer transform -translate-y-1/2 -translate-x-1/2 shadow-lg hover:shadow-xl transition-shadow"
+            className="absolute top-1/2 w-6 h-6 bg-card border-2 border-secondary rounded-full cursor-pointer transform -translate-y-1/2 -translate-x-1/2 shadow-lg hover:shadow-xl transition-shadow"
             style={{ left: `${getPosition(value[0])}%` }}
             onMouseDown={(e) => handleMouseDown(e, 'min')}
             onTouchStart={(e) => handleTouchStart(e, 'min')}
@@ -225,7 +225,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
 
           {/* 最大値ハンドル */}
           <div
-            className="absolute top-1/2 w-6 h-6 bg-white border-2 border-blue-500 rounded-full cursor-pointer transform -translate-y-1/2 -translate-x-1/2 shadow-lg hover:shadow-xl transition-shadow"
+            className="absolute top-1/2 w-6 h-6 bg-card border-2 border-secondary rounded-full cursor-pointer transform -translate-y-1/2 -translate-x-1/2 shadow-lg hover:shadow-xl transition-shadow"
             style={{ left: `${getPosition(value[1])}%` }}
             onMouseDown={(e) => handleMouseDown(e, 'max')}
             onTouchStart={(e) => handleTouchStart(e, 'max')}

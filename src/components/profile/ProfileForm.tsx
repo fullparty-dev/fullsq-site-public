@@ -153,28 +153,28 @@ export default function ProfileForm() {
 
   if (loading) {
     return (
-      <div className="p-4 bg-white">
-        <p className="text-sm text-gray-600">読み込み中...</p>
+      <div className="p-4 bg-background">
+        <p className="text-sm text-muted-foreground">読み込み中...</p>
       </div>
     );
   }
 
   return (
-    <div className="p-4 bg-white">
-      <div className="fixed top-0 left-0 w-full bg-gray-50 border-b z-10">
+    <div className="p-4 bg-background">
+      <div className="fixed top-0 left-0 w-full bg-card border-b border-border z-10">
         <div className="max-w-2xl mx-auto px-4 py-2 flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <button onClick={() => router.back()} className="text-gray-600 hover:text-black">
+            <button onClick={() => router.back()} className="text-muted-foreground hover:text-foreground">
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <h2 className="text-sm font-semibold text-gray-800">プロフィール編集</h2>
+            <h2 className="text-sm font-semibold text-foreground">プロフィール編集</h2>
           </div>
           <div className="flex items-center gap-3">
             <Button
               type="submit"
               form="profile-form"
               size="sm"
-              className="bg-white border text-gray-800 hover:bg-gray-100"
+              className="bg-card border border-border text-foreground hover:bg-accent"
               disabled={saving}
             >
               {saving ? "保存中..." : "保存"}
@@ -185,14 +185,14 @@ export default function ProfileForm() {
 
       <form id="profile-form" onSubmit={handleSubmit} className="space-y-1 pt-16">
         <div className="flex gap-4 mb-4">
-          <div className="bg-white border rounded p-4 flex flex-col items-center gap-2 w-[96px]">
-            <p className="text-xs font-bold text-gray-600">アイコン</p>
+          <div className="bg-card border border-border rounded p-4 flex flex-col items-center gap-2 w-[96px]">
+            <p className="text-xs font-bold text-muted-foreground">アイコン</p>
             <div className="flex flex-col items-center">
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                className="px-2 py-[3px] text-xs text-gray-700 border-gray-300 hover:bg-gray-100"
+                className="px-2 py-[3px] text-xs text-foreground border-border hover:bg-accent"
                 onClick={() => avatarInputRef.current?.click()}
               >
                 変更
@@ -225,14 +225,14 @@ export default function ProfileForm() {
               </div>
             </div>
           </div>
-          <div className="bg-white border rounded p-4 space-y-2 flex-1">
+          <div className="bg-card border border-border rounded p-4 space-y-2 flex-1">
             <div className="flex justify-between items-center">
-              <p className="text-xs font-bold text-gray-600">バナー</p>
+              <p className="text-xs font-bold text-muted-foreground">バナー</p>
               <Button
                 type="button"
                 size="sm"
                 variant="outline"
-                className="px-2 py-[3px] text-xs text-gray-700 border-gray-300 hover:bg-gray-100"
+                className="px-2 py-[3px] text-xs text-foreground border-border hover:bg-accent"
                 onClick={() => bannerInputRef.current?.click()}
               >
                 変更
@@ -265,8 +265,8 @@ export default function ProfileForm() {
           </div>
         </div>
 
-        <div className="flex justify-between items-start bg-white border rounded p-3">
-          <label className="text-xs font-medium text-gray-800 w-24 pt-1">使用デバイス</label>
+        <div className="flex justify-between items-start bg-card border border-border rounded p-3">
+          <label className="text-xs font-medium text-foreground w-24 pt-1">使用デバイス</label>
           <div className="flex flex-wrap gap-1 w-full">
             {["PC", "PS", "Switch", "Xbox"].map((d) => (
               <button
@@ -274,8 +274,8 @@ export default function ProfileForm() {
                 type="button"
                 className={`min-w-[48px] h-[32px] px-1 py-[1px] text-[10px] rounded flex items-center justify-center ${
                   devices.includes(d)
-                    ? "border border-black text-black bg-white"
-                    : "border border-gray-300 bg-gray-200 text-gray-500"
+                    ? "border border-foreground text-foreground bg-card"
+                    : "border border-border bg-muted text-muted-foreground"
                 }`}
                 onClick={() => toggleDevice(d)}
               >
@@ -296,41 +296,41 @@ export default function ProfileForm() {
 
 
 
-        <div className="flex justify-between items-start bg-white border rounded p-3">
-          <label className="text-xs font-medium text-gray-800 w-24 pt-1">名前</label>
+        <div className="flex justify-between items-start bg-card border border-border rounded p-3">
+          <label className="text-xs font-medium text-foreground w-24 pt-1">名前</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full border rounded px-2 py-1 text-black text-sm"
+            className="w-full border border-border rounded px-2 py-1 text-foreground text-sm bg-background"
           />
         </div>
 
-        <div className="flex justify-between items-start bg-white border rounded p-3">
-          <label className="text-xs font-medium text-gray-800 w-24 pt-1">自己紹介</label>
+        <div className="flex justify-between items-start bg-card border border-border rounded p-3">
+          <label className="text-xs font-medium text-foreground w-24 pt-1">自己紹介</label>
           <textarea
             value={bio}
             onChange={(e) => setBio(e.target.value)}
-            className="w-full border rounded px-2 py-1 text-black text-sm"
+            className="w-full border border-border rounded px-2 py-1 text-foreground text-sm bg-background"
             rows={3}
           />
         </div>
 
-        <div className="flex flex-col bg-white border rounded p-3">
+        <div className="flex flex-col bg-card border border-border rounded p-3">
           <div className="flex justify-between items-center mb-2">
-            <label className="text-xs font-medium text-gray-800">マイクリップ</label>
+            <label className="text-xs font-medium text-foreground">マイクリップ</label>
             <Button
               type="button"
               size="sm"
               variant="outline"
-              className="px-2 py-[3px] text-xs text-gray-700 border-gray-300 hover:bg-gray-100"
+              className="px-2 py-[3px] text-xs text-foreground border-border hover:bg-accent"
               onClick={() => clipInputRef.current?.click()}
             >
               変更
             </Button>
           </div>
           <div className="w-full">
-            <video controls className="w-full rounded border" src={clipUrl || undefined}>
+            <video controls className="w-full rounded border border-border" src={clipUrl || undefined}>
               お使いのブラウザは動画タグに対応していません。
             </video>
             <input

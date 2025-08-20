@@ -274,7 +274,7 @@ export default function UserProfilePage() {
             <div className="pt-6">
               <div className="text-center py-12">
                 <UserIcon className="h-16 w-16 mx-auto mb-6 text-muted-foreground opacity-50" />
-                <h2 className="text-xl font-semibold mb-4">プロフィールを利用するにはアカウントが必要です</h2>
+                <h2 className="text-xl font-semibold mb-4 text-foreground">プロフィールを利用するにはアカウントが必要です</h2>
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                   プロフィールの確認や編集を行うには、アカウントを作成してログインしてください。
                 </p>
@@ -316,7 +316,7 @@ export default function UserProfilePage() {
           <div className="max-w-4xl mx-auto">
             <div className="pt-6">
               <div className="text-center py-12">
-                <div className="text-red-500 mb-4">{error}</div>
+                <div className="text-destructive mb-4">{error}</div>
                 <div className="flex gap-4 justify-center">
                   {error === '認証が必要です' ? (
                     <Button asChild>
@@ -346,7 +346,7 @@ export default function UserProfilePage() {
             <div className="pt-6">
               <div className="text-center py-12">
                 <UserIcon className="h-16 w-16 mx-auto mb-6 text-muted-foreground opacity-50" />
-                <h2 className="text-xl font-semibold mb-4">ユーザーが見つかりません</h2>
+                <h2 className="text-xl font-semibold mb-4 text-foreground">ユーザーが見つかりません</h2>
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                   指定されたユーザーは存在しないか、削除されている可能性があります。
                 </p>
@@ -364,7 +364,7 @@ export default function UserProfilePage() {
   const isSelf = meUid !== null && user?.id === meUid;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 p-4 bg-white">
+    <div className="max-w-2xl mx-auto px-4 p-4 bg-background">
       {isSelf ? (
         <MyProfileView user={user} gameProfile={gameProfile} isSelf />
       ) : (

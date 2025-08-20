@@ -11,7 +11,7 @@ import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO } from '@/lib/constants/maste
 import SearchHeader from '@/components/search/SearchHeader';
 import PartyList from '@/components/search/PartyList';
 import { ApexFilterState } from '@/components/game/apex/Filter';
-import { FloatingActionButton } from '@/components/ui/floating-action-button';
+import { CreatePartyButton } from '@/components/ui/floating-action-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
@@ -378,10 +378,10 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         <div className="w-full max-w-2xl px-2">
           <div className="flex justify-center">
             {loading && (
-              <div className="text-gray-600 py-8">パーティを読み込み中...</div>
+              <div className="text-muted-foreground py-8">パーティを読み込み中...</div>
             )}
             {error && (
-              <div className="text-red-600 py-8">エラー: {error}</div>
+              <div className="text-destructive py-8">エラー: {error}</div>
             )}
             {!loading && !error && (
               <PartyList
@@ -397,22 +397,20 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         </div>
       </div>
 
-              <FloatingActionButton 
-          onClick={handleCreateParty} 
-        />
+              <CreatePartyButton onClick={handleCreateParty} />
 
       <Dialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen}>
         <DialogContent className="max-w-md p-6">
           <DialogTitle className="text-lg font-semibold text-center">
             アカウントが必要です
           </DialogTitle>
-          <DialogDescription className="text-center text-gray-600 mb-6">
+          <DialogDescription className="text-center text-muted-foreground mb-6">
             パーティを投稿するには、アカウントにログインする必要があります。
           </DialogDescription>
           <div className="flex flex-col gap-3">
             <Button 
               onClick={handleLoginClick}
-              className="w-full bg-blue-600 hover:bg-blue-700"
+              className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
             >
               ログイン
             </Button>
@@ -433,7 +431,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           <DialogTitle className="text-lg font-semibold text-center">
             このパーティに参加しますか？
           </DialogTitle>
-          <DialogDescription className="text-center text-gray-600 mb-6">
+          <DialogDescription className="text-center text-muted-foreground mb-6">
             参加すると、パーティの詳細画面に移動します。
           </DialogDescription>
           
@@ -461,7 +459,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           <div className="flex flex-col gap-3">
             <Button 
               onClick={handleJoinPartyConfirm}
-              className="w-full bg-blue-600 hover:bg-blue-700"
+              className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
             >
               参加する
             </Button>

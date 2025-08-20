@@ -11,7 +11,7 @@ export default function FriendsPage() {
           <div className="pt-6">
             <div className="text-center py-12 text-muted-foreground">
               <Users className="h-16 w-16 mx-auto mb-6 opacity-50" />
-              <h2 className="text-xl font-semibold mb-4">Friends</h2>
+              <h2 className="text-xl font-semibold mb-4 text-foreground">Friends</h2>
               <p className="mb-8 max-w-md mx-auto">
                 この機能は現在開発中です
               </p>

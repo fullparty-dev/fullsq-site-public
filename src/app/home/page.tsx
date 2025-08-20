@@ -7,7 +7,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { HomeHeader } from '@/components/home/HomeHeader';
 import ParticipatingTab from '@/components/home/ParticipatingTab';
 import HistoryTab from '@/components/home/HistoryTab';
-import { FloatingActionButton } from '@/components/ui/floating-action-button';
+import { CreatePartyButton } from '@/components/ui/floating-action-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
@@ -78,22 +78,20 @@ export default function HomePage() {
         {activeTab === 'participating' ? <ParticipatingTab /> : <HistoryTab />}
       </main>
 
-      <FloatingActionButton 
-        onClick={handleCreateParty} 
-      />
+      <CreatePartyButton onClick={handleCreateParty} />
 
       <Dialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen}>
         <DialogContent className="max-w-md p-6">
           <DialogTitle className="text-lg font-semibold text-center">
             アカウントが必要です
           </DialogTitle>
-          <DialogDescription className="text-center text-gray-600 mb-6">
+          <DialogDescription className="text-center text-muted-foreground mb-6">
             パーティを投稿するには、アカウントにログインする必要があります。
           </DialogDescription>
           <div className="flex flex-col gap-3">
             <Button 
               onClick={handleLoginClick}
-              className="w-full bg-blue-600 hover:bg-blue-700"
+              className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
             >
               ログイン
             </Button>

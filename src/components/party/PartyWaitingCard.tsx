@@ -123,23 +123,23 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
   const getCardStyle = () => {
     if (isWaitingForTime && isWaitingForMembers) {
       return {
-        bg: "bg-gradient-to-br from-orange-50 to-red-50",
+        bg: "bg-gradient-to-br from-orange-500/10 to-red-500/10",
         icon: UserX,
-        iconColor: "text-orange-600",
+        iconColor: "text-orange-500",
         title: "開始時間・パーティ成立待ち"
       };
     } else if (isWaitingForTime) {
       return {
-        bg: "bg-gradient-to-br from-blue-50 to-indigo-50",
+        bg: "bg-gradient-to-br from-blue-500/10 to-indigo-500/10",
         icon: Clock,
-        iconColor: "text-blue-600",
+        iconColor: "text-secondary",
         title: isNowParty() ? "メンバー待ち" : "開始時間待ち"
       };
     } else if (isWaitingForMembers) {
       return {
-        bg: "bg-gradient-to-br from-orange-50 to-red-50",
+        bg: "bg-gradient-to-br from-orange-500/10 to-red-500/10",
         icon: UserX,
-        iconColor: "text-orange-600",
+        iconColor: "text-orange-500",
         title: "パーティ成立待ち"
       };
     }
@@ -153,23 +153,23 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
       <CardHeader className="pb-4">
         <div className="flex items-center justify-center space-x-2 mb-2">
           <IconComponent className={`h-5 w-5 ${cardStyle?.iconColor}`} />
-          <CardTitle className="text-lg font-semibold text-gray-800">
+          <CardTitle className="text-lg font-semibold text-foreground">
             {cardStyle?.title}
           </CardTitle>
         </div>
         <div className="flex justify-center space-x-2">
           {isWaitingForTime && (
-            <Badge variant="secondary" className="bg-blue-100 text-blue-700 border-blue-200">
+            <Badge variant="secondary" className="bg-secondary/20 text-secondary border-secondary/30">
               {isNowParty() ? "即座開始" : "スケジュール開始"}
             </Badge>
           )}
           {isWaitingForMembers && (
-            <Badge variant="secondary" className="bg-orange-100 text-orange-700 border-orange-200">
+            <Badge variant="secondary" className="bg-orange-500/20 text-orange-500 border-orange-500/30">
               {party.requireFull ? "フルパーティ待ち" : "参加者待ち"}
             </Badge>
           )}
         </div>
-        <div className="flex justify-center space-x-4 text-sm text-gray-600">
+        <div className="flex justify-center space-x-4 text-sm text-muted-foreground">
           <div className="flex items-center space-x-1">
             <Gamepad2 className="h-4 w-4" />
             <span>{GAME_NAMES[party.gameTitle] || party.gameTitle}</span>
@@ -187,13 +187,13 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
         {isWaitingForTime && (
           <div className="text-center space-y-2">
             <div className="flex items-center justify-center space-x-2">
-              <Timer className="h-4 w-4 text-blue-600" />
-              <p className="text-lg font-semibold text-gray-800">
+              <Timer className="h-4 w-4 text-secondary" />
+              <p className="text-lg font-semibold text-foreground">
                 {getStartTimeDisplay()}
               </p>
             </div>
             {!isNowParty() && (
-              <p className="text-sm text-gray-600">
+              <p className="text-sm text-muted-foreground">
                 {diffMinutes > 60 
                   ? `あと${Math.floor(diffMinutes / 60)}時間${diffMinutes % 60}分`
                   : `あと${diffMinutes}分`
@@ -204,13 +204,13 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
         )}
 
         {/* メンバー状況 */}
-        <div className="bg-white rounded-lg p-4 border border-gray-100">
+        <div className="bg-card rounded-lg p-4 border border-border">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center space-x-2">
-              <Users className="h-4 w-4 text-gray-600" />
-              <span className="text-sm font-medium text-gray-700">参加メンバー</span>
+              <Users className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium text-foreground">参加メンバー</span>
             </div>
-            <span className="text-sm font-semibold text-gray-800">
+            <span className="text-sm font-semibold text-foreground">
               {activeMemberCount}/{party.maxMembers}人
             </span>
           </div>
@@ -226,28 +226,28 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
                   onClick={() => {
                     router.push(`/profile/${member.user?.displayID}`)
                   }}
-                  className="flex items-center space-x-2 w-full text-left hover:bg-gray-50 rounded-lg p-1 transition-colors"
+                  className="flex items-center space-x-2 w-full text-left hover:bg-accent rounded-lg p-1 transition-colors"
                 >
                   <div className="relative">
                     <Avatar className="h-6 w-6">
                       <AvatarImage src={member.user?.avatarUrl} alt={member.user?.name} />
-                      <AvatarFallback className="bg-gray-100 text-gray-600 text-xs">
+                      <AvatarFallback className="bg-muted text-muted-foreground text-xs">
                         {member.user?.name?.charAt(0).toUpperCase()}
                       </AvatarFallback>
                     </Avatar>
                     {member.user?.id === party.hostId && (
                       <div className="absolute -top-0.5 -left-0.5 bg-yellow-500 rounded-full p-0.5 shadow-sm">
-                        <Crown className="h-2 w-2 text-white" />
+                        <Crown className="h-2 w-2 text-foreground" />
                       </div>
                     )}
                   </div>
-                  <span className="text-sm text-gray-700 truncate">
+                  <span className="text-sm text-foreground truncate">
                     {member.user?.name || `User ${member.user?.id?.slice(0, 8)}`}
                   </span>
                 </button>
               ))
             ) : (
-              <p className="text-xs text-gray-500 text-center py-2">
+              <p className="text-xs text-muted-foreground text-center py-2">
                 まだ参加メンバーがいません
               </p>
             )}
@@ -257,21 +257,21 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
         {/* お知らせ */}
         <div className={`flex items-start space-x-2 text-xs rounded-lg p-3 border ${
           isWaitingForTime && isWaitingForMembers
-            ? "text-orange-600 bg-orange-50 border-orange-100"
+            ? "text-orange-500 bg-orange-500/10 border-orange-500/20"
             : isWaitingForTime
-            ? "text-blue-600 bg-blue-50 border-blue-100"
-            : "text-orange-600 bg-orange-50 border-orange-100"
+            ? "text-blue-500 bg-blue-500/10 border-blue-500/20"
+            : "text-orange-500 bg-orange-500/10 border-orange-500/20"
         }`}>
           <Info className="h-4 w-4 mt-0.5 flex-shrink-0" />
           <div className="space-y-1">
             <p className="font-medium">
               {party.requireFull ? (
                 <>
-                  <span className="text-gray-800">成立条件:</span> フルパーティで成立
+                  <span className="text-foreground">成立条件:</span> フルパーティで成立
                 </>
               ) : (
                 <>
-                  <span className="text-gray-800">成立条件:</span> 参加者が揃えば成立
+                  <span className="text-foreground">成立条件:</span> 参加者が揃えば成立
                 </>
               )}
             </p>
@@ -293,7 +293,7 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
               variant="outline"
               size="sm"
               onClick={() => onLeaveParty(false)}
-              className="text-gray-600 border-gray-300 hover:bg-gray-50"
+              className="text-muted-foreground border-border hover:bg-accent"
             >
               <LogOut className="h-4 w-4 mr-2" />
               パーティから退出

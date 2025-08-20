@@ -72,15 +72,15 @@ export default function AccountSettingsForm() {
       </Card>
 
       {/* 退会セクション */}
-      <Card className="border-red-200 bg-red-50">
+      <Card className="border-destructive/20 bg-destructive/5">
         <CardHeader>
-          <CardTitle className="text-red-800 flex items-center gap-2">
+          <CardTitle className="text-destructive flex items-center gap-2">
             <LogOut className="h-5 w-5" />
             退会手続き
           </CardTitle>
         </CardHeader>
         <CardContent>
-          <p className="text-sm text-red-700 mb-4">
+          <p className="text-sm text-destructive mb-4">
             退会すると、アカウントは無効化され、アクティブなパーティから自動的に退出します。
             この操作は取り消せません。
           </p>
@@ -192,7 +192,7 @@ export default function AccountSettingsForm() {
       <Dialog open={withdrawDialogOpen} onOpenChange={setWithdrawDialogOpen}>
         <DialogContent>
           <DialogHeader>
-            <DialogTitle className="flex items-center gap-2 text-red-600">
+            <DialogTitle className="flex items-center gap-2 text-destructive">
               <AlertTriangle className="h-5 w-5" />
               退会手続きの確認
             </DialogTitle>
@@ -201,9 +201,9 @@ export default function AccountSettingsForm() {
             </DialogDescription>
           </DialogHeader>
           
-          <div className="bg-red-50 border border-red-200 p-4 rounded-lg">
-            <h4 className="font-semibold text-red-800 mb-2">退会後の影響</h4>
-            <ul className="text-sm text-red-700 space-y-1">
+          <div className="bg-destructive/5 border border-destructive/20 p-4 rounded-lg">
+            <h4 className="font-semibold text-destructive mb-2">退会後の影響</h4>
+            <ul className="text-sm text-destructive space-y-1">
               <li>• アカウントが無効化されます</li>
               <li>• アクティブなパーティから自動退出します</li>
               <li>• ホストしているパーティはキャンセルされます</li>

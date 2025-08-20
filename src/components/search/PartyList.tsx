@@ -51,7 +51,7 @@ export default function PartyList({
   if (isLoading) {
     return (
       <div className={`flex items-center justify-center py-12 ${className}`}>
-        <div className="flex items-center gap-2 text-gray-600">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>パーティを読み込み中...</span>
         </div>
@@ -63,9 +63,9 @@ export default function PartyList({
     toast.error('パーティの読み込みに失敗しました', error);
     return (
       <div className={`text-center py-12 ${className}`}>
-        <AlertCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <p className="text-gray-600">パーティの読み込みに失敗しました</p>
-        <p className="text-sm text-gray-500 mt-2">
+        <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+        <p className="text-foreground">パーティの読み込みに失敗しました</p>
+        <p className="text-sm text-muted-foreground mt-2">
           しばらく時間をおいてから再度お試しください
         </p>
       </div>
@@ -75,9 +75,9 @@ export default function PartyList({
   if (parties.length === 0) {
     return (
       <div className={`text-center py-12 ${className}`}>
-        <AlertCircle className="h-12 w-12 text-gray-400 mx-auto mb-4" />
-        <p className="text-gray-600">現在募集中のパーティはありません</p>
-        <p className="text-sm text-gray-500 mt-2">
+        <AlertCircle className="h-12 w-12 text-muted-foreground mx-auto mb-4" />
+        <p className="text-foreground">現在募集中のパーティはありません</p>
+        <p className="text-sm text-muted-foreground mt-2">
           新しいパーティを作成してみましょう！
         </p>
       </div>

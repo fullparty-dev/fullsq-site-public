@@ -24,9 +24,9 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
   }
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-background">
       <div className="h-full relative flex flex-col">
-        <div className="flex-1 overflow-y-auto max-h-full text-sm text-black">
+        <div className="flex-1 overflow-y-auto max-h-full text-sm text-foreground">
           {/* アイコンとバナー */}
           <div className="relative mb-4">
             <div className="w-full h-[100px] overflow-hidden rounded-t-md relative">
@@ -54,7 +54,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
             <div className="flex justify-between items-start">
               <div>
                 <h2 className="text-lg font-semibold">{user.name}</h2>
-                <p className="font-mono text-sm text-gray-500">@{user.displayID ?? user.id}</p>
+                <p className="font-mono text-sm text-muted-foreground">@{user.displayID ?? user.id}</p>
               </div>
               <div className="flex gap-2">
                 {isSelf ? (
@@ -86,7 +86,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
               </div>
             </div>
             {user.bio && (
-              <p className="text-gray-600 text-sm whitespace-pre-wrap break-words">
+              <p className="text-muted-foreground text-sm whitespace-pre-wrap break-words">
                 {user.bio}
               </p>
             )}
@@ -95,7 +95,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
           {/* サービスID + デバイス */}
           <div className="mt-4 mb-4">
             <div className="flex items-center gap-2">
-              <p className="text-gray-500 shrink-0">デバイス</p>
+              <p className="text-muted-foreground shrink-0">デバイス</p>
               <div className="flex items-center gap-1">
                 {user.devices?.map((d) => (
                   <Image
@@ -112,7 +112,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
 
           {/* クリップ */}
           <div className="mb-6">
-            <p className="text-gray-500">マイクリップ</p>
+            <p className="text-muted-foreground">マイクリップ</p>
             {user.clipUrl?.trim() ? (
               <div className="rounded overflow-hidden">
                 <video controls className="w-full rounded" src={user.clipUrl}>
@@ -120,12 +120,12 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                 </video>
               </div>
             ) : (
-              <div className="text-gray-400 text-sm space-y-1">
+              <div className="text-muted-foreground text-sm space-y-1">
                 {isSelf ? (
                   <>
                     <p>あなたのプレイ映像や音声をアップロードして、</p>
                     <p>他のプレイヤーに自身をアピールしましょう！</p>
-                    <p className="text-xs text-gray-500 mt-2">（プロフィール編集から追加できます）</p>
+                    <p className="text-xs text-muted-foreground mt-2">（プロフィール編集から追加できます）</p>
                   </>
                 ) : (
                   <p>動画が未登録です</p>

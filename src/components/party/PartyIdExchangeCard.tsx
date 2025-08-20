@@ -282,15 +282,15 @@ export default function PartyIdExchangeCard({
   };
 
   return (
-    <Card className="mb-4 border-0 shadow-lg bg-gradient-to-br from-green-50 to-emerald-50">
+    <Card className="mb-4 border-0 shadow-lg bg-gradient-to-br from-green-500/10 to-emerald-500/10">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-center space-x-2 mb-2">
-          <CheckCircle2 className="h-5 w-5 text-green-600" />
-          <CardTitle className="text-lg font-semibold text-gray-800">
+          <CheckCircle2 className="h-5 w-5 text-green-500" />
+          <CardTitle className="text-lg font-semibold text-foreground">
             {isFullParty ? "フルパーティ成立!" : "パーティ成立!"}
           </CardTitle>
         </div>
-        <div className="flex justify-center space-x-4 text-sm text-gray-600">
+        <div className="flex justify-center space-x-4 text-sm text-muted-foreground">
           <div className="flex items-center space-x-1">
             <Gamepad2 className="h-4 w-4" />
             <span>{GAME_NAMES[party.gameTitle] || party.gameTitle}</span>
@@ -304,25 +304,25 @@ export default function PartyIdExchangeCard({
         </div>
         {party.requireFull && !isFullParty && (
           <div className="flex justify-center">
-            <Badge variant="outline" className="text-orange-600 border-orange-300">
+            <Badge variant="outline" className="text-orange-500 border-orange-500/30">
               部分成立
             </Badge>
           </div>
         )}
       </CardHeader>
       <CardContent className="space-y-4">
-        <p className="text-center text-sm text-gray-600">
+        <p className="text-center text-sm text-muted-foreground">
           メンバーとIDを交換して、さっそく一緒に遊びましょう！
         </p>
 
         {/* メンバー状況 */}
-        <div className="bg-white rounded-lg p-4 border border-gray-100">
+        <div className="bg-card rounded-lg p-4 border border-border">
           <div className="flex items-center justify-between mb-3">
             <div className="flex items-center space-x-2">
-              <Users className="h-4 w-4 text-gray-600" />
-              <span className="text-sm font-medium text-gray-700">参加メンバー</span>
+              <Users className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium text-foreground">参加メンバー</span>
             </div>
-            <span className="text-sm font-semibold text-gray-800">
+            <span className="text-sm font-semibold text-foreground">
               {activeMemberCount}/{party.maxMembers}人
             </span>
           </div>
@@ -333,21 +333,21 @@ export default function PartyIdExchangeCard({
           {allMembers.map((member) => (
             <div key={member.id} className={`p-4 rounded-lg border ${
               member.isCurrentUser 
-                ? 'bg-blue-50 border-blue-200 shadow-sm' 
-                : 'bg-white border-gray-200 shadow-sm'
+                ? 'bg-secondary/10 border-secondary/20 shadow-sm' 
+                : 'bg-card border-border shadow-sm'
             }`}>
               <div className="flex items-start space-x-3">
                 {/* アバター */}
                 <div className="relative">
                   <Avatar className="h-10 w-10">
                     <AvatarImage src={member.avatarUrl} alt={member.name} />
-                    <AvatarFallback className="bg-gray-100 text-gray-600">
+                    <AvatarFallback className="bg-muted text-muted-foreground">
                       {member.name.charAt(0).toUpperCase()}
                     </AvatarFallback>
                   </Avatar>
                   {member.id === hostId && (
                     <div className="absolute -top-1 -left-1 bg-yellow-500 rounded-full p-0.5 shadow-sm">
-                      <Crown className="h-3 w-3 text-white" />
+                      <Crown className="h-3 w-3 text-foreground" />
                     </div>
                   )}
                 </div>
@@ -355,11 +355,11 @@ export default function PartyIdExchangeCard({
                 {/* メンバー情報 */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center space-x-2 mb-2">
-                    <h3 className="font-medium text-gray-900 truncate text-sm sm:text-base">
+                    <h3 className="font-medium text-foreground truncate text-sm sm:text-base">
                       {member.name}
                     </h3>
                     {member.isCurrentUser && (
-                      <Badge variant="outline" className="text-blue-600 border-blue-300 text-xs">
+                      <Badge variant="outline" className="text-secondary border-secondary/30 text-xs">
                         <User className="h-3 w-3 mr-1" />
                         あなた
                       </Badge>
@@ -374,11 +374,11 @@ export default function PartyIdExchangeCard({
                           className={`h-6 w-6 p-0 ${
                             evaluations[member.id] === 'down' 
                               ? 'opacity-50 cursor-not-allowed' 
-                              : 'hover:bg-gray-100'
+                              : 'hover:bg-accent'
                           }`}
                         >
                           <ThumbsUp className={`h-3 w-3 ${
-                            evaluations[member.id] === 'up' ? 'text-blue-500' : 'text-gray-500'
+                            evaluations[member.id] === 'up' ? 'text-secondary' : 'text-muted-foreground'
                           }`} />
                         </Button>
                         <Button
@@ -389,11 +389,11 @@ export default function PartyIdExchangeCard({
                           className={`h-6 w-6 p-0 ${
                             evaluations[member.id] === 'up' 
                               ? 'opacity-50 cursor-not-allowed' 
-                              : 'hover:bg-gray-100'
+                              : 'hover:bg-accent'
                           }`}
                         >
                           <ThumbsDown className={`h-3 w-3 ${
-                            evaluations[member.id] === 'down' ? 'text-blue-500' : 'text-gray-500'
+                            evaluations[member.id] === 'down' ? 'text-secondary' : 'text-muted-foreground'
                           }`} />
                         </Button>
                       </div>
@@ -403,9 +403,9 @@ export default function PartyIdExchangeCard({
                   {/* ゲームID */}
                   <div className="space-y-2">
                                         <div className="flex items-center space-x-2">
-                      <Gamepad2 className="h-4 w-4 text-gray-500" />
+                      <Gamepad2 className="h-4 w-4 text-muted-foreground" />
                       <div className="relative inline-block">
-                        <code className="text-xs sm:text-sm bg-gray-100 px-2 py-1 pr-8 rounded font-mono">
+                        <code className="text-xs sm:text-sm bg-muted px-2 py-1 pr-8 rounded font-mono">
                           {member.getGameId?.(party.gameTitle) || '未設定'}
                         </code>
                         {member.getGameId?.(party.gameTitle) && (
@@ -416,7 +416,7 @@ export default function PartyIdExchangeCard({
                               member.getGameId?.(party.gameTitle) || '', 
                               'ゲームID'
                             )}
-                            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-5 w-5 p-0 hover:bg-gray-200"
+                            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-5 w-5 p-0 hover:bg-accent"
                           >
                             <Copy className="h-3 w-3" />
                           </Button>
@@ -424,7 +424,7 @@ export default function PartyIdExchangeCard({
                       </div>
                     </div>
                     {!member.getGameId?.(party.gameTitle) && (
-                      <p className="text-xs text-red-500">
+                      <p className="text-xs text-destructive">
                         プロフィールで設定してください
                       </p>
                     )}
@@ -436,14 +436,14 @@ export default function PartyIdExchangeCard({
                       <Separator className="my-2" />
                       <div className="space-y-2">
                         <div className="flex items-center space-x-2">
-                          <Headset className="h-4 w-4 text-gray-500" />
+                          <Headset className="h-4 w-4 text-muted-foreground" />
                           {party.vcTool.toLowerCase() === 'in_game' ? (
-                            <p className="text-xs text-blue-600">
+                            <p className="text-xs text-secondary">
                               上記ゲームID内で交換してください
                             </p>
                           ) : (
                             <div className="relative inline-block">
-                              <code className="text-xs sm:text-sm bg-gray-100 px-2 py-1 pr-8 rounded font-mono">
+                              <code className="text-xs sm:text-sm bg-muted px-2 py-1 pr-8 rounded font-mono">
                                 {member.getVcId?.(party.vcTool.toLowerCase()) || '未設定'}
                               </code>
                               {member.getVcId?.(party.vcTool.toLowerCase()) && (
@@ -454,7 +454,7 @@ export default function PartyIdExchangeCard({
                                     member.getVcId?.(party.vcTool.toLowerCase()) || '', 
                                     'VCツールID'
                                   )}
-                                  className="absolute right-1 top-1/2 transform -translate-y-1/2 h-5 w-5 p-0 hover:bg-gray-200"
+                                  className="absolute right-1 top-1/2 transform -translate-y-1/2 h-5 w-5 p-0 hover:bg-accent"
                                 >
                                   <Copy className="h-3 w-3" />
                                 </Button>
@@ -463,7 +463,7 @@ export default function PartyIdExchangeCard({
                           )}
                         </div>
                         {party.vcTool.toLowerCase() !== 'in_game' && !member.getVcId?.(party.vcTool.toLowerCase()) && (
-                          <p className="text-xs text-red-500">
+                          <p className="text-xs text-destructive">
                             プロフィールで設定してください
                           </p>
                         )}
@@ -484,17 +484,17 @@ export default function PartyIdExchangeCard({
           <Button 
             onClick={handleFinishEvaluation}
             disabled={isEvaluating}
-            className="bg-blue-600 hover:bg-blue-700 text-white"
+            className="bg-secondary hover:bg-secondary/80"
             size="lg"
           >
             <LogOut className="h-4 w-4 mr-2" />
             {isEvaluating ? '評価中...' : 'プレイ終了（評価を終わる）'}
           </Button>
           
-          <p className="text-xs text-gray-500">
+          <p className="text-xs text-muted-foreground">
             評価は相手に通知されず、次回以降のマッチング最適化のために使用されます
           </p>
-          <p className="text-xs text-gray-400">
+          <p className="text-xs text-muted-foreground">
             {Object.values(evaluations).filter(rating => rating !== null).length}人のメンバーを評価済み
           </p>
         </div>
@@ -522,7 +522,7 @@ export default function PartyIdExchangeCard({
             <Button
               onClick={handleConfirmFinish}
               disabled={isEvaluating}
-              className="bg-blue-600 hover:bg-blue-700"
+              className="bg-secondary hover:bg-secondary/80"
             >
               {isEvaluating ? '処理中...' : 'はい、終了する'}
             </Button>

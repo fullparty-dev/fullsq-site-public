@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { Label } from '@/components/ui/label';
-import { FilterBadge } from '@/components/ui/filter-badge';
+import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { ALL_DEVICES, ALL_VC_TOOLS, GAME_PLAY_STYLES, ALL_AGE_STANCES } from '@/lib/constants/masterData';
@@ -75,12 +75,12 @@ export default function ApexFilter({
 
 
   return (
-    <div className="space-y-6 text-gray-900">
+    <div className="space-y-6 text-foreground">
       {/* ランク範囲 - ランクモードの時のみ表示 */}
       {currentMode === 'rank' && (
         <>
           <div className="space-y-2">
-            <Label className="text-xs font-medium text-gray-900 flex items-center gap-1">
+            <Label className="text-xs font-medium text-foreground flex items-center gap-1">
               <Settings2 className="h-3 w-3" />
               募集ランク帯
             </Label>
@@ -98,7 +98,7 @@ export default function ApexFilter({
 
       {/* フルパーティで成立のみ */}
       <div className="space-y-2">
-        <Label className="text-xs font-medium text-gray-900 flex items-center gap-1">
+        <Label className="text-xs font-medium text-foreground flex items-center gap-1">
           <ShieldUser className="h-3 w-3" />
           フルパーティで成立のみ
         </Label>
@@ -114,7 +114,6 @@ export default function ApexFilter({
                 updateFilter('requireFull', []);
               }
             }}
-            className="data-[state=checked]:bg-blue-600 [&>span]:bg-white"
           />
         </div>
       </div>
@@ -123,7 +122,7 @@ export default function ApexFilter({
 
       {/* デバイス */}
       <div className="space-y-2">
-        <Label className="text-xs font-medium text-gray-900 flex items-center gap-1">
+        <Label className="text-xs font-medium text-foreground flex items-center gap-1">
           <Gamepad2 className="h-3 w-3" />
           募集デバイス
         </Label>
@@ -131,22 +130,21 @@ export default function ApexFilter({
           {ALL_DEVICES.map((device) => {
             const selected = localFilters.devices.includes(device.id);
             return (
-              <FilterBadge
+              <Badge
                 key={device.id}
-                selected={selected}
+                variant={selected ? "filterSelected" : "filter"}
+                className="cursor-pointer"
                 onClick={() => toggleDevice(device.id)}
-                icon={
-                  <Image
-                    src={device.iconUrl}
-                    alt={device.name}
-                    width={12}
-                    height={12}
-                    className={`w-3 h-3 ${selected ? '' : 'opacity-50'}`}
-                  />
-                }
               >
+                <Image
+                  src={device.iconUrl}
+                  alt={device.name}
+                  width={12}
+                  height={12}
+                  className={`w-3 h-3 mr-1 ${selected ? '' : 'opacity-50'}`}
+                />
                 {device.name}
-              </FilterBadge>
+              </Badge>
             );
           })}
         </div>
@@ -156,7 +154,7 @@ export default function ApexFilter({
 
       {/* VCツール */}
       <div className="space-y-2">
-        <Label className="text-xs font-medium text-gray-900 flex items-center gap-1">
+        <Label className="text-xs font-medium text-foreground flex items-center gap-1">
           <Headset className="h-3 w-3" />
           VCツール
         </Label>
@@ -164,9 +162,10 @@ export default function ApexFilter({
           {ALL_VC_TOOLS.map((tool) => {
             const selected = isSelected('vcTool', tool.id);
             return (
-              <FilterBadge
+              <Badge
                 key={tool.id}
-                selected={selected}
+                variant={selected ? "filterSelected" : "filter"}
+                className="cursor-pointer"
                 onClick={() => {
                   const newVcTools = selected
                     ? localFilters.vcTool.filter(t => t !== tool.id)
@@ -175,7 +174,7 @@ export default function ApexFilter({
                 }}
               >
                 {tool.name}
-              </FilterBadge>
+              </Badge>
             );
           })}
         </div>
@@ -185,7 +184,7 @@ export default function ApexFilter({
 
       {/* プレイスタイル */}
       <div className="space-y-2">
-        <Label className="text-xs font-medium text-gray-900 flex items-center gap-1">
+        <Label className="text-xs font-medium text-foreground flex items-center gap-1">
           <Swords className="h-3 w-3" />
           プレイスタイル
         </Label>
@@ -193,9 +192,10 @@ export default function ApexFilter({
           {(GAME_PLAY_STYLES.find(game => game.gameId === "apex")?.styleTags || []).map((style) => {
             const selected = isSelected('styleTags', style.id);
             return (
-              <FilterBadge
+              <Badge
                 key={style.id}
-                selected={selected}
+                variant={selected ? "filterSelected" : "filter"}
+                className="cursor-pointer"
                 onClick={() => {
                   const newStyleTags = selected
                     ? localFilters.styleTags.filter(s => s !== style.id)
@@ -204,7 +204,7 @@ export default function ApexFilter({
                 }}
               >
                 {style.name}
-              </FilterBadge>
+              </Badge>
             );
           })}
         </div>
@@ -214,7 +214,7 @@ export default function ApexFilter({
 
       {/* 年齢スタンス */}
       <div className="space-y-2">
-        <Label className="text-xs font-medium text-gray-900 flex items-center gap-1">
+        <Label className="text-xs font-medium text-foreground flex items-center gap-1">
           <Handshake className="h-3 w-3" />
           年齢スタンス
         </Label>
@@ -222,9 +222,10 @@ export default function ApexFilter({
           {ALL_AGE_STANCES.map((stance) => {
             const selected = isSelected('ageGroup', stance.id);
             return (
-              <FilterBadge
+              <Badge
                 key={stance.id}
-                selected={selected}
+                variant={selected ? "filterSelected" : "filter"}
+                className="cursor-pointer"
                 onClick={() => {
                   const newAgeGroups = selected
                     ? localFilters.ageGroup.filter(a => a !== stance.id)
@@ -233,7 +234,7 @@ export default function ApexFilter({
                 }}
               >
                 {stance.name}
-              </FilterBadge>
+              </Badge>
             );
           })}
         </div>

@@ -185,7 +185,7 @@ export function ProfileIDForm() {
   if (loading) {
     return (
       <div className="p-4">
-        <p className="text-sm text-gray-600">読み込み中...</p>
+        <p className="text-sm text-muted-foreground">読み込み中...</p>
       </div>
     );
   }
@@ -194,20 +194,20 @@ export function ProfileIDForm() {
 
   return (
     <div className="p-4">
-      <div className="fixed top-0 left-0 w-full bg-gray-50 border-b z-10">
+      <div className="fixed top-0 left-0 w-full bg-card border-b border-border z-10">
         <div className="px-4 py-2 flex justify-between items-center">
           <div className="flex items-center gap-2">
-            <button onClick={() => router.back()} className="text-gray-600 hover:text-black">
+            <button onClick={() => router.back()} className="text-muted-foreground hover:text-foreground">
               <ChevronLeft className="w-5 h-5" />
             </button>
-            <h2 className="text-sm font-semibold text-gray-800">ゲームID・VCツールID</h2>
+            <h2 className="text-sm font-semibold text-foreground">ゲームID・VCツールID</h2>
           </div>
           <div className="flex items-center gap-3">
             <Button
               type="submit"
               form="id-form"
               size="sm"
-              className="bg-white border text-black hover:bg-gray-100"
+              className="bg-card border border-border text-foreground hover:bg-accent"
               disabled={saving}
             >
               {saving ? "保存中..." : "保存"}
@@ -226,30 +226,30 @@ export function ProfileIDForm() {
       >
         <div>
           <div className="flex items-center justify-between mb-2">
-            <h3 className="font-semibold text-sm text-gray-800">ゲームID</h3>
+            <h3 className="font-semibold text-sm text-foreground">ゲームID</h3>
             <Button
               type="button"
               size="sm"
               variant="outline"
-              className="text-gray-700 px-2 py-1 border border-gray-300 hover:bg-gray-100"
+              className="text-foreground px-2 py-1 border border-border hover:bg-accent"
               onClick={() => setIsGameModalOpen(true)}
             >
               <Plus className="w-4 h-4" />
             </Button>
           </div>
           {Object.entries(ingameId).map(([gameId, id]) => (
-            <div key={gameId} className="mb-2 border rounded p-3 bg-white shadow-sm">
+            <div key={gameId} className="mb-2 border border-border rounded p-3 bg-card shadow-sm">
               <div className="flex items-center gap-3">
-                <label className="text-xs font-semibold text-gray-700 w-24">{gameIdToName[gameId] || gameId}</label>
+                <label className="text-xs font-semibold text-foreground w-24">{gameIdToName[gameId] || gameId}</label>
                 <Input
                   value={id}
                   onChange={(e) => handleChange("ingameId", gameId, e.target.value)}
-                  className="text-black text-sm h-8 px-2 py-1 flex-1"
+                  className="text-foreground text-sm h-8 px-2 py-1 flex-1"
                 />
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="text-red-500 hover:bg-transparent p-1"
+                  className="text-destructive hover:bg-transparent p-1"
                   onClick={() => handleDeleteIngameId(gameId)}
                   type="button"
                 >
@@ -260,33 +260,33 @@ export function ProfileIDForm() {
           ))}
         </div>
 
-        <hr className="my-6 border-t border-gray-200" />
+        <hr className="my-6 border-t border-border" />
         <div>
           <div className="flex items-center justify-between mb-2">
-            <h3 className="font-semibold text-sm text-gray-800">VCツールID</h3>
+            <h3 className="font-semibold text-sm text-foreground">VCツールID</h3>
             <Button
               type="button"
               size="sm"
               variant="outline"
-              className="text-gray-700 px-2 py-1 border border-gray-300 hover:bg-gray-100"
+              className="text-foreground px-2 py-1 border border-border hover:bg-accent"
               onClick={() => setIsVcModalOpen(true)}
             >
               <Plus className="w-4 h-4" />
             </Button>
           </div>
           {Object.entries(vcId).map(([toolId, id]) => (
-            <div key={toolId} className="mb-2 border rounded p-3 bg-white shadow-sm">
+            <div key={toolId} className="mb-2 border border-border rounded p-3 bg-card shadow-sm">
               <div className="flex items-center gap-3">
-                <label className="text-xs font-semibold text-gray-700 w-24">{vcIdToName[toolId] || toolId}</label>
+                <label className="text-xs font-semibold text-foreground w-24">{vcIdToName[toolId] || toolId}</label>
                 <Input
                   value={id}
                   onChange={(e) => handleChange("vcId", toolId, e.target.value)}
-                  className="text-black text-sm h-8 px-2 py-1 flex-1"
+                  className="text-foreground text-sm h-8 px-2 py-1 flex-1"
                 />
                 <Button
                   size="sm"
                   variant="ghost"
-                  className="text-red-500 hover:bg-transparent p-1"
+                  className="text-destructive hover:bg-transparent p-1"
                   onClick={() => handleDeleteVcId(toolId)}
                   type="button"
                 >
@@ -300,9 +300,9 @@ export function ProfileIDForm() {
 
       {/* Game selection modal */}
       {isGameModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded shadow p-4 max-w-xs w-full">
-            <h4 className="text-sm font-semibold mb-2">ゲームを選択</h4>
+        <div className="fixed inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-card rounded shadow p-4 max-w-xs w-full">
+            <h4 className="text-sm font-semibold mb-2 text-foreground">ゲームを選択</h4>
             <ul className="space-y-1">
               {gameNames
                 .filter((g) => !(g.id in ingameId))
@@ -310,7 +310,7 @@ export function ProfileIDForm() {
                   <li key={g.id}>
                     <button
                       onClick={() => handleSelectIngameId(g.id)}
-                      className="w-full text-left px-2 py-1 rounded hover:bg-gray-100 text-sm text-black"
+                      className="w-full text-left px-2 py-1 rounded hover:bg-accent text-sm text-foreground"
                     >
                       {g.name}
                     </button>
@@ -320,7 +320,7 @@ export function ProfileIDForm() {
             <Button
               size="sm"
               variant="outline"
-              className="mt-4 text-xs text-black"
+              className="mt-4 text-xs text-foreground"
               onClick={() => setIsGameModalOpen(false)}
             >
               閉じる
@@ -331,9 +331,9 @@ export function ProfileIDForm() {
 
       {/* VC tool selection modal */}
       {isVcModalOpen && (
-        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
-          <div className="bg-white rounded shadow p-4 max-w-xs w-full">
-            <h4 className="text-sm font-semibold mb-2">VCツールを選択</h4>
+        <div className="fixed inset-0 bg-background/80 backdrop-blur-sm flex items-center justify-center z-50">
+          <div className="bg-card rounded shadow p-4 max-w-xs w-full">
+            <h4 className="text-sm font-semibold mb-2 text-foreground">VCツールを選択</h4>
             <ul className="space-y-1">
               {vcToolNames
                 .filter((v) => !(v.id in vcId))
@@ -341,7 +341,7 @@ export function ProfileIDForm() {
                   <li key={v.id}>
                     <button
                       onClick={() => handleSelectVcId(v.id)}
-                      className="w-full text-left px-2 py-1 rounded hover:bg-gray-100 text-sm text-black"
+                      className="w-full text-left px-2 py-1 rounded hover:bg-accent text-sm text-foreground"
                     >
                       {v.name}
                     </button>
@@ -351,7 +351,7 @@ export function ProfileIDForm() {
             <Button
               size="sm"
               variant="outline"
-              className="mt-4 text-xs text-black"
+              className="mt-4 text-xs text-foreground"
               onClick={() => setIsVcModalOpen(false)}
             >
               閉じる

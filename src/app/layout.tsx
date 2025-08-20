@@ -6,6 +6,7 @@ import AuthProvider from "@/components/AuthProvider";
 import { GlobalError } from "@/components/ui/global-error";
 import { ToastProvider } from "@/components/ui/toast";
 import { ConfirmModalProvider } from "@/components/ui/confirm-modal";
+import { ColorProvider } from "@/components/ui/color-provider";
 import { Suspense } from "react";
 
 
@@ -47,22 +48,24 @@ export default function RootLayout({
       <head>
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta name="theme-color" content="#103339" />
+        <meta name="theme-color" content="#0a0a0a" />
       </head>
       <body>
-        <AuthProvider>
-          <ToastProvider>
-            <ConfirmModalProvider>
-              <GlobalError />
-              <div className="min-h-screen pb-20">
-                {children}
-              </div>
-              <Suspense fallback={null}>
-                <Footer />
-              </Suspense>
-            </ConfirmModalProvider>
-          </ToastProvider>
-        </AuthProvider>
+        <ColorProvider>
+          <AuthProvider>
+            <ToastProvider>
+              <ConfirmModalProvider>
+                <GlobalError />
+                <div className="min-h-screen pb-20">
+                  {children}
+                </div>
+                <Suspense fallback={null}>
+                  <Footer />
+                </Suspense>
+              </ConfirmModalProvider>
+            </ToastProvider>
+          </AuthProvider>
+        </ColorProvider>
       </body>
     </html>
   );

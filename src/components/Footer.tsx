@@ -87,7 +87,7 @@ export default function Footer() {
   ]
 
   return (
-    <div className="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 h-20 flex items-start">
+    <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border h-20 flex items-start">
       <div className="flex justify-between items-start px-6 py-4 w-full">
         {tabs.map((tab) => {
           const Icon = tab.icon
@@ -104,7 +104,7 @@ export default function Footer() {
               variant="ghost"
               size="sm"
               className={`flex flex-col items-center justify-start gap-1 px-3 py-2 min-w-0 ${
-                isActive ? '!text-green-500' : '!text-gray-400'
+                isActive ? '!text-secondary' : '!text-muted-foreground'
               }`}
               onClick={() => {
                 router.push(tab.path)

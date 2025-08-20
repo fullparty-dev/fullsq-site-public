@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
 
 import { Button } from '@/components/ui/button';
+import { CommonHeader } from "@/components/home/HomeHeader";
 
 import { ShoppingBag, UserPlus } from 'lucide-react';
 
@@ -14,12 +15,15 @@ export default function ShopPage() {
   if (!isAuthenticated || !user) {
     return (
       <div className="min-h-screen bg-background">
-        <main className="px-4 py-8">
+        <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+          <CommonHeader />
+        </header>
+        <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
             <div className="pt-6">
               <div className="text-center py-12">
                 <ShoppingBag className="h-16 w-16 mx-auto mb-6 text-muted-foreground opacity-50" />
-                <h2 className="text-xl font-semibold mb-4">ショップを利用するにはアカウントが必要です</h2>
+                <h2 className="text-xl font-semibold mb-4 text-foreground">ショップを利用するにはアカウントが必要です</h2>
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                   アイテムの購入や管理を行うには、アカウントを作成してログインしてください。
                 </p>
@@ -39,12 +43,15 @@ export default function ShopPage() {
 
   return (
     <div className="min-h-screen bg-background">
-      <main className="py-8">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+        <CommonHeader />
+      </header>
+      <main className="pt-16 py-8">
         <div className="max-w-2xl mx-auto px-4">
           <div className="pt-6">
             <div className="text-center py-12">
               <ShoppingBag className="h-16 w-16 mx-auto mb-6 text-muted-foreground opacity-50" />
-              <h2 className="text-xl font-semibold mb-4">ショップ</h2>
+              <h2 className="text-xl font-semibold mb-4 text-foreground">ショップ</h2>
               <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                 ショップ機能は現在開発中です。
               </p>

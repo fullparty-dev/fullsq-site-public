@@ -48,17 +48,17 @@ export default function GameSelectCard({
               }}
               className={`flex flex-col items-center justify-center rounded-xl p-4 transition ${
                 isDev 
-                  ? 'bg-gray-600 cursor-not-allowed opacity-60' 
-                  : 'bg-gray-700 hover:scale-105'
+                  ? 'bg-muted cursor-not-allowed opacity-60' 
+                  : 'bg-card hover:scale-105 hover:bg-accent'
               }`}
               disabled={isDev}
             >
-              <span className="text-white text-base font-semibold text-center">{game.name}</span>
+              <span className="text-foreground text-base font-semibold text-center">{game.name}</span>
             </button>
             
             {/* 開発中オーバーレイ */}
             {isDev && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-black/30 backdrop-blur-[1px]">
+              <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-background/30 backdrop-blur-[1px]">
                 <Construction className="h-6 w-6 text-yellow-400 mb-1" />
                 <span className="text-yellow-400 text-xs font-medium">開発中</span>
               </div>

@@ -1,18 +1,19 @@
 export default function CookiesPage() {
   return (
-    <main className="max-w-screen-md mx-auto px-4 py-12 text-[var(--foreground)]">
-      <h1 className="text-2xl font-bold mb-6">Cookieポリシー</h1>
+    <div className="min-h-screen bg-background">
+      <main className="max-w-screen-md mx-auto px-4 py-12 text-foreground">
+        <h1 className="text-2xl font-bold mb-6 text-foreground">Cookieポリシー</h1>
       <p className="mb-4">
         本Cookieポリシーは、FullSq（以下、「本サービス」といいます。）におけるCookie（クッキー）の使用について定めるものです。
         本サービスでは、ユーザーエクスペリエンスの向上とセキュリティ確保のため、Cookieを使用しています。
       </p>
 
-      <h2 className="text-xl font-semibold mt-8 mb-2">1. Cookieとは</h2>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">1. Cookieとは</h2>
       <p className="mb-4">
         Cookieは、お客様のデバイスに保存される小さなテキストファイルです。これにより、ウェブサイトがお客様のデバイスを識別し、より良いサービスを提供することができます。
       </p>
 
-      <h2 className="text-xl font-semibold mt-8 mb-2">2. 使用するCookieの種類</h2>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">2. 使用するCookieの種類</h2>
       <p className="mb-4">
         本サービスでは、以下のCookieを使用しています：
       </p>
@@ -21,7 +22,7 @@ export default function CookiesPage() {
         <li><strong>セッションCookie</strong>: ログイン状態の管理に使用します。</li>
       </ul>
 
-      <h2 className="text-xl font-semibold mt-8 mb-2">3. Cookieの設定</h2>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">3. Cookieの設定</h2>
       <p className="mb-4">
         本サービスで使用するCookieの設定は以下の通りです：
       </p>
@@ -32,12 +33,12 @@ export default function CookiesPage() {
         <li><strong>用途</strong>: セキュリティ保護、セッション管理</li>
       </ul>
 
-      <h2 className="text-xl font-semibold mt-8 mb-2">4. Cookieの管理</h2>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">4. Cookieの管理</h2>
       <p className="mb-4">
         お客様は、ブラウザの設定によりCookieの使用を制限または無効化することができます。ただし、その場合、本サービスの一部機能が正常に動作しない可能性があります。
       </p>
 
-      <h3 className="text-lg font-semibold mt-6 mb-2">4.1 ブラウザ別の設定方法</h3>
+        <h3 className="text-lg font-semibold mt-6 mb-2 text-foreground">4.1 ブラウザ別の設定方法</h3>
       <p className="mb-4">
         主要なブラウザでのCookie設定方法：
       </p>
@@ -48,12 +49,12 @@ export default function CookiesPage() {
         <li><strong>Edge</strong>: 設定 → Cookieとサイトのアクセス許可</li>
       </ul>
 
-      <h2 className="text-xl font-semibold mt-8 mb-2">5. 第三者Cookie</h2>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">5. 第三者Cookie</h2>
       <p className="mb-4">
         現在、本サービスでは分析・広告目的の第三者Cookieは使用していません。
       </p>
 
-      <h3 className="text-lg font-semibold mt-6 mb-2">5.1 将来的な第三者Cookieの導入</h3>
+        <h3 className="text-lg font-semibold mt-6 mb-2 text-foreground">5.1 将来的な第三者Cookieの導入</h3>
       <p className="mb-4">
         本サービスでは、将来的に以下の第三者Cookieを導入する可能性があります：
       </p>
@@ -66,17 +67,18 @@ export default function CookiesPage() {
         第三者Cookieを導入する際は、事前にお知らせし、個別の同意を取得いたします。また、ユーザーはこれらのCookieを無効化するオプションを提供いたします。
       </p>
 
-      <h2 className="text-xl font-semibold mt-8 mb-2">6. Cookie使用の同意</h2>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">6. Cookie使用の同意</h2>
       <p className="mb-4">
         本サービスの利用により、上記のCookie使用に同意したものとみなされます。Cookieの使用を制限したい場合は、ブラウザの設定をご確認ください。
       </p>
 
-      <h2 className="text-xl font-semibold mt-8 mb-2">7. お問い合わせ</h2>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">7. お問い合わせ</h2>
       <p className="mb-4">
         Cookieの使用についてご質問やご要望がございましたら、お気軽にお問い合わせください。
       </p>
 
-      <p className="text-sm text-gray-400 mt-10">最終更新日：2025年8月17日</p>
-    </main>
+        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年8月17日</p>
+      </main>
+    </div>
   );
 }

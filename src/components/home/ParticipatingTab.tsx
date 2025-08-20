@@ -20,7 +20,7 @@ export default function ParticipatingTab() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
-  const { confirmWarning, confirmDestructive } = useConfirmModal();
+  const { showConfirm } = useConfirmModal();
 
 
 
@@ -119,8 +119,20 @@ export default function ParticipatingTab() {
     if (!skipConfirmation) {
       const isHost = party.hostId === user.id;
       const confirmed = await (isHost 
-        ? confirmDestructive('パーティ解散の確認', 'このパーティを解散しますか？\n※パーティ全体が削除されます')
-        : confirmWarning('パーティ退出の確認', 'このパーティから退出しますか？')
+        ? showConfirm({
+            title: 'パーティ解散の確認',
+            message: 'このパーティを解散しますか？\n※パーティ全体が削除されます',
+            variant: 'destructive',
+            confirmText: '解散',
+            cancelText: 'キャンセル'
+          })
+        : showConfirm({
+            title: 'パーティ退出の確認',
+            message: 'このパーティから退出しますか？',
+            variant: 'default',
+            confirmText: '退出',
+            cancelText: 'キャンセル'
+          })
       );
       if (!confirmed) return;
     }
@@ -185,7 +197,7 @@ export default function ParticipatingTab() {
   if (!isInitialized) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="flex items-center gap-2 text-gray-600">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>認証状態を確認中...</span>
         </div>
@@ -197,7 +209,7 @@ export default function ParticipatingTab() {
   if (isLoggingOut) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="flex items-center gap-2 text-gray-600">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>ログアウト中...</span>
         </div>
@@ -208,7 +220,7 @@ export default function ParticipatingTab() {
   if (loading) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="flex items-center gap-2 text-gray-600">
+        <div className="flex items-center gap-2 text-muted-foreground">
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>参加中のパーティを読み込み中...</span>
         </div>

@@ -177,12 +177,12 @@ export default function PartyCard({
       <CardHeader className="pt-2.5 px-4 pb-3">
         {/* ヘッダー: 開始時刻とパーティタイプ */}
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2 text-sm text-gray-600">
+          <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Clock className="h-4 w-4" />
             <span className="font-medium">{formatStartTime(party.startAt)}</span>
           </div>
           {party.requireFull && (
-            <div className="flex items-center gap-1 text-sm text-blue-600 font-medium">
+            <div className="flex items-center gap-1 text-sm text-secondary font-medium">
               <ShieldUser className="h-4 w-4" />
               <span>フルパで成立</span>
             </div>
@@ -216,7 +216,7 @@ export default function PartyCard({
                     </AvatarFallback>
                   </Avatar>
                   {userId === party.hostId && (
-                    <Crown className="absolute -top-1 -right-1 h-4 w-4 text-yellow-500 bg-white rounded-full p-0.5" />
+                    <Crown className="absolute -top-1 -right-1 h-4 w-4 text-yellow-500 bg-card-highlight rounded-full p-0.5" />
                   )}
                 </Link>
               );
@@ -224,13 +224,13 @@ export default function PartyCard({
             {Array.from({ length: emptySlots }).map((_, index) => (
               <div
                 key={`empty-${index}`}
-                className="h-10 w-10 rounded-full border-2 border-dashed border-gray-300 bg-gray-50 flex items-center justify-center"
+                className="h-10 w-10 rounded-full border-2 border-dashed border-border bg-muted flex items-center justify-center"
               >
-                <Users className="h-4 w-4 text-gray-400" />
+                <Users className="h-4 w-4 text-muted-foreground" />
               </div>
             ))}
           </div>
-          <div className="flex items-center gap-1 text-sm text-gray-600">
+          <div className="flex items-center gap-1 text-sm text-muted-foreground">
             <span>{activeMembers.length}</span>
             <span>/</span>
             <span>{party.maxMembers}</span>
@@ -241,9 +241,9 @@ export default function PartyCard({
         <div className="space-y-1">
           {/* デバイス */}
           {party.acceptedDevices && party.acceptedDevices.length > 0 && (
-            <div className="bg-gray-50 rounded-lg p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5">
-              <div className="bg-white rounded-full p-1 sm:p-1.5 shadow-sm">
-                <Gamepad2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-700" />
+            <div className="bg-muted rounded-lg p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5">
+                              <div className="bg-card-inner rounded-full p-1 sm:p-1.5 shadow-sm">
+                <Gamepad2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-foreground" />
               </div>
               <div className="flex gap-1">
                 {party.acceptedDevices?.map(device => {
@@ -251,7 +251,7 @@ export default function PartyCard({
                   return iconPath ? (
                     <Image key={device} src={iconPath} alt={device} width={14} height={14} className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                   ) : (
-                    <span key={device} className="text-xs sm:text-sm text-gray-700">
+                    <span key={device} className="text-xs sm:text-sm text-foreground">
                       {device.toUpperCase()}
                     </span>
                   );
@@ -260,12 +260,14 @@ export default function PartyCard({
             </div>
           )}
 
-          {/* VCツール */}
-          <div className="bg-gray-50 rounded-lg p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5">
-            <div className="bg-white rounded-full p-1 sm:p-1.5 shadow-sm">
-              <Headset className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-700" />
+                    {/* VCツール */}
+          <div className="bg-muted rounded-lg p-1 sm:p-1.5 flex items-center gap-1 sm:gap-1.5">
+            <div className="bg-card-inner rounded-full p-1 sm:p-1.5 shadow-sm">
+              <Headset className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-foreground" />
             </div>
-            <span className="text-xs sm:text-sm text-gray-700">{party.vcTool}</span>
+            <div className="flex gap-1">
+              <span className="text-xs sm:text-sm text-foreground">{party.vcTool}</span>
+            </div>
           </div>
 
           {/* ランク表示 */}
@@ -278,7 +280,7 @@ export default function PartyCard({
                     className="w-2 h-2 rounded-full" 
                     style={{ backgroundColor: getRankColor(party.rankRange[0]) }}
                   />
-                  <span className="text-xs text-gray-700">{party.rankRange[0]}</span>
+                  <span className="text-xs text-foreground">{party.rankRange[0]}</span>
                 </>
               ) : (
                 // ランクレンジの場合
@@ -287,13 +289,13 @@ export default function PartyCard({
                     className="w-2 h-2 rounded-full" 
                     style={{ backgroundColor: getRankColor(party.rankRange[0]) }}
                   />
-                  <span className="text-xs text-gray-700">{party.rankRange[0]}</span>
-                  <span className="text-xs text-gray-500 mx-1">〜</span>
+                  <span className="text-xs text-foreground">{party.rankRange[0]}</span>
+                  <span className="text-xs text-muted-foreground mx-1">〜</span>
                   <div 
                     className="w-2 h-2 rounded-full" 
                     style={{ backgroundColor: getRankColor(party.rankRange[1]) }}
                   />
-                  <span className="text-xs text-gray-700">{party.rankRange[1]}</span>
+                  <span className="text-xs text-foreground">{party.rankRange[1]}</span>
                 </>
               )}
             </div>
@@ -314,8 +316,8 @@ export default function PartyCard({
             {/* プレイスタイル */}
             {party.styleTags && party.styleTags.length > 0 && (
               <div className="flex items-center gap-1">
-                <Swords className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-700" />
-                <span className="text-xs sm:text-sm text-gray-700">
+                <Swords className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-foreground" />
+                <span className="text-xs sm:text-sm text-foreground">
                   {(() => {
                     // プレイスタイルIDから名前を取得
                     const styleTagId = party.styleTags[0];
@@ -331,8 +333,8 @@ export default function PartyCard({
             {/* 年齢スタンス */}
             {party.ageGroup && (
               <div className="flex items-center gap-1">
-                <Handshake className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-gray-700" />
-                <span className="text-xs sm:text-sm text-gray-700">{getAgeLabel(party.ageGroup)}</span>
+                <Handshake className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-foreground" />
+                <span className="text-xs sm:text-sm text-foreground">{getAgeLabel(party.ageGroup)}</span>
               </div>
             )}
           </div>
@@ -341,8 +343,8 @@ export default function PartyCard({
         {/* メッセージ */}
         {party.message && (
           <div className="flex items-start gap-2">
-            <MessageSquare className="h-4 w-4 text-gray-500 mt-0.5 flex-shrink-0" />
-            <p className="text-sm text-gray-700 line-clamp-2">{party.message}</p>
+            <MessageSquare className="h-4 w-4 text-muted-foreground mt-0.5 flex-shrink-0" />
+            <p className="text-sm text-foreground line-clamp-2">{party.message}</p>
           </div>
         )}
 
@@ -353,18 +355,18 @@ export default function PartyCard({
               variant="outline" 
               size="sm" 
               disabled 
-              className="bg-white text-blue-600 border-blue-300 hover:bg-white relative overflow-hidden"
+              className="bg-card text-secondary border-secondary hover:bg-card relative overflow-hidden"
               style={{
                 backgroundImage: `repeating-linear-gradient(
                   45deg,
                   transparent,
                   transparent 4px,
-                  rgba(59, 130, 246, 0.1) 4px,
-                  rgba(59, 130, 246, 0.1) 8px
+                  rgba(0, 122, 255, 0.1) 4px,
+                  rgba(0, 122, 255, 0.1) 8px
                 )`
               }}
             >
-              <CheckCircle className="h-4 w-4 mr-1 text-blue-600" />
+              <CheckCircle className="h-4 w-4 mr-1 text-secondary" />
               参加中
             </Button>
           ) : isPartyFull ? (
@@ -376,7 +378,7 @@ export default function PartyCard({
             <Button 
               size="sm" 
               onClick={onJoin}
-              className="bg-blue-600 hover:bg-blue-700"
+              className="bg-secondary hover:bg-secondary/80"
             >
               参加する
             </Button>

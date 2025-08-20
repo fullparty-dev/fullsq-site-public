@@ -14,7 +14,7 @@ export default function ProfileEditIDsPage() {
   });
 
   return (
-    <div className="max-w-2xl mx-auto px-4 p-4 bg-white">
+    <div className="max-w-2xl mx-auto px-4 p-4 bg-background">
       <ProfileIDForm />
     </div>
   );

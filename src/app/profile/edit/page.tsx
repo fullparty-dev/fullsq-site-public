@@ -11,7 +11,7 @@ export default function EditProfilePage() {
   });
 
   return (
-    <div className="max-w-2xl mx-auto px-4 p-4 bg-white">
+    <div className="max-w-2xl mx-auto px-4 p-4 bg-background">
       <ProfileForm />
     </div>
   );

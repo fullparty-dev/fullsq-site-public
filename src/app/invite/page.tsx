@@ -2,10 +2,15 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Users, Construction } from 'lucide-react'
 import Link from 'next/link'
+import { CommonHeader } from "@/components/home/HomeHeader";
 
 export default function InvitePage() {
   return (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+    <div className="min-h-screen bg-background">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+        <CommonHeader showBackButton={true} />
+      </header>
+      <div className="pt-16 flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
           <CardTitle className="flex items-center justify-center gap-2">
@@ -33,6 +38,7 @@ export default function InvitePage() {
           </Button>
         </CardContent>
       </Card>
+      </div>
     </div>
   )
 }

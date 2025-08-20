@@ -171,8 +171,8 @@ export default function SearchHeader({
   const firstModeId = modes?.[0]?.id ?? null;
 
   return (
-    <div className="fixed top-0 left-0 right-0 z-50 w-full bg-white border-b border-gray-200 shadow-sm">
-      <div className="w-full max-w-full bg-white">
+    <div className="fixed top-0 left-0 right-0 z-50 w-full bg-card border-b border-border shadow-sm">
+      <div className="w-full max-w-full bg-card">
         <div className="mx-auto px-3 pt-3 pb-0 grid gap-3">
           {/* 上段：開始時刻 / タイトル / 右側アクション */}
           <div className="flex items-center justify-between gap-2">
@@ -185,7 +185,7 @@ export default function SearchHeader({
                 // 親コンポーネントに変更を通知
                 onChange?.({ start: v, modeId });
               }}>
-                <SelectTrigger className="h-8 w-[100px] sm:w-[120px] text-xs text-gray-900">
+                <SelectTrigger className="h-8 w-[100px] sm:w-[120px] text-xs text-foreground">
                   <SelectValue placeholder="開始" />
                 </SelectTrigger>
                 <SelectContent>
@@ -205,10 +205,10 @@ export default function SearchHeader({
                 onClick={() => setIsGameSelectOpen(true)}
                 className={`
                   min-w-0 max-w-[calc(100vw-160px)] truncate text-sm font-semibold
-                  px-3 py-0 rounded-lg bg-gray-50 hover:bg-gray-100 transition
-                  shadow-sm border border-gray-200
+                  px-3 py-0 rounded-lg bg-muted hover:bg-accent transition
+                  shadow-sm border border-border
                   focus:outline-none focus-visible:ring-2 focus-visible:ring-ring
-                  text-center text-gray-900
+                  text-center text-foreground
                 `}
                 aria-label="タイトル変更"
               >
@@ -234,26 +234,26 @@ export default function SearchHeader({
             {/* 右側：フィルターボタン */}
             <div className="flex-shrink-0 w-[80px] sm:w-[120px] min-w-0 flex">
               <Sheet>
-                <SheetTrigger className="p-1 hover:bg-gray-100 rounded text-gray-700 ml-auto">
-                  <SlidersHorizontal className="h-4 w-4 text-black" />
+                <SheetTrigger className="p-1 hover:bg-muted rounded text-muted-foreground ml-auto">
+                  <SlidersHorizontal className="h-4 w-4 text-foreground" />
                 </SheetTrigger>
-                <SheetContent side="right" className="w-full sm:w-[380px] bg-white" aria-describedby="filter-sheet-description">
+                <SheetContent side="right" className="w-full sm:w-[380px] bg-background" aria-describedby="filter-sheet-description">
                   <SheetHeader className="sr-only">
                     <SheetTitle>フィルター</SheetTitle>
                   </SheetHeader>
                   <div id="filter-sheet-description" className="sr-only">
                     パーティ検索フィルター
                   </div>
-                  <div className="flex justify-between items-center p-4 border-b border-gray-200">
+                  <div className="flex justify-between items-center p-4 border-b border-border">
                     <button
                       type="button"
                       onClick={resetFilters}
-                      className="px-3 py-1 text-sm border border-gray-300 rounded hover:bg-gray-50 text-gray-900"
+                      className="px-3 py-1 text-sm border border-border rounded hover:bg-muted text-foreground"
                     >
                       リセット
                     </button>
-                    <span className="text-lg font-semibold text-gray-800">フィルター</span>
-                    <SheetClose className="rounded hover:bg-gray-100 p-1 text-gray-700 hover:text-black focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
+                    <span className="text-lg font-semibold text-foreground">フィルター</span>
+                    <SheetClose className="rounded hover:bg-muted p-1 text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
                       <X className="h-6 w-6" />
                     </SheetClose>
                   </div>
@@ -277,9 +277,9 @@ export default function SearchHeader({
               onValueChange={(v: string) => handleModeChange(v)}
               className="w-full"
             >
-              <TabsList className="flex w-full border-b border-gray-200 bg-transparent rounded-none p-0 overflow-x-hidden max-w-full overflow-y-hidden">
+              <TabsList className="flex w-full border-b border-border bg-transparent rounded-none p-0 overflow-x-hidden max-w-full overflow-y-hidden">
                 {(modes ?? []).slice(0, 3).map((m) => (
-                  <TabsTrigger key={m.id} value={m.id} className="flex-1 min-w-0 overflow-hidden text-sm font-medium px-0 py-2 rounded-none bg-transparent border-b-[6px] border-transparent data-[state=active]:border-blue-600 data-[state=active]:text-blue-600 truncate">
+                  <TabsTrigger key={m.id} value={m.id} className="flex-1 min-w-0 overflow-hidden text-sm font-medium px-0 py-2 rounded-none bg-transparent border-b-[6px] border-transparent data-[state=active]:border-secondary data-[state=active]:text-secondary truncate">
                     {m.name}
                   </TabsTrigger>
                 ))}

@@ -236,12 +236,12 @@ export default function AdminUsersPage() {
   // 認証状態の初期化を待つ
   if (!isInitialized || (isAuthenticated && userData === null)) {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
             <div className="text-center">
               <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-              <h2 className="text-xl font-semibold mb-2">
+              <h2 className="text-xl font-semibold mb-2 text-foreground">
                 {!isInitialized ? '認証中...' : 'ユーザー情報取得中...'}
               </h2>
               <p className="text-muted-foreground">
@@ -256,12 +256,12 @@ export default function AdminUsersPage() {
 
   if (userData?.account?.role !== 'admin') {
     return (
-      <div className="min-h-screen flex items-center justify-center">
+      <div className="min-h-screen flex items-center justify-center bg-background">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
             <div className="text-center">
-              <Shield className="mx-auto h-12 w-12 text-red-500 mb-4" />
-              <h2 className="text-xl font-semibold mb-2">アクセス拒否</h2>
+              <Shield className="mx-auto h-12 w-12 text-destructive mb-4" />
+              <h2 className="text-xl font-semibold mb-2 text-foreground">アクセス拒否</h2>
               <p className="text-muted-foreground">管理者権限が必要です</p>
             </div>
           </CardContent>
@@ -271,9 +271,9 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="container mx-auto py-8 px-4">
+    <div className="container mx-auto py-8 px-4 bg-background">
       <div className="mb-8">
-        <h1 className="text-3xl font-bold mb-2">ユーザー管理</h1>
+        <h1 className="text-3xl font-bold mb-2 text-foreground">ユーザー管理</h1>
         <p className="text-muted-foreground">アカウントの管理と削除を行います</p>
       </div>
 

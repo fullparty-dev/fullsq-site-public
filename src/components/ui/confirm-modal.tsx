@@ -1,139 +1,103 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback } from 'react';
-import { AlertTriangle, AlertCircle, Info, CheckCircle } from 'lucide-react';
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { cn } from '@/lib/utils';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription, DialogFooter } from './dialog';
+import { Button } from './button';
+import { AlertTriangle } from 'lucide-react';
 
-// 確認モーダルの種類
-export type ConfirmModalType = 'warning' | 'error' | 'info' | 'success';
+// 確認モーダルのコンテキスト
+interface ConfirmModalContextType {
+  showConfirm: (options: ConfirmOptions) => Promise<boolean>;
+}
 
-// 確認モーダルのオプション
-export interface ConfirmModalOptions {
+interface ConfirmOptions {
   title: string;
   message: string;
-  type?: ConfirmModalType;
   confirmText?: string;
   cancelText?: string;
-  confirmVariant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
-  cancelVariant?: 'default' | 'destructive' | 'outline' | 'secondary' | 'ghost' | 'link';
-}
-
-// 確認モーダルの状態
-interface ConfirmModalState extends ConfirmModalOptions {
-  isOpen: boolean;
-  resolve: (value: boolean) => void;
-}
-
-// 確認モーダルコンテキスト
-interface ConfirmModalContextType {
-  showConfirmModal: (options: ConfirmModalOptions) => Promise<boolean>;
+  variant?: 'default' | 'destructive';
+  children?: React.ReactNode;
 }
 
 const ConfirmModalContext = createContext<ConfirmModalContextType | undefined>(undefined);
 
 // 確認モーダルプロバイダー
 export function ConfirmModalProvider({ children }: { children: React.ReactNode }) {
-  const [modalState, setModalState] = useState<ConfirmModalState | null>(null);
+  const [isOpen, setIsOpen] = useState(false);
+  const [options, setOptions] = useState<ConfirmOptions | null>(null);
+  const [resolve, setResolve] = useState<(value: boolean) => void>(() => {});
 
-  const showConfirmModal = useCallback((options: ConfirmModalOptions): Promise<boolean> => {
-    return new Promise((resolve) => {
-      setModalState({
-        ...options,
-        isOpen: true,
-        resolve,
-      });
+  const showConfirm = useCallback((confirmOptions: ConfirmOptions): Promise<boolean> => {
+    return new Promise((resolvePromise) => {
+      setOptions(confirmOptions);
+      setResolve(() => resolvePromise);
+      setIsOpen(true);
     });
   }, []);
 
   const handleConfirm = useCallback(() => {
-    if (modalState) {
-      modalState.resolve(true);
-      setModalState(null);
-    }
-  }, [modalState]);
+    setIsOpen(false);
+    resolve(true);
+  }, [resolve]);
 
   const handleCancel = useCallback(() => {
-    if (modalState) {
-      modalState.resolve(false);
-      setModalState(null);
-    }
-  }, [modalState]);
-
-  const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
-    if (e.key === 'Enter') {
-      e.preventDefault();
-      handleConfirm();
-    } else if (e.key === 'Escape') {
-      e.preventDefault();
-      handleCancel();
-    }
-  }, [handleConfirm, handleCancel]);
+    setIsOpen(false);
+    resolve(false);
+  }, [resolve]);
 
   return (
-    <ConfirmModalContext.Provider value={{ showConfirmModal }}>
+    <ConfirmModalContext.Provider value={{ showConfirm }}>
       {children}
-      
-      {modalState && (
-        <Dialog open={modalState.isOpen} onOpenChange={() => handleCancel()}>
-          <DialogContent 
-            className="max-w-md p-6"
-            onKeyDown={handleKeyDown}
-          >
-            <div className="flex items-start gap-3">
-              <ConfirmModalIcon type={modalState.type || 'info'} />
-              
-              <div className="flex-1">
-                <DialogTitle className="text-lg font-semibold">
-                  {modalState.title}
-                </DialogTitle>
-                
-                <DialogDescription className="mt-2 text-gray-600">
-                  {modalState.message}
-                </DialogDescription>
+      {options && (
+        <Dialog open={isOpen} onOpenChange={setIsOpen}>
+          <DialogContent className="sm:max-w-md">
+            <DialogHeader>
+              <div className="flex items-center gap-3">
+                <div className="flex-shrink-0">
+                  <AlertTriangle className="h-6 w-6 text-destructive" />
+                </div>
+                <div>
+                  <DialogTitle className="text-foreground">
+                    {options.title}
+                  </DialogTitle>
+                  <DialogDescription className="text-muted-foreground">
+                    {options.message}
+                  </DialogDescription>
+                </div>
               </div>
-            </div>
+            </DialogHeader>
             
-            <div className="flex gap-3 mt-6 justify-end">
+            {options.children && (
+              <div className="py-4">
+                {options.children}
+              </div>
+            )}
+            
+            <DialogFooter className="gap-2">
               <Button
-                variant={modalState.cancelVariant || 'outline'}
+                variant="outline"
                 onClick={handleCancel}
-                className="min-w-[80px]"
+                className="text-foreground border-border hover:bg-muted"
               >
-                {modalState.cancelText || 'キャンセル'}
+                {options.cancelText || 'キャンセル'}
               </Button>
-              
               <Button
-                variant={modalState.confirmVariant || 'default'}
+                variant={options.variant === 'destructive' ? 'destructive' : 'default'}
                 onClick={handleConfirm}
-                className="min-w-[80px]"
+                className={
+                  options.variant === 'destructive'
+                    ? 'bg-destructive text-destructive-foreground hover:bg-destructive/90'
+                    : 'bg-secondary text-secondary-foreground hover:bg-secondary/80'
+                }
               >
-                {modalState.confirmText || '確認'}
+                {options.confirmText || '確認'}
               </Button>
-            </div>
+            </DialogFooter>
           </DialogContent>
         </Dialog>
       )}
     </ConfirmModalContext.Provider>
   );
-}
-
-// 確認モーダルアイコン
-function ConfirmModalIcon({ type }: { type: ConfirmModalType }) {
-  const iconClasses = "h-6 w-6 flex-shrink-0 mt-0.5";
-  
-  switch (type) {
-    case 'warning':
-      return <AlertTriangle className={cn(iconClasses, "text-yellow-500")} />;
-    case 'error':
-      return <AlertCircle className={cn(iconClasses, "text-red-500")} />;
-    case 'success':
-      return <CheckCircle className={cn(iconClasses, "text-green-500")} />;
-    case 'info':
-    default:
-      return <Info className={cn(iconClasses, "text-blue-500")} />;
-  }
 }
 
 // 確認モーダルフック
@@ -142,24 +106,5 @@ export function useConfirmModal() {
   if (!context) {
     throw new Error('useConfirmModal must be used within a ConfirmModalProvider');
   }
-
-  const { showConfirmModal } = context;
-
-  return {
-    showConfirmModal,
-    // 便利なメソッド
-    confirm: (title: string, message: string) => 
-      showConfirmModal({ title, message, type: 'info' }),
-    confirmWarning: (title: string, message: string) => 
-      showConfirmModal({ title, message, type: 'warning' }),
-    confirmDestructive: (title: string, message: string) => 
-      showConfirmModal({ 
-        title, 
-        message, 
-        type: 'error',
-        confirmVariant: 'destructive',
-        confirmText: '削除',
-        cancelText: 'キャンセル'
-      }),
-  };
+  return context;
 }
