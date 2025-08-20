@@ -23,18 +23,6 @@ function VerifyPageContent() {
   const token = searchParams.get('token');
   const emailParam = searchParams.get('email');
 
-  useEffect(() => {
-    if (emailParam) {
-      setEmail(emailParam);
-    }
-  }, [emailParam]);
-
-  useEffect(() => {
-    if (token) {
-      handleTokenVerification(token);
-    }
-  }, [token, handleTokenVerification]);
-
   const handleTokenVerification = useCallback(async (verificationToken: string) => {
     setIsLoading(true);
     setVerificationStatus('idle');
@@ -72,6 +60,18 @@ function VerifyPageContent() {
       setIsLoading(false);
     }
   }, [router, toast]);
+
+  useEffect(() => {
+    if (emailParam) {
+      setEmail(emailParam);
+    }
+  }, [emailParam]);
+
+  useEffect(() => {
+    if (token) {
+      handleTokenVerification(token);
+    }
+  }, [token, handleTokenVerification]);
 
   const handleResendEmail = async (e: React.FormEvent) => {
     e.preventDefault();
