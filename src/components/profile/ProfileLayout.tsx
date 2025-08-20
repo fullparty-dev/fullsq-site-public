@@ -120,11 +120,17 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                 </video>
               </div>
             ) : (
-              <p className="text-gray-400 text-sm">
-                {isSelf
-                  ? "動画はありません（プロフィール編集から追加できます）"
-                  : "動画が未登録です"}
-              </p>
+              <div className="text-gray-400 text-sm space-y-1">
+                {isSelf ? (
+                  <>
+                    <p>あなたのプレイ映像や音声をアップロードして、</p>
+                    <p>他のプレイヤーに自身をアピールしましょう！</p>
+                    <p className="text-xs text-gray-500 mt-2">（プロフィール編集から追加できます）</p>
+                  </>
+                ) : (
+                  <p>動画が未登録です</p>
+                )}
+              </div>
             )}
           </div>
 

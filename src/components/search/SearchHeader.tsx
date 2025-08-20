@@ -1,7 +1,7 @@
 "use client";
 
 import * as React from "react";
-import { useMemo, useState, useEffect } from "react";
+import { useMemo, useState, useEffect, useCallback } from "react";
 
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 
@@ -68,8 +68,8 @@ export default function SearchHeader({
   }, [urlStartTime]);
   const [isGameSelectOpen, setIsGameSelectOpen] = useState(false);
 
-  // URLクエリを書き換えるユーティリティ
-  const replaceQuery = React.useCallback(
+  // URLクエリを書き換えるユーティリティ（メモ化）
+  const replaceQuery = useCallback(
     (updates: { mode?: string | null; start?: string | null }) => {
       const params = new URLSearchParams(searchParams?.toString() ?? '');
       

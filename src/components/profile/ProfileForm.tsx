@@ -335,7 +335,7 @@ export default function ProfileForm() {
             </video>
             <input
               type="file"
-              accept="video/*"
+              accept="video/mp4,video/webm,video/ogg,video/quicktime,video/x-msvideo,video/x-matroska,video/mp2t,video/3gpp,video/x-flv,video/x-ms-wmv"
               ref={clipInputRef}
               className="hidden"
               onChange={(e) => {

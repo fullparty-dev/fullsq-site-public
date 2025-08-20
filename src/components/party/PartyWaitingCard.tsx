@@ -50,10 +50,17 @@ interface PartyWaitingCardProps {
 export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCardProps) {
   const router = useRouter()
   
-  // アクティブメンバー数を計算
-  const activeMembers = party.members?.filter(member => 
-    member.leftAt === null || member.leftAt === undefined
-  ) || []
+  // アクティブメンバー数を計算（ホストを先頭にソート）
+  const activeMembers = party.members
+    ?.filter(member => 
+      member.leftAt === null || member.leftAt === undefined
+    )
+    .sort((a, b) => {
+      // ホストを先頭にソート
+      if (a.user?.id === party.hostId) return -1;
+      if (b.user?.id === party.hostId) return 1;
+      return 0;
+    }) || []
   const activeMemberCount = activeMembers.length
 
   // 開始時間の判定

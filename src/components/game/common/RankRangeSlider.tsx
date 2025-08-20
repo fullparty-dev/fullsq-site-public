@@ -30,7 +30,15 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (!isDragging || !sliderRef.current) return;
 
+    // スライダー外をクリックした場合はドラッグを終了
     const rect = sliderRef.current.getBoundingClientRect();
+    
+    if (e.clientX < rect.left || e.clientX > rect.right ||
+        e.clientY < rect.top || e.clientY > rect.bottom) {
+      setIsDragging(null);
+      return;
+    }
+
     const percentage = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
     const rankIndex = Math.round((percentage / 100) * (GAME_RANKS.length - 1));
     const clampedIndex = Math.max(0, Math.min(GAME_RANKS.length - 1, rankIndex));
@@ -45,13 +53,21 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
   const handleTouchMove = useCallback((e: TouchEvent) => {
     if (!isDragging || !sliderRef.current) return;
 
+    // スライダー外をタッチした場合はドラッグを終了
+    const rect = sliderRef.current.getBoundingClientRect();
+    const touch = e.touches[0];
+    
+    if (touch.clientX < rect.left || touch.clientX > rect.right ||
+        touch.clientY < rect.top || touch.clientY > rect.bottom) {
+      setIsDragging(null);
+      return;
+    }
+
     // cancelableがtrueの場合のみpreventDefaultを実行
     if (e.cancelable) {
       e.preventDefault(); // タッチイベントでスクロールを防ぐ
     }
 
-    const rect = sliderRef.current.getBoundingClientRect();
-    const touch = e.touches[0];
     const percentage = Math.max(0, Math.min(100, ((touch.clientX - rect.left) / rect.width) * 100));
     const rankIndex = Math.round((percentage / 100) * (GAME_RANKS.length - 1));
     const clampedIndex = Math.max(0, Math.min(GAME_RANKS.length - 1, rankIndex));

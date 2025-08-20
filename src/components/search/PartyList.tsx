@@ -14,7 +14,7 @@ type PartyListProps = {
   gameId?: string;
   isLoading?: boolean;
   error?: string | null;
-  onJoin?: (partyId: string) => void;
+  onJoin?: (party: Party) => void;
   onLeave?: (partyId: string) => void;
   className?: string;
 };
@@ -92,7 +92,7 @@ export default function PartyList({
           party={party}
           users={users}
           currentUserId={currentUserId}
-          onJoin={onJoin}
+          onJoin={() => onJoin?.(party)}
           onLeave={onLeave}
           showJoinButton={true}
         />

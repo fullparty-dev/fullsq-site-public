@@ -50,7 +50,18 @@ export async function POST(request: NextRequest) {
 
     // ファイル形式チェック
     const allowedImageTypes = ['image/jpeg', 'image/png', 'image/webp']
-    const allowedVideoTypes = ['video/mp4', 'video/webm', 'video/ogg']
+    const allowedVideoTypes = [
+      'video/mp4',           // MP4
+      'video/webm',          // WebM
+      'video/ogg',           // OGG
+      'video/quicktime',     // MOV (QuickTime)
+      'video/x-msvideo',     // AVI
+      'video/x-matroska',    // MKV
+      'video/mp2t',          // M4V
+      'video/3gpp',          // 3GP
+      'video/x-flv',         // FLV
+      'video/x-ms-wmv'       // WMV
+    ]
     
     if (type === 'avatar' || type === 'banner') {
       if (!allowedImageTypes.includes(file.type)) {
@@ -62,7 +73,7 @@ export async function POST(request: NextRequest) {
     } else if (type === 'clip') {
       if (!allowedVideoTypes.includes(file.type)) {
         return NextResponse.json(
-          { error: 'Invalid file type. Only MP4, WebM, and OGG are allowed' },
+          { error: 'Invalid file type. Supported formats: MP4, WebM, OGG, MOV, AVI, MKV, M4V, 3GP, FLV, WMV' },
           { status: 400 }
         )
       }

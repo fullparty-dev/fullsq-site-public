@@ -79,10 +79,17 @@ export default function PartyIdExchangeCard({
   const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
   const toast = useToast()
 
-  // アクティブメンバー数を計算
-  const activeMembers = party.members?.filter(member => 
-    member.leftAt === null || member.leftAt === undefined
-  ) || []
+  // アクティブメンバー数を計算（ホストを先頭にソート）
+  const activeMembers = party.members
+    ?.filter(member => 
+      member.leftAt === null || member.leftAt === undefined
+    )
+    .sort((a, b) => {
+      // ホストを先頭にソート
+      if (a.user?.id === party.hostId) return -1;
+      if (b.user?.id === party.hostId) return 1;
+      return 0;
+    }) || []
   const activeMemberCount = activeMembers.length
 
   // パーティ成立判定

@@ -1,8 +1,9 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+
 import { HomeHeader } from '@/components/home/HomeHeader';
 import ParticipatingTab from '@/components/home/ParticipatingTab';
 import HistoryTab from '@/components/home/HistoryTab';
@@ -21,7 +22,7 @@ export default function HomePage() {
   // デバッグ情報を出力
 
 
-  const handleCreateParty = async () => {
+  const handleCreateParty = useCallback(async () => {
     if (!isAuthenticated) {
       setIsAuthDialogOpen(true);
       return;
@@ -48,15 +49,13 @@ export default function HomePage() {
         toast.warning(`既に${partyCount}つのパーティに参加中です`, '新しいパーティを作成する前に、既存のパーティから退出してください。');
         return;
       }
-
+      
+      // デフォルトでapexに遷移
+      router.push('/post/apex');
     } catch {
       toast.error('参加中パーティの確認に失敗しました', 'しばらく時間をおいてから再度お試しください。');
-      return;
     }
-    
-    // デフォルトでapexに遷移
-    router.push('/post/apex');
-  };
+  }, [isAuthenticated, user?.id, router, toast]);
 
   const handleLoginClick = () => {
     setIsAuthDialogOpen(false);

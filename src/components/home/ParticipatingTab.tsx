@@ -9,6 +9,7 @@ import PartyStatusManager from '@/components/party/PartyStatusManager';
 
 import { useToast } from '@/components/ui/toast';
 import { useConfirmModal } from '@/components/ui/confirm-modal';
+
 import type { Party } from '@/types/schema';
 
 
@@ -29,12 +30,19 @@ export default function ParticipatingTab() {
 
   // サーチページと同様に、パブリックなパーティデータを取得してクライアント側でフィルタリング
   useEffect(() => {
+    // 重複実行を防ぐためのフラグ
+    let isCancelled = false;
+    
     const fetchParties = async () => {
+      if (isCancelled) return;
+      
       try {
         setLoading(true);
         setError(null);
         
         const response = await fetch('/api/parties?limit=100');
+        
+        if (isCancelled) return;
         
         if (!response.ok) {
           throw new Error(`HTTP error! status: ${response.status}`);
@@ -42,7 +50,7 @@ export default function ParticipatingTab() {
 
         const data = await response.json();
         
-
+        if (isCancelled) return;
         
         // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング（leftAtがnullまたはundefinedのメンバーのみ）
         const participatingParties = data.parties.filter((party: Party) => {
@@ -62,16 +70,20 @@ export default function ParticipatingTab() {
           });
         });
         
-
-        
-        setParties(participatingParties);
+        if (!isCancelled) {
+          setParties(participatingParties);
+        }
 
       } catch (err) {
-        console.error('パーティ取得エラー:', err);
-        setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
-        setParties([]);
+        if (!isCancelled) {
+          console.error('パーティ取得エラー:', err);
+          setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
+          setParties([]);
+        }
       } finally {
-        setLoading(false);
+        if (!isCancelled) {
+          setLoading(false);
+        }
       }
     };
 
@@ -79,69 +91,19 @@ export default function ParticipatingTab() {
     if (isInitialized && user?.id) {
       fetchParties();
     }
+    
+    // クリーンアップ関数
+    return () => {
+      isCancelled = true;
+    };
   }, [user?.id, isInitialized]); // user.idまたはisInitializedが変更された時に再実行
 
-
-
-  // パーティ参加ハンドラー
-  const handleJoinParty = async (partyId: string) => {
-    if (!user) {
-      toast.error('ログインが必要です');
-      return;
+  // エラー時のToast表示をuseEffectで処理
+  useEffect(() => {
+    if (error) {
+      toast.error('参加中パーティの読み込みに失敗しました', error);
     }
-
-    try {
-      const response = await fetch(`/api/party/${partyId}/join`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${await getAuthToken()}`
-        }
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'パーティの参加に失敗しました');
-      }
-
-      // 成功時の処理
-      toast.success('パーティに参加しました！');
-      
-      // 参加中パーティ一覧を再取得
-      const refreshResponse = await fetch('/api/parties?limit=100');
-      
-      if (!refreshResponse.ok) {
-        throw new Error(`HTTP error! status: ${refreshResponse.status}`);
-      }
-
-      const refreshData = await refreshResponse.json();
-      
-      // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング（leftAtがnullまたはundefinedのメンバーのみ）
-      const participatingParties = refreshData.parties.filter((party: Party) => {
-        if (!user?.id) return false;
-        return party.members && party.members.some((member: { user?: { id: string }; id?: string; leftAt?: string | null }) => {
-          // APIレスポンスの構造に合わせて型チェック
-          if ('user' in member && member.user) {
-            // PartyMember型の場合
-            return member.user.id === user.id && 
-              (member.leftAt === null || member.leftAt === undefined);
-          } else if ('id' in member) {
-            // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
-            return member.id === user.id && 
-              (member.leftAt === null || member.leftAt === undefined);
-          }
-          return false;
-        });
-      });
-      
-      setParties(participatingParties);
-
-    } catch (error) {
-      console.error('パーティ参加エラー:', error);
-      toast.error('パーティの参加に失敗しました', error instanceof Error ? error.message : undefined);
-    }
-  };
+  }, [error, toast]);
 
   // パーティ退出ハンドラー
   const handleLeaveParty = async (partyId: string, skipConfirmation = false) => {
@@ -254,8 +216,9 @@ export default function ParticipatingTab() {
     );
   }
 
+
+
   if (error) {
-    toast.error('参加中パーティの読み込みに失敗しました', error);
     return (
       <div className="text-center py-12 text-muted-foreground">
         <AlertCircle className="h-16 w-16 mx-auto mb-6 opacity-50" />
@@ -306,7 +269,6 @@ export default function ParticipatingTab() {
             parties={parties}
             users={[]}
             currentUserId={user?.id}
-            onJoin={handleJoinParty}
             onLeave={(partyId) => handleLeaveParty(partyId, false)}
             className="space-y-2 w-full max-w-md"
             gameId="apex"

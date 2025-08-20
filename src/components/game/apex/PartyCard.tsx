@@ -24,7 +24,7 @@ type PartyCardApexProps = {
   party: Party;
   users?: User[];
   currentUserId?: string;
-  onJoin?: (partyId: string) => void;
+  onJoin?: () => void;
   onLeave?: (partyId: string) => void;
   showJoinButton?: boolean;
   className?: string;
@@ -42,18 +42,29 @@ export default function PartyCardApex({
   // 参加者データの取得（party.members > users > 空配列の順で優先）
   const isPreview = party.id === 'preview-party';
   const allMembers = party.members || users || [];
-  // leftAtがnullまたはundefinedのメンバーのみをカウント
-  const activeMembers = allMembers.filter((member) => {
-    // APIレスポンスの構造に合わせて型チェック
-    if ('leftAt' in member && 'user' in member) {
-      // PartyMember型の場合
-      return member.user && (member.leftAt === null || member.leftAt === undefined);
-    } else if ('leftAt' in member) {
-      // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
-      return (member.leftAt === null || member.leftAt === undefined);
-    }
-    return false;
-  });
+  
+  // leftAtがnullまたはundefinedのメンバーのみをカウントし、ホストを先頭にソート
+  const activeMembers = allMembers
+    .filter((member) => {
+      // APIレスポンスの構造に合わせて型チェック
+      if ('leftAt' in member && 'user' in member) {
+        // PartyMember型の場合
+        return member.user && (member.leftAt === null || member.leftAt === undefined);
+      } else if ('leftAt' in member) {
+        // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
+        return (member.leftAt === null || member.leftAt === undefined);
+      }
+      return false;
+    })
+    .sort((a, b) => {
+      // ホストを先頭にソート
+      const aUserId = 'user' in a ? a.user?.id : a.id;
+      const bUserId = 'user' in b ? b.user?.id : b.id;
+      
+      if (aUserId === party.hostId) return -1;
+      if (bUserId === party.hostId) return 1;
+      return 0;
+    });
   const emptySlots = party.maxMembers - activeMembers.length;
   const isCurrentUserInParty = currentUserId && (
     isPreview || 
@@ -174,41 +185,39 @@ export default function PartyCardApex({
               <span>フルパで成立</span>
             </div>
           )}
-          {showJoinButton && (
-            <div className="flex gap-2">
-              {isCurrentUserInParty ? (
-                <Button 
-                  variant="outline" 
-                  size="sm" 
-                  disabled 
-                  className="bg-white text-blue-600 border-blue-300 hover:bg-white relative overflow-hidden"
-                  style={{
-                    backgroundImage: `repeating-linear-gradient(
-                      45deg,
-                      transparent,
-                      transparent 4px,
-                      rgba(59, 130, 246, 0.1) 4px,
-                      rgba(59, 130, 246, 0.1) 8px
-                    )`
-                  }}
-                >
-                  参加中
-                </Button>
-              ) : isPartyFull ? (
-                <Button variant="outline" size="sm" disabled>
-                  満員
-                </Button>
-              ) : (
-                <Button
-                  size="sm"
-                  onClick={() => onJoin?.(party.id)}
-                  className="bg-blue-600 hover:bg-blue-700"
-                >
-                  参加する
-                </Button>
-              )}
-            </div>
-          )}
+          <div className={`flex gap-2 ${!showJoinButton ? 'invisible' : ''}`}>
+            {isCurrentUserInParty ? (
+              <Button 
+                variant="outline" 
+                size="sm" 
+                disabled 
+                className="bg-white text-blue-600 border-blue-300 hover:bg-white relative overflow-hidden"
+                style={{
+                  backgroundImage: `repeating-linear-gradient(
+                    45deg,
+                    transparent,
+                    transparent 4px,
+                    rgba(59, 130, 246, 0.1) 4px,
+                    rgba(59, 130, 246, 0.1) 8px
+                  )`
+                }}
+              >
+                参加中
+              </Button>
+            ) : isPartyFull ? (
+              <Button variant="outline" size="sm" disabled>
+                満員
+              </Button>
+            ) : (
+              <Button
+                size="sm"
+                onClick={onJoin}
+                className="bg-blue-600 hover:bg-blue-700"
+              >
+                参加する
+              </Button>
+            )}
+          </div>
         </div>
       </CardHeader>
 
@@ -216,7 +225,7 @@ export default function PartyCardApex({
         {/* メンバー表示 */}
         <div className="flex items-center gap-2">
           <div className="flex gap-1">
-            {activeMembers.map((member, index) => {
+            {activeMembers.map((member) => {
               // APIレスポンスの構造に合わせてプロパティアクセス
               const userId = 'user' in member ? member.user?.id : member.id;
               const userDisplayId = 'user' in member ? member.user?.displayID : member.displayID;
@@ -237,7 +246,7 @@ export default function PartyCardApex({
                       {userName.slice(0, 2)}
                     </AvatarFallback>
                   </Avatar>
-                  {index === 0 && (
+                  {userId === party.hostId && (
                     <Crown className="absolute -top-1 -left-1 h-4 w-4 text-yellow-500 bg-white rounded-full p-0.5" />
                   )}
                 </Link>

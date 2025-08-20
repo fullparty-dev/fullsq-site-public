@@ -3,6 +3,7 @@
 import { useEffect, useState } from 'react';
 import { use } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+
 import { useGameStore } from '@/store/useGameStore';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthToken } from '@/lib/auth';
@@ -14,6 +15,8 @@ import { FloatingActionButton } from '@/components/ui/floating-action-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
+import PartyCard from '@/components/game/common/PartyCard';
+import PartyCardApex from '@/components/game/apex/PartyCard';
 
 import type { Party } from '@/types/schema';
 
@@ -26,6 +29,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const urlStartTime = searchParams.get('start') || 'now';
   const { isAuthenticated, user } = useAuth();
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
+  const [isJoinConfirmDialogOpen, setIsJoinConfirmDialogOpen] = useState(false);
+  const [selectedParty, setSelectedParty] = useState<Party | null>(null);
   const [startTimeFilter, setStartTimeFilter] = useState(urlStartTime);
   const [parties, setParties] = useState<Party[]>([]);
   const [loading, setLoading] = useState(true);
@@ -48,15 +53,23 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     requireFull: [true, false]
   });
 
-  // パーティ参加ハンドラー
-  const handleJoinParty = async (partyId: string) => {
+  // パーティ参加確認ハンドラー
+  const handleJoinPartyClick = (party: Party) => {
     if (!isAuthenticated) {
       setIsAuthDialogOpen(true);
       return;
     }
+    
+    setSelectedParty(party);
+    setIsJoinConfirmDialogOpen(true);
+  };
+
+  // パーティ参加実行ハンドラー
+  const handleJoinPartyConfirm = async () => {
+    if (!selectedParty) return;
 
     try {
-      const response = await fetch(`/api/party/${partyId}/join`, {
+      const response = await fetch(`/api/party/${selectedParty.id}/join`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -73,16 +86,16 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       // 成功時の処理
       toast.success('パーティに参加しました！');
       
-      // パーティ一覧を再取得
-      const partiesResponse = await fetch(`/api/parties?gameTitle=${title}&limit=50`);
-      if (partiesResponse.ok) {
-        const partiesData = await partiesResponse.json();
-        setParties(partiesData.parties);
-      }
+      // モーダルを閉じる
+      setIsJoinConfirmDialogOpen(false);
+      setSelectedParty(null);
+
+      // /homeに遷移
+      router.push('/home');
 
     } catch (error) {
       console.error('パーティ参加エラー:', error);
-      console.error('パーティID:', partyId);
+      console.error('パーティID:', selectedParty.id);
       toast.error('パーティの参加に失敗しました', error instanceof Error ? error.message : undefined);
     }
   };
@@ -376,7 +389,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                 users={[]}
                 currentUserId={user?.id}
                 gameId={title}
-                onJoin={handleJoinParty}
+                onJoin={handleJoinPartyClick}
                 className="space-y-2 w-full max-w-md"
               />
             )}
@@ -409,6 +422,58 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
               className="w-full"
             >
               新規登録
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
+      {/* 参加確認モーダル */}
+      <Dialog open={isJoinConfirmDialogOpen} onOpenChange={setIsJoinConfirmDialogOpen}>
+        <DialogContent className="max-w-lg p-6">
+          <DialogTitle className="text-lg font-semibold text-center">
+            このパーティに参加しますか？
+          </DialogTitle>
+          <DialogDescription className="text-center text-gray-600 mb-6">
+            参加すると、パーティの詳細画面に移動します。
+          </DialogDescription>
+          
+          {/* パーティカード表示 */}
+          {selectedParty && (
+            <div className="mb-6 -mx-2">
+              {title === 'apex' ? (
+                <PartyCardApex
+                  party={selectedParty}
+                  currentUserId={user?.id}
+                  showJoinButton={false}
+                  className="w-full"
+                />
+              ) : (
+                <PartyCard
+                  party={selectedParty}
+                  currentUserId={user?.id}
+                  showJoinButton={false}
+                  className="w-full"
+                />
+              )}
+            </div>
+          )}
+          
+          <div className="flex flex-col gap-3">
+            <Button 
+              onClick={handleJoinPartyConfirm}
+              className="w-full bg-blue-600 hover:bg-blue-700"
+            >
+              参加する
+            </Button>
+            <Button 
+              onClick={() => {
+                setIsJoinConfirmDialogOpen(false);
+                setSelectedParty(null);
+              }}
+              variant="outline"
+              className="w-full"
+            >
+              キャンセル
             </Button>
           </div>
         </DialogContent>

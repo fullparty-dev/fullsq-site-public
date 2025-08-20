@@ -117,20 +117,29 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         })
       }
 
-      // 認証状態の変更を監視
+      // 認証状態の変更を監視（重複処理を統合）
       supabase.auth.onAuthStateChange(async (event, session) => {
-        if (event === 'SIGNED_IN' && session?.user) {
-          // メール認証完了後のサインイン
+        console.log('Auth state change:', event, session?.user?.id);
+        
+        if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.user) {
+          // 既に同じユーザーでログイン済みの場合は処理をスキップ
+          const currentUser = get().user;
+          if (currentUser?.id === session.user.id && get().isAuthenticated) {
+            console.log('User already authenticated, skipping duplicate login');
+            return;
+          }
+          
           set({ 
             user: session.user, 
             isAuthenticated: true,
             error: null,
             isLoading: true
           })
-          await get().fetchUserData()
           
-          // ログイン回数を更新
           try {
+            await get().fetchUserData()
+            
+            // ログイン回数を更新（重複を防ぐ）
             const token = await getAuthToken()
             if (token) {
               await fetch('/api/auth/login', {
@@ -140,55 +149,20 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                 },
               })
             }
-          } catch (loginCountError) {
-            // ログイン回数の更新に失敗してもログインは成功とする
-            console.warn('Login count update failed:', loginCountError)
+          } catch (error) {
+            console.warn('Error during auth state change:', error)
+          } finally {
+            set({ isLoading: false })
           }
           
-          set({ isLoading: false })
-          
-          // メール認証完了時の自動リダイレクト
-          if (typeof window !== 'undefined') {
-            // 現在のページが認証ページ以外の場合、ホームにリダイレクト
+          // メール認証完了時の自動リダイレクト（重複を防ぐ）
+          if (typeof window !== 'undefined' && event === 'SIGNED_IN') {
             const currentPath = window.location.pathname
             if (!currentPath.includes('/auth/verify') && !currentPath.includes('/home')) {
-              window.location.href = '/home'
-            }
-          }
-        } else if (event === 'TOKEN_REFRESHED' && session?.user) {
-          // トークン更新時（メール認証完了後）
-          set({ 
-            user: session.user, 
-            isAuthenticated: true,
-            error: null,
-            isLoading: true
-          })
-          await get().fetchUserData()
-          
-          // ログイン回数を更新
-          try {
-            const token = await getAuthToken()
-            if (token) {
-              await fetch('/api/auth/login', {
-                method: 'POST',
-                headers: {
-                  'Authorization': `Bearer ${token}`,
-                },
-              })
-            }
-          } catch (loginCountError) {
-            // ログイン回数の更新に失敗してもログインは成功とする
-            console.warn('Login count update failed:', loginCountError)
-          }
-          
-          set({ isLoading: false })
-          
-          // メール認証完了時の自動リダイレクト
-          if (typeof window !== 'undefined') {
-            // 現在のページが認証ページ以外の場合、ホームにリダイレクト
-            const currentPath = window.location.pathname
-            if (!currentPath.includes('/auth/verify') && !currentPath.includes('/home')) {
-              window.location.href = '/home'
+              // 即座にリダイレクトせず、少し遅延させる
+              setTimeout(() => {
+                window.location.href = '/home'
+              }, 100)
             }
           }
         } else if (event === 'SIGNED_OUT') {
