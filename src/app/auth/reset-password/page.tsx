@@ -23,10 +23,17 @@ function ResetPasswordContent() {
   const searchParams = useSearchParams();
   const toast = useToast();
 
-  // Supabaseクライアントを作成
+  // Supabaseクライアントを作成（既存のインスタンスを再利用）
   const supabase = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    {
+      auth: {
+        autoRefreshToken: true,
+        persistSession: true,
+        detectSessionInUrl: true
+      }
+    }
   );
 
   // URLパラメータからトークンを取得
@@ -68,40 +75,45 @@ function ResetPasswordContent() {
       }
       
       // フラグメント（#）がある場合の処理（Supabase認証成功後）
-      if (window.location.hash) {
-        console.log('Hash detected:', window.location.hash);
-        const hash = window.location.hash.substring(1);
-        const hashParams = new URLSearchParams(hash);
-        const accessToken = hashParams.get('access_token');
-        const refreshToken = hashParams.get('refresh_token');
-        
-        if (accessToken) {
-          console.log('Access token found in hash');
-          // アクセストークンをSupabaseクライアントに設定
-          supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken || '',
-          }).then(({ error }) => {
+      if (window.location.hash && window.location.hash.includes('access_token')) {
+        console.log('Hash with access token detected');
+        // Supabaseが自動的にセッションを処理するのを待つ
+        setTimeout(() => {
+          supabase.auth.getSession().then(({ data: { session }, error }) => {
             if (error) {
-              console.error('Session set error:', error);
+              console.error('Session get error:', error);
               setStatus('error');
-              setErrorMessage('認証セッションの設定に失敗しました');
-            } else {
-              console.log('Session set successfully');
-              setSupabaseToken(accessToken);
+              setErrorMessage('認証セッションの取得に失敗しました');
+            } else if (session) {
+              console.log('Session found after hash processing');
               setStatus('idle');
+            } else {
+              console.log('No session found after hash processing');
+              setStatus('error');
+              setErrorMessage('認証セッションが見つかりません');
             }
           });
-          return;
-        }
+        }, 1000); // 1秒待ってからセッションを確認
+        return;
       }
       
-      // トークンがない場合はエラー
-      if (!token && !urlToken) {
-        console.log('No token found, showing error');
-        setStatus('error');
-        setErrorMessage('無効なリンクです');
-      }
+      // 既存のセッションを確認
+      supabase.auth.getSession().then(({ data: { session }, error }) => {
+        if (error) {
+          console.error('Session get error:', error);
+        } else if (session) {
+          console.log('Existing session found');
+          setStatus('idle');
+          return;
+        }
+        
+        // セッションがない場合
+        if (!token && !urlToken) {
+          console.log('No token found, showing error');
+          setStatus('error');
+          setErrorMessage('無効なリンクです');
+        }
+      });
     }
   }, [token, type, supabase.auth]);
 
