@@ -27,12 +27,6 @@ export default function ShopPage() {
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                   アイテムの購入や管理を行うには、アカウントを作成してログインしてください。
                 </p>
-                <Button asChild className="gap-2">
-                  <Link href="/auth/login">
-                    <UserPlus className="h-4 w-4" />
-                    アカウント作成・ログイン
-                  </Link>
-                </Button>
               </div>
             </div>
           </div>

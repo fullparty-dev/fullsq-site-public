@@ -316,8 +316,8 @@ export default function PartyIdExchangeCard({
         </p>
 
         {/* メンバー状況 */}
-        <div className="bg-card rounded-lg p-4 border border-border">
-          <div className="flex items-center justify-between mb-3">
+        <div className="bg-card rounded-lg p-3 border border-border">
+          <div className="flex items-center justify-between">
             <div className="flex items-center space-x-2">
               <Users className="h-4 w-4 text-muted-foreground" />
               <span className="text-sm font-medium text-foreground">参加メンバー</span>
@@ -423,7 +423,7 @@ export default function PartyIdExchangeCard({
                         )}
                       </div>
                     </div>
-                    {!member.getGameId?.(party.gameTitle) && (
+                    {!member.getGameId?.(party.gameTitle) && member.isCurrentUser && (
                       <p className="text-xs text-destructive">
                         プロフィールで設定してください
                       </p>
@@ -431,7 +431,7 @@ export default function PartyIdExchangeCard({
                   </div>
 
                   {/* VCツールID */}
-                  {party.vcTool && party.vcTool !== 'なし' && (
+                  {party.vcTool && party.vcTool !== 'なし' && party.vcTool.toLowerCase() !== 'none' && (
                     <>
                       <Separator className="my-2" />
                       <div className="space-y-2">
@@ -462,7 +462,7 @@ export default function PartyIdExchangeCard({
                             </div>
                           )}
                         </div>
-                        {party.vcTool.toLowerCase() !== 'in_game' && !member.getVcId?.(party.vcTool.toLowerCase()) && (
+                        {party.vcTool.toLowerCase() !== 'in_game' && !member.getVcId?.(party.vcTool.toLowerCase()) && member.isCurrentUser && (
                           <p className="text-xs text-destructive">
                             プロフィールで設定してください
                           </p>

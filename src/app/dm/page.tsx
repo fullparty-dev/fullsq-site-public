@@ -26,12 +26,6 @@ export default function DmPage() {
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                   他のユーザーとメッセージをやり取りするには、アカウントを作成してログインしてください。
                 </p>
-                <Button asChild className="gap-2">
-                  <Link href="/auth/login">
-                    <UserPlus className="!h-4 !w-4" style={{ height: '16px', width: '16px' }} />
-                    アカウント作成・ログイン
-                  </Link>
-                </Button>
               </div>
             </div>
           </div>

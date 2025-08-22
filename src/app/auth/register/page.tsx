@@ -6,20 +6,26 @@ import Link from 'next/link';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/components/ui/toast';
 import { useAuthStore } from '@/store/authStore';
-import { Eye, EyeOff, Mail, Lock, User, Loader2 } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, User, Loader2, IdCardLanyard } from 'lucide-react';
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
     email: '',
     password: '',
     confirmPassword: '',
-    displayName: ''
+    displayID: ''
   });
+  const [agreedToTerms, setAgreedToTerms] = useState(false);
   const [showPassword, setShowPassword] = useState(false);
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
+  const [displayIDStatus, setDisplayIDStatus] = useState<'idle' | 'checking' | 'available' | 'unavailable' | 'error'>('idle');
+  const [displayIDMessage, setDisplayIDMessage] = useState('');
+  const [emailStatus, setEmailStatus] = useState<'idle' | 'checking' | 'available' | 'unavailable' | 'error'>('idle');
+  const [emailMessage, setEmailMessage] = useState('');
   
   const router = useRouter();
   const toast = useToast();
@@ -27,12 +33,119 @@ export default function RegisterPage() {
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
+    
+    // displayIDが変更された場合、重複チェックを実行
+    if (field === 'displayID') {
+      checkDisplayIDAvailability(value);
+    }
+    
+    // emailが変更された場合、重複チェックを実行
+    if (field === 'email') {
+      checkEmailAvailability(value);
+    }
+  };
+
+  const checkDisplayIDAvailability = async (displayID: string) => {
+    if (!displayID) {
+      setDisplayIDStatus('idle');
+      setDisplayIDMessage('');
+      return;
+    }
+
+    if (displayID.length < 3) {
+      setDisplayIDStatus('unavailable');
+      setDisplayIDMessage('IDは3文字以上で入力してください');
+      return;
+    }
+
+    // 文字種チェック
+    const displayIDRegex = /^[a-zA-Z0-9._-]+$/;
+    if (!displayIDRegex.test(displayID)) {
+      setDisplayIDStatus('unavailable');
+      setDisplayIDMessage('IDは英数字、ドット(.)、アンダースコア(_)、ハイフン(-)のみ使用できます');
+      return;
+    }
+
+    // 先頭・末尾の特殊文字チェック
+    if (displayID.startsWith('.') || displayID.startsWith('_') || displayID.startsWith('-')) {
+      setDisplayIDStatus('unavailable');
+      setDisplayIDMessage('IDの先頭にドット(.)、アンダースコア(_)、ハイフン(-)は使用できません');
+      return;
+    }
+
+    if (displayID.endsWith('.') || displayID.endsWith('_') || displayID.endsWith('-')) {
+      setDisplayIDStatus('unavailable');
+      setDisplayIDMessage('IDの末尾にドット(.)、アンダースコア(_)、ハイフン(-)は使用できません');
+      return;
+    }
+
+    // 連続する特殊文字チェック
+    const consecutiveSpecialChars = /[._-]{2,}/;
+    if (consecutiveSpecialChars.test(displayID)) {
+      setDisplayIDStatus('unavailable');
+      setDisplayIDMessage('ドット、アンダースコア、ハイフンを連続して使用することはできません');
+      return;
+    }
+
+    // 数字のみのチェック
+    const numbersOnly = /^\d+$/;
+    if (numbersOnly.test(displayID)) {
+      setDisplayIDStatus('unavailable');
+      setDisplayIDMessage('IDは数字のみにすることはできません');
+      return;
+    }
+
+    setDisplayIDStatus('checking');
+    setDisplayIDMessage('確認中...');
+
+    try {
+      const response = await fetch(`/api/user/displayid/check?id=${encodeURIComponent(displayID)}`);
+      const data = await response.json();
+
+      if (data.available) {
+        setDisplayIDStatus('available');
+        setDisplayIDMessage(data.message);
+      } else {
+        setDisplayIDStatus('unavailable');
+        setDisplayIDMessage(data.message);
+      }
+    } catch (error) {
+      setDisplayIDStatus('error');
+      setDisplayIDMessage('確認中にエラーが発生しました');
+    }
+  };
+
+  const checkEmailAvailability = async (email: string) => {
+    if (!email || !email.includes('@')) {
+      setEmailStatus('idle');
+      setEmailMessage('');
+      return;
+    }
+
+    setEmailStatus('checking');
+    setEmailMessage('確認中...');
+
+    try {
+      const response = await fetch(`/api/user/email/check?email=${encodeURIComponent(email)}`);
+      const data = await response.json();
+
+      if (data.available) {
+        setEmailStatus('available');
+        setEmailMessage(data.message);
+      } else {
+        setEmailStatus('unavailable');
+        setEmailMessage(data.message);
+      }
+    } catch (error) {
+      setEmailStatus('error');
+      setEmailMessage('確認中にエラーが発生しました');
+    }
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!formData.email || !formData.password || !formData.confirmPassword || !formData.displayName) {
+    if (!formData.email || !formData.password || !formData.confirmPassword || !formData.displayID) {
       toast.error('エラー', 'すべての項目を入力してください');
       return;
     }
@@ -47,14 +160,71 @@ export default function RegisterPage() {
       return;
     }
 
+    if (!agreedToTerms) {
+      toast.error('エラー', '利用規約に同意してください');
+      return;
+    }
+
+    // IDのバリデーション
+    const displayIDRegex = /^[a-zA-Z0-9._-]+$/;
+    if (!displayIDRegex.test(formData.displayID)) {
+      toast.error('エラー', 'IDは英数字、ドット(.)、アンダースコア(_)、ハイフン(-)のみ使用できます');
+      return;
+    }
+
+    // 先頭・末尾の特殊文字チェック
+    if (formData.displayID.startsWith('.') || formData.displayID.startsWith('_') || formData.displayID.startsWith('-')) {
+      toast.error('エラー', 'IDの先頭にドット(.)、アンダースコア(_)、ハイフン(-)は使用できません');
+      return;
+    }
+
+    if (formData.displayID.endsWith('.') || formData.displayID.endsWith('_') || formData.displayID.endsWith('-')) {
+      toast.error('エラー', 'IDの末尾にドット(.)、アンダースコア(_)、ハイフン(-)は使用できません');
+      return;
+    }
+
+    // 連続する特殊文字チェック
+    const consecutiveSpecialChars = /[._-]{2,}/;
+    if (consecutiveSpecialChars.test(formData.displayID)) {
+      toast.error('エラー', 'ドット、アンダースコア、ハイフンを連続して使用することはできません');
+      return;
+    }
+
+    // 数字のみのチェック
+    const numbersOnly = /^\d+$/;
+    if (numbersOnly.test(formData.displayID)) {
+      toast.error('エラー', 'IDは数字のみにすることはできません');
+      return;
+    }
+
+    if (formData.displayID.length < 3) {
+      toast.error('エラー', 'IDは3文字以上で入力してください');
+      return;
+    }
+
+    if (formData.displayID.length > 20) {
+      toast.error('エラー', 'IDは20文字以下で入力してください');
+      return;
+    }
+
+    if (displayIDStatus !== 'available') {
+      toast.error('エラー', '利用可能なIDを入力してください');
+      return;
+    }
+
+    if (emailStatus !== 'available') {
+      toast.error('エラー', '利用可能なメールアドレスを入力してください');
+      return;
+    }
+
     setIsLoading(true);
     
     try {
-      const error = await signup(formData.email, formData.password, formData.displayName);
+      const error = await signup(formData.email, formData.password, formData.displayID);
       
       if (!error) {
         toast.success('登録成功', 'メール認証ページにリダイレクトします');
-        router.push('/auth/verify');
+        router.push(`/auth/verify?email=${encodeURIComponent(formData.email)}`);
       } else {
         toast.error('登録失敗', error.message || 'アカウント登録に失敗しました');
       }
@@ -78,23 +248,40 @@ export default function RegisterPage() {
           </CardDescription>
         </CardHeader>
         <CardContent>
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit}>
             <div className="space-y-2">
-              <label htmlFor="displayName" className="text-sm font-medium text-foreground">
-                表示名
+              <label htmlFor="displayID" className="text-sm font-medium text-foreground">
+                ID
               </label>
               <div className="relative">
-                <User className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <IdCardLanyard className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  id="displayName"
+                  id="displayID"
                   type="text"
-                  placeholder="表示名を入力"
-                  value={formData.displayName}
-                  onChange={(e) => handleInputChange('displayName', e.target.value)}
-                  className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
+                  placeholder="ユーザーIDを入力"
+                  value={formData.displayID}
+                  onChange={(e) => handleInputChange('displayID', e.target.value)}
+                  className={`pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground text-sm ${
+                    displayIDStatus === 'available' ? 'border-green-500' : 
+                    displayIDStatus === 'unavailable' ? 'border-red-500' : 
+                    displayIDStatus === 'checking' ? 'border-yellow-500' : ''
+                  }`}
                   required
                 />
               </div>
+              <p className="text-xs text-muted-foreground text-[9px] sm:text-xs">
+                英数字、ドット(.)、アンダースコア(_)、ハイフン(-)が使用できます
+              </p>
+              {displayIDMessage && (
+                <p className={`text-xs ${
+                  displayIDStatus === 'available' ? 'text-green-600' : 
+                  displayIDStatus === 'unavailable' ? 'text-red-600' : 
+                  displayIDStatus === 'checking' ? 'text-yellow-600' : 
+                  'text-red-600'
+                }`}>
+                  {displayIDMessage}
+                </p>
+              )}
             </div>
 
             <div className="space-y-2">
@@ -109,10 +296,24 @@ export default function RegisterPage() {
                   placeholder="example@email.com"
                   value={formData.email}
                   onChange={(e) => handleInputChange('email', e.target.value)}
-                  className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
+                  className={`pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground text-sm ${
+                    emailStatus === 'available' ? 'border-green-500' : 
+                    emailStatus === 'unavailable' ? 'border-red-500' : 
+                    emailStatus === 'checking' ? 'border-yellow-500' : ''
+                  }`}
                   required
                 />
               </div>
+              {emailMessage && (
+                <p className={`text-xs ${
+                  emailStatus === 'available' ? 'text-green-600' : 
+                  emailStatus === 'unavailable' ? 'text-red-600' : 
+                  emailStatus === 'checking' ? 'text-yellow-600' : 
+                  'text-red-600'
+                }`}>
+                  {emailMessage}
+                </p>
+              )}
             </div>
             
             <div className="space-y-2">
@@ -127,7 +328,7 @@ export default function RegisterPage() {
                   placeholder="パスワードを入力（6文字以上）"
                   value={formData.password}
                   onChange={(e) => handleInputChange('password', e.target.value)}
-                  className="pl-10 pr-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
+                  className="pl-10 pr-10 bg-card border-border text-foreground placeholder:text-muted-foreground text-sm"
                   required
                 />
                 <button
@@ -152,7 +353,7 @@ export default function RegisterPage() {
                   placeholder="パスワードを再入力"
                   value={formData.confirmPassword}
                   onChange={(e) => handleInputChange('confirmPassword', e.target.value)}
-                  className="pl-10 pr-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
+                  className="pl-10 pr-10 bg-card border-border text-foreground placeholder:text-muted-foreground text-sm"
                   required
                 />
                 <button
@@ -162,6 +363,31 @@ export default function RegisterPage() {
                 >
                   {showConfirmPassword ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
+              </div>
+            </div>
+
+            <div className="space-y-2 my-3">
+              <div className="flex items-start space-x-2">
+                <Checkbox
+                  id="terms"
+                  checked={agreedToTerms}
+                  onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
+                  className="mt-1"
+                />
+                <label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed">
+                  <Link href="/terms" className="text-secondary hover:text-secondary/80 underline">
+                    利用規約
+                  </Link>
+                  、
+                  <Link href="/privacy-policy" className="text-secondary hover:text-secondary/80 underline">
+                    プライバシーポリシー
+                  </Link>
+                  、
+                  <Link href="/cookies" className="text-secondary hover:text-secondary/80 underline">
+                    クッキーポリシー
+                  </Link>
+                  を読んで同意します
+                </label>
               </div>
             </div>
 

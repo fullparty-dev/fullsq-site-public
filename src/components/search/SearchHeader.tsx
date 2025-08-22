@@ -21,12 +21,12 @@ import {
   SheetTrigger,
   SheetClose,
 } from "@/components/ui/sheet";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import GameSelectCard from '@/components/GameSelectCard';
 import ApexFilter, { ApexFilterState } from '@/components/game/apex/Filter';
 import { SlidersHorizontal, X } from "lucide-react";
 import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
+import { TabHeader } from '@/components/ui/tab-header';
 
 type SearchHeaderProps = {
   className?: string;
@@ -235,7 +235,7 @@ export default function SearchHeader({
             <div className="flex-shrink-0 w-[80px] sm:w-[120px] min-w-0 flex">
               <Sheet>
                 <SheetTrigger className="p-1 hover:bg-muted rounded text-muted-foreground ml-auto">
-                  <SlidersHorizontal className="h-4 w-4 text-foreground" />
+                  <SlidersHorizontal className="h-5 w-5 text-foreground" />
                 </SheetTrigger>
                 <SheetContent side="right" className="w-full sm:w-[380px] bg-background" aria-describedby="filter-sheet-description">
                   <SheetHeader className="sr-only">
@@ -269,21 +269,11 @@ export default function SearchHeader({
           </div>
 
           {/* 下段：モード切替（URL同期付き） */}
-          <div className="w-full overflow-x-hidden">
-            <Tabs
-              value={modeId ?? (firstModeId ?? "")}
-              onValueChange={(v: string) => handleModeChange(v)}
-              className="w-full"
-            >
-              <TabsList className="flex w-full border-b border-border bg-transparent rounded-none p-0 overflow-x-hidden max-w-full overflow-y-hidden">
-                {(modes ?? []).slice(0, 3).map((m) => (
-                  <TabsTrigger key={m.id} value={m.id} className="flex-1 min-w-0 overflow-hidden text-sm font-medium px-0 py-2 rounded-none bg-transparent border-b-[6px] border-transparent data-[state=active]:border-secondary data-[state=active]:text-secondary truncate">
-                    {m.name}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          </div>
+          <TabHeader
+            value={modeId ?? (firstModeId ?? "")}
+            onValueChange={(v: string) => handleModeChange(v)}
+            tabs={modes ?? []}
+          />
         </div>
       </div>
     </div>

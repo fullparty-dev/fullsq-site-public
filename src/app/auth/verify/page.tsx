@@ -19,9 +19,10 @@ function VerifyPageContent() {
   const searchParams = useSearchParams();
   const toast = useToast();
 
-  // URLパラメータからトークンを取得
+  // URLパラメータからトークンとメールアドレスを取得
   const token = searchParams.get('token');
   const emailParam = searchParams.get('email');
+  const isFromRegistration = !!emailParam; // 新規登録からの遷移かどうか
 
   const handleTokenVerification = useCallback(async (verificationToken: string) => {
     setIsLoading(true);
@@ -73,8 +74,10 @@ function VerifyPageContent() {
     }
   }, [token, handleTokenVerification]);
 
-  const handleResendEmail = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleResendEmail = async (e?: React.FormEvent) => {
+    if (e) {
+      e.preventDefault();
+    }
     
     if (!email) {
       toast.error('エラー', 'メールアドレスを入力してください');
@@ -141,6 +144,49 @@ function VerifyPageContent() {
     }
 
     // トークンがない場合はメール再送信フォーム
+    if (isFromRegistration) {
+      // 新規登録後の場合：メールアドレス入力なし、再送信ボタンのみ
+      return (
+        <>
+          <div className="text-center space-y-4">
+            <Mail className="h-12 w-12 text-secondary mx-auto" />
+            <div className="space-y-2">
+              <p className="text-foreground font-medium">メールを確認してください</p>
+              <p className="text-muted-foreground text-sm">
+                <span className="font-medium">{email}</span> に確認メールを送信しました。
+                <br />
+                メール内のリンクをクリックして認証を完了してください。
+              </p>
+            </div>
+            
+            <Button
+              onClick={handleResendEmail}
+              className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
+              disabled={isLoading}
+            >
+              {isLoading ? (
+                <>
+                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                  送信中...
+                </>
+              ) : (
+                '確認メールを再送信'
+              )}
+            </Button>
+          </div>
+
+          <div className="mt-6 text-center">
+            <p className="text-sm text-muted-foreground">
+              <Link href="/auth/login" className="text-secondary hover:text-secondary/80 underline">
+                ログインページに戻る
+              </Link>
+            </p>
+          </div>
+        </>
+      );
+    }
+
+    // 通常の再送信フォーム（メールアドレス入力あり）
     return (
       <>
         <form onSubmit={handleResendEmail} className="space-y-4">

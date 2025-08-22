@@ -458,18 +458,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                 </Label>
                 <div className="flex justify-center">
                   <div className="w-full max-w-md">
-                    <div 
-                      className="transform-gpu"
-                      style={{
-                        transform: `scale(${isMobile ? 0.75 : 1})`
-                      }}
-                    >
-                      <RankRangeSlider
-                        gameId={gameId || 'apex'}
-                        value={formData.rankRange}
-                        onChange={(value) => setFormData(prev => ({ ...prev, rankRange: value }))}
-                      />
-                    </div>
+                    <RankRangeSlider
+                      gameId={gameId || 'apex'}
+                      value={formData.rankRange}
+                      onChange={(value) => setFormData(prev => ({ ...prev, rankRange: value }))}
+                    />
                   </div>
                 </div>
               </div>

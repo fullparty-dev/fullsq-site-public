@@ -2,7 +2,6 @@
 
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Badge } from '@/components/ui/badge'
-import { Progress } from '@/components/ui/progress'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { 
@@ -101,14 +100,7 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
   const isPartialParty = !party.requireFull && activeMemberCount >= 2
   const isPartyEstablished = isFullParty || isPartialParty
 
-  // プログレスバーの値を計算
-  const getProgressValue = () => {
-    if (party.requireFull) {
-      return (activeMemberCount / party.maxMembers) * 100;
-    } else {
-      return activeMemberCount >= 2 ? 100 : (activeMemberCount / 2) * 100;
-    }
-  };
+
 
   // パーティが成立している場合は何も表示しない（ID交換画面に移行）
   if (isPartyEstablished && isStartTimeReached()) {
@@ -214,8 +206,6 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
               {activeMemberCount}/{party.maxMembers}人
             </span>
           </div>
-          
-          <Progress value={getProgressValue()} className="h-2 mb-3" />
           
           {/* 参加メンバー一覧 */}
           <div className="space-y-2">

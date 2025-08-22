@@ -38,6 +38,7 @@ import MyProfileView from "@/components/profile/MyProfileView";
 import UserProfileView from "@/components/profile/UserProfileView";
 
 import { Button } from "@/components/ui/button";
+import { CommonHeader } from "@/components/home/HomeHeader";
 
 import { User as UserIcon, UserPlus } from "lucide-react";
 import type { User, UserGameProfile } from "@/types/schema";
@@ -269,7 +270,10 @@ export default function UserProfilePage() {
   if (isMeRoute && isInitialized && !isAuthenticated) {
     return (
       <div className="min-h-screen bg-background">
-        <main className="px-4 py-8">
+        <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+          <CommonHeader />
+        </header>
+        <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
             <div className="pt-6">
               <div className="text-center py-12">
@@ -278,12 +282,6 @@ export default function UserProfilePage() {
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                   プロフィールの確認や編集を行うには、アカウントを作成してログインしてください。
                 </p>
-                <Button asChild className="gap-2">
-                  <Link href="/auth/login">
-                    <UserPlus className="h-4 w-4" />
-                    アカウント作成・ログイン
-                  </Link>
-                </Button>
               </div>
             </div>
           </div>
@@ -298,7 +296,10 @@ export default function UserProfilePage() {
   if (showLoading) {
     return (
       <div className="min-h-screen bg-background">
-        <main className="px-4 py-8">
+        <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+          <CommonHeader />
+        </header>
+        <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
             <div className="pt-6 flex justify-center">
               <div className="text-muted-foreground">読み込み中...</div>
@@ -312,7 +313,10 @@ export default function UserProfilePage() {
   if (error) {
     return (
       <div className="min-h-screen bg-background">
-        <main className="px-4 py-8">
+        <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+          <CommonHeader />
+        </header>
+        <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
             <div className="pt-6">
               <div className="text-center py-12">
@@ -341,7 +345,10 @@ export default function UserProfilePage() {
   if (!user) {
     return (
       <div className="min-h-screen bg-background">
-        <main className="px-4 py-8">
+        <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+          <CommonHeader />
+        </header>
+        <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
             <div className="pt-6">
               <div className="text-center py-12">
@@ -364,12 +371,19 @@ export default function UserProfilePage() {
   const isSelf = meUid !== null && user?.id === meUid;
 
   return (
-    <div className="max-w-2xl mx-auto px-4 p-4 bg-background">
-      {isSelf ? (
-        <MyProfileView user={user} gameProfile={gameProfile} isSelf />
-      ) : (
-        <UserProfileView user={user} gameProfile={gameProfile} />
-      )}
+    <div className="min-h-screen bg-background">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+        <CommonHeader />
+      </header>
+      <main className="pt-16">
+        <div className="max-w-2xl mx-auto px-4 p-4 bg-background">
+          {isSelf ? (
+            <MyProfileView user={user} gameProfile={gameProfile} isSelf />
+          ) : (
+            <UserProfileView user={user} gameProfile={gameProfile} />
+          )}
+        </div>
+      </main>
     </div>
   );
 }

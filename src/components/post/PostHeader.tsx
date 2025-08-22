@@ -11,9 +11,9 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import GameSelectCard from '@/components/GameSelectCard';
+import { TabHeader } from '@/components/ui/tab-header';
 
 type PostHeaderProps = {
   className?: string;
@@ -141,21 +141,11 @@ export default function PostHeader({
           </div>
 
           {/* 下段：モード切替 */}
-          <div className="w-full overflow-x-hidden">
-            <Tabs
-              value={modeId ?? (firstModeId ?? "")}
-              onValueChange={(v) => onModeChange?.(v)}
-              className="w-full"
-            >
-              <TabsList className="flex w-full border-b border-border bg-transparent rounded-none p-0 overflow-x-hidden max-w-full overflow-y-hidden">
-                {(modes ?? []).slice(0, 3).map((m) => (
-                  <TabsTrigger key={m.id} value={m.id} className="flex-1 min-w-0 overflow-hidden text-sm font-medium px-0 py-2 rounded-none bg-transparent border-b-[6px] border-transparent data-[state=active]:border-secondary data-[state=active]:text-secondary truncate">
-                    {m.name}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-            </Tabs>
-          </div>
+          <TabHeader
+            value={modeId ?? (firstModeId ?? "")}
+            onValueChange={(v) => onModeChange?.(v)}
+            tabs={modes ?? []}
+          />
         </div>
       </div>
     </div>

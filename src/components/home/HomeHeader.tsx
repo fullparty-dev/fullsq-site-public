@@ -9,7 +9,7 @@ import { Users, History, Bell, Menu, LogIn, CircleUserRound, GlobeLock, LogOut, 
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
-import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
+import { TabHeader } from '@/components/ui/tab-header';
 
 import Image from 'next/image';
 
@@ -51,7 +51,7 @@ export function CommonHeader({ showBackButton = false }: { showBackButton?: bool
   };
 
   return (
-    <div className="flex items-center justify-between px-4 py-2">
+    <div className="relative flex items-center justify-between px-4 py-2">
       {/* 左側: 戻るボタンまたは設定/ログイン */}
       <div className="flex items-center">
         {showBackButton ? (
@@ -87,39 +87,39 @@ export function CommonHeader({ showBackButton = false }: { showBackButton?: bool
                 <div className="space-y-2">
                   <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
                     <Link href="/account">
-                      <CircleUserRound className="h-4 w-4 mr-2" />
+                      <CircleUserRound className="h-5 w-5 mr-2" />
                       アカウント管理
                     </Link>
                   </Button>
                   <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
                     <Link href="/notifications">
-                      <BellPlus className="h-4 w-4 mr-2" />
+                      <BellPlus className="h-5 w-5 mr-2" />
                       通知設定
                     </Link>
                   </Button>
                   <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
                     <Link href="/privacy">
-                      <GlobeLock className="h-4 w-4 mr-2" />
+                      <GlobeLock className="h-5 w-5 mr-2" />
                       プライバシー設定
                     </Link>
                   </Button>
 
                   <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
                     <Link href="/">
-                      <FileText className="h-4 w-4 mr-2" />
+                      <FileText className="h-5 w-5 mr-2" />
                       LPに移動
                     </Link>
                   </Button>
                   <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
                     <Link href="/invite">
-                      <RectangleEllipsis className="h-4 w-4 mr-2" />
+                      <RectangleEllipsis className="h-5 w-5 mr-2" />
                       友達紹介
                     </Link>
                   </Button>
                   {userData?.account?.role === 'admin' && (
                     <Button variant="ghost" className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10" asChild>
                       <Link href="/admin/users">
-                        <Shield className="h-4 w-4 mr-2" />
+                        <Shield className="h-5 w-5 mr-2" />
                         管理者画面
                       </Link>
                     </Button>
@@ -131,7 +131,7 @@ export function CommonHeader({ showBackButton = false }: { showBackButton?: bool
                     onClick={handleLogout}
                     disabled={isLoggingOut}
                   >
-                    <LogOut className="h-4 w-4 mr-2" />
+                    <LogOut className="h-5 w-5 mr-2" />
                     {isLoggingOut ? 'ログアウト中...' : 'ログアウト'}
                   </Button>
                 </div>
@@ -139,17 +139,16 @@ export function CommonHeader({ showBackButton = false }: { showBackButton?: bool
             </SheetContent>
           </Sheet>
         ) : (
-          <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground hover:bg-accent" asChild>
+          <Button variant="default" size="sm" className="bg-[#007AFF] hover:bg-[#007AFF]/90 text-white" asChild>
             <Link href="/auth/login">
-              <LogIn className="h-5 w-5" />
-              <span className="sr-only">ログイン</span>
+              ログイン
             </Link>
           </Button>
         )}
       </div>
 
       {/* 中央: アイコン&サービスロゴ */}
-      <div className="flex items-center gap-2">
+      <div className="absolute left-1/2 transform -translate-x-1/2 flex items-center gap-2">
         <Image
           src="/icon.svg"
           alt="FULLSQ Icon"
@@ -214,39 +213,21 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
       <CommonHeader />
 
       {/* 下段: 参加中、マッチ履歴 */}
-      <div className="w-full overflow-x-hidden">
-                  <Tabs
-            value={activeTab}
-            onValueChange={(value) => {
-              if (onTabChange) {
-                onTabChange(value as 'participating' | 'history');
-              } else {
-                // 外部制御がない場合は何もしない（タブ切り替えのみ）
-              }
-            }}
-            className="w-full"
-          >
-          <TabsList className="flex w-full border-b border-border bg-transparent rounded-none p-0 overflow-x-hidden max-w-full overflow-y-hidden">
-            <TabsTrigger 
-              value="participating" 
-              className="flex-1 min-w-0 overflow-hidden text-sm font-medium px-0 py-2 rounded-none bg-transparent border-b-[6px] border-transparent data-[state=active]:border-secondary data-[state=active]:text-secondary truncate"
-            >
-              <div className="flex items-center gap-1.5 justify-center">
-                <Users className="h-3.5 w-3.5" />
-                参加中
-              </div>
-            </TabsTrigger>
-            <TabsTrigger 
-              value="history" 
-              className="flex-1 min-w-0 overflow-hidden text-sm font-medium px-0 py-2 rounded-none bg-transparent border-b-[6px] border-transparent data-[state=active]:border-secondary data-[state=active]:text-secondary truncate"
-            >
-              <div className="flex items-center gap-1.5 justify-center">
-                <History className="h-3.5 w-3.5" />
-                マッチ履歴
-              </div>
-            </TabsTrigger>
-          </TabsList>
-        </Tabs>
+      <div className="w-full overflow-x-hidden px-3">
+        <TabHeader
+          value={activeTab}
+          onValueChange={(value) => {
+            if (onTabChange) {
+              onTabChange(value as 'participating' | 'history');
+            } else {
+              // 外部制御がない場合は何もしない（タブ切り替えのみ）
+            }
+          }}
+          tabs={[
+            { id: 'participating', name: '参加中', icon: <Users className="h-5 w-5" /> },
+            { id: 'history', name: 'マッチ履歴', icon: <History className="h-5 w-5" /> }
+          ]}
+        />
       </div>
     </header>
   );
