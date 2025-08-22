@@ -54,7 +54,7 @@ function VerifyPageContent() {
         setVerificationStatus('success');
         toast.success('認証成功', data.message || 'メールアドレスが正常に認証されました');
         setTimeout(() => {
-          router.push('/auth/login');
+          router.push('/home');
         }, 2000);
       } else {
         setVerificationStatus('error');
@@ -126,7 +126,7 @@ function VerifyPageContent() {
           setVerificationStatus('success');
           toast.success('認証成功', 'メールアドレスが正常に認証されました');
           setTimeout(() => {
-            router.push('/auth/login');
+            router.push('/home');
           }, 2000);
           return;
         }
@@ -198,10 +198,10 @@ function VerifyPageContent() {
               <p className="text-foreground">認証に失敗しました</p>
               <p className="text-muted-foreground">{errorMessage}</p>
               <Button
-                onClick={() => router.push('/auth/login')}
+                onClick={() => router.push('/home')}
                 className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
               >
-                ログインページに戻る
+                ホームページへ
               </Button>
             </>
           ) : null}
