@@ -25,12 +25,35 @@ function ResetPasswordContent() {
   // URLパラメータからトークンを取得
   const token = searchParams.get('token');
   const type = searchParams.get('type');
+  
+  // Supabase認証リンクからのトークンも取得
+  const [supabaseToken, setSupabaseToken] = useState<string | null>(null);
 
   useEffect(() => {
-    // トークンがない場合はエラー
-    if (!token || type !== 'recovery') {
-      setStatus('error');
-      setErrorMessage('無効なリンクです');
+    // Supabase認証リンクからのリダイレクト処理
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      const urlToken = url.searchParams.get('token');
+      const urlType = url.searchParams.get('type');
+      
+      // Supabase認証リンクからの場合
+      if (urlToken && urlType === 'recovery') {
+        setSupabaseToken(urlToken);
+        setStatus('idle');
+        return;
+      }
+      
+      // 通常のURLパラメータの場合
+      if (token && type === 'recovery') {
+        setStatus('idle');
+        return;
+      }
+      
+      // トークンがない場合はエラー
+      if (!token && !urlToken) {
+        setStatus('error');
+        setErrorMessage('無効なリンクです');
+      }
     }
   }, [token, type]);
 
@@ -61,7 +84,7 @@ function ResetPasswordContent() {
           'Content-Type': 'application/json',
         },
         body: JSON.stringify({
-          token,
+          token: token || supabaseToken,
           password,
         }),
       });

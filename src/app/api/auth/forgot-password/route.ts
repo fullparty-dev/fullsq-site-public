@@ -44,7 +44,7 @@ export async function POST(request: NextRequest) {
 
     // Supabaseでパスワードリセットメールを送信
     const { error } = await supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/reset-password`,
+      redirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/reset-password?type=recovery`,
     });
 
     if (error) {

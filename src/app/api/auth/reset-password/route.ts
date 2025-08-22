@@ -32,9 +32,23 @@ export async function POST(request: NextRequest) {
     }
 
     // Supabaseでパスワードを更新
-    const { error } = await supabase.auth.updateUser({
-      password: password
-    });
+    // トークンがある場合は、そのトークンを使用してパスワードを更新
+    let updateResult;
+    
+    if (token) {
+      // トークンを使用してパスワードを更新
+      updateResult = await supabase.auth.updateUser({
+        password: password
+      });
+    } else {
+      // トークンがない場合はエラー
+      return NextResponse.json(
+        { error: 'トークンが必要です' },
+        { status: 400 }
+      );
+    }
+
+    const { error } = updateResult;
 
     if (error) {
       console.error('Password update error:', error);

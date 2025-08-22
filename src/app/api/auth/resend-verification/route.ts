@@ -28,6 +28,9 @@ export async function POST(request: NextRequest) {
     const { error } = await supabase.auth.resend({
       type: 'signup',
       email: email,
+      options: {
+        emailRedirectTo: `${process.env.NEXT_PUBLIC_SITE_URL}/auth/verify`
+      }
     });
 
     if (error) {
