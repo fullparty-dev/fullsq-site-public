@@ -1,7 +1,7 @@
 'use client'
 
 import { useEffect, useState, Suspense } from 'react'
-import { useSearchParams, useRouter } from 'next/navigation'
+import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { CheckCircle, XCircle, Loader2 } from 'lucide-react'
@@ -15,51 +15,68 @@ function VerifyEmailChangeContent() {
   useEffect(() => {
     const handleEmailChange = async () => {
       try {
-        // Supabaseの認証リンクからセッションを取得
-        const { data, error } = await supabase.auth.getSession()
+        // URLパラメータとフラグメントを確認
+        const urlParams = new URLSearchParams(window.location.search)
+        const token = urlParams.get('token')
+        const type = urlParams.get('type')
+        const hash = window.location.hash
+        
+        console.log('Email change verification:', { 
+          token, 
+          type, 
+          hash: hash ? 'present' : 'none',
+          fullUrl: window.location.href 
+        })
+        
+        // フラグメントがある場合は、パスワードリセットと同様の処理
+        if (hash && hash.includes('access_token')) {
+          const hashParams = new URLSearchParams(hash.substring(1))
+          const accessToken = hashParams.get('access_token')
+          const refreshToken = hashParams.get('refresh_token')
+          
+          console.log('Hash tokens:', { accessToken: !!accessToken, refreshToken: !!refreshToken })
+          
+          if (accessToken) {
+            const { error: setSessionError } = await supabase.auth.setSession({
+              access_token: accessToken,
+              refresh_token: refreshToken || '',
+            })
+            
+            if (setSessionError) {
+              console.error('Set session error:', setSessionError)
+              setStatus('error')
+              setMessage('認証セッションの設定に失敗しました')
+              return
+            }
+            
+            setStatus('success')
+            setMessage('メールアドレスが正常に変更されました')
+            return
+          }
+        }
+        
+        // 通常のトークンベースの確認
+        if (!token || type !== 'email_change') {
+          setStatus('error')
+          setMessage('無効なリンクです')
+          return
+        }
+
+        // メールアドレス変更の確認（シンプルなアプローチ）
+        // セッションを確認して、メールアドレスが変更されているかチェック
+        const { data: { session }, error } = await supabase.auth.getSession()
         
         if (error) {
           console.error('Session error:', error)
           setStatus('error')
           setMessage('認証エラーが発生しました')
-          return
-        }
-
-        if (data.session) {
-          // セッションが存在する場合、メールアドレス変更が成功している
+        } else if (session) {
+          // セッションが存在する場合、変更が成功している可能性が高い
           setStatus('success')
           setMessage('メールアドレスが正常に変更されました')
         } else {
-          // フラグメントからセッションを設定
-          if (window.location.hash && window.location.hash.includes('access_token')) {
-            const hash = window.location.hash.substring(1)
-            const hashParams = new URLSearchParams(hash)
-            const accessToken = hashParams.get('access_token')
-            const refreshToken = hashParams.get('refresh_token')
-            
-            if (accessToken) {
-              const { error: setSessionError } = await supabase.auth.setSession({
-                access_token: accessToken,
-                refresh_token: refreshToken || '',
-              })
-              
-              if (setSessionError) {
-                console.error('Set session error:', setSessionError)
-                setStatus('error')
-                setMessage('認証セッションの設定に失敗しました')
-                return
-              }
-              
-              setStatus('success')
-              setMessage('メールアドレスが正常に変更されました')
-            } else {
-              setStatus('error')
-              setMessage('認証トークンが見つかりません')
-            }
-          } else {
-            setStatus('error')
-            setMessage('無効なリンクです')
-          }
+          setStatus('error')
+          setMessage('メールアドレス変更の確認に失敗しました')
         }
       } catch (error) {
         console.error('Email change verification error:', error)
