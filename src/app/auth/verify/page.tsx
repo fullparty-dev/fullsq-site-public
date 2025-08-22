@@ -85,17 +85,7 @@ function VerifyPageContent() {
       const supabaseType = url.searchParams.get('type');
       const emailParam = url.searchParams.get('email');
       
-      // デバッグ用：URLの詳細をログ出力
-      console.log('認証ページURL解析:', {
-        href: window.location.href,
-        pathname: window.location.pathname,
-        search: window.location.search,
-        hash: window.location.hash,
-        token: supabaseToken,
-        type: supabaseType,
-        email: emailParam,
-        allParams: Object.fromEntries(url.searchParams.entries())
-      });
+      // デバッグログは削除
       
       // Supabase認証リンクからの場合
       if (supabaseToken && supabaseType === 'signup') {
@@ -113,22 +103,12 @@ function VerifyPageContent() {
       
       // フラグメント（#）がある場合の処理
       if (window.location.hash && verificationStatus === 'idle') {
-        console.log('フラグメントを検出:', window.location.hash);
         // フラグメントから認証成功を示す情報を確認
         const hash = window.location.hash.substring(1); // #を除去
         const hashParams = new URLSearchParams(hash);
         
-        console.log('フラグメントパラメータ:', Object.fromEntries(hashParams.entries()));
-        
         // 認証成功を示すフラグメントがある場合は認証完了として扱う
         if (hash.includes('access_token') || hash.includes('success') || hash.includes('verified')) {
-          console.log('認証成功フラグメントを検出:', hash.includes('access_token') ? 'access_token' : 'success/verified');
-          
-          // access_tokenがある場合は認証成功として扱う（自動ログインは諦める）
-          if (hash.includes('access_token')) {
-            console.log('認証成功を検出（ログインフォームにリダイレクト）');
-          }
-          
           setVerificationStatus('success');
           toast.success('認証成功', 'メールアドレスが正常に認証されました。ログインページに移動します。');
           setTimeout(() => {
