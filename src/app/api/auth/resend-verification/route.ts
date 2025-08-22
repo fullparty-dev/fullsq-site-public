@@ -32,6 +32,19 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       console.error('❌ メール再送信エラー:', error);
+      
+      // レート制限エラーの場合は適切なメッセージを返す
+      if (error.code === 'over_email_send_rate_limit') {
+        return NextResponse.json(
+          { 
+            error: 'セキュリティのため、少し時間をおいてから再送信してください。',
+            code: 'rate_limit',
+            retryAfter: error.message.match(/(\d+)/)?.[1] || '60'
+          },
+          { status: 429 }
+        );
+      }
+      
       return NextResponse.json(
         { error: error.message || 'メールの再送信に失敗しました' },
         { status: 400 }

@@ -14,6 +14,8 @@ function VerifyPageContent() {
   const [isLoading, setIsLoading] = useState(false);
   const [verificationStatus, setVerificationStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [retryAfter, setRetryAfter] = useState<number>(0);
+  const [isRateLimited, setIsRateLimited] = useState(false);
   
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -151,8 +153,32 @@ function VerifyPageContent() {
       
       if (response.ok) {
         toast.success('メール送信完了', '確認メールを再送信しました');
+        setIsRateLimited(false);
+        setRetryAfter(0);
       } else {
-        toast.error('送信失敗', data.error || 'メールの送信に失敗しました');
+        const data = await response.json();
+        
+        if (response.status === 429 && data.code === 'rate_limit') {
+          // レート制限の場合
+          const retrySeconds = parseInt(data.retryAfter) || 60;
+          setRetryAfter(retrySeconds);
+          setIsRateLimited(true);
+          toast.error('送信制限', data.error || 'セキュリティのため、少し時間をおいてから再送信してください。');
+          
+          // カウントダウンタイマーを開始
+          const timer = setInterval(() => {
+            setRetryAfter(prev => {
+              if (prev <= 1) {
+                setIsRateLimited(false);
+                clearInterval(timer);
+                return 0;
+              }
+              return prev - 1;
+            });
+          }, 1000);
+        } else {
+          toast.error('送信失敗', data.error || 'メールの送信に失敗しました');
+        }
       }
     } catch (error) {
       console.error('Resend error:', error);
@@ -223,12 +249,17 @@ function VerifyPageContent() {
           <Button
             onClick={handleResendEmail}
             className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
-            disabled={isLoading}
+            disabled={isLoading || isRateLimited}
           >
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 送信中...
+              </>
+            ) : isRateLimited ? (
+              <>
+                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                {retryAfter}秒後に再送信可能
               </>
             ) : (
               '確認メールを再送信'
