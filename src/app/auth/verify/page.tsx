@@ -31,6 +31,14 @@ function VerifyPageContent() {
   
   // Supabase認証リンクからの場合は即座にトークンを設定
   const finalToken = (token || urlToken) && supabaseType === 'signup' ? (token || urlToken) : null;
+  
+  console.log('Token解析結果:', {
+    token,
+    urlToken,
+    supabaseType,
+    finalToken,
+    currentUrl
+  });
 
   const handleTokenVerification = useCallback(async (verificationToken: string) => {
     setIsLoading(true);
@@ -77,18 +85,19 @@ function VerifyPageContent() {
     }
   }, [emailParam]);
 
-  useEffect(() => {
-    if (finalToken) {
-      handleTokenVerification(finalToken);
-    }
-  }, [finalToken, handleTokenVerification]);
-
-  // Supabase認証リンクからのリダイレクト処理
+  // Supabase認証リンクからのリダイレクト処理（最優先）
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       const supabaseToken = url.searchParams.get('token');
       const supabaseType = url.searchParams.get('type');
+      
+      console.log('URL解析結果:', {
+        href: window.location.href,
+        token: supabaseToken,
+        type: supabaseType,
+        searchParams: Object.fromEntries(url.searchParams.entries())
+      });
       
       // Supabase認証リンクからの場合
       if (supabaseToken && supabaseType === 'signup') {
@@ -98,6 +107,12 @@ function VerifyPageContent() {
       }
     }
   }, [handleTokenVerification]);
+
+  useEffect(() => {
+    if (finalToken) {
+      handleTokenVerification(finalToken);
+    }
+  }, [finalToken, handleTokenVerification]);
 
   const handleResendEmail = async (e?: React.FormEvent) => {
     if (e) {
@@ -136,8 +151,8 @@ function VerifyPageContent() {
   };
 
   const renderContent = () => {
-    if (finalToken) {
-      // トークンがある場合は認証処理中
+    // トークンがある場合、または認証処理中/完了/エラーの場合は認証関連のUIを表示
+    if (finalToken || isLoading || verificationStatus !== 'idle') {
       return (
         <div className="text-center space-y-4">
           {isLoading ? (
