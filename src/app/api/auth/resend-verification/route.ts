@@ -3,17 +3,27 @@ import { createServerSupabaseClient } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
   try {
-    const { email } = await request.json();
+    console.log('🔗 再送信API呼び出し開始');
+    
+    const body = await request.json();
+    console.log('🔗 リクエストボディ:', body);
+    
+    const { email } = body;
 
     if (!email) {
+      console.log('❌ メールアドレスが不足');
       return NextResponse.json(
         { error: 'メールアドレスが必要です' },
         { status: 400 }
       );
     }
+    
+    console.log('🔗 メールアドレス:', email);
 
     const supabase = createServerSupabaseClient();
 
+    console.log('🔗 Supabase再送信開始');
+    
     // メール認証の再送信
     const { error } = await supabase.auth.resend({
       type: 'signup',
@@ -21,13 +31,14 @@ export async function POST(request: NextRequest) {
     });
 
     if (error) {
-      console.error('メール再送信エラー:', error);
+      console.error('❌ メール再送信エラー:', error);
       return NextResponse.json(
         { error: error.message || 'メールの再送信に失敗しました' },
         { status: 400 }
       );
     }
 
+    console.log('✅ メール再送信成功');
     return NextResponse.json({ 
       success: true, 
       message: '確認メールを再送信しました' 
