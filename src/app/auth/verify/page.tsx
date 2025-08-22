@@ -93,15 +93,10 @@ function VerifyPageContent() {
         return; // 他の処理をスキップ
       }
       
-      // emailパラメータのみがある場合（Supabase認証後のリダイレクト）
+      // emailパラメータのみがある場合（アカウント作成後のメール送信完了画面）
       if (emailParam && !supabaseToken && !supabaseType && verificationStatus === 'idle') {
         setEmail(emailParam);
-        // 認証成功として扱う（Supabaseが既に認証を完了している）
-        setVerificationStatus('success');
-        toast.success('認証成功', 'メールアドレスが正常に認証されました');
-        setTimeout(() => {
-          router.push('/auth/login');
-        }, 2000);
+        // メール送信完了画面として表示（認証は未完了）
         return;
       }
     }
