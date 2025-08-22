@@ -8,7 +8,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/components/ui/toast';
 import { Eye, EyeOff, Lock, Loader2, CheckCircle, XCircle } from 'lucide-react';
-import { createClient } from '@supabase/supabase-js';
+import { supabase } from '@/lib/supabase';
 
 function ResetPasswordContent() {
   const [password, setPassword] = useState('');
@@ -23,18 +23,7 @@ function ResetPasswordContent() {
   const searchParams = useSearchParams();
   const toast = useToast();
 
-  // Supabaseクライアントを作成（既存のインスタンスを再利用）
-  const supabase = createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
-    {
-      auth: {
-        autoRefreshToken: true,
-        persistSession: true,
-        detectSessionInUrl: true
-      }
-    }
-  );
+  // 既存のSupabaseクライアントインスタンスを使用
 
   // URLパラメータからトークンを取得
   const token = searchParams.get('token');
@@ -77,24 +66,33 @@ function ResetPasswordContent() {
       // フラグメント（#）がある場合の処理（Supabase認証成功後）
       if (window.location.hash && window.location.hash.includes('access_token')) {
         console.log('Hash with access token detected');
-        // Supabaseが自動的にセッションを処理するのを待つ
-        setTimeout(() => {
-          supabase.auth.getSession().then(({ data: { session }, error }) => {
+        const hash = window.location.hash.substring(1);
+        const hashParams = new URLSearchParams(hash);
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
+        
+        if (accessToken) {
+          console.log('Setting session from hash...');
+          // フラグメントからセッションを設定
+          supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken || '',
+          }).then(({ data, error }) => {
             if (error) {
-              console.error('Session get error:', error);
+              console.error('Session set error:', error);
               setStatus('error');
-              setErrorMessage('認証セッションの取得に失敗しました');
-            } else if (session) {
-              console.log('Session found after hash processing');
+              setErrorMessage('認証セッションの設定に失敗しました');
+            } else if (data.session) {
+              console.log('Session set successfully');
               setStatus('idle');
             } else {
-              console.log('No session found after hash processing');
+              console.log('No session in response');
               setStatus('error');
-              setErrorMessage('認証セッションが見つかりません');
+              setErrorMessage('認証セッションの設定に失敗しました');
             }
           });
-        }, 1000); // 1秒待ってからセッションを確認
-        return;
+          return;
+        }
       }
       
       // 既存のセッションを確認
@@ -115,7 +113,7 @@ function ResetPasswordContent() {
         }
       });
     }
-  }, [token, type, supabase.auth]);
+  }, [token, type]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
