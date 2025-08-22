@@ -91,11 +91,13 @@ function VerifyPageContent() {
       const url = new URL(window.location.href);
       const supabaseToken = url.searchParams.get('token');
       const supabaseType = url.searchParams.get('type');
+      const emailParam = url.searchParams.get('email');
       
       console.log('URL解析結果:', {
         href: window.location.href,
         token: supabaseToken,
         type: supabaseType,
+        email: emailParam,
         searchParams: Object.fromEntries(url.searchParams.entries())
       });
       
@@ -105,8 +107,21 @@ function VerifyPageContent() {
         handleTokenVerification(supabaseToken);
         return; // 他の処理をスキップ
       }
+      
+      // emailパラメータのみがある場合（Supabase認証後のリダイレクト）
+      if (emailParam && !supabaseToken && !supabaseType) {
+        console.log('認証後のリダイレクトを検出:', { email: emailParam });
+        setEmail(emailParam);
+        // 認証成功として扱う（Supabaseが既に認証を完了している）
+        setVerificationStatus('success');
+        toast.success('認証成功', 'メールアドレスが正常に認証されました');
+        setTimeout(() => {
+          router.push('/auth/login');
+        }, 2000);
+        return;
+      }
     }
-  }, [handleTokenVerification]);
+  }, [handleTokenVerification, router, toast]);
 
   useEffect(() => {
     if (finalToken) {
