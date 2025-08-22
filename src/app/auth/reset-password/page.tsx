@@ -67,63 +67,52 @@ function ResetPasswordContent() {
       if (window.location.hash && window.location.hash.includes('access_token')) {
         console.log('Hash with access token detected');
         
-        // まず、既存のセッションを確認
-        supabase.auth.getSession().then(({ data: { session }, error }) => {
-          if (error) {
-            console.error('Session get error:', error);
-          } else if (session) {
-            console.log('Existing session found');
-            setStatus('idle');
-            return;
-          }
-          
-          // セッションがない場合は、フラグメントからトークンを取得
-          const hash = window.location.hash.substring(1);
-          const hashParams = new URLSearchParams(hash);
-          const accessToken = hashParams.get('access_token');
-          const refreshToken = hashParams.get('refresh_token');
-          
-          console.log('Hash params:', { accessToken: !!accessToken, refreshToken: !!refreshToken });
-          
-          if (accessToken) {
-            // フラグメントから直接セッションを設定
-            console.log('Setting session from hash immediately...');
-            supabase.auth.setSession({
-              access_token: accessToken,
-              refresh_token: refreshToken || '',
-            }).then(({ data, error }) => {
-              if (error) {
-                console.error('Session set error:', error);
-                // 403エラーの場合は、セッションが既に設定されている可能性
-                if (error.message.includes('Auth session missing') || error.message.includes('403')) {
-                  console.log('Session might already be set, checking again...');
-                  supabase.auth.getSession().then(({ data: { session }, error }) => {
-                    if (session) {
-                      console.log('Session found after error');
-                      setStatus('idle');
-                    } else {
-                      setStatus('error');
-                      setErrorMessage('認証セッションの設定に失敗しました');
-                    }
-                  });
-                } else {
-                  setStatus('error');
-                  setErrorMessage('認証セッションの設定に失敗しました');
-                }
-              } else if (data.session) {
-                console.log('Session set successfully');
-                setStatus('idle');
+        // フラグメントからトークンを取得
+        const hash = window.location.hash.substring(1);
+        const hashParams = new URLSearchParams(hash);
+        const accessToken = hashParams.get('access_token');
+        const refreshToken = hashParams.get('refresh_token');
+        
+        console.log('Hash params:', { accessToken: !!accessToken, refreshToken: !!refreshToken });
+        
+        if (accessToken) {
+          // フラグメントから直接セッションを設定
+          console.log('Setting session from hash immediately...');
+          supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken || '',
+          }).then(({ data, error }) => {
+            if (error) {
+              console.error('Session set error:', error);
+              // 403エラーの場合は、セッションが既に設定されている可能性
+              if (error.message.includes('Auth session missing') || error.message.includes('403')) {
+                console.log('Session might already be set, checking again...');
+                supabase.auth.getSession().then(({ data: { session }, error }) => {
+                  if (session) {
+                    console.log('Session found after error');
+                    setStatus('idle');
+                  } else {
+                    setStatus('error');
+                    setErrorMessage('認証セッションの設定に失敗しました');
+                  }
+                });
               } else {
-                console.log('No session in response');
                 setStatus('error');
                 setErrorMessage('認証セッションの設定に失敗しました');
               }
-            });
-          } else {
-            setStatus('error');
-            setErrorMessage('認証セッションが見つかりません');
-          }
-        });
+            } else if (data.session) {
+              console.log('Session set successfully');
+              setStatus('idle');
+            } else {
+              console.log('No session in response');
+              setStatus('error');
+              setErrorMessage('認証セッションの設定に失敗しました');
+            }
+          });
+        } else {
+          setStatus('error');
+          setErrorMessage('認証セッションが見つかりません');
+        }
         return;
       }
       
