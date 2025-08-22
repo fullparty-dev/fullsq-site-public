@@ -372,7 +372,7 @@ export default function AccountSettingsForm() {
       if (error) {
         toast.error('エラー', error.message || 'メールアドレス変更に失敗しました');
       } else {
-        toast.success('確認メール送信', '新しいメールアドレスに確認メールを送信しました');
+        toast.success('確認メール送信', '現在のメールアドレスに確認メールを送信しました。メール内のリンクをクリックして変更を完了してください。');
         setEmailDialogOpen(false);
         setNewEmail('');
         setCurrentPassword('');

@@ -1,55 +1,78 @@
 'use client'
 
-import { useEffect, useState, Suspense, useCallback } from 'react'
+import { useEffect, useState, Suspense } from 'react'
 import { useSearchParams, useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { CheckCircle, XCircle, Loader2 } from 'lucide-react'
+import { supabase } from '@/lib/supabase'
 
 function VerifyEmailChangeContent() {
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
   const [message, setMessage] = useState('')
-  const searchParams = useSearchParams()
   const router = useRouter()
-  const token = searchParams.get('token')
-
-  const verifyEmailChange = useCallback(async () => {
-    try {
-      const response = await fetch('/api/user/email/verify', {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ token }),
-      })
-
-      const data = await response.json()
-
-      if (response.ok) {
-        setStatus('success')
-        setMessage(data.message)
-      } else {
-        setStatus('error')
-        setMessage(data.error || 'メールアドレスの確認に失敗しました')
-      }
-    } catch {
-      setStatus('error')
-      setMessage('エラーが発生しました')
-    }
-  }, [token])
 
   useEffect(() => {
-    if (!token) {
-      setStatus('error')
-      setMessage('無効なリンクです')
-      return
+    const handleEmailChange = async () => {
+      try {
+        // Supabaseの認証リンクからセッションを取得
+        const { data, error } = await supabase.auth.getSession()
+        
+        if (error) {
+          console.error('Session error:', error)
+          setStatus('error')
+          setMessage('認証エラーが発生しました')
+          return
+        }
+
+        if (data.session) {
+          // セッションが存在する場合、メールアドレス変更が成功している
+          setStatus('success')
+          setMessage('メールアドレスが正常に変更されました')
+        } else {
+          // フラグメントからセッションを設定
+          if (window.location.hash && window.location.hash.includes('access_token')) {
+            const hash = window.location.hash.substring(1)
+            const hashParams = new URLSearchParams(hash)
+            const accessToken = hashParams.get('access_token')
+            const refreshToken = hashParams.get('refresh_token')
+            
+            if (accessToken) {
+              const { error: setSessionError } = await supabase.auth.setSession({
+                access_token: accessToken,
+                refresh_token: refreshToken || '',
+              })
+              
+              if (setSessionError) {
+                console.error('Set session error:', setSessionError)
+                setStatus('error')
+                setMessage('認証セッションの設定に失敗しました')
+                return
+              }
+              
+              setStatus('success')
+              setMessage('メールアドレスが正常に変更されました')
+            } else {
+              setStatus('error')
+              setMessage('認証トークンが見つかりません')
+            }
+          } else {
+            setStatus('error')
+            setMessage('無効なリンクです')
+          }
+        }
+      } catch (error) {
+        console.error('Email change verification error:', error)
+        setStatus('error')
+        setMessage('メールアドレス変更の確認に失敗しました')
+      }
     }
 
-    verifyEmailChange()
-  }, [token, verifyEmailChange])
+    handleEmailChange()
+  }, [])
 
-  const handleLogin = () => {
-    router.push('/auth/login')
+  const handleGoToAccount = () => {
+    router.push('/account')
   }
 
   return (
@@ -70,8 +93,8 @@ function VerifyEmailChangeContent() {
             <div className="text-center space-y-4">
               <CheckCircle className="h-12 w-12 mx-auto text-green-500" />
               <p className="text-green-700">{message}</p>
-              <Button variant="outline" onClick={handleLogin} className="w-full">
-                ログインページへ
+              <Button variant="outline" onClick={handleGoToAccount} className="w-full">
+                アカウント管理へ
               </Button>
             </div>
           )}
@@ -80,8 +103,8 @@ function VerifyEmailChangeContent() {
             <div className="text-center space-y-4">
               <XCircle className="h-12 w-12 mx-auto text-red-500" />
               <p className="text-red-700">{message}</p>
-              <Button variant="outline" onClick={handleLogin} className="w-full">
-                ログインページへ
+              <Button variant="outline" onClick={handleGoToAccount} className="w-full">
+                アカウント管理へ
               </Button>
             </div>
           )}
