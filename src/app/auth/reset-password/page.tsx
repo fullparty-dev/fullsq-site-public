@@ -67,61 +67,43 @@ function ResetPasswordContent() {
       if (window.location.hash && window.location.hash.includes('access_token')) {
         console.log('Hash with access token detected');
         
-        // フラグメントからトークンを取得
-        const hash = window.location.hash.substring(1);
-        const hashParams = new URLSearchParams(hash);
-        const accessToken = hashParams.get('access_token');
-        const refreshToken = hashParams.get('refresh_token');
+        // 複数回セッション確認を試行
+        let attempts = 0;
+        const maxAttempts = 5;
         
-        console.log('Hash params:', { accessToken: !!accessToken, refreshToken: !!refreshToken });
-        
-        if (accessToken) {
-          // フラグメントから直接セッションを設定
-          console.log('Setting session from hash immediately...');
-          supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken || '',
-          }).then(({ data, error }) => {
+        const checkSession = () => {
+          attempts++;
+          console.log(`Session check attempt ${attempts}/${maxAttempts}...`);
+          
+          supabase.auth.getSession().then(({ data: { session }, error }) => {
+            console.log(`Session check result (attempt ${attempts}):`, { hasSession: !!session, error: !!error });
+            
             if (error) {
-              console.error('Session set error:', error);
-              // 403エラーの場合は、セッションが既に設定されている可能性
-              if (error.message.includes('Auth session missing') || error.message.includes('403')) {
-                console.log('Session might already be set, checking again...');
-                // 少し待ってからセッションを確認
-                setTimeout(() => {
-                  supabase.auth.getSession().then(({ data: { session }, error: sessionError }) => {
-                    console.log('Session recheck result:', { hasSession: !!session, error: !!sessionError });
-                    if (sessionError) {
-                      console.error('Session recheck error:', sessionError);
-                      setStatus('error');
-                      setErrorMessage('認証セッションの確認に失敗しました');
-                    } else if (session) {
-                      console.log('Session found after error');
-                      setStatus('idle');
-                    } else {
-                      console.log('Still no session found after error');
-                      setStatus('error');
-                      setErrorMessage('認証セッションの設定に失敗しました');
-                    }
-                  });
-                }, 1000); // 1秒待機
+              console.error('Session get error:', error);
+              if (attempts < maxAttempts) {
+                setTimeout(checkSession, 1000);
               } else {
                 setStatus('error');
-                setErrorMessage('認証セッションの設定に失敗しました');
+                setErrorMessage('セッション確認に失敗しました');
               }
-            } else if (data.session) {
-              console.log('Session set successfully');
+            } else if (session) {
+              console.log('Session found successfully');
               setStatus('idle');
             } else {
-              console.log('No session in response');
-              setStatus('error');
-              setErrorMessage('認証セッションの設定に失敗しました');
+              console.log('No session found');
+              if (attempts < maxAttempts) {
+                setTimeout(checkSession, 1000);
+              } else {
+                console.log('Max attempts reached, showing error');
+                setStatus('error');
+                setErrorMessage('認証セッションが見つかりません');
+              }
             }
           });
-        } else {
-          setStatus('error');
-          setErrorMessage('認証セッションが見つかりません');
-        }
+        };
+        
+        // 最初の確認を開始
+        setTimeout(checkSession, 1000);
         return;
       }
       
