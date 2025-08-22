@@ -27,7 +27,10 @@ function VerifyPageContent() {
   // URL全体を取得してトークンを抽出（Supabase認証リンク対応）
   const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
   const urlToken = currentUrl.match(/[?&]token=([^&]+)/)?.[1];
-  const finalToken = token || urlToken;
+  const supabaseType = searchParams.get('type');
+  
+  // Supabase認証リンクからの場合は即座にトークンを設定
+  const finalToken = (token || urlToken) && supabaseType === 'signup' ? (token || urlToken) : null;
 
   const handleTokenVerification = useCallback(async (verificationToken: string) => {
     setIsLoading(true);
@@ -41,6 +44,7 @@ function VerifyPageContent() {
         },
         body: JSON.stringify({
           token: verificationToken,
+          type: 'signup',
         }),
       });
 
@@ -48,7 +52,7 @@ function VerifyPageContent() {
 
       if (response.ok) {
         setVerificationStatus('success');
-        toast.success('認証成功', 'メールアドレスが正常に認証されました');
+        toast.success('認証成功', data.message || 'メールアドレスが正常に認証されました');
         setTimeout(() => {
           router.push('/auth/login');
         }, 2000);
@@ -90,6 +94,7 @@ function VerifyPageContent() {
       if (supabaseToken && supabaseType === 'signup') {
         console.log('Supabase認証リンクを検出:', { token: supabaseToken, type: supabaseType });
         handleTokenVerification(supabaseToken);
+        return; // 他の処理をスキップ
       }
     }
   }, [handleTokenVerification]);

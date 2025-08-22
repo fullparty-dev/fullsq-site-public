@@ -23,12 +23,15 @@ export async function POST(request: NextRequest) {
     if (error) {
       console.error('メール認証エラー:', error);
       return NextResponse.json(
-        { error: 'メール認証に失敗しました' },
+        { error: error.message || 'メール認証に失敗しました' },
         { status: 400 }
       );
     }
 
-    return NextResponse.json({ success: true });
+    return NextResponse.json({ 
+      success: true, 
+      message: 'メールアドレスが正常に認証されました' 
+    });
 
   } catch (error) {
     console.error('メール認証処理エラー:', error);
