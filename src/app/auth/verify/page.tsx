@@ -215,7 +215,6 @@ function VerifyPageContent() {
     }
 
     // トークンがない場合はメール再送信フォーム
-    // 新規登録後の場合は常にメールアドレス入力なしの画面を表示
     return (
       <>
         <div className="text-center space-y-4">
@@ -231,18 +230,36 @@ function VerifyPageContent() {
                 </>
               ) : (
                 <>
-                  確認メールを送信しました。
-                  <br />
-                  メール内のリンクをクリックして認証を完了してください。
+                  メールアドレスを入力して確認メールを再送信できます。
                 </>
               )}
             </p>
           </div>
           
+          {!email && (
+            <div className="space-y-2">
+              <label htmlFor="email" className="text-sm font-medium text-foreground">
+                メールアドレス
+              </label>
+              <div className="relative">
+                <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
+                <Input
+                  id="email"
+                  type="email"
+                  placeholder="example@email.com"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
+                  required
+                />
+              </div>
+            </div>
+          )}
+          
           <Button
             onClick={handleResendEmail}
             className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
-            disabled={isLoading || rateLimitCooldown > 0}
+            disabled={isLoading || rateLimitCooldown > 0 || !email}
           >
             {isLoading ? (
               <>

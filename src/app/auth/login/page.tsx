@@ -119,13 +119,21 @@ export default function LoginPage() {
             </Button>
           </form>
 
-          <div className="mt-6 text-center">
+          <div className="mt-6 text-center space-y-2">
             <p className="text-sm text-muted-foreground">
               アカウントをお持ちでない方は{' '}
               <Link href="/auth/register" className="text-secondary hover:text-secondary/80 underline">
                 新規登録
               </Link>
             </p>
+            <div className="flex flex-col space-y-1 text-sm">
+              <Link href="/auth/forgot-password" className="text-secondary hover:text-secondary/80 underline">
+                パスワードを忘れた場合
+              </Link>
+              <Link href="/auth/resend-email" className="text-secondary hover:text-secondary/80 underline">
+                メールが届かない場合
+              </Link>
+            </div>
           </div>
         </CardContent>
       </Card>
