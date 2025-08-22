@@ -62,6 +62,34 @@ export const COLORS = {
     csgo: '#FFD700',        // CS:GO ゴールド
   },
 
+  // ランク色
+  ranks: {
+    // Apex Legends
+    rookie: '#8B4513',
+    bronze: '#CD7F32',
+    silver: '#C0C0C0',
+    gold: '#FFD700',
+    platinum: '#40E0D0',
+    diamond: '#0066CC',
+    master: '#8A2BE2',
+    predator: '#DC143C',
+    
+    // Valorant
+    iron: '#4A4A4A',
+    ascendant: '#00FF7F',
+    immortal: '#FF69B4',
+    radiant: '#FFFF00',
+    
+    // Overwatch 2
+    grandmaster: '#FF4500',
+    top500: '#DC143C',
+    
+    // Rainbow Six Siege
+    copper: '#B87333',
+    emerald: '#50C878',
+    champion: '#DC143C',
+  },
+
   // 評価色
   rating: {
     positive: '#34C759',    // ポジティブ評価

@@ -2,6 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { GAME_RANK_INFO } from '@/lib/constants/masterData';
+import { COLORS } from '@/lib/constants/colors';
 
 interface RankRangeSliderProps {
   gameId: string;
@@ -110,7 +111,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
   };
 
   const getRankColor = (index: number) => {
-    return GAME_RANKS[index]?.color || '#666';
+    return GAME_RANKS[index]?.color || COLORS.text.muted;
   };
 
   return (

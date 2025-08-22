@@ -3,8 +3,8 @@
 @tailwind utilities;
 
 body {
-  background: #0a0a0a;
-  color: #ffffff;
+  background: hsl(var(--background));
+  color: hsl(var(--foreground));
 }
 
 @layer utilities {
@@ -40,15 +40,15 @@ body {
     
     /* カスタム変数 */
     --font-main: 'Arial, Helvetica, sans-serif';
-    --icon-color: #ffffff;
-    --logo-main: #ffffff;
-    --header-color: #1a1a1a;
-    --footer-color: #0f0f0f;
+    --icon-color: hsl(var(--foreground));
+    --logo-main: hsl(var(--foreground));
+    --header-color: hsl(var(--card));
+    --footer-color: hsl(var(--background));
   }
 
   .btn-cta {
-    background-color: #007AFF;
-    color: #ffffff;
+    background-color: hsl(var(--secondary));
+    color: hsl(var(--secondary-foreground));
   }
 
   /* カード色バリアント */

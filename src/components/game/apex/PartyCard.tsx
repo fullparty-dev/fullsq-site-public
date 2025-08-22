@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import type { Party, User } from '@/types/schema';
 import { GAME_PLAY_STYLES, ALL_AGE_STANCES, ALL_VC_TOOLS, GAME_RANK_INFO } from '@/lib/constants/masterData';
+import { COLORS } from '@/lib/constants/colors';
 
 type PartyCardApexProps = {
   party: Party;
@@ -119,16 +120,19 @@ export default function PartyCardApex({
     return `${finalHours}:${finalMinutes.toString().padStart(2, '0')}`;
   };
 
-  // ランクの色定義
-  const rankColors: { [key: string]: string } = {
-    'Rookie': '#8B4513',
-    'Bronze': '#A0522D',
-    'Silver': '#C0C0C0',
-    'Gold': '#FFD700',
-    'Platinum': '#00CED1',
-    'Diamond': '#4169E1',
-    'Master': '#8A2BE2',
-    'Predator': '#FF0000',
+  // ランク色の取得
+  const getRankColor = (rank: string) => {
+    const rankColors: { [key: string]: string } = {
+      'Rookie': COLORS.ranks.rookie,
+      'Bronze': COLORS.ranks.bronze,
+      'Silver': COLORS.ranks.silver,
+      'Gold': COLORS.ranks.gold,
+      'Platinum': COLORS.ranks.platinum,
+      'Diamond': COLORS.ranks.diamond,
+      'Master': COLORS.ranks.master,
+      'Predator': COLORS.ranks.predator,
+    };
+    return rankColors[rank] || COLORS.text.muted;
   };
 
   // デバイスアイコンの取得
@@ -281,7 +285,7 @@ export default function PartyCardApex({
                     <>
                       <div 
                         className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: rankColors[party.rankRange[0]] || '#gray' }}
+                        style={{ backgroundColor: getRankColor(party.rankRange[0]) }}
                       />
                       <span className="text-xs text-foreground">{getRankName(party.rankRange[0])}</span>
                     </>
@@ -290,13 +294,13 @@ export default function PartyCardApex({
                     <>
                       <div 
                         className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: rankColors[party.rankRange[0]] || '#gray' }}
+                        style={{ backgroundColor: getRankColor(party.rankRange[0]) }}
                       />
                       <span className="text-xs text-foreground">{getRankName(party.rankRange[0])}</span>
                       <span className="text-xs text-muted-foreground mx-1">〜</span>
                       <div 
                         className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: rankColors[party.rankRange[1]] || '#gray' }}
+                        style={{ backgroundColor: getRankColor(party.rankRange[1]) }}
                       />
                       <span className="text-xs text-foreground">{getRankName(party.rankRange[1])}</span>
                     </>

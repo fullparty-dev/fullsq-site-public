@@ -252,10 +252,8 @@ export default function SearchHeader({
                     >
                       リセット
                     </button>
-                    <span className="text-lg font-semibold text-foreground">フィルター</span>
-                    <SheetClose className="rounded hover:bg-muted p-1 text-muted-foreground hover:text-foreground focus:outline-none focus-visible:ring-2 focus-visible:ring-ring">
-                      <X className="h-6 w-6" />
-                    </SheetClose>
+                    <span className="text-lg font-semibold text-foreground flex-1 text-center">フィルター</span>
+                    <div className="w-[60px]"></div>
                   </div>
                   <div className="py-4 px-4 overflow-y-auto max-h-[calc(100vh-120px)]">
                     <ApexFilter

@@ -8,7 +8,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { ConfirmModalProvider } from "@/components/ui/confirm-modal";
 import { ColorProvider } from "@/components/ui/color-provider";
 import { Suspense } from "react";
-
+import { COLORS } from '@/lib/constants/colors';
 
 
 export const metadata: Metadata = {
@@ -48,7 +48,7 @@ export default function RootLayout({
       <head>
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta name="theme-color" content="#0a0a0a" />
+        <meta name="theme-color" content={COLORS.background.main} />
       </head>
       <body>
         <ColorProvider>

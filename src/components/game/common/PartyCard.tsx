@@ -22,6 +22,7 @@ import {
 } from 'lucide-react';
 import type { Party, User } from '@/types/schema';
 import { GAME_PLAY_STYLES } from '@/lib/constants/masterData';
+import { COLORS } from '@/lib/constants/colors';
 
 
 type PartyCardProps = {
@@ -141,25 +142,25 @@ export default function PartyCard({
   // ランク色の取得
   const getRankColor = (rank: string) => {
     const rankColors: { [key: string]: string } = {
-      'Rookie': '#8B4513',
-      'Bronze': '#A0522D',
-      'Silver': '#C0C0C0',
-      'Gold': '#FFD700',
-      'Platinum': '#00CED1',
-      'Diamond': '#4169E1',
-      'Master': '#8A2BE2',
-      'Predator': '#FF0000',
-      'Iron': '#696969',
-      'Ascendant': '#9370DB',
-      'Immortal': '#FF1493',
-      'Radiant': '#FFD700',
-      'Copper': '#B87333',
-      'Emerald': '#50C878',
-      'Champion': '#FF4500',
-      'Grandmaster': '#FF69B4',
-      'Top 500': '#FFD700',
+      'Rookie': COLORS.ranks.rookie,
+      'Bronze': COLORS.ranks.bronze,
+      'Silver': COLORS.ranks.silver,
+      'Gold': COLORS.ranks.gold,
+      'Platinum': COLORS.ranks.platinum,
+      'Diamond': COLORS.ranks.diamond,
+      'Master': COLORS.ranks.master,
+      'Predator': COLORS.ranks.predator,
+      'Iron': COLORS.ranks.iron,
+      'Ascendant': COLORS.ranks.ascendant,
+      'Immortal': COLORS.ranks.immortal,
+      'Radiant': COLORS.ranks.radiant,
+      'Copper': COLORS.ranks.copper,
+      'Emerald': COLORS.ranks.emerald,
+      'Champion': COLORS.ranks.champion,
+      'Grandmaster': COLORS.ranks.grandmaster,
+      'Top 500': COLORS.ranks.top500,
     };
-    return rankColors[rank] || '#gray';
+    return rankColors[rank] || COLORS.text.muted;
   };
 
   // 年齢ラベルの取得
