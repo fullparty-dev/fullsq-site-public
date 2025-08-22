@@ -7,20 +7,23 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/toast'
-import { AlertTriangle, LogOut, User, Mail } from 'lucide-react'
+import { AlertTriangle, LogOut, User, Mail, Lock } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 
 export default function AccountSettingsForm() {
   // アカウント管理用の状態
   const [emailDialogOpen, setEmailDialogOpen] = useState(false)
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false)
   const [displayIdDialogOpen, setDisplayIdDialogOpen] = useState(false)
   const [withdrawDialogOpen, setWithdrawDialogOpen] = useState(false)
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  const [newEmail] = useState('')
+  const [newEmail, setNewEmail] = useState('')
   const [newDisplayId, setNewDisplayId] = useState('')
-  const [password, setPassword] = useState('')
+  const [currentPassword, setCurrentPassword] = useState('')
+  const [newPassword, setNewPassword] = useState('')
+  const [confirmPassword, setConfirmPassword] = useState('')
   const [withdrawing, setWithdrawing] = useState(false)
+  const [isLoading, setIsLoading] = useState(false)
   
   const toast = useToast()
   const { userData, user } = useAuth()
@@ -49,9 +52,22 @@ export default function AccountSettingsForm() {
               variant="outline"
               size="sm"
               onClick={() => setEmailDialogOpen(true)}
-              disabled
             >
-              開発中
+              変更
+            </Button>
+          </div>
+          
+          <div className="flex items-center justify-between">
+            <div>
+              <p className="font-medium">パスワード</p>
+              <p className="text-sm text-muted-foreground">••••••••</p>
+            </div>
+            <Button
+              variant="outline"
+              size="sm"
+              onClick={() => setPasswordDialogOpen(true)}
+            >
+              変更
             </Button>
           </div>
           
@@ -103,29 +119,119 @@ export default function AccountSettingsForm() {
               メールアドレス変更
             </DialogTitle>
             <DialogDescription>
-              メールアドレス変更機能は現在開発中です。後日リリース予定です。
+              新しいメールアドレスを入力してください。確認メールが送信されます。
             </DialogDescription>
           </DialogHeader>
           
           <div className="space-y-4">
-            <div className="text-center py-8">
-              <p className="text-muted-foreground">
-                この機能は現在開発中です。
-                <br />
-                後日リリース予定です。
-              </p>
+            <div>
+              <Label htmlFor="new-email">新しいメールアドレス</Label>
+              <Input
+                id="new-email"
+                type="email"
+                value={newEmail}
+                onChange={(e) => setNewEmail(e.target.value)}
+                placeholder="new@example.com"
+              />
+            </div>
+            <div>
+              <Label htmlFor="password-email">現在のパスワード</Label>
+              <Input
+                id="password-email"
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="パスワードを入力"
+              />
             </div>
           </div>
 
           <DialogFooter>
             <Button
+              variant="outline"
               onClick={() => {
                 setEmailDialogOpen(false)
-                setPassword('')
+                setNewEmail('')
+                setCurrentPassword('')
               }}
-              className="w-full"
+              disabled={isLoading}
             >
-              閉じる
+              キャンセル
+            </Button>
+            <Button
+              onClick={handleEmailChange}
+              disabled={isLoading || !newEmail || !currentPassword}
+            >
+              {isLoading ? '送信中...' : '変更する'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* パスワード変更ダイアログ */}
+      <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2">
+              <Lock className="h-5 w-5" />
+              パスワード変更
+            </DialogTitle>
+            <DialogDescription>
+              新しいパスワードを入力してください。
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            <div>
+              <Label htmlFor="current-password">現在のパスワード</Label>
+              <Input
+                id="current-password"
+                type="password"
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
+                placeholder="現在のパスワードを入力"
+              />
+            </div>
+            <div>
+              <Label htmlFor="new-password">新しいパスワード</Label>
+              <Input
+                id="new-password"
+                type="password"
+                value={newPassword}
+                onChange={(e) => setNewPassword(e.target.value)}
+                placeholder="新しいパスワードを入力"
+              />
+            </div>
+            <div>
+              <Label htmlFor="confirm-password">新しいパスワード（確認）</Label>
+              <Input
+                id="confirm-password"
+                type="password"
+                value={confirmPassword}
+                onChange={(e) => setConfirmPassword(e.target.value)}
+                placeholder="新しいパスワードを再入力"
+              />
+            </div>
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => {
+                setPasswordDialogOpen(false)
+                setCurrentPassword('')
+                setNewPassword('')
+                setConfirmPassword('')
+              }}
+              disabled={isLoading}
+            >
+              キャンセル
+            </Button>
+            <Button
+              onClick={handlePasswordChange}
+              disabled={isLoading || !currentPassword || !newPassword || !confirmPassword || newPassword !== confirmPassword}
+            >
+              {isLoading ? '変更中...' : '変更する'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -159,8 +265,8 @@ export default function AccountSettingsForm() {
               <Input
                 id="password-display-id"
                 type="password"
-                value={password}
-                onChange={(e) => setPassword(e.target.value)}
+                value={currentPassword}
+                onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="パスワードを入力"
               />
             </div>
@@ -172,7 +278,7 @@ export default function AccountSettingsForm() {
               onClick={() => {
                 setDisplayIdDialogOpen(false)
                 setNewDisplayId('')
-                setPassword('')
+                setCurrentPassword('')
               }}
               disabled={false}
             >
@@ -233,10 +339,102 @@ export default function AccountSettingsForm() {
     </div>
   )
 
-  // メールアドレス変更機能は現在開発中
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  // メールアドレス変更機能
   async function handleEmailChange() {
-    toast.error('開発中', 'メールアドレス変更機能は現在開発中です');
+    if (!newEmail || !currentPassword) {
+      toast.error('エラー', 'すべての項目を入力してください');
+      return;
+    }
+
+    if (newEmail === user?.email) {
+      toast.error('エラー', '現在のメールアドレスと同じです');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      // 現在のパスワードで再認証
+      const { error: reauthError } = await supabase.auth.signInWithPassword({
+        email: user?.email || '',
+        password: currentPassword,
+      });
+
+      if (reauthError) {
+        toast.error('エラー', 'パスワードが正しくありません');
+        return;
+      }
+
+      // メールアドレス変更リクエスト
+      const { error } = await supabase.auth.updateUser({
+        email: newEmail,
+      });
+
+      if (error) {
+        toast.error('エラー', error.message || 'メールアドレス変更に失敗しました');
+      } else {
+        toast.success('確認メール送信', '新しいメールアドレスに確認メールを送信しました');
+        setEmailDialogOpen(false);
+        setNewEmail('');
+        setCurrentPassword('');
+      }
+    } catch (error) {
+      console.error('Email change error:', error);
+      toast.error('エラー', 'メールアドレス変更に失敗しました');
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  // パスワード変更機能
+  async function handlePasswordChange() {
+    if (!currentPassword || !newPassword || !confirmPassword) {
+      toast.error('エラー', 'すべての項目を入力してください');
+      return;
+    }
+
+    if (newPassword !== confirmPassword) {
+      toast.error('エラー', '新しいパスワードが一致しません');
+      return;
+    }
+
+    if (newPassword.length < 6) {
+      toast.error('エラー', 'パスワードは6文字以上で入力してください');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      // 現在のパスワードで再認証
+      const { error: reauthError } = await supabase.auth.signInWithPassword({
+        email: user?.email || '',
+        password: currentPassword,
+      });
+
+      if (reauthError) {
+        toast.error('エラー', '現在のパスワードが正しくありません');
+        return;
+      }
+
+      // パスワード変更
+      const { error } = await supabase.auth.updateUser({
+        password: newPassword,
+      });
+
+      if (error) {
+        toast.error('エラー', error.message || 'パスワード変更に失敗しました');
+      } else {
+        toast.success('パスワード変更完了', 'パスワードが正常に変更されました');
+        setPasswordDialogOpen(false);
+        setCurrentPassword('');
+        setNewPassword('');
+        setConfirmPassword('');
+      }
+    } catch (error) {
+      console.error('Password change error:', error);
+      toast.error('エラー', 'パスワード変更に失敗しました');
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   // サービスID変更機能は現在開発中

@@ -46,9 +46,34 @@ export const formatAuthError = (error: unknown): { message: string; code?: strin
   }
   
   if (error && typeof error === 'object' && 'message' in error) {
+    const errorObj = error as { message: string; code?: string };
+    
+    // ログインエラーの場合、ユーザーフレンドリーなメッセージに変換
+    if (errorObj.message === 'Invalid login credentials') {
+      return { 
+        message: 'メールアドレスまたはパスワードが正しくありません', 
+        code: errorObj.code 
+      };
+    }
+    
+    // その他のエラーメッセージも改善
+    if (errorObj.message.includes('Email not confirmed')) {
+      return { 
+        message: 'メールアドレスの確認が必要です。確認メールをご確認ください', 
+        code: errorObj.code 
+      };
+    }
+    
+    if (errorObj.message.includes('Too many requests')) {
+      return { 
+        message: 'リクエストが多すぎます。しばらく時間をおいてから再試行してください', 
+        code: errorObj.code 
+      };
+    }
+    
     return { 
-      message: (error as { message: string }).message, 
-      code: (error as { code?: string }).code 
+      message: errorObj.message, 
+      code: errorObj.code 
     };
   }
   
