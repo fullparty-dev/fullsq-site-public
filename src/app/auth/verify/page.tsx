@@ -131,24 +131,34 @@ function VerifyPageContent() {
             
             if (accessToken) {
               console.log('自動ログインを試行中...');
-              // Supabaseクライアントでセッションを設定
-              const { supabase } = await import('@/lib/supabase');
-              const { data, error } = await supabase.auth.setSession({
-                access_token: accessToken,
-                refresh_token: hashParams.get('refresh_token') || '',
-              });
-              
-              if (error) {
-                console.error('自動ログインエラー:', error);
-                toast.error('ログインエラー', '自動ログインに失敗しました。手動でログインしてください。');
-                setTimeout(() => {
-                  router.push('/auth/login');
-                }, 2000);
-                return;
-              }
-              
-              console.log('自動ログイン成功:', data);
-              toast.success('ログイン成功', 'メール認証とログインが完了しました');
+              // Supabaseクライアントでセッションを設定（非同期処理）
+              (async () => {
+                try {
+                  const { supabase } = await import('@/lib/supabase');
+                  const { data, error } = await supabase.auth.setSession({
+                    access_token: accessToken,
+                    refresh_token: hashParams.get('refresh_token') || '',
+                  });
+                  
+                  if (error) {
+                    console.error('自動ログインエラー:', error);
+                    toast.error('ログインエラー', '自動ログインに失敗しました。手動でログインしてください。');
+                    setTimeout(() => {
+                      router.push('/auth/login');
+                    }, 2000);
+                    return;
+                  }
+                  
+                  console.log('自動ログイン成功:', data);
+                  toast.success('ログイン成功', 'メール認証とログインが完了しました');
+                } catch (error) {
+                  console.error('自動ログイン処理エラー:', error);
+                  toast.error('ログインエラー', '自動ログインに失敗しました。手動でログインしてください。');
+                  setTimeout(() => {
+                    router.push('/auth/login');
+                  }, 2000);
+                }
+              })();
             }
           }
           
