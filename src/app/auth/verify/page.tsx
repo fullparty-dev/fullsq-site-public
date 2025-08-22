@@ -23,6 +23,11 @@ function VerifyPageContent() {
   const token = searchParams.get('token');
   const emailParam = searchParams.get('email');
   const isFromRegistration = !!emailParam; // 新規登録からの遷移かどうか
+  
+  // URL全体を取得してトークンを抽出（Supabase認証リンク対応）
+  const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
+  const urlToken = currentUrl.match(/[?&]token=([^&]+)/)?.[1];
+  const finalToken = token || urlToken;
 
   const handleTokenVerification = useCallback(async (verificationToken: string) => {
     setIsLoading(true);
@@ -69,10 +74,25 @@ function VerifyPageContent() {
   }, [emailParam]);
 
   useEffect(() => {
-    if (token) {
-      handleTokenVerification(token);
+    if (finalToken) {
+      handleTokenVerification(finalToken);
     }
-  }, [token, handleTokenVerification]);
+  }, [finalToken, handleTokenVerification]);
+
+  // Supabase認証リンクからのリダイレクト処理
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const url = new URL(window.location.href);
+      const supabaseToken = url.searchParams.get('token');
+      const supabaseType = url.searchParams.get('type');
+      
+      // Supabase認証リンクからの場合
+      if (supabaseToken && supabaseType === 'signup') {
+        console.log('Supabase認証リンクを検出:', { token: supabaseToken, type: supabaseType });
+        handleTokenVerification(supabaseToken);
+      }
+    }
+  }, [handleTokenVerification]);
 
   const handleResendEmail = async (e?: React.FormEvent) => {
     if (e) {
@@ -111,7 +131,7 @@ function VerifyPageContent() {
   };
 
   const renderContent = () => {
-    if (token) {
+    if (finalToken) {
       // トークンがある場合は認証処理中
       return (
         <div className="text-center space-y-4">
@@ -144,73 +164,33 @@ function VerifyPageContent() {
     }
 
     // トークンがない場合はメール再送信フォーム
-    if (isFromRegistration) {
-      // 新規登録後の場合：メールアドレス入力なし、再送信ボタンのみ
-      return (
-        <>
-          <div className="text-center space-y-4">
-            <Mail className="h-12 w-12 text-secondary mx-auto" />
-            <div className="space-y-2">
-              <p className="text-foreground font-medium">メールを確認してください</p>
-              <p className="text-muted-foreground text-sm">
-                <span className="font-medium">{email}</span> に確認メールを送信しました。
-                <br />
-                メール内のリンクをクリックして認証を完了してください。
-              </p>
-            </div>
-            
-            <Button
-              onClick={handleResendEmail}
-              className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
-              disabled={isLoading}
-            >
-              {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  送信中...
-                </>
-              ) : (
-                '確認メールを再送信'
-              )}
-            </Button>
-          </div>
-
-          <div className="mt-6 text-center">
-            <p className="text-sm text-muted-foreground">
-              <Link href="/auth/login" className="text-secondary hover:text-secondary/80 underline">
-                ログインページに戻る
-              </Link>
-            </p>
-          </div>
-        </>
-      );
-    }
-
-    // 通常の再送信フォーム（メールアドレス入力あり）
+    // 新規登録後の場合は常にメールアドレス入力なしの画面を表示
     return (
       <>
-        <form onSubmit={handleResendEmail} className="space-y-4">
+        <div className="text-center space-y-4">
+          <Mail className="h-12 w-12 text-secondary mx-auto" />
           <div className="space-y-2">
-            <label htmlFor="email" className="text-sm font-medium text-foreground">
-              メールアドレス
-            </label>
-            <div className="relative">
-              <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
-              <Input
-                id="email"
-                type="email"
-                placeholder="example@email.com"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
-                required
-              />
-            </div>
+            <p className="text-foreground font-medium">メールを確認してください</p>
+            <p className="text-muted-foreground text-sm">
+              {email ? (
+                <>
+                  <span className="font-medium">{email}</span> に確認メールを送信しました。
+                  <br />
+                  メール内のリンクをクリックして認証を完了してください。
+                </>
+              ) : (
+                <>
+                  確認メールを送信しました。
+                  <br />
+                  メール内のリンクをクリックして認証を完了してください。
+                </>
+              )}
+            </p>
           </div>
-
+          
           <Button
-            type="submit"
-            className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
+            onClick={handleResendEmail}
+            className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
             disabled={isLoading}
           >
             {isLoading ? (
@@ -222,9 +202,9 @@ function VerifyPageContent() {
               '確認メールを再送信'
             )}
           </Button>
-        </form>
+        </div>
 
-        <div className="mt-6 text-center space-y-2">
+        <div className="mt-6 text-center">
           <p className="text-sm text-muted-foreground">
             <Link href="/auth/login" className="text-secondary hover:text-secondary/80 underline">
               ログインページに戻る
