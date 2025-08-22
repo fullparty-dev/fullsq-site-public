@@ -33,8 +33,9 @@ function VerifyEmailChangeContent() {
           const hashParams = new URLSearchParams(hash.substring(1))
           const accessToken = hashParams.get('access_token')
           const refreshToken = hashParams.get('refresh_token')
+          const type = hashParams.get('type')
           
-          console.log('Hash tokens:', { accessToken: !!accessToken, refreshToken: !!refreshToken })
+          console.log('Hash tokens:', { accessToken: !!accessToken, refreshToken: !!refreshToken, type })
           
           if (accessToken) {
             const { error: setSessionError } = await supabase.auth.setSession({
@@ -49,8 +50,14 @@ function VerifyEmailChangeContent() {
               return
             }
             
-            setStatus('success')
-            setMessage('メールアドレスが正常に変更されました')
+            // メールアドレス変更の最終確認
+            if (type === 'email_change') {
+              setStatus('success')
+              setMessage('メールアドレスが正常に変更されました')
+            } else {
+              setStatus('success')
+              setMessage('確認メールを送信しました。新しいメールアドレスをご確認ください。')
+            }
             return
           }
         }

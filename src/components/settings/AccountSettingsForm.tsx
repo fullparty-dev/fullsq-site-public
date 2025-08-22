@@ -119,7 +119,7 @@ export default function AccountSettingsForm() {
               メールアドレス変更
             </DialogTitle>
             <DialogDescription>
-              新しいメールアドレスを入力してください。確認メールが送信されます。
+              新しいメールアドレスを入力してください。現在のメールアドレスに確認メールが送信され、その後新しいメールアドレスに確認メールが送信されます。
             </DialogDescription>
           </DialogHeader>
           
@@ -372,7 +372,7 @@ export default function AccountSettingsForm() {
       if (error) {
         toast.error('エラー', error.message || 'メールアドレス変更に失敗しました');
       } else {
-        toast.success('確認メール送信', '現在のメールアドレスに確認メールを送信しました。メール内のリンクをクリックして変更を完了してください。');
+        toast.success('確認メール送信', '現在のメールアドレスに確認メールを送信しました。メール内のリンクをクリックすると、新しいメールアドレスに確認メールが送信されます。');
         setEmailDialogOpen(false);
         setNewEmail('');
         setCurrentPassword('');
