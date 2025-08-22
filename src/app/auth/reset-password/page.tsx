@@ -87,15 +87,24 @@ function ResetPasswordContent() {
               // 403エラーの場合は、セッションが既に設定されている可能性
               if (error.message.includes('Auth session missing') || error.message.includes('403')) {
                 console.log('Session might already be set, checking again...');
-                supabase.auth.getSession().then(({ data: { session }, error }) => {
-                  if (session) {
-                    console.log('Session found after error');
-                    setStatus('idle');
-                  } else {
-                    setStatus('error');
-                    setErrorMessage('認証セッションの設定に失敗しました');
-                  }
-                });
+                // 少し待ってからセッションを確認
+                setTimeout(() => {
+                  supabase.auth.getSession().then(({ data: { session }, error: sessionError }) => {
+                    console.log('Session recheck result:', { hasSession: !!session, error: !!sessionError });
+                    if (sessionError) {
+                      console.error('Session recheck error:', sessionError);
+                      setStatus('error');
+                      setErrorMessage('認証セッションの確認に失敗しました');
+                    } else if (session) {
+                      console.log('Session found after error');
+                      setStatus('idle');
+                    } else {
+                      console.log('Still no session found after error');
+                      setStatus('error');
+                      setErrorMessage('認証セッションの設定に失敗しました');
+                    }
+                  });
+                }, 1000); // 1秒待機
               } else {
                 setStatus('error');
                 setErrorMessage('認証セッションの設定に失敗しました');
