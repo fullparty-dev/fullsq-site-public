@@ -31,14 +31,6 @@ function VerifyPageContent() {
   
   // Supabase認証リンクからの場合は即座にトークンを設定
   const finalToken = (token || urlToken) && supabaseType === 'signup' ? (token || urlToken) : null;
-  
-  console.log('Token解析結果:', {
-    token,
-    urlToken,
-    supabaseType,
-    finalToken,
-    currentUrl
-  });
 
   const handleTokenVerification = useCallback(async (verificationToken: string) => {
     setIsLoading(true);
@@ -93,24 +85,16 @@ function VerifyPageContent() {
       const supabaseType = url.searchParams.get('type');
       const emailParam = url.searchParams.get('email');
       
-      console.log('URL解析結果:', {
-        href: window.location.href,
-        token: supabaseToken,
-        type: supabaseType,
-        email: emailParam,
-        searchParams: Object.fromEntries(url.searchParams.entries())
-      });
+      // デバッグログは削除
       
       // Supabase認証リンクからの場合
       if (supabaseToken && supabaseType === 'signup') {
-        console.log('Supabase認証リンクを検出:', { token: supabaseToken, type: supabaseType });
         handleTokenVerification(supabaseToken);
         return; // 他の処理をスキップ
       }
       
       // emailパラメータのみがある場合（Supabase認証後のリダイレクト）
-      if (emailParam && !supabaseToken && !supabaseType) {
-        console.log('認証後のリダイレクトを検出:', { email: emailParam });
+      if (emailParam && !supabaseToken && !supabaseType && verificationStatus === 'idle') {
         setEmail(emailParam);
         // 認証成功として扱う（Supabaseが既に認証を完了している）
         setVerificationStatus('success');
@@ -121,7 +105,7 @@ function VerifyPageContent() {
         return;
       }
     }
-  }, [handleTokenVerification, router, toast]);
+  }, [handleTokenVerification, verificationStatus]);
 
   useEffect(() => {
     if (finalToken) {
