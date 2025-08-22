@@ -52,9 +52,9 @@ function VerifyPageContent() {
 
       if (response.ok) {
         setVerificationStatus('success');
-        toast.success('認証成功', data.message || 'メールアドレスが正常に認証されました');
+        toast.success('認証成功', data.message || 'メールアドレスが正常に認証されました。ログインページに移動します。');
         setTimeout(() => {
-          router.push('/home');
+          router.push('/auth/login');
         }, 2000);
       } else {
         setVerificationStatus('error');
@@ -124,63 +124,15 @@ function VerifyPageContent() {
         if (hash.includes('access_token') || hash.includes('success') || hash.includes('verified')) {
           console.log('認証成功フラグメントを検出:', hash.includes('access_token') ? 'access_token' : 'success/verified');
           
-          // access_tokenがある場合は自動ログインを試行
+          // access_tokenがある場合は認証成功として扱う（自動ログインは諦める）
           if (hash.includes('access_token')) {
-            const hashParams = new URLSearchParams(hash);
-            const accessToken = hashParams.get('access_token');
-            
-            if (accessToken) {
-              console.log('自動ログインを試行中...');
-              // Supabaseクライアントでセッションを設定（非同期処理）
-              (async () => {
-                try {
-                  const { supabase } = await import('@/lib/supabase');
-                  
-                  // セッションを手動で設定
-                  const session = {
-                    access_token: accessToken,
-                    refresh_token: hashParams.get('refresh_token') || '',
-                    expires_at: parseInt(hashParams.get('expires_at') || '0'),
-                    token_type: hashParams.get('token_type') || 'bearer',
-                  };
-                  
-                  console.log('セッション設定を試行:', session);
-                  
-                  // セッションを設定
-                  const { data, error } = await supabase.auth.setSession(session);
-                  
-                  if (error) {
-                    console.error('自動ログインエラー:', error);
-                    // エラーが発生した場合は、ログインフォームにリダイレクト
-                    toast.error('ログインエラー', '自動ログインに失敗しました。手動でログインしてください。');
-                    setTimeout(() => {
-                      router.push('/auth/login');
-                    }, 2000);
-                    return;
-                  }
-                  
-                  console.log('自動ログイン成功:', data);
-                  toast.success('ログイン成功', 'メール認証とログインが完了しました');
-                  
-                  // ログイン状態を確認
-                  const { data: { user } } = await supabase.auth.getUser();
-                  console.log('現在のユーザー:', user);
-                  
-                } catch (error) {
-                  console.error('自動ログイン処理エラー:', error);
-                  toast.error('ログインエラー', '自動ログインに失敗しました。手動でログインしてください。');
-                  setTimeout(() => {
-                    router.push('/auth/login');
-                  }, 2000);
-                }
-              })();
-            }
+            console.log('認証成功を検出（ログインフォームにリダイレクト）');
           }
           
           setVerificationStatus('success');
-          toast.success('認証成功', 'メールアドレスが正常に認証されました');
+          toast.success('認証成功', 'メールアドレスが正常に認証されました。ログインページに移動します。');
           setTimeout(() => {
-            router.push('/home');
+            router.push('/auth/login');
           }, 2000);
           return;
         }
@@ -252,10 +204,10 @@ function VerifyPageContent() {
               <p className="text-foreground">認証に失敗しました</p>
               <p className="text-muted-foreground">{errorMessage}</p>
               <Button
-                onClick={() => router.push('/home')}
+                onClick={() => router.push('/auth/login')}
                 className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
               >
-                ホームページへ
+                ログインページへ
               </Button>
             </>
           ) : null}
