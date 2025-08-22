@@ -121,8 +121,8 @@ function VerifyPageContent() {
         console.log('フラグメントパラメータ:', Object.fromEntries(hashParams.entries()));
         
         // 認証成功を示すフラグメントがある場合は認証完了として扱う
-        if (hash.includes('success') || hash.includes('verified')) {
-          console.log('認証成功フラグメントを検出');
+        if (hash.includes('access_token') || hash.includes('success') || hash.includes('verified')) {
+          console.log('認証成功フラグメントを検出:', hash.includes('access_token') ? 'access_token' : 'success/verified');
           setVerificationStatus('success');
           toast.success('認証成功', 'メールアドレスが正常に認証されました');
           setTimeout(() => {
