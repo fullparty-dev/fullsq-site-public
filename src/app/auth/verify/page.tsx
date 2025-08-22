@@ -14,8 +14,7 @@ function VerifyPageContent() {
   const [isLoading, setIsLoading] = useState(false);
   const [verificationStatus, setVerificationStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
-  const [retryAfter, setRetryAfter] = useState<number>(0);
-  const [isRateLimited, setIsRateLimited] = useState(false);
+  const [rateLimitCooldown, setRateLimitCooldown] = useState(0);
   
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -153,24 +152,18 @@ function VerifyPageContent() {
       
       if (response.ok) {
         toast.success('メール送信完了', '確認メールを再送信しました');
-        setIsRateLimited(false);
-        setRetryAfter(0);
       } else {
-        const data = await response.json();
-        
+        // レート制限エラーの場合は特別なメッセージを表示
         if (response.status === 429 && data.code === 'rate_limit') {
-          // レート制限の場合
-          const retrySeconds = parseInt(data.retryAfter) || 60;
-          setRetryAfter(retrySeconds);
-          setIsRateLimited(true);
-          toast.error('送信制限', data.error || 'セキュリティのため、少し時間をおいてから再送信してください。');
+          const retryAfter = parseInt(data.retryAfter || '60');
+          toast.error('送信制限', `${data.error}（${retryAfter}秒後に再試行可能）`);
           
-          // カウントダウンタイマーを開始
-          const timer = setInterval(() => {
-            setRetryAfter(prev => {
+          // レート制限のクールダウンを設定
+          setRateLimitCooldown(retryAfter);
+          const interval = setInterval(() => {
+            setRateLimitCooldown(prev => {
               if (prev <= 1) {
-                setIsRateLimited(false);
-                clearInterval(timer);
+                clearInterval(interval);
                 return 0;
               }
               return prev - 1;
@@ -249,17 +242,17 @@ function VerifyPageContent() {
           <Button
             onClick={handleResendEmail}
             className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
-            disabled={isLoading || isRateLimited}
+            disabled={isLoading || rateLimitCooldown > 0}
           >
             {isLoading ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
                 送信中...
               </>
-            ) : isRateLimited ? (
+            ) : rateLimitCooldown > 0 ? (
               <>
                 <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {retryAfter}秒後に再送信可能
+                {rateLimitCooldown}秒後に再試行可能
               </>
             ) : (
               '確認メールを再送信'
