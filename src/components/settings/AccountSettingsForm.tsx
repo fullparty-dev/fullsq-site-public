@@ -1,6 +1,6 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useEffect } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
@@ -26,7 +26,12 @@ export default function AccountSettingsForm() {
   const [isLoading, setIsLoading] = useState(false)
   
   const toast = useToast()
-  const { userData, user } = useAuth()
+  const { userData, user, fetchUserData } = useAuth()
+
+  // ページ読み込み時にユーザー情報を更新
+  useEffect(() => {
+    fetchUserData()
+  }, [fetchUserData])
 
   return (
     <div className="max-w-md mx-auto space-y-6">
@@ -376,6 +381,9 @@ export default function AccountSettingsForm() {
         setEmailDialogOpen(false);
         setNewEmail('');
         setCurrentPassword('');
+        
+        // ユーザー情報を再取得
+        await fetchUserData();
       }
     } catch (error) {
       console.error('Email change error:', error);

@@ -69,21 +69,20 @@ function VerifyEmailChangeContent() {
           return
         }
 
-        // メールアドレス変更の確認（シンプルなアプローチ）
-        // セッションを確認して、メールアドレスが変更されているかチェック
-        const { data: { session }, error } = await supabase.auth.getSession()
-        
+        // メールアドレス変更の確認
+        // トークンを使用してメールアドレス変更を確認
+        const { error } = await supabase.auth.verifyOtp({
+          token_hash: token,
+          type: 'email_change'
+        })
+
         if (error) {
-          console.error('Session error:', error)
-          setStatus('error')
-          setMessage('認証エラーが発生しました')
-        } else if (session) {
-          // セッションが存在する場合、変更が成功している可能性が高い
-          setStatus('success')
-          setMessage('メールアドレスが正常に変更されました')
-        } else {
+          console.error('Email change verification error:', error)
           setStatus('error')
           setMessage('メールアドレス変更の確認に失敗しました')
+        } else {
+          setStatus('success')
+          setMessage('メールアドレスが正常に変更されました')
         }
       } catch (error) {
         console.error('Email change verification error:', error)
