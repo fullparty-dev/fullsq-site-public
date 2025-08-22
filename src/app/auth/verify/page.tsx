@@ -144,11 +144,14 @@ function VerifyPageContent() {
                     token_type: hashParams.get('token_type') || 'bearer',
                   };
                   
+                  console.log('セッション設定を試行:', session);
+                  
                   // セッションを設定
                   const { data, error } = await supabase.auth.setSession(session);
                   
                   if (error) {
                     console.error('自動ログインエラー:', error);
+                    // エラーが発生した場合は、ログインフォームにリダイレクト
                     toast.error('ログインエラー', '自動ログインに失敗しました。手動でログインしてください。');
                     setTimeout(() => {
                       router.push('/auth/login');
@@ -158,6 +161,11 @@ function VerifyPageContent() {
                   
                   console.log('自動ログイン成功:', data);
                   toast.success('ログイン成功', 'メール認証とログインが完了しました');
+                  
+                  // ログイン状態を確認
+                  const { data: { user } } = await supabase.auth.getUser();
+                  console.log('現在のユーザー:', user);
+                  
                 } catch (error) {
                   console.error('自動ログイン処理エラー:', error);
                   toast.error('ログインエラー', '自動ログインに失敗しました。手動でログインしてください。');
