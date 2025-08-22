@@ -66,33 +66,51 @@ function ResetPasswordContent() {
       // フラグメント（#）がある場合の処理（Supabase認証成功後）
       if (window.location.hash && window.location.hash.includes('access_token')) {
         console.log('Hash with access token detected');
-        const hash = window.location.hash.substring(1);
-        const hashParams = new URLSearchParams(hash);
-        const accessToken = hashParams.get('access_token');
-        const refreshToken = hashParams.get('refresh_token');
-        
-        if (accessToken) {
-          console.log('Setting session from hash...');
-          // フラグメントからセッションを設定
-          supabase.auth.setSession({
-            access_token: accessToken,
-            refresh_token: refreshToken || '',
-          }).then(({ data, error }) => {
+        // Supabaseが自動的にセッションを処理するのを待つ
+        setTimeout(() => {
+          supabase.auth.getSession().then(({ data: { session }, error }) => {
             if (error) {
-              console.error('Session set error:', error);
+              console.error('Session get error:', error);
               setStatus('error');
-              setErrorMessage('認証セッションの設定に失敗しました');
-            } else if (data.session) {
-              console.log('Session set successfully');
+              setErrorMessage('認証セッションの取得に失敗しました');
+            } else if (session) {
+              console.log('Session found after hash processing');
               setStatus('idle');
             } else {
-              console.log('No session in response');
-              setStatus('error');
-              setErrorMessage('認証セッションの設定に失敗しました');
+              console.log('No session found after hash processing');
+              // セッションが見つからない場合は、フラグメントから手動で設定を試行
+              const hash = window.location.hash.substring(1);
+              const hashParams = new URLSearchParams(hash);
+              const accessToken = hashParams.get('access_token');
+              const refreshToken = hashParams.get('refresh_token');
+              
+              if (accessToken) {
+                console.log('Manually setting session from hash...');
+                supabase.auth.setSession({
+                  access_token: accessToken,
+                  refresh_token: refreshToken || '',
+                }).then(({ data, error }) => {
+                  if (error) {
+                    console.error('Manual session set error:', error);
+                    setStatus('error');
+                    setErrorMessage('認証セッションの設定に失敗しました');
+                  } else if (data.session) {
+                    console.log('Manual session set successfully');
+                    setStatus('idle');
+                  } else {
+                    console.log('No session in manual response');
+                    setStatus('error');
+                    setErrorMessage('認証セッションの設定に失敗しました');
+                  }
+                });
+              } else {
+                setStatus('error');
+                setErrorMessage('認証セッションが見つかりません');
+              }
             }
           });
-          return;
-        }
+        }, 2000); // 2秒待ってからセッションを確認
+        return;
       }
       
       // 既存のセッションを確認
