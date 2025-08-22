@@ -135,10 +135,17 @@ function VerifyPageContent() {
               (async () => {
                 try {
                   const { supabase } = await import('@/lib/supabase');
-                  const { data, error } = await supabase.auth.setSession({
+                  
+                  // セッションを手動で設定
+                  const session = {
                     access_token: accessToken,
                     refresh_token: hashParams.get('refresh_token') || '',
-                  });
+                    expires_at: parseInt(hashParams.get('expires_at') || '0'),
+                    token_type: hashParams.get('token_type') || 'bearer',
+                  };
+                  
+                  // セッションを設定
+                  const { data, error } = await supabase.auth.setSession(session);
                   
                   if (error) {
                     console.error('自動ログインエラー:', error);
