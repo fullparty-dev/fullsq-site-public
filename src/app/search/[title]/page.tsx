@@ -142,7 +142,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       }
 
       // パーティ作成中のチェック（ホストとして作成中のパーティ）
-      const hostingParties = data.parties.filter((party: any) => {
+      const hostingParties = data.parties.filter((party: Party) => {
         return party.hostId === user?.id && party.status !== 'ended';
       });
 

@@ -11,6 +11,7 @@ import { CreatePartyButton } from '@/components/ui/floating-action-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
+import type { Party } from '@/types/schema';
 
 export default function HomePage() {
   const [activeTab, setActiveTab] = useState<'participating' | 'history'>('participating');
@@ -39,9 +40,9 @@ export default function HomePage() {
       const data = await response.json();
       
       // ログイン中のユーザーIDが含まれるパーティをチェック（leftAtがnullまたはundefinedのメンバーのみ）
-      const participatingParties = data.parties.filter((party: any) => {
+      const participatingParties = data.parties.filter((party: Party) => {
         if (!user?.id) return false;
-        return party.members && party.members.some((member: any) => {
+        return party.members && party.members.some((member) => {
           // APIレスポンスの構造に合わせて型チェック
           if ('user' in member && member.user) {
             // PartyMember型の場合
@@ -63,7 +64,7 @@ export default function HomePage() {
       }
 
       // パーティ作成中のチェック（ホストとして作成中のパーティ）
-      const hostingParties = data.parties.filter((party: any) => {
+      const hostingParties = data.parties.filter((party: Party) => {
         return party.hostId === user?.id && party.status !== 'ended';
       });
 
