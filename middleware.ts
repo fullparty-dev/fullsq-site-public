@@ -12,16 +12,17 @@ export async function middleware(request: NextRequest) {
   
   // Supabaseのメール変更リンクを正しいページにリダイレクト
   if (request.nextUrl.pathname === '/' && 
-      (request.nextUrl.searchParams.has('token') || request.nextUrl.searchParams.has('code')) && 
       request.nextUrl.searchParams.get('type') === 'email_change') {
     
     const token = request.nextUrl.searchParams.get('token') || request.nextUrl.searchParams.get('code')
-    const redirectUrl = new URL('/auth/verify-email-change', request.url)
-    redirectUrl.searchParams.set('token', token!)
-    redirectUrl.searchParams.set('type', 'email_change')
-    
-    console.log('📧 Email change redirect:', request.url, '→', redirectUrl.toString())
-    return NextResponse.redirect(redirectUrl)
+    if (token) {
+      const redirectUrl = new URL('/auth/verify-email-change', request.url)
+      redirectUrl.searchParams.set('token', token)
+      redirectUrl.searchParams.set('type', 'email_change')
+      
+      console.log('📧 Email change redirect:', request.url, '→', redirectUrl.toString())
+      return NextResponse.redirect(redirectUrl)
+    }
   }
 
   // ===========================================

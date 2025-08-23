@@ -35,11 +35,11 @@ function VerifyEmailChangeContent() {
         
         // URL全体からトークンを抽出（Supabase認証リンク対応）
         if (!token && typeof window !== 'undefined') {
-          const urlToken = window.location.href.match(/[?&]token=([^&]+)/)?.[1] || 
-                          window.location.href.match(/[?&]code=([^&]+)/)?.[1]
+          const urlToken = window.location.href.match(/[?&]token=([^&]+)/)?.[1]
+          const urlCode = window.location.href.match(/[?&]code=([^&]+)/)?.[1]
           const urlType = window.location.href.match(/[?&]type=([^&]+)/)?.[1]
-          if (urlToken) {
-            token = urlToken
+          if (urlToken || urlCode) {
+            token = urlToken || urlCode || null
             type = urlType || type
           }
         }
