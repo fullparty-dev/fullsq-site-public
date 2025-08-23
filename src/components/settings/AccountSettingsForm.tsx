@@ -30,7 +30,16 @@ export default function AccountSettingsForm() {
 
   // ページ読み込み時にユーザー情報を更新
   useEffect(() => {
-    fetchUserData()
+    const updateUserData = async () => {
+      await fetchUserData()
+      // セッションから最新のユーザー情報を取得
+      const { data: { session } } = await supabase.auth.getSession()
+      if (session?.user) {
+        // ユーザー情報を強制的に更新
+        await fetchUserData()
+      }
+    }
+    updateUserData()
   }, [fetchUserData])
 
   return (
@@ -124,7 +133,7 @@ export default function AccountSettingsForm() {
               メールアドレス変更
             </DialogTitle>
             <DialogDescription>
-              新しいメールアドレスを入力してください。現在のメールアドレスに確認メールが送信され、その後新しいメールアドレスに確認メールが送信されます。
+              新しいメールアドレスを入力してください。変更前と変更後のメールアドレスに確認メールが送信されます。両方のメール内のリンクをクリックして変更を完了してください。
             </DialogDescription>
           </DialogHeader>
           
@@ -377,7 +386,7 @@ export default function AccountSettingsForm() {
       if (error) {
         toast.error('エラー', error.message || 'メールアドレス変更に失敗しました');
       } else {
-        toast.success('確認メール送信', '現在のメールアドレスに確認メールを送信しました。メール内のリンクをクリックすると、新しいメールアドレスに確認メールが送信されます。');
+        toast.success('確認メール送信', '変更前と変更後のメールアドレスに確認メールを送信しました。両方のメール内のリンクをクリックして変更を完了してください。');
         setEmailDialogOpen(false);
         setNewEmail('');
         setCurrentPassword('');

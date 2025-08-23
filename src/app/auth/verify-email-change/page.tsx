@@ -82,7 +82,7 @@ function VerifyEmailChangeContent() {
           setMessage('メールアドレス変更の確認に失敗しました')
         } else {
           setStatus('success')
-          setMessage('メールアドレスが正常に変更されました')
+          setMessage('メールアドレスが正常に変更されました。アカウント管理ページで新しいメールアドレスをご確認ください。')
         }
       } catch (error) {
         console.error('Email change verification error:', error)
@@ -95,7 +95,8 @@ function VerifyEmailChangeContent() {
   }, [])
 
   const handleGoToAccount = () => {
-    router.push('/account')
+    // ページをリロードしてからアカウント管理ページに移動
+    window.location.href = '/account'
   }
 
   return (
