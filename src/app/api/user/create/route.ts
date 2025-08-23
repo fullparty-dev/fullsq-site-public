@@ -124,9 +124,14 @@ export async function POST(request: NextRequest) {
     // Prismaトランザクションで全テーブルを一括作成
     const newUser = await prisma.$transaction(async (tx) => {
       // メインユーザー作成
+      if (!user.email) {
+        throw new Error('User email is required');
+      }
+      
       const createdUser = await tx.user.create({
         data: {
           id: user.id,
+          email: user.email,
           displayID: displayID,
           name: name,
           createdBy: 'email',

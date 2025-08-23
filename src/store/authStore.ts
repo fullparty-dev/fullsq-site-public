@@ -133,6 +133,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             event
           });
           
+          // USER_UPDATEDイベントの場合は常に処理を実行
           if (currentUser?.id === session.user.id && get().isAuthenticated && event !== 'USER_UPDATED') {
             console.log('⏭️ User already authenticated, skipping duplicate login');
             return;
@@ -151,6 +152,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           try {
             console.log('📊 Fetching user data...');
             await get().fetchUserData()
+            
+            // USER_UPDATEDイベントの場合は追加でユーザー情報を更新
+            if (event === 'USER_UPDATED') {
+              console.log('🔄 User updated event detected, refreshing user data...');
+              // 少し遅延させてから再度ユーザー情報を取得
+              setTimeout(async () => {
+                await get().fetchUserData();
+              }, 1000);
+            }
             
             // ログイン回数を更新（重複を防ぐ）
             const token = await getAuthToken()

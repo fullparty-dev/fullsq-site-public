@@ -217,6 +217,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   const generatePreviewPartyMember = (): PartyMember => {
     const previewUser: User = {
       id: user?.id || 'current-user',
+      email: user?.email || 'preview@example.com',
       displayID: userData?.displayID || 'あなた',
       name: userData?.name || 'あなたの名前',
       avatarUrl: userData?.avatarUrl,

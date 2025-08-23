@@ -80,23 +80,13 @@ export async function GET(request: NextRequest) {
       orderBy: { createdAt: 'desc' }
     });
 
-    // Supabase Authからメールアドレスを取得
-    const { data: authUsers, error: authError } = await supabase.auth.admin.listUsers();
-    if (authError) {
-      console.error('Supabase Auth users fetch error:', authError);
-    }
-
     // レスポンス用のデータを整形
     const formattedUsers = users.map(user => {
-      // Supabase Authから対応するユーザーのメールアドレスを取得
-      const authUser = authUsers?.users.find(authUser => authUser.id === user.id);
-      const email = authUser?.email || 'メールアドレスなし';
-      
       return {
         id: user.id,
         displayID: user.displayID,
         name: user.name,
-        email: email,
+        email: user.email, // Prismaスキーマから直接取得
         createdAt: user.createdAt.toISOString(),
         accountStatus: user.account?.accountStatus || 'unknown',
         role: user.account?.role || 'user',

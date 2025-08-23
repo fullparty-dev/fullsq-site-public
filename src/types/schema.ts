@@ -10,6 +10,7 @@
 /* ----------------------------- ユーザー基本情報 ----------------------------- */
 export type User = {
   id: string; // ユーザーの一意識別子（Supabase UID）
+  email: string; // メールアドレス
   displayID: string; // 表示ID
   name: string; // ユーザー名
   avatarUrl?: string; // アバター画像のURL（任意）
