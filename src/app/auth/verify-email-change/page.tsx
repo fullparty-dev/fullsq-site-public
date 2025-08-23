@@ -4,15 +4,24 @@ import { useEffect, useState, Suspense } from 'react'
 import { useRouter } from 'next/navigation'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
-import { CheckCircle, XCircle, Loader2 } from 'lucide-react'
+import { CheckCircle, XCircle, Loader2, Mail, AlertCircle } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 
 function VerifyEmailChangeContent() {
-  const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
+  const [status, setStatus] = useState<'loading' | 'success' | 'error' | 'pending'>('loading')
   const [message, setMessage] = useState('')
+  const [emailChangeStatus, setEmailChangeStatus] = useState<{
+    oldEmailConfirmed: boolean
+    newEmailConfirmed: boolean
+    oldEmail?: string
+    newEmail?: string
+  }>({
+    oldEmailConfirmed: false,
+    newEmailConfirmed: false
+  })
   const router = useRouter()
-  const { fetchUserData } = useAuth()
+  const { fetchUserData, user } = useAuth()
 
   useEffect(() => {
     const handleEmailChange = async () => {
@@ -66,6 +75,8 @@ function VerifyEmailChangeContent() {
             
             // メールアドレス変更の最終確認
             if (type === 'email_change') {
+              // ユーザー情報を更新
+              await fetchUserData()
               setStatus('success')
               setMessage('メールアドレスが正常に変更されました')
             } else {
@@ -84,7 +95,6 @@ function VerifyEmailChangeContent() {
         }
 
         // メールアドレス変更の確認
-        // トークンを使用してメールアドレス変更を確認
         const { error } = await supabase.auth.verifyOtp({
           token_hash: token,
           type: 'email_change'
@@ -95,10 +105,10 @@ function VerifyEmailChangeContent() {
           setStatus('error')
           setMessage('メールアドレス変更の確認に失敗しました')
         } else {
-          setStatus('success')
-          setMessage('メールアドレスが正常に変更されました。アカウント管理ページで新しいメールアドレスをご確認ください。')
           // ユーザー情報を更新
           await fetchUserData()
+          setStatus('success')
+          setMessage('メールアドレスが正常に変更されました。アカウント管理ページで新しいメールアドレスをご確認ください。')
         }
       } catch (error) {
         console.error('Email change verification error:', error)
@@ -115,11 +125,19 @@ function VerifyEmailChangeContent() {
     router.push('/account')
   }
 
+  const handleGoToHome = () => {
+    // ホームページに移動
+    router.push('/home')
+  }
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <Card className="w-full max-w-md">
         <CardHeader className="text-center">
-          <CardTitle className="text-xl">メールアドレス変更確認</CardTitle>
+          <CardTitle className="text-xl flex items-center justify-center gap-2">
+            <Mail className="h-6 w-6" />
+            メールアドレス変更確認
+          </CardTitle>
         </CardHeader>
         <CardContent className="space-y-4">
           {status === 'loading' && (
@@ -133,9 +151,21 @@ function VerifyEmailChangeContent() {
             <div className="text-center space-y-4">
               <CheckCircle className="h-12 w-12 mx-auto text-green-500" />
               <p className="text-green-700">{message}</p>
-              <Button variant="outline" onClick={handleGoToAccount} className="w-full">
-                アカウント管理へ
-              </Button>
+              {user?.email && (
+                <div className="bg-green-50 border border-green-200 rounded-lg p-3">
+                  <p className="text-sm text-green-800">
+                    新しいメールアドレス: <strong>{user.email}</strong>
+                  </p>
+                </div>
+              )}
+              <div className="space-y-2">
+                <Button onClick={handleGoToAccount} className="w-full">
+                  アカウント管理へ
+                </Button>
+                <Button variant="outline" onClick={handleGoToHome} className="w-full">
+                  ホームへ戻る
+                </Button>
+              </div>
             </div>
           )}
 
@@ -143,9 +173,39 @@ function VerifyEmailChangeContent() {
             <div className="text-center space-y-4">
               <XCircle className="h-12 w-12 mx-auto text-red-500" />
               <p className="text-red-700">{message}</p>
-              <Button variant="outline" onClick={handleGoToAccount} className="w-full">
-                アカウント管理へ
-              </Button>
+              <div className="bg-red-50 border border-red-200 rounded-lg p-3">
+                <p className="text-sm text-red-800">
+                  メールアドレス変更に失敗しました。もう一度お試しください。
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Button variant="outline" onClick={handleGoToAccount} className="w-full">
+                  アカウント管理へ
+                </Button>
+                <Button variant="outline" onClick={handleGoToHome} className="w-full">
+                  ホームへ戻る
+                </Button>
+              </div>
+            </div>
+          )}
+
+          {status === 'pending' && (
+            <div className="text-center space-y-4">
+              <AlertCircle className="h-12 w-12 mx-auto text-yellow-500" />
+              <p className="text-yellow-700">メールアドレス変更の確認中...</p>
+              <div className="bg-yellow-50 border border-yellow-200 rounded-lg p-3">
+                <p className="text-sm text-yellow-800">
+                  変更前と変更後の両方のメールアドレスを確認してください。
+                </p>
+              </div>
+              <div className="space-y-2">
+                <Button variant="outline" onClick={handleGoToAccount} className="w-full">
+                  アカウント管理へ
+                </Button>
+                <Button variant="outline" onClick={handleGoToHome} className="w-full">
+                  ホームへ戻る
+                </Button>
+              </div>
             </div>
           )}
         </CardContent>

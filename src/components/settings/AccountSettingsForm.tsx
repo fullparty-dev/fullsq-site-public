@@ -38,6 +38,13 @@ export default function AccountSettingsForm() {
         if (event === 'USER_UPDATED' || event === 'TOKEN_REFRESHED') {
           console.log('Auth state changed:', event)
           await fetchUserData()
+          
+          // メール変更が完了した場合、少し遅延してから再度更新
+          if (event === 'USER_UPDATED' && session?.user?.email) {
+            setTimeout(async () => {
+              await fetchUserData()
+            }, 500)
+          }
         }
       }
     )
@@ -384,6 +391,9 @@ export default function AccountSettingsForm() {
       // メールアドレス変更リクエスト
       const { error } = await supabase.auth.updateUser({
         email: newEmail,
+        options: {
+          emailRedirectTo: `${window.location.origin}/auth/verify-email-change`,
+        },
       });
 
       if (error) {
@@ -396,6 +406,11 @@ export default function AccountSettingsForm() {
         
         // ユーザー情報を再取得
         await fetchUserData();
+        
+        // 少し遅延してから再度ユーザー情報を更新（メール変更の反映を確実にするため）
+        setTimeout(async () => {
+          await fetchUserData();
+        }, 1000);
       }
     } catch (error) {
       console.error('Email change error:', error);

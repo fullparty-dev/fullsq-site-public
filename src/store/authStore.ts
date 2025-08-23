@@ -117,14 +117,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         })
       }
 
-      // 認証状態の変更を監視（重複処理を統合）
+              // 認証状態の変更を監視（重複処理を統合）
       supabase.auth.onAuthStateChange(async (event, session) => {
         console.log('Auth state change:', event, session?.user?.id);
         
-        if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED') && session?.user) {
+        if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && session?.user) {
           // 既に同じユーザーでログイン済みの場合は処理をスキップ
           const currentUser = get().user;
-          if (currentUser?.id === session.user.id && get().isAuthenticated) {
+          if (currentUser?.id === session.user.id && get().isAuthenticated && event !== 'USER_UPDATED') {
             console.log('User already authenticated, skipping duplicate login');
             return;
           }
@@ -141,7 +141,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             
             // ログイン回数を更新（重複を防ぐ）
             const token = await getAuthToken()
-            if (token) {
+            if (token && event !== 'USER_UPDATED') {
               await fetch('/api/auth/login', {
                 method: 'POST',
                 headers: {
