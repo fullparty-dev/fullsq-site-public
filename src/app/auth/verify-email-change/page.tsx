@@ -82,7 +82,7 @@ function VerifyEmailChangeContent() {
               setMessage('メールアドレスが正常に変更されました')
             } else {
               setStatus('success')
-              setMessage('確認メールを送信しました。新しいメールアドレスをご確認ください。')
+              setMessage('確認メールを送信しました。新しいメールアドレスに送信されたメールをご確認ください。')
             }
             return
           }
@@ -109,7 +109,7 @@ function VerifyEmailChangeContent() {
           // ユーザー情報を更新
           await fetchUserData()
           setStatus('success')
-          setMessage('メールアドレスが正常に変更されました。アカウント管理ページで新しいメールアドレスをご確認ください。')
+          setMessage('メールアドレスが正常に変更されました。新しいメールアドレスでログインできるようになりました。')
         }
       } catch (error) {
         console.error('Email change verification error:', error)

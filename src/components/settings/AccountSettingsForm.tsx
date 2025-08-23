@@ -143,7 +143,7 @@ export default function AccountSettingsForm() {
               メールアドレス変更
             </DialogTitle>
             <DialogDescription>
-              新しいメールアドレスを入力してください。変更前と変更後のメールアドレスに確認メールが送信されます。両方のメール内のリンクをクリックして変更を完了してください。
+              新しいメールアドレスを入力してください。新しいメールアドレスに確認メールが送信されます。メール内のリンクをクリックして変更を完了してください。
             </DialogDescription>
           </DialogHeader>
           
@@ -398,29 +398,12 @@ export default function AccountSettingsForm() {
 
       console.log('📧 Email change result:', { error: error?.message, success: !error })
 
-      // メール変更の確認メールを送信（リダイレクトURL付き）
-      if (!error) {
-        try {
-          // メール変更の確認メールを再送信
-          const { error: resendError } = await supabase.auth.resend({
-            type: 'email_change',
-            email: newEmail,
-          });
-          
-          if (resendError) {
-            console.warn('Email change resend error:', resendError);
-          } else {
-            console.log('📧 Email change confirmation sent successfully');
-          }
-        } catch (resendError) {
-          console.warn('Email change resend failed:', resendError);
-        }
-      }
+
 
       if (error) {
         toast.error('エラー', error.message || 'メールアドレス変更に失敗しました');
       } else {
-        toast.success('確認メール送信', '変更前と変更後のメールアドレスに確認メールを送信しました。両方のメール内のリンクをクリックして変更を完了してください。');
+        toast.success('確認メール送信', '新しいメールアドレスに確認メールを送信しました。メール内のリンクをクリックして変更を完了してください。');
         setEmailDialogOpen(false);
         setNewEmail('');
         setCurrentPassword('');
