@@ -20,9 +20,6 @@ export default function HomePage() {
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const toast = useToast();
 
-  // デバッグ情報を出力
-
-
   const handleCreateParty = useCallback(async () => {
     if (!isAuthenticated) {
       setIsAuthDialogOpen(true);
@@ -42,7 +39,7 @@ export default function HomePage() {
       // ログイン中のユーザーIDが含まれるパーティをチェック（leftAtがnullまたはundefinedのメンバーのみ）
       const participatingParties = data.parties.filter((party: Party) => {
         if (!user?.id) return false;
-        return party.members && party.members.some((member) => {
+        return party.members && party.members.some((member: { user?: { id: string }; id?: string; leftAt?: string | null }) => {
           // APIレスポンスの構造に合わせて型チェック
           if ('user' in member && member.user) {
             // PartyMember型の場合
@@ -73,12 +70,15 @@ export default function HomePage() {
         toast.warning(`既に${partyCount}つのパーティを作成中です`, '新しいパーティを作成する前に、既存のパーティを終了してください。');
         return;
       }
-      
-      // デフォルトでapexに遷移
-      router.push('/post/apex');
-    } catch {
+
+    } catch (error) {
+      console.error('参加中パーティチェックエラー:', error);
       toast.error('参加中パーティの確認に失敗しました', 'しばらく時間をおいてから再度お試しください。');
+      return;
     }
+    
+    // デフォルトでapexに遷移
+    router.push('/post/apex');
   }, [isAuthenticated, user?.id, router, toast]);
 
   const handleLoginClick = () => {

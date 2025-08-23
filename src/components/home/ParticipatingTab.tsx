@@ -1,141 +1,67 @@
 'use client';
 
-import { useEffect, useState } from 'react';
 import { Users, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
+import { useRealtime } from '@/hooks/useRealtime';
+import { usePartyPolling } from '@/hooks/usePartyPolling';
 import { getAuthToken } from '@/lib/auth';
 import PartyList from '@/components/search/PartyList';
 import PartyStatusManager from '@/components/party/PartyStatusManager';
-
 import { useToast } from '@/components/ui/toast';
-import { useConfirmModal } from '@/components/ui/confirm-modal';
-
-import type { Party } from '@/types/schema';
-
-
+// import type { PartyMember } from '@/types/schema';
 
 export default function ParticipatingTab() {
   const { user, isInitialized, isLoggingOut } = useAuth();
-  const [parties, setParties] = useState<Party[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const toast = useToast();
-  const { showConfirm } = useConfirmModal();
 
+  // リアルタイム接続（フォールバック用）
 
+  // ポーリングを使用してパーティ情報を監視
+  const { parties, loading, error, refetch } = usePartyPolling({
+    intervalMs: 2000, // 2秒間隔で監視
+    onPartyUpdated: (updatedParties) => {
+      console.log('📊 ParticipatingTab: ポーリングでパーティが更新されました', { count: updatedParties.length });
+    }
+  });
 
-
-
-  // フォーカスイベント管理を削除 - 手動更新のみに変更
-
-  // サーチページと同様に、パブリックなパーティデータを取得してクライアント側でフィルタリング
-  useEffect(() => {
-    // 重複実行を防ぐためのフラグ
-    let isCancelled = false;
+  // リアルタイム更新の設定（ログのみ、実際の更新はポーリングに任せる）
+  useRealtime({
+    onPartyCreated: (newParty) => {
+      console.log('🔄 ParticipatingTab: 新しいパーティが作成されました', newParty.id);
+      // ポーリングが更新を検出するまで待つ
+      refetch();
+    },
     
-    const fetchParties = async () => {
-      if (isCancelled) return;
-      
-      try {
-        setLoading(true);
-        setError(null);
-        
-        const response = await fetch('/api/parties?limit=100');
-        
-        if (isCancelled) return;
-        
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-
-        const data = await response.json();
-        
-        if (isCancelled) return;
-        
-        // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング（leftAtがnullまたはundefinedのメンバーのみ）
-        const participatingParties = data.parties.filter((party: Party) => {
-          if (!user?.id) return false;
-          return party.members && party.members.some((member: { user?: { id: string }; id?: string; leftAt?: string | null }) => {
-            // APIレスポンスの構造に合わせて型チェック
-            if ('user' in member && member.user) {
-              // PartyMember型の場合
-              return member.user.id === user.id && 
-                (member.leftAt === null || member.leftAt === undefined);
-            } else if ('id' in member) {
-              // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
-              return member.id === user.id && 
-                (member.leftAt === null || member.leftAt === undefined);
-            }
-            return false;
-          });
-        });
-        
-        if (!isCancelled) {
-          setParties(participatingParties);
-        }
-
-      } catch (err) {
-        if (!isCancelled) {
-          console.error('パーティ取得エラー:', err);
-          setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
-          setParties([]);
-        }
-      } finally {
-        if (!isCancelled) {
-          setLoading(false);
-        }
+    onPartyUpdated: (updatedParty) => {
+      console.log('🔄 ParticipatingTab: パーティが更新されました', updatedParty.id);
+      refetch();
+    },
+    
+    onPartyDeleted: (deletedPartyId) => {
+      console.log('🔄 ParticipatingTab: パーティが削除されました', deletedPartyId);
+      refetch();
+    },
+    
+    onMemberJoined: (partyId, member) => {
+      console.log('🔄 ParticipatingTab: メンバーが参加しました', { partyId, memberId: member.userId });
+      if (member.userId === user?.id) {
+        toast.success('パーティに参加しました！');
       }
-    };
-
-    // 認証状態が初期化され、ユーザーIDが取得できた場合のみ実行
-    if (isInitialized && user?.id) {
-      fetchParties();
-    }
+      refetch();
+    },
     
-    // クリーンアップ関数
-    return () => {
-      isCancelled = true;
-    };
-  }, [user?.id, isInitialized]); // user.idまたはisInitializedが変更された時に再実行
-
-  // エラー時のToast表示をuseEffectで処理
-  useEffect(() => {
-    if (error) {
-      toast.error('参加中パーティの読み込みに失敗しました', error);
+    onMemberLeft: (partyId, memberId) => {
+      console.log('🔄 ParticipatingTab: メンバーが退出しました', { partyId, memberId });
+      if (memberId === user?.id) {
+        toast.info('パーティから退出しました');
+      }
+      refetch();
     }
-  }, [error, toast]);
+  });
 
   // パーティ退出ハンドラー
-  const handleLeaveParty = async (partyId: string, skipConfirmation = false) => {
-    if (!user) {
-      toast.error('ログインが必要です');
-      return;
-    }
-
-    const party = parties.find(p => p.id === partyId);
-    if (!party) return;
-
-    // 確認をスキップしない場合のみモーダル表示
-    if (!skipConfirmation) {
-      const isHost = party.hostId === user.id;
-      const confirmed = await (isHost 
-        ? showConfirm({
-            title: 'パーティ解散の確認',
-            message: 'このパーティを解散しますか？\n※パーティ全体が削除されます',
-            variant: 'destructive',
-            confirmText: '解散',
-            cancelText: 'キャンセル'
-          })
-        : showConfirm({
-            title: 'パーティ退出の確認',
-            message: 'このパーティから退出しますか？',
-            variant: 'default',
-            confirmText: '退出',
-            cancelText: 'キャンセル'
-          })
-      );
-      if (!confirmed) return;
-    }
+  const handleLeaveParty = async (partyId: string) => {
+    if (!user?.id) return;
 
     try {
       const response = await fetch(`/api/party/${partyId}/leave`, {
@@ -152,46 +78,19 @@ export default function ParticipatingTab() {
         throw new Error(data.error || 'パーティからの退出に失敗しました');
       }
 
-      // 成功時の処理
-      const isHost = party.hostId === user.id;
+      // 成功時の処理 - 手動でパーティ一覧を再取得
+      const party = parties.find(p => p.id === partyId);
+      const isHost = party?.hostId === user.id;
       toast.success(isHost ? 'パーティを解散しました' : 'パーティから退出しました');
-      
-      // 参加中パーティ一覧を再取得
-      const refreshResponse = await fetch('/api/parties?limit=100');
-      
-      if (!refreshResponse.ok) {
-        throw new Error(`HTTP error! status: ${refreshResponse.status}`);
-      }
 
-      const refreshData = await refreshResponse.json();
-      
-      // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング（leftAtがnullまたはundefinedのメンバーのみ）
-      const participatingParties = refreshData.parties.filter((party: Party) => {
-        if (!user?.id) return false;
-        return party.members && party.members.some((member: { user?: { id: string }; id?: string; leftAt?: string | null }) => {
-          // APIレスポンスの構造に合わせて型チェック
-          if ('user' in member && member.user) {
-            // PartyMember型の場合
-            return member.user.id === user.id && 
-              (member.leftAt === null || member.leftAt === undefined);
-          } else if ('id' in member) {
-            // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
-            return member.id === user.id && 
-              (member.leftAt === null || member.leftAt === undefined);
-          }
-          return false;
-        });
-      });
-      
-      setParties(participatingParties);
+      // 退出後は手動でパーティ一覧を再取得
+      await refetch();
 
     } catch (error) {
       console.error('パーティ退出エラー:', error);
       toast.error('パーティからの退出に失敗しました', error instanceof Error ? error.message : undefined);
     }
   };
-
-
 
   // 認証状態の確認を最小限に（サーチページと同様）
   if (!isInitialized) {
@@ -228,8 +127,6 @@ export default function ParticipatingTab() {
     );
   }
 
-
-
   if (error) {
     return (
       <div className="text-center py-12 text-muted-foreground">
@@ -264,24 +161,23 @@ export default function ParticipatingTab() {
     <div className="flex justify-center pb-1">
       <div className="w-full max-w-2xl px-2">
 
-                            {/* パーティ状態管理コンポーネントを最初に表示 */}
-                    {parties.map((party) => (
-                      <PartyStatusManager
-                        key={`status-${party.id}`}
-                        party={party}
-                        currentUserId={user?.id || ''}
-                        onLeaveParty={(skipConfirmation) => handleLeaveParty(party.id, skipConfirmation)}
-                      />
-                    ))}
+        {/* パーティ状態管理コンポーネントを最初に表示 */}
+        {parties.map((party) => (
+          <PartyStatusManager
+            key={`status-${party.id}`}
+            party={party}
+            currentUserId={user?.id || ''}
+            onLeaveParty={() => handleLeaveParty(party.id)}
+          />
+        ))}
 
-                    {/* 既存のパーティカード（参考・詳細情報用） */}
-
+        {/* 既存のパーティカード（参考・詳細情報用） */}
         <div className="flex justify-center">
           <PartyList
             parties={parties}
             users={[]}
             currentUserId={user?.id}
-            onLeave={(partyId) => handleLeaveParty(partyId, false)}
+            onLeave={(partyId) => handleLeaveParty(partyId)}
             className="space-y-2 w-full max-w-md"
             gameId="apex"
           />

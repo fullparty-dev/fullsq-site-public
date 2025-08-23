@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { use } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 
@@ -17,6 +17,8 @@ import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
 import PartyCard from '@/components/game/common/PartyCard';
 import PartyCardApex from '@/components/game/apex/PartyCard';
+import { usePullToRefresh } from '@/hooks/usePullToRefresh';
+import { PullToRefreshIndicator } from '@/components/ui/pull-to-refresh-indicator';
 
 import type { Party } from '@/types/schema';
 
@@ -36,6 +38,50 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
+
+  // パーティデータを再取得する関数
+  const refetchParties = useCallback(async (fromPullRefresh = false) => {
+    try {
+      // プルツーリフレッシュ時はローディング状態にしない
+      if (!fromPullRefresh) {
+        setLoading(true);
+      }
+      setError(null);
+      
+      const params = new URLSearchParams();
+      params.set('gameTitle', title);
+      if (urlMode) {
+        params.set('mode', urlMode);
+      }
+      params.set('limit', '50');
+      
+      const response = await fetch(`/api/parties?${params.toString()}`);
+      
+      if (!response.ok) {
+        throw new Error(`HTTP error! status: ${response.status}`);
+      }
+      
+      const data = await response.json();
+      setParties(data.parties);
+      
+    } catch (err) {
+      console.error('パーティ取得エラー:', err);
+      setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
+    } finally {
+      // プルツーリフレッシュ時はローディング状態にしない
+      if (!fromPullRefresh) {
+        setLoading(false);
+      }
+    }
+  }, [title, urlMode]);
+
+  // プルツーリフレッシュの設定
+  const pullToRefresh = usePullToRefresh({
+    onRefresh: async () => {
+      await refetchParties(true);
+    },
+    enabled: true // モバイルでのみ有効化したい場合は条件を追加
+  });
 
   
   // URLパラメータが変更された場合に状態を更新
@@ -201,39 +247,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
 
   // パーティデータを取得
   useEffect(() => {
-    const fetchParties = async () => {
-      try {
-        setLoading(true);
-        setError(null);
-        
-        const params = new URLSearchParams();
-        params.set('gameTitle', title);
-        if (urlMode) {
-          params.set('mode', urlMode);
-        }
-        params.set('limit', '50');
-        
-        const response = await fetch(`/api/parties?${params.toString()}`);
-        
-        if (!response.ok) {
-          throw new Error(`HTTP error! status: ${response.status}`);
-        }
-        
-        const data = await response.json();
-        setParties(data.parties);
-        
-      } catch (err) {
-        console.error('パーティ取得エラー:', err);
-        setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
-        // エラー時はモックデータを使用
-        setParties([]);
-      } finally {
-        setLoading(false);
-      }
-    };
-    
-    fetchParties();
-  }, [title, urlMode]);
+    refetchParties();
+  }, [refetchParties]);
 
   // 現在のゲームとモードに応じてパーティをフィルタリング
   const filteredParties = parties.filter(party => {
@@ -375,7 +390,18 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   });
 
   return (
-    <>
+    <div
+      onTouchStart={pullToRefresh.onTouchStart}
+      onTouchMove={pullToRefresh.onTouchMove}
+      onTouchEnd={pullToRefresh.onTouchEnd}
+      className="min-h-screen bg-background"
+      style={{ 
+        touchAction: 'pan-y',
+        overscrollBehavior: 'contain'
+      }}
+    >
+
+      
       <SearchHeader 
         filters={filters}
         onFiltersChange={setFilters}
@@ -385,8 +411,20 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         modeId={urlMode}
         onGameChange={handleGameChange}
       />
-      <div className="flex justify-center pt-24 pb-1">
-        <div className="w-full max-w-2xl px-2">
+      <div 
+        className="flex justify-center pb-1 transition-transform duration-300 ease-out relative"
+        style={{
+          transform: `translateY(${Math.max(0, pullToRefresh.pullDistance * 0.3)}px)`,
+          paddingTop: `${Math.max(24, 24 + pullToRefresh.pullDistance * 0.3)}px`
+        }}
+      >
+        <PullToRefreshIndicator
+          isVisible={pullToRefresh.shouldShowIndicator}
+          isRefreshing={pullToRefresh.isRefreshing}
+          progress={pullToRefresh.progress}
+          pullDistance={pullToRefresh.pullDistance}
+        />
+        <div className="w-full max-w-2xl px-2 pt-20">
           <div className="flex justify-center">
             {loading && (
               <div className="text-muted-foreground py-8">パーティを読み込み中...</div>
@@ -408,7 +446,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         </div>
       </div>
 
-              <CreatePartyButton onClick={handleCreateParty} />
+      <CreatePartyButton onClick={handleCreateParty} />
 
       <Dialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen}>
         <DialogContent className="max-w-md p-6">
@@ -487,6 +525,6 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           </div>
         </DialogContent>
       </Dialog>
-    </>
+    </div>
   );
 }
