@@ -23,7 +23,7 @@ function VerifyPageContent() {
   // URLパラメータからトークンとメールアドレスを取得
   const token = searchParams.get('token');
   const emailParam = searchParams.get('email');
-  const isFromRegistration = !!emailParam; // 新規登録からの遷移かどうか
+
   
   // URL全体を取得してトークンを抽出（Supabase認証リンク対応）
   const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
@@ -112,7 +112,7 @@ function VerifyPageContent() {
       if (window.location.hash && verificationStatus === 'idle') {
         // フラグメントから認証成功を示す情報を確認
         const hash = window.location.hash.substring(1); // #を除去
-        const hashParams = new URLSearchParams(hash);
+
         
         // 認証成功を示すフラグメントがある場合は認証完了として扱う
         if (hash.includes('access_token') || hash.includes('success') || hash.includes('verified')) {

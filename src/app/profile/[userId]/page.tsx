@@ -40,7 +40,7 @@ import UserProfileView from "@/components/profile/UserProfileView";
 import { Button } from "@/components/ui/button";
 import { CommonHeader } from "@/components/home/HomeHeader";
 
-import { User as UserIcon, UserPlus } from "lucide-react";
+import { User as UserIcon } from "lucide-react";
 import type { User, UserGameProfile } from "@/types/schema";
 
 

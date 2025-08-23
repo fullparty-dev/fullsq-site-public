@@ -19,12 +19,12 @@ import {
   SheetHeader,
   SheetTitle,
   SheetTrigger,
-  SheetClose,
+
 } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import GameSelectCard from '@/components/GameSelectCard';
 import ApexFilter, { ApexFilterState } from '@/components/game/apex/Filter';
-import { SlidersHorizontal, X } from "lucide-react";
+import { SlidersHorizontal } from "lucide-react";
 import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
 import { TabHeader } from '@/components/ui/tab-header';
 

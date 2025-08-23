@@ -29,8 +29,7 @@ function ResetPasswordContent() {
   const token = searchParams.get('token');
   const type = searchParams.get('type');
   
-  // Supabase認証リンクからのトークンも取得
-  const [supabaseToken, setSupabaseToken] = useState<string | null>(null);
+
 
   useEffect(() => {
     // デバッグ用ログ
@@ -51,7 +50,6 @@ function ResetPasswordContent() {
       // Supabase認証リンクからの場合
       if (urlToken && urlType === 'recovery') {
         console.log('Supabase recovery link detected');
-        setSupabaseToken(urlToken);
         setStatus('idle');
         return;
       }
@@ -77,7 +75,7 @@ function ResetPasswordContent() {
         
         if (accessToken) {
           // まず既存のセッションを確認
-          supabase.auth.getSession().then(({ data: { session }, error }) => {
+          supabase.auth.getSession().then(({ data: { session } }) => {
             if (session) {
               console.log('Existing session found');
               setStatus('idle');
@@ -89,9 +87,9 @@ function ResetPasswordContent() {
             supabase.auth.setSession({
               access_token: accessToken,
               refresh_token: refreshToken || '',
-            }).then(({ data, error }) => {
-              if (error) {
-                console.error('Session set error:', error);
+            }).then(({ data, error: sessionError }) => {
+              if (sessionError) {
+                console.error('Session set error:', sessionError);
                 setStatus('error');
                 setErrorMessage('認証セッションの設定に失敗しました');
               } else if (data.session) {
@@ -112,10 +110,8 @@ function ResetPasswordContent() {
       }
       
       // 既存のセッションを確認
-      supabase.auth.getSession().then(({ data: { session }, error }) => {
-        if (error) {
-          console.error('Session get error:', error);
-        } else if (session) {
+      supabase.auth.getSession().then(({ data: { session } }) => {
+        if (session) {
           console.log('Existing session found');
           setStatus('idle');
           return;

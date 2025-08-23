@@ -1,13 +1,9 @@
 'use client';
 
 
-import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
-
-import { Button } from '@/components/ui/button';
 import { CommonHeader } from "@/components/home/HomeHeader";
-
-import { ShoppingBag, UserPlus } from 'lucide-react';
+import { ShoppingBag } from 'lucide-react';
 
 export default function ShopPage() {
   const { user, isAuthenticated } = useAuth();

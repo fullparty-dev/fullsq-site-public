@@ -1,9 +1,7 @@
 'use client';
 
-import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
-import { Button } from '@/components/ui/button';
-import { History, UserPlus } from 'lucide-react';
+import { History } from 'lucide-react';
 
 export default function HistoryTab() {
   const { user, isAuthenticated } = useAuth();

@@ -9,7 +9,7 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { Checkbox } from '@/components/ui/checkbox';
 import { useToast } from '@/components/ui/toast';
 import { useAuthStore } from '@/store/authStore';
-import { Eye, EyeOff, Mail, Lock, User, Loader2, IdCardLanyard } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, Loader2, IdCardLanyard } from 'lucide-react';
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -109,7 +109,7 @@ export default function RegisterPage() {
         setDisplayIDStatus('unavailable');
         setDisplayIDMessage(data.message);
       }
-    } catch (error) {
+    } catch {
       setDisplayIDStatus('error');
       setDisplayIDMessage('確認中にエラーが発生しました');
     }
@@ -136,7 +136,7 @@ export default function RegisterPage() {
         setEmailStatus('unavailable');
         setEmailMessage(data.message);
       }
-    } catch (error) {
+    } catch {
       setEmailStatus('error');
       setEmailMessage('確認中にエラーが発生しました');
     }

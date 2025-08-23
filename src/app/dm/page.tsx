@@ -1,10 +1,8 @@
 'use client';
 
-import Link from 'next/link';
 import { useAuth } from '@/hooks/useAuth';
-import { Button } from '@/components/ui/button';
 import { CommonHeader } from "@/components/home/HomeHeader";
-import { Mail, UserPlus } from 'lucide-react';
+import { Mail } from 'lucide-react';
 
 
 

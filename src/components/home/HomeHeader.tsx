@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { useAuth } from '@/hooks/useAuth';
-import { Users, History, Bell, Menu, LogIn, CircleUserRound, GlobeLock, LogOut, BellPlus, FileText, RectangleEllipsis, Shield, ChevronLeft } from 'lucide-react';
+import { Users, History, Bell, Menu, CircleUserRound, GlobeLock, LogOut, BellPlus, FileText, RectangleEllipsis, Shield, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
