@@ -138,11 +138,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             return;
           }
           
-          // USER_UPDATEDイベントの場合は、メールアドレスが変更されている可能性があるため処理を続行
-          if (event === 'USER_UPDATED') {
-            console.log('📧 USER_UPDATED event detected, checking for email change...');
-            console.log('📧 Old email:', currentUser?.email, 'New email:', session.user.email);
-          }
+
           
           console.log('✅ Setting new user state:', session.user.email);
           set({ 
@@ -167,25 +163,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
               })
             }
             
-            // USER_UPDATEDイベントの場合は、セッションを強制リフレッシュ
-            if (event === 'USER_UPDATED') {
-              console.log('🔄 Refreshing session after USER_UPDATED...');
-              try {
-                const { data: refreshData, error: refreshError } = await supabase.auth.refreshSession();
-                if (refreshError) {
-                  console.warn('⚠️ Session refresh error:', refreshError);
-                } else {
-                  console.log('✅ Session refreshed successfully');
-                  // セッションリフレッシュ後、少し遅延してからユーザーデータを再取得
-                  setTimeout(async () => {
-                    console.log('🔄 Re-fetching user data after session refresh...');
-                    await get().fetchUserData();
-                  }, 1000);
-                }
-              } catch (refreshException) {
-                console.warn('⚠️ Session refresh exception:', refreshException);
-              }
-            }
+
           } catch (error) {
             console.warn('❌ Error during auth state change:', error)
           } finally {

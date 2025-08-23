@@ -7,17 +7,15 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/toast'
-import { AlertTriangle, LogOut, User, Mail, Lock } from 'lucide-react'
+import { AlertTriangle, LogOut, User, Lock } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 
 export default function AccountSettingsForm() {
   // アカウント管理用の状態
-  const [emailDialogOpen, setEmailDialogOpen] = useState(false)
   const [passwordDialogOpen, setPasswordDialogOpen] = useState(false)
   const [displayIdDialogOpen, setDisplayIdDialogOpen] = useState(false)
   const [withdrawDialogOpen, setWithdrawDialogOpen] = useState(false)
-  const [newEmail, setNewEmail] = useState('')
   const [newDisplayId, setNewDisplayId] = useState('')
   const [currentPassword, setCurrentPassword] = useState('')
   const [newPassword, setNewPassword] = useState('')
@@ -31,25 +29,6 @@ export default function AccountSettingsForm() {
   // ページ読み込み時にユーザー情報を更新
   useEffect(() => {
     fetchUserData()
-    
-    // Supabaseの認証状態変更を監視
-    const { data: { subscription } } = supabase.auth.onAuthStateChange(
-      async (event, session) => {
-        if (event === 'USER_UPDATED' || event === 'TOKEN_REFRESHED') {
-          console.log('Auth state changed:', event)
-          await fetchUserData()
-          
-          // メール変更が完了した場合、少し遅延してから再度更新
-          if (event === 'USER_UPDATED' && session?.user?.email) {
-            setTimeout(async () => {
-              await fetchUserData()
-            }, 500)
-          }
-        }
-      }
-    )
-
-    return () => subscription.unsubscribe()
   }, [fetchUserData])
 
   return (
@@ -75,9 +54,10 @@ export default function AccountSettingsForm() {
             <Button
               variant="outline"
               size="sm"
-              onClick={() => setEmailDialogOpen(true)}
+              disabled
+              onClick={() => toast.error('開発中', 'メールアドレス変更機能は開発中です')}
             >
-              変更
+              開発中
             </Button>
           </div>
           
@@ -134,63 +114,7 @@ export default function AccountSettingsForm() {
         </CardContent>
       </Card>
 
-      {/* メールアドレス変更ダイアログ */}
-      <Dialog open={emailDialogOpen} onOpenChange={setEmailDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle className="flex items-center gap-2">
-              <Mail className="h-5 w-5" />
-              メールアドレス変更
-            </DialogTitle>
-            <DialogDescription>
-              新しいメールアドレスを入力してください。新しいメールアドレスに確認メールが送信されます。メール内のリンクをクリックして変更を完了してください。
-            </DialogDescription>
-          </DialogHeader>
-          
-          <div className="space-y-4">
-            <div>
-              <Label htmlFor="new-email">新しいメールアドレス</Label>
-              <Input
-                id="new-email"
-                type="email"
-                value={newEmail}
-                onChange={(e) => setNewEmail(e.target.value)}
-                placeholder="new@example.com"
-              />
-            </div>
-            <div>
-              <Label htmlFor="password-email">現在のパスワード</Label>
-              <Input
-                id="password-email"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="パスワードを入力"
-              />
-            </div>
-          </div>
 
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => {
-                setEmailDialogOpen(false)
-                setNewEmail('')
-                setCurrentPassword('')
-              }}
-              disabled={isLoading}
-            >
-              キャンセル
-            </Button>
-            <Button
-              onClick={handleEmailChange}
-              disabled={isLoading || !newEmail || !currentPassword}
-            >
-              {isLoading ? '送信中...' : '変更する'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
 
       {/* パスワード変更ダイアログ */}
       <Dialog open={passwordDialogOpen} onOpenChange={setPasswordDialogOpen}>
@@ -363,49 +287,7 @@ export default function AccountSettingsForm() {
     </div>
   )
 
-  // メールアドレス変更機能
-  async function handleEmailChange() {
-    if (!newEmail || !currentPassword) {
-      toast.error('エラー', 'すべての項目を入力してください');
-      return;
-    }
 
-    if (newEmail === user?.email) {
-      toast.error('エラー', '現在のメールアドレスと同じです');
-      return;
-    }
-
-    setIsLoading(true);
-    try {
-      // 現在のパスワードで再認証
-      const { error: reauthError } = await supabase.auth.signInWithPassword({
-        email: user?.email || '',
-        password: currentPassword,
-      });
-
-      if (reauthError) {
-        toast.error('エラー', 'パスワードが正しくありません');
-        return;
-      }
-
-      // メールアドレス変更リクエスト
-      console.log('📧 Starting email change process:', { currentEmail: user?.email, newEmail })
-      console.log('🔍 Current loading state:', isLoading)
-      
-      // 一時的にメール変更を無効化（手動ログアウト→再ログインを推奨）
-      console.log('⚠️ Email change temporarily disabled');
-      toast.error('開発中', 'メールアドレス変更機能は現在調整中です。新しいメールアドレスでログアウト→再ログインを行ってください。');
-      setEmailDialogOpen(false);
-      setNewEmail('');
-      setCurrentPassword('');
-      return;
-    } catch (error) {
-      console.error('Email change error:', error);
-      toast.error('エラー', 'メールアドレス変更に失敗しました');
-    } finally {
-      setIsLoading(false);
-    }
-  }
 
   // パスワード変更機能
   async function handlePasswordChange() {
