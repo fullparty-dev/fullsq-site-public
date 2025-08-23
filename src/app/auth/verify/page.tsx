@@ -86,7 +86,13 @@ function VerifyPageContent() {
       const supabaseType = url.searchParams.get('type');
       const emailParam = url.searchParams.get('email');
       
-      // デバッグログは削除
+      // メール変更確認の場合
+      if (supabaseToken && supabaseType === 'email_change') {
+        console.log('メール変更確認トークンを検出:', { token: supabaseToken, type: supabaseType });
+        // メール変更確認ページにリダイレクト
+        router.push(`/auth/verify-email-change?token=${supabaseToken}&type=${supabaseType}`);
+        return;
+      }
       
       // Supabase認証リンクからの場合
       if (supabaseToken && supabaseType === 'signup') {

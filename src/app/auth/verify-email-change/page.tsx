@@ -19,9 +19,19 @@ function VerifyEmailChangeContent() {
       try {
         // URLパラメータとフラグメントを確認
         const urlParams = new URLSearchParams(window.location.search)
-        const token = urlParams.get('token')
-        const type = urlParams.get('type')
+        let token = urlParams.get('token')
+        let type = urlParams.get('type')
         const hash = window.location.hash
+        
+        // URL全体からトークンを抽出（Supabase認証リンク対応）
+        if (!token && typeof window !== 'undefined') {
+          const urlToken = window.location.href.match(/[?&]token=([^&]+)/)?.[1]
+          const urlType = window.location.href.match(/[?&]type=([^&]+)/)?.[1]
+          if (urlToken) {
+            token = urlToken
+            type = urlType || type
+          }
+        }
         
         console.log('Email change verification:', { 
           token, 
@@ -98,7 +108,7 @@ function VerifyEmailChangeContent() {
     }
 
     handleEmailChange()
-  }, [])
+  }, [fetchUserData])
 
   const handleGoToAccount = () => {
     // アカウント管理ページに移動（リロードなし）
