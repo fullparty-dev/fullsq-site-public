@@ -391,11 +391,31 @@ export default function AccountSettingsForm() {
       // メールアドレス変更リクエスト
       console.log('📧 Starting email change process:', { currentEmail: user?.email, newEmail })
       
+      // カスタムメール変更フロー
       const { error } = await supabase.auth.updateUser({
         email: newEmail,
       });
 
       console.log('📧 Email change result:', { error: error?.message, success: !error })
+
+      // メール変更の確認メールを送信（リダイレクトURL付き）
+      if (!error) {
+        try {
+          // メール変更の確認メールを再送信
+          const { error: resendError } = await supabase.auth.resend({
+            type: 'email_change',
+            email: newEmail,
+          });
+          
+          if (resendError) {
+            console.warn('Email change resend error:', resendError);
+          } else {
+            console.log('📧 Email change confirmation sent successfully');
+          }
+        } catch (resendError) {
+          console.warn('Email change resend failed:', resendError);
+        }
+      }
 
       if (error) {
         toast.error('エラー', error.message || 'メールアドレス変更に失敗しました');
