@@ -141,6 +141,17 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         return;
       }
 
+      // パーティ作成中のチェック（ホストとして作成中のパーティ）
+      const hostingParties = data.parties.filter((party: any) => {
+        return party.hostId === user?.id && party.status !== 'ended';
+      });
+
+      if (hostingParties.length > 0) {
+        const partyCount = hostingParties.length;
+        toast.warning(`既に${partyCount}つのパーティを作成中です`, '新しいパーティを作成する前に、既存のパーティを終了してください。');
+        return;
+      }
+
     } catch (error) {
       console.error('参加中パーティチェックエラー:', error);
       toast.error('参加中パーティの確認に失敗しました', 'しばらく時間をおいてから再度お試しください。');

@@ -97,33 +97,41 @@ export default function Home() {
         {hasMounted && (
           <div className="flex flex-col sm:flex-row gap-2 ml-auto">
             <a
-              href="/home"
+              href="/auth/login"
               className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
             >
-              Web版で使う
+              ログイン
             </a>
-            {os === "ios" && (
-              <a
-                href="/how-to-ios"
-                className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
-              >
-                iOS版で使う
-              </a>
-            )}
-            {os === "android" && (
-              <a
-                href="/how-to-android"
-                className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
-              >
-                Android版で使う
-              </a>
-            )}
           </div>
         )}
       </header>
       <main className="flex flex-col items-center justify-center gap-6 text-center pt-24 p-8 sm:p-20 flex-1">
         <p className="text-[var(--text-main)] text-lg">フルパを当たり前に</p>
         <p className="text-[var(--text-main)] text-lg">FPS専用パーティ結成サービス</p>
+        <div className="flex flex-col sm:flex-row gap-2">
+          <a
+            href="/home"
+            className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
+          >
+            Web版で使う
+          </a>
+          {os === "ios" && (
+            <a
+              href="/how-to-ios"
+              className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
+            >
+              iOS版で使う
+            </a>
+          )}
+          {os === "android" && (
+            <a
+              href="/how-to-android"
+              className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
+            >
+              Android版で使う
+            </a>
+          )}
+        </div>
         <a
           href="https://discord.gg/aETGfuBgFy"
           target="_blank"

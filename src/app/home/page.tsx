@@ -38,15 +38,38 @@ export default function HomePage() {
 
       const data = await response.json();
       
-      // ログイン中のユーザーIDが含まれるパーティをチェック
-      const participatingParties = data.parties.filter((party: { members?: { id: string }[] }) => {
+      // ログイン中のユーザーIDが含まれるパーティをチェック（leftAtがnullまたはundefinedのメンバーのみ）
+      const participatingParties = data.parties.filter((party: any) => {
         if (!user?.id) return false;
-        return party.members && party.members.some((member: { id: string }) => member.id === user.id);
+        return party.members && party.members.some((member: any) => {
+          // APIレスポンスの構造に合わせて型チェック
+          if ('user' in member && member.user) {
+            // PartyMember型の場合
+            return member.user.id === user.id && 
+              (member.leftAt === null || member.leftAt === undefined);
+          } else if ('id' in member) {
+            // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
+            return member.id === user.id && 
+              (member.leftAt === null || member.leftAt === undefined);
+          }
+          return false;
+        });
       });
 
       if (participatingParties.length > 0) {
         const partyCount = participatingParties.length;
         toast.warning(`既に${partyCount}つのパーティに参加中です`, '新しいパーティを作成する前に、既存のパーティから退出してください。');
+        return;
+      }
+
+      // パーティ作成中のチェック（ホストとして作成中のパーティ）
+      const hostingParties = data.parties.filter((party: any) => {
+        return party.hostId === user?.id && party.status !== 'ended';
+      });
+
+      if (hostingParties.length > 0) {
+        const partyCount = hostingParties.length;
+        toast.warning(`既に${partyCount}つのパーティを作成中です`, '新しいパーティを作成する前に、既存のパーティを終了してください。');
         return;
       }
       

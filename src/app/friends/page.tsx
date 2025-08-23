@@ -1,12 +1,16 @@
 'use client';
 
-
 import { Users } from 'lucide-react';
+import { CommonHeader } from '@/components/home/HomeHeader';
 
 export default function FriendsPage() {
     return (
     <div className="min-h-screen bg-background">
-      <main className="px-4 py-8">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+        <CommonHeader showBackButton={true} />
+      </header>
+      
+      <main className="pt-[91px] px-4 py-8">
         <div className="max-w-4xl mx-auto">
           <div className="pt-6">
             <div className="text-center py-12 text-muted-foreground">

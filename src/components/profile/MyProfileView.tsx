@@ -70,13 +70,16 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
           )}
         </div>
 
-        <p className="text-xs text-foreground mt-4 font-semibold">ゲームID</p>
-        <Card className="p-3 bg-card-inner">
+        <div className="bg-card border rounded-lg p-4 mt-4">
+          <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+            <span className="w-1 h-4 bg-primary rounded-full"></span>
+            ゲームID
+          </h3>
           {ingameEntries.length > 0 ? (
             ingameEntries.map((g) => (
-              <div key={`ingame-${g.name}`} className="mb-1 flex items-center gap-1">
+              <div key={`ingame-${g.name}`} className="mb-2 flex items-center gap-2">
                 <label className="text-xs font-semibold text-foreground w-20">{g.short}</label>
-                <Card className="px-2 py-0.5 shadow-sm flex-1 bg-card-highlight">
+                <Card className="px-2 py-1 shadow-sm flex-1 bg-card-highlight">
                   <span className="font-mono text-xs text-foreground">{g.value}</span>
                 </Card>
               </div>
@@ -84,15 +87,18 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
           ) : (
             <p className="text-xs text-muted-foreground">未登録</p>
           )}
-        </Card>
+        </div>
 
-        <p className="text-xs text-foreground mt-4 font-semibold">VCツールID</p>
-        <Card className="p-3 bg-card-inner">
+        <div className="bg-card border rounded-lg p-4 mt-4">
+          <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
+            <span className="w-1 h-4 bg-primary rounded-full"></span>
+            VCツールID
+          </h3>
           {vcEntries.length > 0 ? (
             vcEntries.map((t) => (
-              <div key={`vc-${t.name}`} className="mb-1 flex items-center gap-1">
+              <div key={`vc-${t.name}`} className="mb-2 flex items-center gap-2">
                 <label className="text-xs font-semibold text-foreground w-20">{t.name}</label>
-                <Card className="px-2 py-0.5 shadow-sm flex-1 bg-card-highlight">
+                <Card className="px-2 py-1 shadow-sm flex-1 bg-card-highlight">
                   <span className="font-mono text-xs text-foreground">{t.value}</span>
                 </Card>
               </div>
@@ -100,7 +106,7 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
           ) : (
             <p className="text-xs text-muted-foreground">未登録</p>
           )}
-        </Card>
+        </div>
       </Card>
     </ProfileLayout>
   );

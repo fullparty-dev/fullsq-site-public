@@ -86,7 +86,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
               </div>
             </div>
             {user.bio && (
-              <p className="text-muted-foreground text-sm whitespace-pre-wrap break-words">
+              <p className="text-muted-foreground text-sm whitespace-pre-wrap break-words mt-2">
                 {user.bio}
               </p>
             )}
@@ -95,7 +95,10 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
           {/* サービスID + デバイス */}
           <div className="mt-4 mb-4">
             <div className="flex items-center gap-2">
-              <p className="text-muted-foreground shrink-0">デバイス</p>
+              <h3 className="text-sm text-foreground flex items-center gap-2">
+                <span className="w-1 h-4 bg-primary rounded-full"></span>
+                デバイス
+              </h3>
               <div className="flex items-center gap-1">
                 {user.devices?.map((d) => (
                   <Image
@@ -112,7 +115,10 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
 
           {/* クリップ */}
           <div className="mb-6">
-            <p className="text-muted-foreground">マイクリップ</p>
+            <h3 className="text-sm text-foreground mb-2 flex items-center gap-2">
+              <span className="w-1 h-4 bg-primary rounded-full"></span>
+              マイクリップ
+            </h3>
             {user.clipUrl?.trim() ? (
               <div className="rounded overflow-hidden">
                 <video controls className="w-full rounded" src={user.clipUrl}>

@@ -30,7 +30,7 @@ export default function Footer() {
     }
   }, [pathname, searchParams]);
 
-  if (pathname === '/') return null
+  if (pathname === '/' || pathname === '/how-to-ios' || pathname === '/how-to-android') return null
 
   // 現在のURLから適切な検索パスを決定
   const getSearchPath = () => {
