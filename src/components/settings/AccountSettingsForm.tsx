@@ -390,20 +390,31 @@ export default function AccountSettingsForm() {
 
       // メールアドレス変更リクエスト
       console.log('📧 Starting email change process:', { currentEmail: user?.email, newEmail })
+      console.log('🔍 Current loading state:', isLoading)
       
       const { data, error } = await supabase.auth.updateUser({
         email: newEmail,
       });
 
-      console.log('📧 Email change result:', { data, error: error?.message, success: !error })
+      console.log('📧 Email change result:', { 
+        data: data?.user?.email, 
+        error: error?.message, 
+        success: !error,
+        hasData: !!data,
+        hasUser: !!data?.user
+      })
 
       if (error) {
+        console.error('❌ Email change error:', error)
         toast.error('エラー', error.message || 'メールアドレス変更に失敗しました');
       } else {
+        console.log('✅ Email change success, showing toast...')
         toast.success('確認メール送信', '新しいメールアドレスに確認メールを送信しました。メール内のリンクをクリックして変更を完了してください。');
+        console.log('✅ Toast shown, closing dialog...')
         setEmailDialogOpen(false);
         setNewEmail('');
         setCurrentPassword('');
+        console.log('✅ Dialog closed, clearing form...')
       }
     } catch (error) {
       console.error('Email change error:', error);

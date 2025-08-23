@@ -119,16 +119,26 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
               // 認証状態の変更を監視（重複処理を統合）
       supabase.auth.onAuthStateChange(async (event, session) => {
-        console.log('Auth state change:', event, session?.user?.id);
+        console.log('🔄 Auth state change:', event, session?.user?.id, session?.user?.email);
         
         if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && session?.user) {
           // 既に同じユーザーでログイン済みの場合は処理をスキップ
           const currentUser = get().user;
+          console.log('🔍 Current user vs session user:', {
+            currentUserId: currentUser?.id,
+            sessionUserId: session.user.id,
+            currentUserEmail: currentUser?.email,
+            sessionUserEmail: session.user.email,
+            isAuthenticated: get().isAuthenticated,
+            event
+          });
+          
           if (currentUser?.id === session.user.id && get().isAuthenticated && event !== 'USER_UPDATED') {
-            console.log('User already authenticated, skipping duplicate login');
+            console.log('⏭️ User already authenticated, skipping duplicate login');
             return;
           }
           
+          console.log('✅ Setting new user state:', session.user.email);
           set({ 
             user: session.user, 
             isAuthenticated: true,
@@ -137,6 +147,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           })
           
           try {
+            console.log('📊 Fetching user data...');
             await get().fetchUserData()
             
             // ログイン回数を更新（重複を防ぐ）
@@ -150,8 +161,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
               })
             }
           } catch (error) {
-            console.warn('Error during auth state change:', error)
+            console.warn('❌ Error during auth state change:', error)
           } finally {
+            console.log('✅ Auth state change completed, setting isLoading to false');
             set({ isLoading: false })
           }
           
@@ -415,16 +427,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   fetchUserData: async () => {
     const { user } = get()
-    if (!user) return null
+    console.log('📊 fetchUserData called with user:', user?.email, user?.id);
+    
+    if (!user) {
+      console.log('❌ No user found, returning null');
+      return null;
+    }
 
     try {
       const token = await getAuthToken()
       if (!token) {
+        console.log('❌ No auth token found');
         const authError = { message: '認証トークンが取得できません' }
         set({ error: authError })
         return authError
       }
 
+      console.log('🔍 Fetching user profile from API...');
       // まずユーザー情報を取得
       const response = await fetch('/api/user/profile', {
         headers: {
@@ -432,18 +451,24 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         },
       })
 
+      console.log('📡 Profile API response status:', response.status);
+
       if (response.ok) {
         const data = await response.json()
+        console.log('✅ User profile fetched successfully:', data.user?.email);
         set({ userData: data.user })
         return null
       } else if (response.status === 404) {
+        console.log('⚠️ User profile not found (404), checking email confirmation...');
         // メール認証が完了しているかチェック
         if (!user.email_confirmed_at) {
+          console.log('❌ Email not confirmed yet');
           const authError = { message: 'メール認証が完了していません' }
           set({ error: authError })
           return authError
         }
         
+        console.log('📝 Creating new user profile...');
         // メール認証完了後にのみユーザー情報を作成
         const createResponse = await fetch('/api/user/create', {
           method: 'POST',
@@ -459,19 +484,23 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
         if (createResponse.ok) {
           const createData = await createResponse.json()
+          console.log('✅ User profile created successfully:', createData.user?.email);
           set({ userData: createData.user })
           return null
         } else {
+          console.log('❌ User profile creation failed');
           const authError = { message: 'ユーザー情報の作成に失敗しました' }
           set({ error: authError })
           return authError
         }
       } else {
+        console.log('❌ Profile API error:', response.status);
         const authError = { message: 'ユーザー情報の取得に失敗しました' }
         set({ error: authError })
         return authError
       }
     } catch (error) {
+      console.error('❌ fetchUserData error:', error);
       const authError = formatAuthError(error)
       set({ error: authError })
       return authError
