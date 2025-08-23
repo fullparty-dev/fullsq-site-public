@@ -391,11 +391,26 @@ export default function AccountSettingsForm() {
       // メールアドレス変更リクエスト
       console.log('📧 Starting email change process:', { currentEmail: user?.email, newEmail })
       
+      // 環境に応じてリダイレクトURLを設定
+      let redirectUrl;
+      
+      if (process.env.NEXT_PUBLIC_SITE_URL) {
+        redirectUrl = `${process.env.NEXT_PUBLIC_SITE_URL}/auth/verify-email-change`;
+      } else if (typeof window !== 'undefined') {
+        // 開発環境では現在のオリジンを使用
+        redirectUrl = `${window.location.origin}/auth/verify-email-change`;
+      } else {
+        // フォールバック
+        redirectUrl = 'https://fullsq.gg/auth/verify-email-change';
+      }
+      
+      console.log('🔗 メール変更リダイレクトURL:', redirectUrl);
+      
       // リダイレクトURLを指定してメール変更
       const { error } = await supabase.auth.updateUser({
         email: newEmail,
         options: {
-          emailRedirectTo: `${window.location.origin}/auth/verify-email-change`,
+          emailRedirectTo: redirectUrl,
         },
       });
 
