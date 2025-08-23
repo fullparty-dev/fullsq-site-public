@@ -176,6 +176,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
                   console.warn('⚠️ Session refresh error:', refreshError);
                 } else {
                   console.log('✅ Session refreshed successfully');
+                  // セッションリフレッシュ後、少し遅延してからユーザーデータを再取得
+                  setTimeout(async () => {
+                    console.log('🔄 Re-fetching user data after session refresh...');
+                    await get().fetchUserData();
+                  }, 1000);
                 }
               } catch (refreshException) {
                 console.warn('⚠️ Session refresh exception:', refreshException);
