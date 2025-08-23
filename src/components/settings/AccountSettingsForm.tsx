@@ -30,16 +30,19 @@ export default function AccountSettingsForm() {
 
   // ページ読み込み時にユーザー情報を更新
   useEffect(() => {
-    const updateUserData = async () => {
-      await fetchUserData()
-      // セッションから最新のユーザー情報を取得
-      const { data: { session } } = await supabase.auth.getSession()
-      if (session?.user) {
-        // ユーザー情報を強制的に更新
-        await fetchUserData()
+    fetchUserData()
+    
+    // Supabaseの認証状態変更を監視
+    const { data: { subscription } } = supabase.auth.onAuthStateChange(
+      async (event, session) => {
+        if (event === 'USER_UPDATED' || event === 'TOKEN_REFRESHED') {
+          console.log('Auth state changed:', event)
+          await fetchUserData()
+        }
       }
-    }
-    updateUserData()
+    )
+
+    return () => subscription.unsubscribe()
   }, [fetchUserData])
 
   return (

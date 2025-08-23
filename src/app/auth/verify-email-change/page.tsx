@@ -6,11 +6,13 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { CheckCircle, XCircle, Loader2 } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
+import { useAuth } from '@/hooks/useAuth'
 
 function VerifyEmailChangeContent() {
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading')
   const [message, setMessage] = useState('')
   const router = useRouter()
+  const { fetchUserData } = useAuth()
 
   useEffect(() => {
     const handleEmailChange = async () => {
@@ -25,7 +27,9 @@ function VerifyEmailChangeContent() {
           token, 
           type, 
           hash: hash ? 'present' : 'none',
-          fullUrl: window.location.href 
+          fullUrl: window.location.href,
+          searchParams: window.location.search,
+          hashParams: hash ? new URLSearchParams(hash.substring(1)).toString() : 'none'
         })
         
         // フラグメントがある場合は、パスワードリセットと同様の処理
@@ -83,6 +87,8 @@ function VerifyEmailChangeContent() {
         } else {
           setStatus('success')
           setMessage('メールアドレスが正常に変更されました。アカウント管理ページで新しいメールアドレスをご確認ください。')
+          // ユーザー情報を更新
+          await fetchUserData()
         }
       } catch (error) {
         console.error('Email change verification error:', error)
@@ -95,8 +101,8 @@ function VerifyEmailChangeContent() {
   }, [])
 
   const handleGoToAccount = () => {
-    // ページをリロードしてからアカウント管理ページに移動
-    window.location.href = '/account'
+    // アカウント管理ページに移動（リロードなし）
+    router.push('/account')
   }
 
   return (
