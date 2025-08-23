@@ -11,15 +11,16 @@ import { useAuth } from '@/hooks/useAuth'
 function VerifyEmailChangeContent() {
   const [status, setStatus] = useState<'loading' | 'success' | 'error' | 'pending'>('loading')
   const [message, setMessage] = useState('')
-  const [emailChangeStatus, setEmailChangeStatus] = useState<{
-    oldEmailConfirmed: boolean
-    newEmailConfirmed: boolean
-    oldEmail?: string
-    newEmail?: string
-  }>({
-    oldEmailConfirmed: false,
-    newEmailConfirmed: false
-  })
+  // メール変更の状態管理（将来的な拡張用）
+  // const [emailChangeStatus, setEmailChangeStatus] = useState<{
+  //   oldEmailConfirmed: boolean
+  //   newEmailConfirmed: boolean
+  //   oldEmail?: string
+  //   newEmail?: string
+  // }>({
+  //   oldEmailConfirmed: false,
+  //   newEmailConfirmed: false
+  // })
   const router = useRouter()
   const { fetchUserData, user } = useAuth()
 

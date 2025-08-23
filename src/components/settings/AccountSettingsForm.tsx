@@ -391,9 +391,6 @@ export default function AccountSettingsForm() {
       // メールアドレス変更リクエスト
       const { error } = await supabase.auth.updateUser({
         email: newEmail,
-        options: {
-          emailRedirectTo: `${window.location.origin}/auth/verify-email-change`,
-        },
       });
 
       if (error) {
