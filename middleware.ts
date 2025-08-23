@@ -7,23 +7,7 @@ export async function middleware(request: NextRequest) {
   const response = NextResponse.next()
 
   // ===========================================
-  // メール変更リダイレクト処理
-  // ===========================================
-  
-  // Supabaseのメール変更リンクを正しいページにリダイレクト
-  if (request.nextUrl.pathname === '/' && 
-      request.nextUrl.searchParams.get('type') === 'email_change') {
-    
-    const token = request.nextUrl.searchParams.get('token') || request.nextUrl.searchParams.get('code')
-    if (token) {
-      const redirectUrl = new URL('/auth/verify-email-change', request.url)
-      redirectUrl.searchParams.set('token', token)
-      redirectUrl.searchParams.set('type', 'email_change')
-      
-      console.log('📧 Email change redirect:', request.url, '→', redirectUrl.toString())
-      return NextResponse.redirect(redirectUrl)
-    }
-  }
+
 
   // ===========================================
   // セキュリティリクエストログ
