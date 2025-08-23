@@ -50,7 +50,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
     styleTags: ['killmove', 'antimove', 'hide', 'enjoy'],
     ageGroup: ['10s', '20s', '30s', 'any'],
-    requireFull: [true, false]
+    requireFull: []
   });
 
   // パーティ参加確認ハンドラー
