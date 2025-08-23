@@ -391,10 +391,16 @@ export default function AccountSettingsForm() {
       // メールアドレス変更リクエスト
       console.log('📧 Starting email change process:', { currentEmail: user?.email, newEmail })
       
-      // カスタムメール変更フロー
-      const { error } = await supabase.auth.updateUser({
+      // タイムアウト付きでメール変更を実行
+      const timeoutPromise = new Promise((_, reject) => {
+        setTimeout(() => reject(new Error('Request timeout')), 10000); // 10秒タイムアウト
+      });
+      
+      const updatePromise = supabase.auth.updateUser({
         email: newEmail,
       });
+      
+      const { error } = await Promise.race([updatePromise, timeoutPromise]) as any;
 
       console.log('📧 Email change result:', { error: error?.message, success: !error })
 
@@ -407,6 +413,11 @@ export default function AccountSettingsForm() {
         setEmailDialogOpen(false);
         setNewEmail('');
         setCurrentPassword('');
+        
+        // ユーザー情報を更新（メール変更の反映を確実にするため）
+        setTimeout(async () => {
+          await fetchUserData();
+        }, 1000);
       }
     } catch (error) {
       console.error('Email change error:', error);

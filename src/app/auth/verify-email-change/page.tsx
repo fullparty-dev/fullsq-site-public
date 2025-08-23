@@ -29,13 +29,14 @@ function VerifyEmailChangeContent() {
       try {
         // URLパラメータとフラグメントを確認
         const urlParams = new URLSearchParams(window.location.search)
-        let token = urlParams.get('token')
+        let token = urlParams.get('token') || urlParams.get('code')
         let type = urlParams.get('type')
         const hash = window.location.hash
         
         // URL全体からトークンを抽出（Supabase認証リンク対応）
         if (!token && typeof window !== 'undefined') {
-          const urlToken = window.location.href.match(/[?&]token=([^&]+)/)?.[1]
+          const urlToken = window.location.href.match(/[?&]token=([^&]+)/)?.[1] || 
+                          window.location.href.match(/[?&]code=([^&]+)/)?.[1]
           const urlType = window.location.href.match(/[?&]type=([^&]+)/)?.[1]
           if (urlToken) {
             token = urlToken
