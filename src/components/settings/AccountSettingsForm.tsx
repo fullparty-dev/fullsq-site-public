@@ -389,9 +389,13 @@ export default function AccountSettingsForm() {
       }
 
       // メールアドレス変更リクエスト
+      console.log('📧 Starting email change process:', { currentEmail: user?.email, newEmail })
+      
       const { error } = await supabase.auth.updateUser({
         email: newEmail,
       });
+
+      console.log('📧 Email change result:', { error: error?.message, success: !error })
 
       if (error) {
         toast.error('エラー', error.message || 'メールアドレス変更に失敗しました');
@@ -400,14 +404,6 @@ export default function AccountSettingsForm() {
         setEmailDialogOpen(false);
         setNewEmail('');
         setCurrentPassword('');
-        
-        // ユーザー情報を再取得
-        await fetchUserData();
-        
-        // 少し遅延してから再度ユーザー情報を更新（メール変更の反映を確実にするため）
-        setTimeout(async () => {
-          await fetchUserData();
-        }, 1000);
       }
     } catch (error) {
       console.error('Email change error:', error);
