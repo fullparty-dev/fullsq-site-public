@@ -181,12 +181,9 @@ export function CommonHeader({ showBackButton = false }: { showBackButton?: bool
             <div className="mt-6">
               <div className="text-center py-12 text-muted-foreground">
                 <Bell className="h-16 w-16 mx-auto mb-6 opacity-50" />
-                <h2 className="text-xl font-semibold mb-4 text-foreground">通知</h2>
-                <p className="mb-8 max-w-md mx-auto">
-                  通知がありません
-                </p>
-                <p className="text-sm">
-                  新しい通知があるとここに表示されます
+                <h2 className="text-lg font-semibold mb-2 text-foreground">開発中</h2>
+                <p className="text-muted-foreground whitespace-pre-line">
+                  通知機能は現在開発中です。
                 </p>
               </div>
             </div>

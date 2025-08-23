@@ -1,5 +1,6 @@
-import PrivacySettingsForm from "@/components/settings/PrivacySettingsForm";
+import { DevelopmentCard } from "@/components/ui/development-card";
 import { CommonHeader } from "@/components/home/HomeHeader";
+import { Shield } from "lucide-react";
 
 export default function PrivacyPage() {
   return (
@@ -7,9 +8,13 @@ export default function PrivacyPage() {
       <header className="fixed top-0 left-0 right-0 z-50 bg-card">
         <CommonHeader showBackButton={true} />
       </header>
-      <main className="pt-16 px-4 py-8 pb-20">
-        <PrivacySettingsForm />
-      </main>
+      <div className="pt-16 flex items-center justify-center p-4">
+        <DevelopmentCard 
+          title="プライバシー設定" 
+          description="プライバシー設定機能は現在開発中です。"
+          icon={Shield}
+        />
+      </div>
     </div>
   );
 }
