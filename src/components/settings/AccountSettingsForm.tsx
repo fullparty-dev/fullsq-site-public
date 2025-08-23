@@ -392,40 +392,13 @@ export default function AccountSettingsForm() {
       console.log('📧 Starting email change process:', { currentEmail: user?.email, newEmail })
       console.log('🔍 Current loading state:', isLoading)
       
-      // updateUserの処理を分離
-      let updateResult;
-      try {
-        console.log('🔄 Calling supabase.auth.updateUser...');
-        updateResult = await supabase.auth.updateUser({
-          email: newEmail,
-        });
-        console.log('✅ updateUser completed');
-      } catch (updateError) {
-        console.error('❌ updateUser exception:', updateError)
-        toast.error('エラー', 'メールアドレス変更に失敗しました');
-        return;
-      }
-
-      console.log('📧 Email change result:', { 
-        data: updateResult?.data?.user?.email, 
-        error: updateResult?.error?.message, 
-        success: !updateResult?.error,
-        hasData: !!updateResult?.data,
-        hasUser: !!updateResult?.data?.user
-      })
-
-      if (updateResult?.error) {
-        console.error('❌ Email change error:', updateResult.error)
-        toast.error('エラー', updateResult.error.message || 'メールアドレス変更に失敗しました');
-      } else {
-        console.log('✅ Email change success, showing toast...')
-        toast.success('確認メール送信', '新しいメールアドレスに確認メールを送信しました。メール内のリンクをクリックして変更を完了してください。');
-        console.log('✅ Toast shown, closing dialog...')
-        setEmailDialogOpen(false);
-        setNewEmail('');
-        setCurrentPassword('');
-        console.log('✅ Dialog closed, clearing form...')
-      }
+      // 一時的にメール変更を無効化（手動ログアウト→再ログインを推奨）
+      console.log('⚠️ Email change temporarily disabled');
+      toast.error('開発中', 'メールアドレス変更機能は現在調整中です。新しいメールアドレスでログアウト→再ログインを行ってください。');
+      setEmailDialogOpen(false);
+      setNewEmail('');
+      setCurrentPassword('');
+      return;
     } catch (error) {
       console.error('Email change error:', error);
       toast.error('エラー', 'メールアドレス変更に失敗しました');
