@@ -1,5 +1,6 @@
 'use client';
 
+import { useState } from 'react';
 import { Users, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtime } from '@/hooks/useRealtime';
@@ -8,11 +9,15 @@ import { getAuthToken } from '@/lib/auth';
 import PartyList from '@/components/search/PartyList';
 import PartyStatusManager from '@/components/party/PartyStatusManager';
 import { useToast } from '@/components/ui/toast';
-// import type { PartyMember } from '@/types/schema';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import type { Party } from '@/types/schema';
 
 export default function ParticipatingTab() {
   const { user, isInitialized, isLoggingOut } = useAuth();
   const toast = useToast();
+  const [isLeaveConfirmDialogOpen, setIsLeaveConfirmDialogOpen] = useState(false);
+  const [selectedParty, setSelectedParty] = useState<Party | null>(null);
 
   // リアルタイム接続（フォールバック用）
 
@@ -59,12 +64,24 @@ export default function ParticipatingTab() {
     }
   });
 
-  // パーティ退出ハンドラー
-  const handleLeaveParty = async (partyId: string) => {
-    if (!user?.id) return;
+  // パーティ退出確認ハンドラー
+  const handleLeavePartyClick = (party: Party, skipConfirmation = false) => {
+    setSelectedParty(party);
+    
+    // マッチング後の評価完了時は確認をスキップ
+    if (skipConfirmation) {
+      handleLeavePartyConfirm();
+    } else {
+      setIsLeaveConfirmDialogOpen(true);
+    }
+  };
 
+  // 評価完了後の退出処理（PartyIdExchangeCardから呼び出される）
+  const handleEvaluationComplete = async (party: Party) => {
+    setSelectedParty(party);
+    
     try {
-      const response = await fetch(`/api/party/${partyId}/leave`, {
+      const response = await fetch(`/api/party/${party.id}/leave`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -78,10 +95,51 @@ export default function ParticipatingTab() {
         throw new Error(data.error || 'パーティからの退出に失敗しました');
       }
 
-      // 成功時の処理 - 手動でパーティ一覧を再取得
-      const party = parties.find(p => p.id === partyId);
-      const isHost = party?.hostId === user.id;
-      toast.success(isHost ? 'パーティを解散しました' : 'パーティから退出しました');
+      // 成功時の処理
+      const isMatched = party.status === 'matched';
+      toast.success(isMatched ? 'マッチを終了しました' : 'パーティから退出しました');
+
+      // 退出後は手動でパーティ一覧を再取得
+      await refetch();
+
+    } catch (error) {
+      console.error('評価完了後の退出エラー:', error);
+      toast.error('パーティからの退出に失敗しました', error instanceof Error ? error.message : undefined);
+    } finally {
+      setSelectedParty(null);
+    }
+  };
+
+  // パーティ退出実行ハンドラー
+  const handleLeavePartyConfirm = async () => {
+    if (!user?.id || !selectedParty) return;
+
+    try {
+      const response = await fetch(`/api/party/${selectedParty.id}/leave`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${await getAuthToken()}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'パーティからの退出に失敗しました');
+      }
+
+      // 成功時の処理 - マッチング状態を考慮
+      const isHost = selectedParty.hostId === user.id;
+      const isMatched = selectedParty.status === 'matched';
+      
+      if (isMatched) {
+        // マッチング後: 誰でも個人として終了
+        toast.success('マッチを終了しました');
+      } else {
+        // マッチング前: ホスト解散 vs メンバー退出
+        toast.success(isHost ? 'パーティを解散しました' : 'パーティから退出しました');
+      }
 
       // 退出後は手動でパーティ一覧を再取得
       await refetch();
@@ -89,6 +147,9 @@ export default function ParticipatingTab() {
     } catch (error) {
       console.error('パーティ退出エラー:', error);
       toast.error('パーティからの退出に失敗しました', error instanceof Error ? error.message : undefined);
+    } finally {
+      setIsLeaveConfirmDialogOpen(false);
+      setSelectedParty(null);
     }
   };
 
@@ -167,7 +228,13 @@ export default function ParticipatingTab() {
             key={`status-${party.id}`}
             party={party}
             currentUserId={user?.id || ''}
-            onLeaveParty={() => handleLeaveParty(party.id)}
+            onLeaveParty={(skipConfirmation) => {
+              if (skipConfirmation) {
+                handleEvaluationComplete(party);
+              } else {
+                handleLeavePartyClick(party, false);
+              }
+            }}
           />
         ))}
 
@@ -177,12 +244,61 @@ export default function ParticipatingTab() {
             parties={parties}
             users={[]}
             currentUserId={user?.id}
-            onLeave={(partyId) => handleLeaveParty(partyId)}
+            onLeave={(partyId) => {
+              const party = parties.find(p => p.id === partyId);
+              if (party) handleLeavePartyClick(party, false);
+            }}
             className="space-y-2 w-full max-w-md"
             gameId="apex"
           />
         </div>
       </div>
+
+      {/* 退出確認モーダル */}
+      <Dialog open={isLeaveConfirmDialogOpen} onOpenChange={setIsLeaveConfirmDialogOpen}>
+        <DialogContent className="max-w-lg p-6">
+          <DialogTitle className="text-lg font-semibold text-center">
+            {selectedParty?.status === 'matched' 
+              ? 'マッチを終了しますか？'
+              : 'このパーティから退出しますか？'
+            }
+          </DialogTitle>
+          <DialogDescription className="text-center text-muted-foreground mb-6">
+            {selectedParty?.status === 'matched' 
+              ? 'マッチを終了すると、このパーティでのプレイが完了します。'
+              : selectedParty?.hostId === user?.id 
+                ? 'ホストとして退出すると、パーティが解散されます。'
+                : '退出すると、このパーティに参加できなくなります。'
+            }
+          </DialogDescription>
+          
+
+          
+          <div className="flex flex-col gap-3">
+            <Button 
+              onClick={handleLeavePartyConfirm}
+              className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/80"
+            >
+              {selectedParty?.status === 'matched' 
+                ? '終了する'
+                : selectedParty?.hostId === user?.id 
+                  ? '解散する' 
+                  : '退出する'
+              }
+            </Button>
+            <Button 
+              onClick={() => {
+                setIsLeaveConfirmDialogOpen(false);
+                setSelectedParty(null);
+              }}
+              variant="outline"
+              className="w-full"
+            >
+              キャンセル
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

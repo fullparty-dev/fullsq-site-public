@@ -141,8 +141,22 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
 
     } catch (error) {
       console.error('パーティ参加エラー:', error);
-      console.error('パーティID:', selectedParty.id);
+      
+      // エラーメッセージを表示
       toast.error('パーティの参加に失敗しました', error instanceof Error ? error.message : undefined);
+      
+      // パーティが見つからない場合や削除・解散された場合は、パーティ一覧を更新
+      if (error instanceof Error && (
+        error.message.includes('パーティが見つかりません') ||
+        error.message.includes('参加を受け付けていません')
+      )) {
+        // パーティ一覧を再取得
+        await refetchParties();
+      }
+      
+      // エラー時もモーダルを閉じる
+      setIsJoinConfirmDialogOpen(false);
+      setSelectedParty(null);
     }
   };
 

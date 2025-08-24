@@ -12,31 +12,7 @@ import { useToast } from "@/components/ui/toast";
 import { getImageUrl } from "@/lib/constants/defaultImages";
 import { uploadProfileImage, uploadProfileVideo } from "@/lib/storage";
 
-// 未使用の型定義をコメントアウト
-/*
-type ProfileRow = {
-  id: string;
-  display_id: string | null;
-  name: string | null;
-  bio: string | null;
-  devices: string[] | null;
-  avatar_url: string | null;
-  banner_url: string | null;
-  clip_url: string | null;
-  updated_at?: string | null;
-};
 
-type ProfileUpdate = {
-  display_id: string;
-  name: string;
-  bio: string | null;
-  devices: string[];
-  avatar_url: string | null;
-  banner_url: string | null;
-  clip_url: string | null;
-  updated_at: string;
-};
-*/
 
 
 
@@ -78,12 +54,7 @@ export default function ProfileForm() {
     );
   };
 
-  // 未使用の関数をコメントアウト
-  // const normalizeForSave = (url: string) => {
-  //   if (!url) return null;
-  //   if (url.startsWith("blob:")) return null; // その場プレビューは保存しない
-  //   return url;
-  // };
+
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();

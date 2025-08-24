@@ -36,7 +36,6 @@ export async function POST(
     }
 
     // パーティの存在確認
-    console.log('🔍 Looking for party:', partyId);
     const party = await prisma.party.findUnique({
       where: { id: partyId },
       include: {
@@ -55,26 +54,14 @@ export async function POST(
     });
 
     if (!party) {
-      console.log('❌ Party not found:', partyId);
       return NextResponse.json(
         { error: 'パーティが見つかりません' },
         { status: 404 }
       );
     }
 
-    console.log('✅ Party found:', {
-      id: party.id,
-      status: party.status,
-      hostId: party.hostId,
-      membersCount: party.members.length
-    });
-
     // パーティのステータスチェック
     if (party.status !== 'open') {
-      console.log('❌ Party status check failed:', {
-        currentStatus: party.status,
-        expectedStatus: 'open'
-      });
       return NextResponse.json(
         { error: 'このパーティは参加を受け付けていません' },
         { status: 400 }

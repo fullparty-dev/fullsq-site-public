@@ -59,15 +59,10 @@ export function usePullToRefresh({
       setPullDistance(threshold);
       
       try {
-        // 最低1秒間はくるくるを表示
-        await Promise.all([
-          onRefresh(),
-          new Promise(resolve => setTimeout(resolve, 1000))
-        ]);
+        // 実際のデータ取得時間に応じて表示
+        await onRefresh();
       } catch (error) {
         console.error('リフレッシュエラー:', error);
-        // エラー時も最低1秒待つ
-        await new Promise(resolve => setTimeout(resolve, 1000));
       } finally {
         // アニメーション用の遅延（X風）
         setTimeout(() => {
@@ -119,15 +114,10 @@ export function usePullToRefresh({
       setPullDistance(threshold);
       
       try {
-        // 最低1秒間はくるくるを表示
-        await Promise.all([
-          onRefresh(),
-          new Promise(resolve => setTimeout(resolve, 1000))
-        ]);
+        // 実際のデータ取得時間に応じて表示
+        await onRefresh();
       } catch (error) {
         console.error('リフレッシュエラー:', error);
-        // エラー時も最低1秒待つ
-        await new Promise(resolve => setTimeout(resolve, 1000));
       } finally {
         // アニメーション用の遅延（X風）
         setTimeout(() => {

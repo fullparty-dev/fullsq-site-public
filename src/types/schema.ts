@@ -380,7 +380,13 @@ export function isGameProfile(obj: unknown): obj is UserGameProfile {
   return (
     typeof typedObj.userId === 'string' &&
     Array.isArray(typedObj.ownedGames) &&
-    Array.isArray(typedObj.ownedVcTools)
+    Array.isArray(typedObj.ownedVcTools) &&
+    typeof typedObj.isDiscordLinked === 'boolean' &&
+    Array.isArray(typedObj.lastMatchedUserIds) &&
+    typeof typedObj.hostedPartyCount === 'number' &&
+    typeof typedObj.joinedPartyCount === 'number' &&
+    typeof typedObj.reputationScore === 'number' &&
+    Array.isArray(typedObj.joinedPartyIds)
   );
 }
 

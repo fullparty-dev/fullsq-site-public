@@ -22,11 +22,33 @@ export async function POST(request: NextRequest) {
 
     const currentUserId = user.id
     const body = await request.json()
-    const { targetUserId, rating, partyId } = body
+    const { targetUserId, rating, partyId, skipEvaluation } = body
 
     // バリデーション
-    if (!targetUserId || !rating || !partyId) {
-      return NextResponse.json({ error: '必要なパラメータが不足しています' }, { status: 400 })
+    if (!partyId) {
+      return NextResponse.json({ error: 'パーティIDが必要です' }, { status: 400 })
+    }
+
+    // 評価スキップの場合
+    if (skipEvaluation) {
+      // パーティを評価済みにマーク
+      await prisma.party.update({
+        where: { id: partyId },
+        data: {
+          isRated: true,
+          updatedAt: new Date().toISOString()
+        }
+      })
+
+      return NextResponse.json({ 
+        success: true, 
+        message: '評価をスキップしました'
+      })
+    }
+
+    // 通常の評価の場合
+    if (!targetUserId || !rating) {
+      return NextResponse.json({ error: '評価対象と評価値が必要です' }, { status: 400 })
     }
 
     if (!['up', 'down'].includes(rating)) {

@@ -256,12 +256,28 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
           <div className="space-y-1">
             <p className="font-medium">
               {party.requireFull ? (
-                <>
-                  <span className="text-foreground">成立条件:</span> フルパーティで成立
-                </>
+                isWaitingForTime ? (
+                  <>
+                    <span className="text-foreground">成立条件:</span> フルパーティで成立&開始時刻になれば成立
+                  </>
+                ) : (
+                  <>
+                    <span className="text-foreground">成立条件:</span> フルパーティで成立
+                  </>
+                )
+              ) : isWaitingForMembers ? (
+                isNowParty() ? (
+                  <>
+                    <span className="text-foreground">成立条件:</span> メンバーが2人以上で成立
+                  </>
+                ) : (
+                  <>
+                    <span className="text-foreground">成立条件:</span> メンバーが2人以上&開始時間になれば成立
+                  </>
+                )
               ) : (
                 <>
-                  <span className="text-foreground">成立条件:</span> 参加者が揃えば成立
+                  <span className="text-foreground">成立条件:</span> 開始時間になれば成立
                 </>
               )}
             </p>

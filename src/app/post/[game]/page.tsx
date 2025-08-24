@@ -60,7 +60,8 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
   };
 
   const handleFormSubmit = () => {
-    // TODO: 実際のAPI呼び出しを実装
+    // PostFormコンポーネント内でAPI呼び出しが実行される
+    // この関数は成功時のコールバックとして使用される
     toast.success('パーティが作成されました！');
     router.push('/home');
   };

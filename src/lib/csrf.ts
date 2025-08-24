@@ -1,4 +1,5 @@
 // フロントエンド用CSRF保護ヘルパー
+import { useState } from 'react';
 
 interface CSRFTokenResponse {
   csrfToken: string
@@ -140,16 +141,32 @@ export interface UseCSRFReturn {
   isLoading: boolean
 }
 
-// 簡略化されたフック（必要に応じて拡張）
+// React用フック（状態管理付き）
 export function useCSRF(): UseCSRFReturn {
-  const getToken = () => csrfManager.getToken()
-  const protectedFetch = (url: string, options?: RequestInit) => 
-    csrfManager.protectedFetch(url, options)
+  const [isLoading, setIsLoading] = useState(false);
+  
+  const getToken = async () => {
+    setIsLoading(true);
+    try {
+      return await csrfManager.getToken();
+    } finally {
+      setIsLoading(false);
+    }
+  };
+  
+  const protectedFetch = async (url: string, options?: RequestInit) => {
+    setIsLoading(true);
+    try {
+      return await csrfManager.protectedFetch(url, options);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   return {
     getToken,
     protectedFetch,
-    isLoading: false // TODO: 状態管理を実装
+    isLoading
   }
 }
 

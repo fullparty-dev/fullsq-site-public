@@ -226,6 +226,8 @@ export default function PartyIdExchangeCard({
   }
 
   const handleConfirmFinish = async () => {
+    if (isEvaluating) return; // 重複実行を防ぐ
+    
     setIsEvaluating(true)
     setConfirmDialogOpen(false)
     
@@ -260,10 +262,34 @@ export default function PartyIdExchangeCard({
         })
 
         await Promise.all(promises)
+        
+        // 評価完了のトースト表示
+        toast.success('評価を完了しました', 'パーティから退出します')
+      } else {
+        // 評価なしの場合でもパーティを評価済みにマーク
+        try {
+          const response = await fetch('/api/party/evaluate', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'Authorization': `Bearer ${await getAuthToken()}`,
+            },
+            body: JSON.stringify({
+              partyId: party.id,
+              skipEvaluation: true // 評価をスキップするフラグ
+            })
+          })
+
+          if (!response.ok) {
+            console.warn('評価スキップ時のパーティ更新に失敗しました');
+          }
+        } catch (error) {
+          console.warn('評価スキップ時のエラー:', error);
+        }
+        
+        // 評価なしの場合のトースト表示
+        toast.success('評価をスキップしました', 'パーティから退出します')
       }
-      
-      // 評価完了のトースト表示
-      toast.success('評価を完了しました', 'パーティから退出します')
       
       // 少し待ってからパーティから退出（確認をスキップ）
       setTimeout(() => {
@@ -272,6 +298,7 @@ export default function PartyIdExchangeCard({
       
     } catch (error) {
       toast.error(error instanceof Error ? error.message : '評価の送信に失敗しました')
+    } finally {
       setIsEvaluating(false)
     }
   }

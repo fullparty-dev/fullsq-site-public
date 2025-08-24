@@ -43,12 +43,13 @@ export function usePartyPolling(options: UsePartyPollingOptions = {}) {
         });
       });
       
-      // 変更検出
+      // 変更検出（isRatedは除外して無限ループを防ぐ）
       const currentHash = JSON.stringify(participatingParties.map((p: Party) => ({
         id: p.id,
         memberCount: p.members?.filter(m => !(m as { leftAt?: string | null }).leftAt).length || 0,
         status: p.status,
-        updatedAt: p.updatedAt
+        updatedAt: p.updatedAt,
+        // isRatedは評価完了後の無限ループを防ぐため除外
       })));
       
       if (currentHash !== lastUpdateRef.current) {

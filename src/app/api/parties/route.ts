@@ -128,7 +128,6 @@ export async function GET(request: NextRequest) {
     });
     
   } catch (error) {
-    console.error('❌ パーティ一覧取得エラー:', error);
     logger.error('Failed to fetch parties', error as Error);
     
     return NextResponse.json(

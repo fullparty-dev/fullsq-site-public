@@ -32,38 +32,26 @@ function ResetPasswordContent() {
 
 
   useEffect(() => {
-    // デバッグ用ログ
-    console.log('Reset password page loaded');
-    console.log('URL:', window.location.href);
-    console.log('Token from searchParams:', token);
-    console.log('Type from searchParams:', type);
-    
     // Supabase認証リンクからのリダイレクト処理
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       const urlToken = url.searchParams.get('token');
       const urlType = url.searchParams.get('type');
       
-      console.log('URL token:', urlToken);
-      console.log('URL type:', urlType);
-      
       // Supabase認証リンクからの場合
       if (urlToken && urlType === 'recovery') {
-        console.log('Supabase recovery link detected');
         setStatus('idle');
         return;
       }
       
       // 通常のURLパラメータの場合
       if (token && type === 'recovery') {
-        console.log('Normal recovery link detected');
         setStatus('idle');
         return;
       }
       
             // フラグメント（#）がある場合の処理（Supabase認証成功後）
       if (window.location.hash && window.location.hash.includes('access_token')) {
-        console.log('Hash with access token detected');
         
         // フラグメントからトークンを取得
         const hash = window.location.hash.substring(1);
@@ -71,19 +59,15 @@ function ResetPasswordContent() {
         const accessToken = hashParams.get('access_token');
         const refreshToken = hashParams.get('refresh_token');
         
-        console.log('Hash params:', { accessToken: !!accessToken, refreshToken: !!refreshToken });
-        
         if (accessToken) {
           // まず既存のセッションを確認
           supabase.auth.getSession().then(({ data: { session } }) => {
             if (session) {
-              console.log('Existing session found');
               setStatus('idle');
               return;
             }
             
             // セッションがない場合は、フラグメントから手動でセッションを設定
-            console.log('No existing session, setting from hash...');
             supabase.auth.setSession({
               access_token: accessToken,
               refresh_token: refreshToken || '',
@@ -93,10 +77,8 @@ function ResetPasswordContent() {
                 setStatus('error');
                 setErrorMessage('認証セッションの設定に失敗しました');
               } else if (data.session) {
-                console.log('Session set successfully');
                 setStatus('idle');
               } else {
-                console.log('No session in response');
                 setStatus('error');
                 setErrorMessage('認証セッションの設定に失敗しました');
               }
@@ -112,14 +94,12 @@ function ResetPasswordContent() {
       // 既存のセッションを確認
       supabase.auth.getSession().then(({ data: { session } }) => {
         if (session) {
-          console.log('Existing session found');
           setStatus('idle');
           return;
         }
         
         // セッションがない場合
         if (!token && !urlToken) {
-          console.log('No token found, showing error');
           setStatus('error');
           setErrorMessage('無効なリンクです');
         }

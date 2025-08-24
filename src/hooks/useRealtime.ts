@@ -105,7 +105,16 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
         supabase.removeChannel(subscriptionRef.current);
       }
     };
-  }, [isAuthenticated, user?.id]);
+  }, [
+    isAuthenticated, 
+    user?.id, 
+    options.onPartyCreated, 
+    options.onPartyUpdated, 
+    options.onPartyDeleted, 
+    options.onMemberJoined, 
+    options.onMemberLeft, 
+    options.onPartyStatusChanged
+  ]);
 
   // 手動でリアルタイム接続を解除する関数
   const unsubscribe = () => {
