@@ -52,10 +52,20 @@ export default function Home() {
       }
       
       // 型安全な状態の取得
-      const state = (parsed as Record<string, unknown>)?.state ?? parsed; // zustand-persist 形式を両対応
-      const typedState = state as Record<string, unknown>;
-      const game = typedState?.selectedGame as Record<string, unknown> | undefined;
-      const title = (game?.id || game?.slug || game?.title) as string | undefined;
+      const state = parsed && typeof parsed === 'object' && 'state' in parsed 
+        ? (parsed as { state: unknown }).state 
+        : parsed;
+      
+      const typedState = state && typeof state === 'object' ? state as Record<string, unknown> : null;
+      const game = typedState?.selectedGame && typeof typedState.selectedGame === 'object' 
+        ? typedState.selectedGame as Record<string, unknown> 
+        : undefined;
+      
+      const title = game && (
+        (typeof game.id === 'string' && game.id) ||
+        (typeof game.slug === 'string' && game.slug) ||
+        (typeof game.title === 'string' && game.title)
+      );
       const mode = typedState?.selectedModeId;
       
       // 型安全なモード値の検証

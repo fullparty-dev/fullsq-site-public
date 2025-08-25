@@ -47,7 +47,7 @@ export function useParties(options: UsePartiesOptions = {}) {
       setParties(data.parties);
       
     } catch (err) {
-      console.error('パーティ取得エラー:', err);
+      // パーティ取得エラー
       setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
       setParties([]);
     } finally {

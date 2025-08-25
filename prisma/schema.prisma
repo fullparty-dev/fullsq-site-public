@@ -149,6 +149,7 @@ model Party {
   status          String             @default("open")
   endedAt         DateTime?
   isRated         Boolean            @default(false)
+  hasBeenEstablished Boolean         @default(false)
   deletedAt       DateTime?
   styleTags       String[]           @default([])
   ageGroup        String?

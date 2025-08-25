@@ -47,7 +47,7 @@ class CSRFManager {
       return this.token
 
     } catch (error) {
-      console.error('❌ Failed to get CSRF token:', error)
+      // Failed to get CSRF token
       throw error
     }
   }
@@ -101,7 +101,7 @@ class CSRFManager {
       if (response.status === 403) {
         const errorData = await response.json().catch(() => ({}))
         if (errorData.code === 'CSRF_TOKEN_INVALID' || errorData.code === 'CSRF_TOKEN_MISSING') {
-          console.warn('🔄 CSRF token invalid, retrying with new token')
+          // CSRF token invalid, retrying with new token
           this.clearToken()
           
           // 新しいトークンで再試行
@@ -122,7 +122,7 @@ class CSRFManager {
       return response
 
     } catch (error) {
-      console.error('❌ Protected fetch error:', error)
+      // Protected fetch error
       throw error
     }
   }

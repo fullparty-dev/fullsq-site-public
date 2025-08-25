@@ -71,7 +71,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // Safariのプライベートブラウジングモードを検出
       const isPrivateMode = await detectPrivateMode()
       if (isPrivateMode) {
-        console.warn('プライベートブラウジングモードが検出されました。認証機能が制限される可能性があります。')
+        // プライベートブラウジングモードが検出されました
       }
       
       // セッション整合性チェック
@@ -94,7 +94,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const { data: { session }, error } = await supabase.auth.getSession()
       
       if (error) {
-        console.error('Session error:', error)
         set({ isLoading: false, isInitialized: true })
         return
       }
@@ -159,7 +158,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             
 
           } catch (error) {
-            console.warn('❌ Error during auth state change:', error)
+            // Error during auth state change
           } finally {
             set({ isLoading: false })
           }
@@ -186,7 +185,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         // TOKEN_REFRESHEDでセッションがない場合は何もしない（メール認証待ちの状態を維持）
       })
     } catch (error) {
-      console.error('Auth initialization error:', error)
       set({ isLoading: false, isInitialized: true })
     }
   },
@@ -228,7 +226,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           }
         } catch (loginCountError) {
           // ログイン回数の更新に失敗してもログインは成功とする
-          console.warn('Login count update failed:', loginCountError)
         }
       }
       
@@ -286,10 +283,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         const { error } = await supabase.auth.signOut()
         
         if (error) {
-          console.error('Supabase signOutエラー:', error)
+          // Supabase signOut error
         }
       } catch (signOutError) {
-        console.error('Supabase signOut例外:', signOutError)
+        // Supabase signOut exception
       }
       
       // 追加のセッションクリア
@@ -326,7 +323,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     } catch (error) {
       // 強制完了タイマーをクリア
       clearTimeout(forceCompleteTimer);
-      console.error('ログアウト処理エラー:', error)
       
       // エラーが発生しても、ローカルの認証状態はクリアする
       set({ 
@@ -482,7 +478,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         return authError
       }
     } catch (error) {
-      console.error('❌ fetchUserData error:', error);
       const authError = formatAuthError(error)
       set({ error: authError })
       return authError

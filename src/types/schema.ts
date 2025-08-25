@@ -153,6 +153,7 @@ export type Party = {
   status: string; // パーティ状態（open等）
   endedAt?: string; // 終了日時（任意、ISO文字列）
   isRated: boolean; // 評価済みフラグ
+  hasBeenEstablished: boolean; // 一度でも成立したフラグ
   deletedAt?: string; // 削除日時（任意、ISO文字列）
 
   styleTags: string[]; // プレイスタイルタグ

@@ -27,8 +27,25 @@ export async function POST(request: NextRequest) {
 
     // フォームデータを取得
     const formData = await request.formData()
-    const file = formData.get('file') as File
-    const type = formData.get('type') as string
+    const fileEntry = formData.get('file')
+    const typeEntry = formData.get('type')
+    
+    if (!fileEntry || !(fileEntry instanceof File)) {
+      return NextResponse.json(
+        { error: 'Invalid file data' },
+        { status: 400 }
+      )
+    }
+    
+    if (!typeEntry || typeof typeEntry !== 'string') {
+      return NextResponse.json(
+        { error: 'Invalid type data' },
+        { status: 400 }
+      )
+    }
+    
+    const file = fileEntry
+    const type = typeEntry
 
     if (!file || !type) {
       return NextResponse.json(

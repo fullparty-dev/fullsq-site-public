@@ -71,7 +71,7 @@ export function useInfiniteLoopPrevention(maxIterations: number = 100) {
   const checkIteration = useCallback(() => {
     iterationCount.current++;
     if (iterationCount.current > maxIterations) {
-      console.error('Infinite loop detected, stopping execution');
+      // Infinite loop detected, stopping execution
       throw new Error('Infinite loop detected');
     }
   }, [maxIterations]);

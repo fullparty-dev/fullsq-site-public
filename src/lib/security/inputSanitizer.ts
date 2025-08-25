@@ -213,7 +213,7 @@ export function createSanitizationMiddleware() {
       
       return null
     } catch (error) {
-      console.error('Sanitization middleware error:', error)
+      // Sanitization middleware error
       return null
     }
   }

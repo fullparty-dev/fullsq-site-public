@@ -371,7 +371,7 @@ export default function RegisterPage() {
                 <Checkbox
                   id="terms"
                   checked={agreedToTerms}
-                  onCheckedChange={(checked) => setAgreedToTerms(checked as boolean)}
+                  onCheckedChange={(checked) => setAgreedToTerms(checked === true)}
                   className="mt-1"
                 />
                 <label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed">

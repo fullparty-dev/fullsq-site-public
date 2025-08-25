@@ -16,6 +16,7 @@ import {
   Headset
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+
 import type { Party } from '@/types/schema'
 
 // ゲーム名マッピング
@@ -44,10 +45,13 @@ interface PartyWaitingCardProps {
   party: Party
   currentUserId: string
   onLeaveParty?: (skipConfirmation?: boolean) => void
+  partyCard?: React.ReactNode
 }
 
-export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCardProps) {
+export default function PartyWaitingCard({ party, onLeaveParty, partyCard }: PartyWaitingCardProps) {
   const router = useRouter()
+  
+
   
   // アクティブメンバー数を計算（ホストを先頭にソート）
   const activeMembers = party.members
@@ -210,9 +214,9 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
           {/* 参加メンバー一覧 */}
           <div className="space-y-2">
             {activeMembers.length > 0 ? (
-              activeMembers.map((member) => (
+              activeMembers.map((member, index) => (
                 <button
-                  key={member.user?.id}
+                  key={member.user?.id || `member-${index}`}
                   onClick={() => {
                     router.push(`/profile/${member.user?.displayID}`)
                   }}
@@ -306,6 +310,9 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
             </Button>
           </div>
         )}
+
+        {/* パーティ詳細カード */}
+        {partyCard}
       </CardContent>
     </Card>
   )

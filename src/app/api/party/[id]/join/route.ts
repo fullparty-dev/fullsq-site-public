@@ -3,6 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { SecurityRequestLogger } from '@/lib/security/requestLogger';
+import { isPartyEstablished, convertPrismaPartyToParty } from '@/lib/partyUtils';
 
 export async function POST(
   request: NextRequest,
@@ -97,6 +98,8 @@ export async function POST(
       }
     });
 
+
+
     // 現在のパーティ以外に参加中の場合
     const otherParties = otherActiveParties.filter(member => member.partyId !== partyId);
 
@@ -104,6 +107,9 @@ export async function POST(
       const otherParty = otherParties[0];
       const isHost = otherParty.party.hostId === user.id;
       const partyType = isHost ? '主催している' : '参加している';
+      
+
+      
       return NextResponse.json(
         { 
           error: `既に他のパーティに${partyType}ため、このパーティに参加できません。先に既存のパーティから退出してください。`,
@@ -181,6 +187,24 @@ export async function POST(
             }
           }
         }
+      });
+    }
+
+    // 参加後のメンバー数を計算して成立判定（新規参加者を含む）
+    const currentActiveMembers = party.members.filter(member => 
+      member.leftAt === null || member.leftAt === undefined
+    );
+    const newActiveMemberCount = currentActiveMembers.length + 1; // 新規参加者を含む
+    
+    // 成立判定
+    const convertedParty = convertPrismaPartyToParty(party);
+    const partyEstablished = isPartyEstablished(convertedParty, newActiveMemberCount);
+    
+    // 成立した場合はhasBeenEstablishedをtrueに設定
+    if (partyEstablished && !party.hasBeenEstablished) {
+      await prisma.party.update({
+        where: { id: partyId },
+        data: { hasBeenEstablished: true }
       });
     }
 

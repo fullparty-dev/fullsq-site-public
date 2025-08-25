@@ -59,12 +59,7 @@ export async function POST(request: NextRequest) {
     const party = await prisma.party.findUnique({
       where: { id: partyId },
       include: {
-        members: {
-          where: {
-            userId: { in: [currentUserId, targetUserId] },
-            leftAt: null
-          }
-        }
+        members: true
       }
     })
 
@@ -72,9 +67,23 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: 'パーティが見つかりません' }, { status: 404 })
     }
 
-    // 自分と対象ユーザーが同じパーティに参加しているか確認
-    const memberIds = party.members.map(m => m.userId)
-    if (!memberIds.includes(currentUserId) || !memberIds.includes(targetUserId)) {
+    // 自分の参加情報を取得
+    const currentUserMember = party.members.find(member => member.userId === currentUserId)
+    if (!currentUserMember) {
+      return NextResponse.json({ error: 'このパーティに参加していません' }, { status: 400 })
+    }
+
+    // 対象ユーザーの参加情報を取得
+    const targetUserMember = party.members.find(member => member.userId === targetUserId)
+    if (!targetUserMember) {
+      return NextResponse.json({ error: '無効な評価対象です' }, { status: 400 })
+    }
+
+    // 評価対象者の判定（退出時点でパーティにいる人かチェック）
+    // 現在のシステムでは退出時に評価するので、その時点でパーティにいる全員を評価可能
+    const isTargetInParty = targetUserMember && targetUserMember.userId !== currentUserId
+    
+    if (!isTargetInParty) {
       return NextResponse.json({ error: '無効な評価対象です' }, { status: 400 })
     }
 
@@ -116,14 +125,24 @@ export async function POST(request: NextRequest) {
       }
     })
 
+    // 既存の評価を取得してスコアの差分を計算
+    const existingReview = userRelation.partyReview as { rating?: 'up' | 'down' } | null
+    let scoreChange = 0
+    
+    if (existingReview && existingReview.rating) {
+      // 既存の評価を差し引く
+      scoreChange -= existingReview.rating === 'up' ? 1 : -1
+    }
+    
+    // 新しい評価を加算
+    scoreChange += rating === 'up' ? 1 : -1
+
     // 対象ユーザーの評価スコアを更新
     const targetUser = await prisma.userGameProfile.findUnique({
       where: { userId: targetUserId }
     })
 
     if (targetUser) {
-      // 評価スコアの計算（簡単な実装）
-      const scoreChange = rating === 'up' ? 1 : -1
       const newScore = Math.max(0, (targetUser.reputationScore || 0) + scoreChange)
 
       await prisma.userGameProfile.update({
@@ -147,7 +166,7 @@ export async function POST(request: NextRequest) {
     return NextResponse.json({ 
       success: true, 
       message: '評価を保存しました',
-      newScore: targetUser ? Math.max(0, (targetUser.reputationScore || 0) + (rating === 'up' ? 1 : -1)) : 0
+      newScore: targetUser ? Math.max(0, (targetUser.reputationScore || 0) + scoreChange) : 0
     })
 
   } catch (error) {

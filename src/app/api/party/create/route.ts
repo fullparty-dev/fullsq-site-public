@@ -164,6 +164,7 @@ export async function POST(request: NextRequest) {
         isFullConfirmed: false,
                         status: PARTY_STATUS_OPEN,
         isRated: false,
+        hasBeenEstablished: false,
         styleTags: styleTags || [],
         ageGroup: ageGroup || null,
         roles: roles ? roles.map(roleId => ({ role: roleId, max: 1 })) : undefined,

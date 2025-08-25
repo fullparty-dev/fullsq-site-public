@@ -70,7 +70,7 @@ class SecurityAlertManager {
     
     // IPがブロックされているかチェック
     if (this.blockedIPs.has(ip)) {
-      console.warn(`🚫 Blocked IP attempted access: ${ip}`)
+      // Blocked IP attempted access
       return false // アクセス拒否
     }
 

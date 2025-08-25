@@ -72,6 +72,15 @@ export async function GET(request: NextRequest) {
 
     console.log(`✅ 参加中パーティ取得完了: ${participatingParties.length}件`);
 
+    // デバッグ用：パーティデータの詳細をログ出力
+    participatingParties.forEach(party => {
+      console.log('📊 パーティデータ詳細:', {
+        partyId: party.id,
+        hasBeenEstablished: party.hasBeenEstablished,
+        activeMemberCount: party.members.filter(m => !m.leftAt).length
+      });
+    });
+
     // レスポンス用のデータを整形
     const formattedParties = participatingParties.map(party => ({
       id: party.id,
@@ -91,6 +100,7 @@ export async function GET(request: NextRequest) {
       status: party.status,
       endedAt: party.endedAt?.toISOString(),
       isRated: party.isRated,
+      hasBeenEstablished: party.hasBeenEstablished,
       deletedAt: party.deletedAt?.toISOString(),
       styleTags: party.styleTags,
       ageGroup: party.ageGroup,
@@ -106,6 +116,15 @@ export async function GET(request: NextRequest) {
           } : null
       }))
     }));
+
+    // デバッグ用：レスポンスデータの詳細をログ出力
+    formattedParties.forEach(party => {
+      console.log('📊 レスポンスデータ詳細:', {
+        partyId: party.id,
+        hasBeenEstablished: party.hasBeenEstablished,
+        activeMemberCount: party.members?.length || 0
+      });
+    });
 
     return NextResponse.json({
       success: true,

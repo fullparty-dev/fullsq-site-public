@@ -205,6 +205,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
               status: PARTY_STATUS_OPEN,
       endedAt: undefined,
       isRated: false,
+      hasBeenEstablished: false,
       deletedAt: undefined,
       styleTags: formData.styleTags,
       ageGroup: formData.ageGroup || undefined,

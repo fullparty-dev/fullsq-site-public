@@ -1,26 +1,26 @@
 'use client'
 
-import { useState } from 'react'
+
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
-import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+
 import { 
-  ThumbsUp, 
-  ThumbsDown, 
   Users, 
   Gamepad2, 
   Headset, 
   CheckCircle2, 
   User,
   Copy,
-  LogOut,
-  Crown
+  Crown,
+  LogOut
 } from 'lucide-react'
 import { useToast } from '@/components/ui/toast'
-import { getAuthToken } from '@/lib/auth'
+import { COLORS } from '@/lib/constants/colors'
+
+
 import type { Party } from '@/types/schema'
 
 // APIレスポンス用の型定義
@@ -67,16 +67,15 @@ interface PartyIdExchangeCardProps {
   party: Party
   currentUserId: string
   onLeaveParty: (skipConfirmation?: boolean) => void
+  partyCard?: React.ReactNode
 }
 
 export default function PartyIdExchangeCard({ 
   party, 
-  currentUserId, 
-  onLeaveParty 
+  currentUserId,
+  onLeaveParty,
+  partyCard
 }: PartyIdExchangeCardProps) {
-  const [evaluations, setEvaluations] = useState<Record<string, 'up' | 'down' | null>>({})
-  const [isEvaluating, setIsEvaluating] = useState(false)
-  const [confirmDialogOpen, setConfirmDialogOpen] = useState(false)
   const toast = useToast()
 
   // アクティブメンバー数を計算（ホストを先頭にソート）
@@ -92,17 +91,13 @@ export default function PartyIdExchangeCard({
     }) || []
   const activeMemberCount = activeMembers.length
 
-  // パーティ成立判定
-  const isFullParty = party.requireFull && activeMemberCount === party.maxMembers
-  const isPartialParty = !party.requireFull && activeMemberCount >= 2
-
   // ホストのIDを取得
   const hostId = party.hostId
 
-  // 成立していない場合は何も表示しない
-  if (!isFullParty && !isPartialParty) {
-    return null
-  }
+  // 表示用の成立判定（タイトル表示のみ）
+  const isFullParty = party.requireFull && activeMemberCount === party.maxMembers
+
+  // PartyStatusManagerで成立判定済みのため、ここでは常に表示する
 
   // 全メンバーを取得（自分以外 + 自分の順で並べる）
   const otherMembers = activeMembers
@@ -213,95 +208,7 @@ export default function PartyIdExchangeCard({
     ...(currentUser ? [currentUser] : [])
   ]);
 
-  const handleEvaluation = (memberId: string, rating: 'up' | 'down' | null) => {
-    setEvaluations(prev => ({
-      ...prev,
-      [memberId]: prev[memberId] === rating ? null : rating
-    }))
-  }
 
-  const handleFinishEvaluation = () => {
-    // 確認モーダルを表示
-    setConfirmDialogOpen(true)
-  }
-
-  const handleConfirmFinish = async () => {
-    if (isEvaluating) return; // 重複実行を防ぐ
-    
-    setIsEvaluating(true)
-    setConfirmDialogOpen(false)
-    
-    try {
-      // 評価データを準備
-      const evaluationData = Object.entries(evaluations)
-        .filter(([, rating]) => rating !== null)
-        .map(([memberId, rating]) => ({
-          targetUserId: memberId,
-          rating: rating as 'up' | 'down',
-          partyId: party.id
-        }))
-
-      // 評価がある場合のみAPIに送信
-      if (evaluationData.length > 0) {
-        const promises = evaluationData.map(async (data) => {
-          const response = await fetch('/api/party/evaluate', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${await getAuthToken()}`,
-            },
-            body: JSON.stringify(data)
-          })
-
-          if (!response.ok) {
-            const errorData = await response.json()
-            throw new Error(errorData.error || '評価の送信に失敗しました')
-          }
-
-          return response.json()
-        })
-
-        await Promise.all(promises)
-        
-        // 評価完了のトースト表示
-        toast.success('評価を完了しました', 'パーティから退出します')
-      } else {
-        // 評価なしの場合でもパーティを評価済みにマーク
-        try {
-          const response = await fetch('/api/party/evaluate', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-              'Authorization': `Bearer ${await getAuthToken()}`,
-            },
-            body: JSON.stringify({
-              partyId: party.id,
-              skipEvaluation: true // 評価をスキップするフラグ
-            })
-          })
-
-          if (!response.ok) {
-            console.warn('評価スキップ時のパーティ更新に失敗しました');
-          }
-        } catch (error) {
-          console.warn('評価スキップ時のエラー:', error);
-        }
-        
-        // 評価なしの場合のトースト表示
-        toast.success('評価をスキップしました', 'パーティから退出します')
-      }
-      
-      // 少し待ってからパーティから退出（確認をスキップ）
-      setTimeout(() => {
-        onLeaveParty(true)
-      }, 1000)
-      
-    } catch (error) {
-      toast.error(error instanceof Error ? error.message : '評価の送信に失敗しました')
-    } finally {
-      setIsEvaluating(false)
-    }
-  }
 
   const copyToClipboard = (text: string, label: string) => {
     navigator.clipboard.writeText(text);
@@ -391,40 +298,7 @@ export default function PartyIdExchangeCard({
                         あなた
                       </Badge>
                     )}
-                    {!member.isCurrentUser && (
-                      <div className="flex space-x-1">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleEvaluation(member.id, 'up')}
-                          disabled={evaluations[member.id] === 'down'}
-                          className={`h-6 w-6 p-0 ${
-                            evaluations[member.id] === 'down' 
-                              ? 'opacity-50 cursor-not-allowed' 
-                              : 'hover:bg-accent'
-                          }`}
-                        >
-                          <ThumbsUp className={`h-3 w-3 ${
-                            evaluations[member.id] === 'up' ? 'text-secondary' : 'text-muted-foreground'
-                          }`} />
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleEvaluation(member.id, 'down')}
-                          disabled={evaluations[member.id] === 'up'}
-                          className={`h-6 w-6 p-0 ${
-                            evaluations[member.id] === 'up' 
-                              ? 'opacity-50 cursor-not-allowed' 
-                              : 'hover:bg-accent'
-                          }`}
-                        >
-                          <ThumbsDown className={`h-3 w-3 ${
-                            evaluations[member.id] === 'down' ? 'text-secondary' : 'text-muted-foreground'
-                          }`} />
-                        </Button>
-                      </div>
-                    )}
+
                   </div>
 
                   {/* ゲームID */}
@@ -505,57 +379,26 @@ export default function PartyIdExchangeCard({
           ))}
         </div>
 
-        <Separator />
-
-        <div className="text-center space-y-3">
+        {/* 退出ボタン */}
+        <div className="text-center pt-4 border-t border-border">
           <Button 
-            onClick={handleFinishEvaluation}
-            disabled={isEvaluating}
-            className="bg-secondary hover:bg-secondary/80"
-            size="lg"
+            onClick={() => onLeaveParty(true)}
+            className="w-full"
+            style={{ 
+              backgroundColor: COLORS.secondary.main,
+              borderColor: COLORS.secondary.main,
+              color: COLORS.secondary.contrast
+            }}
           >
             <LogOut className="h-4 w-4 mr-2" />
-            {isEvaluating ? '評価中...' : 'プレイ終了（評価を終わる）'}
+            プレイ終了
           </Button>
-          
-          <p className="text-xs text-muted-foreground">
-            評価は相手に通知されず、次回以降のマッチング最適化のために使用されます
-          </p>
-          <p className="text-xs text-muted-foreground">
-            {Object.values(evaluations).filter(rating => rating !== null).length}人のメンバーを評価済み
-          </p>
         </div>
-      </CardContent>
 
-      {/* 確認モーダル */}
-      <Dialog open={confirmDialogOpen} onOpenChange={setConfirmDialogOpen}>
-        <DialogContent>
-          <DialogHeader>
-            <DialogTitle>プレイ終了の確認</DialogTitle>
-            <DialogDescription>
-              プレイを終了してパーティから退出しますか？
-              <br />
-              設定した評価は保存されます。
-            </DialogDescription>
-          </DialogHeader>
-          <DialogFooter>
-            <Button
-              variant="outline"
-              onClick={() => setConfirmDialogOpen(false)}
-              disabled={isEvaluating}
-            >
-              キャンセル
-            </Button>
-            <Button
-              onClick={handleConfirmFinish}
-              disabled={isEvaluating}
-              className="bg-secondary hover:bg-secondary/80"
-            >
-              {isEvaluating ? '処理中...' : 'はい、終了する'}
-            </Button>
-          </DialogFooter>
-        </DialogContent>
-      </Dialog>
+        {/* パーティ詳細カード */}
+        {partyCard}
+
+      </CardContent>
     </Card>
   )
 }

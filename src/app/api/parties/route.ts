@@ -98,6 +98,7 @@ export async function GET(request: NextRequest) {
       status: party.status,
       endedAt: party.endedAt?.toISOString(),
       isRated: party.isRated,
+      hasBeenEstablished: party.hasBeenEstablished,
       deletedAt: party.deletedAt?.toISOString(),
       styleTags: party.styleTags,
       ageGroup: party.ageGroup,
