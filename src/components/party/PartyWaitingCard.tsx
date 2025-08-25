@@ -46,9 +46,10 @@ interface PartyWaitingCardProps {
   currentUserId: string
   onLeaveParty?: (skipConfirmation?: boolean) => void
   partyCard?: React.ReactNode
+  isEvaluating?: boolean
 }
 
-export default function PartyWaitingCard({ party, onLeaveParty, partyCard }: PartyWaitingCardProps) {
+export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEvaluating = false }: PartyWaitingCardProps) {
   const router = useRouter()
   
 
@@ -303,10 +304,11 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard }: Par
               variant="outline"
               size="sm"
               onClick={() => onLeaveParty(false)}
+              disabled={isEvaluating}
               className="text-muted-foreground border-border hover:bg-accent"
             >
               <LogOut className="h-4 w-4 mr-2" />
-              パーティから退出
+              {isEvaluating ? '処理中...' : 'パーティから退出'}
             </Button>
           </div>
         )}

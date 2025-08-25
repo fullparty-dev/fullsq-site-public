@@ -10,12 +10,14 @@ interface PartyStatusManagerProps {
   party: Party
   currentUserId: string
   onLeaveParty: (skipConfirmation?: boolean) => void
+  isEvaluating?: boolean
 }
 
 export default function PartyStatusManager({ 
   party, 
   currentUserId, 
-  onLeaveParty 
+  onLeaveParty,
+  isEvaluating = false
 }: PartyStatusManagerProps) {
   // 超シンプルな判定：hasBeenEstablishedがtrueならID交換画面、それ以外は待機画面
   const showIdExchange = party.hasBeenEstablished === true
@@ -52,6 +54,7 @@ export default function PartyStatusManager({
         currentUserId={currentUserId}
         onLeaveParty={onLeaveParty}
         partyCard={partyCard}
+        isEvaluating={isEvaluating}
       />
     )
   }
@@ -62,6 +65,7 @@ export default function PartyStatusManager({
       currentUserId={currentUserId}
       onLeaveParty={onLeaveParty}
       partyCard={partyCard}
+      isEvaluating={isEvaluating}
     />
   )
 }

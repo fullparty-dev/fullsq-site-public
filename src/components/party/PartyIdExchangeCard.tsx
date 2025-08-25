@@ -68,13 +68,15 @@ interface PartyIdExchangeCardProps {
   currentUserId: string
   onLeaveParty: (skipConfirmation?: boolean) => void
   partyCard?: React.ReactNode
+  isEvaluating?: boolean
 }
 
 export default function PartyIdExchangeCard({ 
   party, 
   currentUserId,
   onLeaveParty,
-  partyCard
+  partyCard,
+  isEvaluating = false
 }: PartyIdExchangeCardProps) {
   const toast = useToast()
 
@@ -383,6 +385,7 @@ export default function PartyIdExchangeCard({
         <div className="text-center pt-4 border-t border-border">
           <Button 
             onClick={() => onLeaveParty(true)}
+            disabled={isEvaluating}
             className="w-full"
             style={{ 
               backgroundColor: COLORS.secondary.main,
@@ -391,7 +394,7 @@ export default function PartyIdExchangeCard({
             }}
           >
             <LogOut className="h-4 w-4 mr-2" />
-            プレイ終了
+            {isEvaluating ? '処理中...' : 'プレイ終了'}
           </Button>
         </div>
 

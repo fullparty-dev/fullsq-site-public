@@ -20,6 +20,7 @@ export default function ParticipatingTab() {
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
   const [isEvaluationModalOpen, setIsEvaluationModalOpen] = useState(false);
   const [evaluationType, setEvaluationType] = useState<'leave'>('leave');
+  const [isEvaluating, setIsEvaluating] = useState(false);
   const evaluationModalRef = useRef(false);
 
 
@@ -78,6 +79,9 @@ export default function ParticipatingTab() {
 
   // パーティ退出確認ハンドラー
   const handleLeavePartyClick = (party: Party, skipConfirmation = false) => {
+    // 既に処理中の場合は何もしない
+    if (isEvaluating) return;
+    
     setSelectedParty(party);
     
     // プレイ終了ボタンから呼ばれた場合は直接評価画面に遷移
@@ -133,6 +137,8 @@ export default function ParticipatingTab() {
   const handleLeavePartyConfirm = async () => {
     if (!selectedParty) return;
     
+    setIsEvaluating(true);
+    
     try {
       const response = await fetch(`/api/party/${selectedParty.id}/leave`, {
         method: 'POST',
@@ -169,6 +175,7 @@ export default function ParticipatingTab() {
       toast.error('パーティからの退出に失敗しました', error instanceof Error ? error.message : undefined);
     } finally {
       setIsLeaveConfirmDialogOpen(false);
+      setIsEvaluating(false);
     }
   };
 
@@ -250,6 +257,7 @@ export default function ParticipatingTab() {
             onLeaveParty={(skipConfirmation) => {
               handleLeavePartyClick(party, skipConfirmation);
             }}
+            isEvaluating={isEvaluating}
           />
         ))}
 
