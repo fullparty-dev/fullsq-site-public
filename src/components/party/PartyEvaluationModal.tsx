@@ -1,6 +1,6 @@
 'use client'
 
-import { useState, useEffect, useCallback } from 'react'
+import { useState, useEffect, useCallback, useMemo } from 'react'
 import { Card, CardContent } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
@@ -40,7 +40,7 @@ export default function PartyEvaluationModal({
 
 
   // 評価対象のメンバーを取得
-  const getEvaluationTargets = (): PartyMember[] => {
+  const evaluationTargets = useMemo(() => {
     if (!party.members) return []
     
     // 退出時点でのメンバー全員（自分以外）を評価対象とする
@@ -52,9 +52,7 @@ export default function PartyEvaluationModal({
     });
     
     return targets;
-  }
-
-  const evaluationTargets = getEvaluationTargets()
+  }, [party.members, currentUserId])
 
   // 過去の評価を読み込む
   const loadPastEvaluations = useCallback(async (targetUserIds: string[]) => {
@@ -97,7 +95,7 @@ export default function PartyEvaluationModal({
   // モーダルが開いた時に過去の評価を読み込む
   useEffect(() => {
     if (isOpen && evaluationTargets.length > 0) {
-      const targetUserIds = evaluationTargets.map(member => member.userId)
+      const targetUserIds = evaluationTargets.map((member: PartyMember) => member.userId)
       loadPastEvaluations(targetUserIds)
     }
   }, [isOpen, evaluationTargets, loadPastEvaluations])
@@ -215,7 +213,7 @@ export default function PartyEvaluationModal({
               <p className="text-xs">一緒にプレイしたメンバーが退出済みの場合は、退出時に評価画面が表示されます</p>
             </div>
           ) : (
-            evaluationTargets.map((member) => {
+            evaluationTargets.map((member: PartyMember) => {
               const isHost = member.userId === party.hostId
               const currentRating = evaluations[member.userId] || null
               
