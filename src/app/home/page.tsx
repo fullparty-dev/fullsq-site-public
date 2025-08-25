@@ -25,61 +25,11 @@ export default function HomePage() {
       setIsAuthDialogOpen(true);
       return;
     }
-    
-    // 参加中パーティのチェック
-    try {
-      const response = await fetch('/api/parties?limit=100');
-      
-      if (!response.ok) {
-        throw new Error('パーティ情報の取得に失敗しました');
-      }
 
-      const data = await response.json();
-      
-      // ログイン中のユーザーIDが含まれるパーティをチェック（leftAtがnullまたはundefinedのメンバーのみ）
-      const participatingParties = data.parties.filter((party: Party) => {
-        if (!user?.id) return false;
-        return party.members && party.members.some((member: { user?: { id: string }; id?: string; leftAt?: string | null }) => {
-          // APIレスポンスの構造に合わせて型チェック
-          if ('user' in member && member.user) {
-            // PartyMember型の場合
-            return member.user.id === user.id && 
-              (member.leftAt === null || member.leftAt === undefined);
-          } else if ('id' in member) {
-            // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
-            return member.id === user.id && 
-              (member.leftAt === null || member.leftAt === undefined);
-          }
-          return false;
-        });
-      });
-
-      if (participatingParties.length > 0) {
-        const partyCount = participatingParties.length;
-        toast.warning(`既に${partyCount}つのパーティに参加中です`, '新しいパーティを作成する前に、既存のパーティから退出してください。');
-        return;
-      }
-
-      // パーティ作成中のチェック（ホストとして作成中のパーティ）
-      const hostingParties = data.parties.filter((party: Party) => {
-        return party.hostId === user?.id && party.status !== 'ended';
-      });
-
-      if (hostingParties.length > 0) {
-        const partyCount = hostingParties.length;
-        toast.warning(`既に${partyCount}つのパーティを作成中です`, '新しいパーティを作成する前に、既存のパーティを終了してください。');
-        return;
-      }
-
-    } catch (error) {
-      console.error('参加中パーティチェックエラー:', error);
-      toast.error('参加中パーティの確認に失敗しました', 'しばらく時間をおいてから再度お試しください。');
-      return;
-    }
-    
-    // デフォルトでapexに遷移
+    // 認証済みの場合は直接投稿ページに遷移
+    // パーティ作成時のチェックは投稿ページ側で行う
     router.push('/post/apex');
-  }, [isAuthenticated, user?.id, router, toast]);
+  }, [isAuthenticated, router]);
 
   const handleLoginClick = () => {
     setIsAuthDialogOpen(false);

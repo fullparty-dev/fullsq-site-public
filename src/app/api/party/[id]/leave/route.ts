@@ -35,20 +35,16 @@ export async function POST(
       );
     }
 
-    // パーティの存在確認
+    // パーティの存在確認（必要な情報のみ取得）
     const party = await prisma.party.findUnique({
       where: { id: partyId },
       include: {
         members: {
-          include: {
-            user: {
-              select: {
-                id: true,
-                displayID: true,
-                name: true,
-                avatarUrl: true
-              }
-            }
+          select: {
+            id: true,
+            userId: true,
+            joinedAt: true,
+            leftAt: true
           }
         }
       }
@@ -80,12 +76,27 @@ export async function POST(
 
     // 一度成立したパーティで評価未完了の場合は評価画面を表示
     if (party.hasBeenEstablished && !party.isRated) {
+      // 評価画面用に必要なメンバー情報のみ取得
+      const membersForEvaluation = await prisma.partyMember.findMany({
+        where: { partyId: partyId },
+        include: {
+          user: {
+            select: {
+              id: true,
+              displayID: true,
+              name: true,
+              avatarUrl: true
+            }
+          }
+        }
+      });
+
       return NextResponse.json({
         success: true,
         message: 'パーティ退出の準備ができました',
         action: 'leave',
         requiresEvaluation: true,
-        partyMembers: party.members
+        partyMembers: membersForEvaluation
       });
     }
 
@@ -166,20 +177,22 @@ export async function POST(
     // 成立判定は参加時のみ行うため、退出時には成立フラグを変更しない
 
     // ユーザーのゲームプロフィールを更新（参加パーティ数をデクリメント）
-    const userGameProfile = await prisma.userGameProfile.findUnique({
+    // 非同期で実行してレスポンスを高速化
+    prisma.userGameProfile.findUnique({
       where: { userId: user.id }
+    }).then(userGameProfile => {
+      if (userGameProfile) {
+        const updatedJoinedPartyIds = userGameProfile.joinedPartyIds.filter(id => id !== partyId);
+        return prisma.userGameProfile.update({
+          where: { userId: user.id },
+          data: {
+            joinedPartyIds: updatedJoinedPartyIds
+          }
+        });
+      }
+    }).catch(error => {
+      console.warn('ゲームプロフィール更新エラー:', error);
     });
-
-    if (userGameProfile) {
-      const updatedJoinedPartyIds = userGameProfile.joinedPartyIds.filter(id => id !== partyId);
-      
-      await prisma.userGameProfile.update({
-        where: { userId: user.id },
-        data: {
-          joinedPartyIds: updatedJoinedPartyIds
-        }
-      });
-    }
 
     SecurityRequestLogger.logDataAccess('UPDATE', 'party_members', user.id, 1);
     logger.userAction('party_left', user.id, 'party', {
