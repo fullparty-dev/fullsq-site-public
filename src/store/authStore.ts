@@ -157,7 +157,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             }
             
 
-          } catch (error) {
+          } catch {
             // Error during auth state change
           } finally {
             set({ isLoading: false })
@@ -184,7 +184,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
         // TOKEN_REFRESHEDでセッションがない場合は何もしない（メール認証待ちの状態を維持）
       })
-    } catch (error) {
+    } catch {
       set({ isLoading: false, isInitialized: true })
     }
   },
@@ -224,7 +224,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
               },
             })
           }
-        } catch (loginCountError) {
+        } catch {
           // ログイン回数の更新に失敗してもログインは成功とする
         }
       }
@@ -285,7 +285,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         if (error) {
           // Supabase signOut error
         }
-      } catch (signOutError) {
+      } catch {
         // Supabase signOut exception
       }
       
@@ -320,7 +320,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       // 強制完了タイマーをクリア
       clearTimeout(forceCompleteTimer);
       return null
-    } catch (error) {
+    } catch {
       // 強制完了タイマーをクリア
       clearTimeout(forceCompleteTimer);
       

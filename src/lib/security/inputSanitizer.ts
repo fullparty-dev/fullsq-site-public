@@ -212,10 +212,10 @@ export function createSanitizationMiddleware() {
       }
       
       return null
-    } catch (error) {
-      // Sanitization middleware error
-      return null
-    }
+          } catch {
+        // Sanitization middleware error
+        return null
+      }
   }
 }
 

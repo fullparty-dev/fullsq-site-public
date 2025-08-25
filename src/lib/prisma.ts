@@ -5,7 +5,7 @@ interface GlobalWithPrisma {
   prisma: PrismaClient | undefined
 }
 
-const globalForPrisma = globalThis as GlobalWithPrisma
+const globalForPrisma = globalThis as unknown as GlobalWithPrisma
 
 export const prisma = globalForPrisma.prisma ?? new PrismaClient({
   log: ['error'], // クエリログを無効化
