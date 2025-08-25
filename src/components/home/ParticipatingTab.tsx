@@ -79,9 +79,6 @@ export default function ParticipatingTab() {
 
   // パーティ退出確認ハンドラー
   const handleLeavePartyClick = (party: Party, skipConfirmation = false) => {
-    // 既に処理中の場合は何もしない
-    if (isEvaluating) return;
-    
     setSelectedParty(party);
     
     // プレイ終了ボタンから呼ばれた場合は直接評価画面に遷移
@@ -130,6 +127,7 @@ export default function ParticipatingTab() {
       setIsEvaluationModalOpen(false);
       evaluationModalRef.current = false;
       setSelectedParty(null);
+      setIsEvaluating(false);
     }
   };
 
@@ -164,6 +162,7 @@ export default function ParticipatingTab() {
         });
         setIsEvaluationModalOpen(true);
         setIsLeaveConfirmDialogOpen(false);
+        setIsEvaluating(false); // 評価画面が開いたらローディング状態をリセット
       } else {
         // 評価が不要な場合は通常の退出処理
         toast.success('パーティから退出しました');
@@ -176,6 +175,7 @@ export default function ParticipatingTab() {
     } finally {
       setIsLeaveConfirmDialogOpen(false);
       setIsEvaluating(false);
+      setSelectedParty(null);
     }
   };
 
