@@ -99,6 +99,59 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // ユーザーが既にパーティを主催しているか参加しているかをチェック
+    const existingParty = await prisma.party.findFirst({
+      where: {
+        OR: [
+          { hostId: user.id }, // ホストとして参加
+          { 
+            members: {
+              some: {
+                userId: user.id,
+                leftAt: null // 退出していないメンバーのみ
+              }
+            }
+          } // メンバーとして参加
+        ],
+        status: PARTY_STATUS_OPEN,
+        deletedAt: null
+      },
+      include: {
+        members: {
+          where: {
+            userId: user.id,
+            leftAt: null
+          },
+          include: {
+            user: {
+              select: {
+                id: true,
+                displayID: true,
+                name: true
+              }
+            }
+          }
+        }
+      }
+    });
+
+    if (existingParty) {
+      const isHost = existingParty.hostId === user.id;
+      const partyType = isHost ? '主催している' : '参加している';
+      
+      return NextResponse.json(
+        { 
+          error: `既に他のパーティに${partyType}ため、新しいパーティを作成できません。先に既存のパーティから退出してください。`,
+          details: {
+            otherPartyId: existingParty.id,
+            otherPartyGame: existingParty.gameTitle,
+            isHost: isHost
+          }
+        },
+        { status: 400 }
+      );
+    }
+
     // UserGameProfileの存在確認と作成
     let userGameProfile = await prisma.userGameProfile.findUnique({
       where: { userId: user.id }

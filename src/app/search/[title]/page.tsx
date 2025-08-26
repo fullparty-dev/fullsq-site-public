@@ -11,7 +11,7 @@ import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO } from '@/lib/constants/maste
 import SearchHeader from '@/components/search/SearchHeader';
 import PartyList from '@/components/search/PartyList';
 import { ApexFilterState } from '@/components/game/apex/Filter';
-import { CreatePartyButton } from '@/components/ui/floating-action-button';
+import { CreatePartyButton } from '@/components/ui/create-party-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
@@ -30,7 +30,6 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const urlMode = searchParams.get('mode');
   const urlStartTime = searchParams.get('start') || 'now';
   const { isAuthenticated, user } = useAuth();
-  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [isJoinConfirmDialogOpen, setIsJoinConfirmDialogOpen] = useState(false);
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
   const [startTimeFilter, setStartTimeFilter] = useState(urlStartTime);
@@ -102,7 +101,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   // パーティ参加確認ハンドラー
   const handleJoinPartyClick = (party: Party) => {
     if (!isAuthenticated) {
-      setIsAuthDialogOpen(true);
+      // 認証が必要な場合はログインページにリダイレクト
+      router.push('/auth/login');
       return;
     }
     
@@ -160,31 +160,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
   };
 
-  // パーティ作成ハンドラー（最適化版）
-  const handleCreateParty = async () => {
-    if (!isAuthenticated) {
-      setIsAuthDialogOpen(true);
-      return;
-    }
 
-    // 認証済みの場合は直接投稿ページに遷移
-    // パーティ作成時のチェックは投稿ページ側で行う
-    const params = new URLSearchParams();
-    if (urlMode) params.set('mode', urlMode);
-    if (urlStartTime) params.set('start', urlStartTime);
-    const queryString = params.toString();
-    router.push(`/post/${title}${queryString ? `?${queryString}` : ''}`);
-  };
-
-  const handleLoginClick = () => {
-    setIsAuthDialogOpen(false);
-    router.push('/auth/login');
-  };
-
-  const handleSignupClick = () => {
-    setIsAuthDialogOpen(false);
-    router.push('/auth/register');
-  };
 
   const handleGameChange = (newGameId: string) => {
     // 新しいゲームIDの検索ページにリダイレクト
@@ -410,35 +386,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         </div>
       </div>
 
-      <CreatePartyButton onClick={handleCreateParty} />
+      <CreatePartyButton gameId={title} />
 
-      <Dialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen}>
-        <DialogContent className="max-w-md p-6">
-          <DialogTitle className="text-lg font-semibold text-center">
-            アカウントが必要です
-          </DialogTitle>
-          <DialogDescription className="text-center text-muted-foreground mb-6">
-            パーティを投稿するには、アカウントにログインする必要があります。
-          </DialogDescription>
-          <div className="flex flex-col gap-3">
-            <Button 
-              onClick={handleLoginClick}
-              className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
-            >
-              ログイン
-            </Button>
-            <Button 
-              onClick={handleSignupClick}
-              variant="outline"
-              className="w-full"
-            >
-              新規登録
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
-
-      {/* 参加確認モーダル */}
       <Dialog open={isJoinConfirmDialogOpen} onOpenChange={setIsJoinConfirmDialogOpen}>
         <DialogContent className="max-w-lg p-6">
           <DialogTitle className="text-lg font-semibold text-center">
