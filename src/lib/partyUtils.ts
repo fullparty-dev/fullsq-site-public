@@ -30,8 +30,8 @@ export function isPartyEstablished(party: Party, activeMemberCount: number): boo
   const diffMinutes = Math.floor((startDate.getTime() - now.getTime()) / (1000 * 60));
   const isStartTimeReached = diffMinutes <= 5;
   
-  // フルパーティの成立判定（開始時刻に関係なく成立）
-  const isFullParty = party.requireFull && activeMemberCount === party.maxMembers;
+  // フルパーティの成立判定（開始時刻が来ている必要がある）
+  const isFullParty = party.requireFull && activeMemberCount === party.maxMembers && isStartTimeReached;
   
   // 部分パーティの成立判定（開始時刻が来ている必要がある）
   const isPartialParty = !party.requireFull && activeMemberCount >= 2 && isStartTimeReached;

@@ -101,7 +101,7 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEva
   };
 
   // パーティ成立判定
-  const isFullParty = party.requireFull && activeMemberCount === party.maxMembers
+  const isFullParty = party.requireFull && activeMemberCount === party.maxMembers && isStartTimeReached()
   const isPartialParty = !party.requireFull && activeMemberCount >= 2 && isStartTimeReached()
   const isPartyEstablished = isFullParty || isPartialParty
 
