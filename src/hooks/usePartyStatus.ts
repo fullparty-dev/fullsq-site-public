@@ -22,7 +22,7 @@ export function usePartyStatus() {
   const checkPartyStatus = useCallback(async () => {
     if (!isAuthenticated || !user) {
       setStatus({ isParticipating: false, party: null });
-      return;
+      return { isParticipating: false, party: null };
     }
 
     setLoading(true);
@@ -42,9 +42,11 @@ export function usePartyStatus() {
 
       const data = await response.json();
       setStatus(data.data);
+      return data.data;
     } catch (err) {
       console.error('パーティ状況チェックエラー:', err);
       setError(err instanceof Error ? err.message : 'パーティ状況の取得に失敗しました');
+      return { isParticipating: false, party: null };
     } finally {
       setLoading(false);
     }

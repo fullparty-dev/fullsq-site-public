@@ -197,14 +197,6 @@ export async function POST(request: NextRequest) {
       return createdUser;
     });
 
-    console.log('✅ User created successfully with Prisma transaction!', {
-      id: newUser.id,
-      displayID: newUser.displayID,
-      name: newUser.name
-    });
-
-    logger.database('INSERT', 'users', { userId: user.id });
-
     // セキュリティログ - ユーザー作成成功
     const requestInfo = {
       method: request.method,
@@ -220,9 +212,15 @@ export async function POST(request: NextRequest) {
     SecurityRequestLogger.logDataAccess('INSERT', 'users', user.id, 1);
 
     return NextResponse.json({
-      user: newUser,
-      message: 'User created successfully'
-    })
+      success: true,
+      message: 'ユーザーが正常に作成されました',
+      user: {
+        id: newUser.id,
+        displayID: newUser.displayID,
+        name: newUser.name,
+        email: newUser.email
+      }
+    });
     
   } catch (error) {
     logger.error('User creation error', error as Error);

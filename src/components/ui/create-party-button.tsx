@@ -2,12 +2,13 @@
 
 import { useState, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { Plus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useGameStore } from '@/store/useGameStore';
 import { usePartyStatus } from '@/hooks/usePartyStatus';
-import { CreatePartyButton as FloatingActionButton } from './floating-action-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from './dialog';
 import { Button } from './button';
+import { cn } from '@/lib/utils';
 
 interface CreatePartyButtonProps {
   gameId?: string; // 特定のゲームIDが指定されている場合（検索ページなど）
@@ -18,9 +19,11 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { selectedGame } = useGameStore();
-  const { status: partyStatus } = usePartyStatus();
+  const { refetch: refetchPartyStatus } = usePartyStatus();
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [isPartyLimitDialogOpen, setIsPartyLimitDialogOpen] = useState(false);
+
+
 
   const handleCreateParty = useCallback(async () => {
     if (!isAuthenticated) {
@@ -28,8 +31,12 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
       return;
     }
 
-    // 既にパーティに参加している場合は制限を表示
-    if (partyStatus?.isParticipating && partyStatus.party) {
+    // パーティ状況を最新に更新
+    const latestPartyStatus = await refetchPartyStatus();
+    
+    // 最新の状態を直接チェック
+    const currentIsParticipating = latestPartyStatus?.isParticipating && latestPartyStatus.party;
+    if (currentIsParticipating) {
       setIsPartyLimitDialogOpen(true);
       return;
     }
@@ -44,7 +51,7 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
       // ゲームが選択されていない場合はゲーム選択ページに遷移
       router.push('/search');
     }
-  }, [isAuthenticated, router, selectedGame, partyStatus, gameId]);
+  }, [isAuthenticated, router, selectedGame?.id, gameId, refetchPartyStatus]);
 
   const handleLoginClick = () => {
     setIsAuthDialogOpen(false);
@@ -64,7 +71,19 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
 
   return (
     <>
-      <FloatingActionButton onClick={handleCreateParty} className={className} />
+      <Button
+        onClick={handleCreateParty}
+        className={cn(
+          'fixed bottom-24 right-6 w-14 h-14 rounded-full z-50 transition-all duration-200',
+          'bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-lg',
+          'hover:scale-105 active:scale-95',
+          'flex items-center justify-center',
+          '[&_svg]:!size-6',
+          className
+        )}
+      >
+        <Plus />
+      </Button>
 
       {/* 認証ダイアログ */}
       <Dialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen}>
@@ -100,10 +119,7 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
             パーティ作成制限
           </DialogTitle>
           <DialogDescription className="text-center text-muted-foreground mb-6">
-            {partyStatus?.party?.isHost 
-              ? `既に「${partyStatus?.party?.gameTitle}」のパーティを主催しているため、新しいパーティを作成できません。`
-              : `既に「${partyStatus?.party?.gameTitle}」のパーティに参加しているため、新しいパーティを作成できません。`
-            }
+            既に他のパーティに参加しているため、新しいパーティを作成できません。
           </DialogDescription>
           <div className="flex flex-col gap-3">
             <Button 

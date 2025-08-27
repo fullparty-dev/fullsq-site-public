@@ -1,5 +1,6 @@
 import { useState, useEffect, useCallback, useRef } from 'react';
 import { useAuth } from '@/hooks/useAuth';
+import { getAuthToken } from '@/lib/auth';
 import type { Party } from '@/types/schema';
 
 interface UsePartyPollingOptions {
@@ -19,7 +20,12 @@ export function usePartyPolling(options: UsePartyPollingOptions = {}) {
     if (!user?.id || !isAuthenticated) return;
     
     try {
-      const response = await fetch('/api/parties?limit=100');
+      const token = await getAuthToken();
+      const response = await fetch('/api/user/participating-parties', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
       
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
@@ -27,28 +33,19 @@ export function usePartyPolling(options: UsePartyPollingOptions = {}) {
 
       const data = await response.json();
       
-      // ログイン中のユーザーIDが含まれるパーティのみをフィルタリング
-      const participatingParties = data.parties.filter((party: Party) => {
-        if (!user?.id) return false;
-        return party.members && party.members.some((member: { user?: { id: string }; id?: string; leftAt?: string | null }) => {
-          // APIレスポンスの構造に合わせて型チェック
-          if ('user' in member && member.user) {
-            return member.user.id === user.id && 
-              (member.leftAt === null || member.leftAt === undefined);
-          } else if ('id' in member) {
-            return member.id === user.id && 
-              (member.leftAt === null || member.leftAt === undefined);
-          }
-          return false;
-        });
-      });
+      if (!data.success) {
+        throw new Error(data.error || 'パーティの取得に失敗しました');
+      }
+
+      const participatingParties = data.data || [];
       
       // 変更検出（isRatedは除外して無限ループを防ぐ）
       const currentHash = JSON.stringify(participatingParties.map((p: Party) => ({
         id: p.id,
-        memberCount: p.members?.filter(m => !(m as { leftAt?: string | null }).leftAt).length || 0,
+        memberCount: p.members?.length || 0,
         status: p.status,
         updatedAt: p.updatedAt,
+        hasBeenEstablished: p.hasBeenEstablished,
         // isRatedは評価完了後の無限ループを防ぐため除外
       })));
       
@@ -56,6 +53,7 @@ export function usePartyPolling(options: UsePartyPollingOptions = {}) {
         lastUpdateRef.current = currentHash;
         setParties(participatingParties);
         
+        // options.onPartyUpdatedは直接呼び出し（依存配列から除外）
         if (options.onPartyUpdated) {
           options.onPartyUpdated(participatingParties);
         }
@@ -75,6 +73,11 @@ export function usePartyPolling(options: UsePartyPollingOptions = {}) {
   useEffect(() => {
     if (isAuthenticated && user?.id) {
       fetchParties();
+    } else {
+      // 未ログインの場合はローディング状態をリセット
+      setLoading(false);
+      setParties([]);
+      setError(null);
     }
   }, [isAuthenticated, user?.id, fetchParties]);
 
@@ -96,7 +99,7 @@ export function usePartyPolling(options: UsePartyPollingOptions = {}) {
         intervalRef.current = null;
       }
     };
-  }, [isAuthenticated, user?.id, fetchParties, options.intervalMs]);
+  }, [isAuthenticated, user?.id, options.intervalMs, fetchParties]);
 
   return {
     parties,

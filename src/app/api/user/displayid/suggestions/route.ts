@@ -21,18 +21,12 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    console.log(`💡 displayID提案生成: ${baseName}`);
-
-    // displayIDの提案を生成
+    // 提案を生成
     const suggestions = generateDisplayIdSuggestions(baseName);
-
-    console.log(`✅ ${suggestions.length}個の提案を生成しました:`, suggestions);
 
     return NextResponse.json({
       success: true,
-      baseName: baseName,
-      suggestions: suggestions,
-      message: `${suggestions.length}個の提案を生成しました`
+      suggestions: suggestions
     });
 
   } catch (error) {

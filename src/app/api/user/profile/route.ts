@@ -154,43 +154,24 @@ export async function PUT(request: NextRequest) {
       updatedFields: Object.keys(validatedData)
     });
 
-    // Prismaで型安全にユーザー情報を更新
+    // プロフィールを更新
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
-      data: {
-        name: validatedData.name,
-        bio: validatedData.bio,
-        devices: validatedData.devices || [],
-        avatarUrl: validatedData.avatarUrl,
-        bannerUrl: validatedData.bannerUrl,
-        clipUrl: validatedData.clipUrl,
-        updatedAt: new Date(),
-      },
-      include: {
-        account: true,
-        gameProfile: {
-          include: {
-            gameIds: true,
-            vcIds: true,
-          },
-        },
-        settings: true,
-        profile: true
-      }
+      data: validatedData
     });
 
-    logger.database('UPDATE', 'users', { userId: user.id });
-
     return NextResponse.json({
-      user: updatedUser,
-      message: 'Profile updated successfully'
-    }, {
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'Pragma': 'no-cache',
-        'Expires': '0'
+      success: true,
+      message: 'プロフィールを更新しました',
+      data: {
+        id: updatedUser.id,
+        name: updatedUser.name,
+        displayID: updatedUser.displayID,
+        avatarUrl: updatedUser.avatarUrl,
+        bannerUrl: updatedUser.bannerUrl,
+        bio: updatedUser.bio
       }
-    })
+    });
     
   } catch (error) {
     if (error instanceof Error) {

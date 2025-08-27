@@ -43,12 +43,13 @@ export default function PartyEvaluationModal({
   const evaluationTargets = useMemo(() => {
     if (!party.members) return []
     
-    // 退出時点でのメンバー全員（自分以外）を評価対象とする
+    // パーティの全メンバー（自分以外）を評価対象とする
+    // 自分が参加してから遭遇した人全員が対象
     const targets = party.members.filter(member => {
       // 自分以外
       if (member.userId === currentUserId) return false
       
-      return true; // 自分以外の全員が対象
+      return true; // 自分以外の全員が対象（遭遇した人全員）
     });
     
     return targets;
@@ -144,7 +145,13 @@ export default function PartyEvaluationModal({
 
         await Promise.all(promises)
         
-        toast.success('評価を完了しました')
+        // 評価完了APIで退出処理も行われるため、成功メッセージはAPIレスポンスから取得
+        const lastResponse = await promises[promises.length - 1];
+        if (lastResponse.action === 'disband') {
+          toast.success('評価を完了し、パーティを解散しました');
+        } else {
+          toast.success('評価を完了し、パーティから退出しました');
+        }
       } else {
         // 評価なしの場合でもパーティを評価済みにマーク
         try {
@@ -162,12 +169,18 @@ export default function PartyEvaluationModal({
 
           if (!response.ok) {
             console.warn('評価完了時のパーティ更新に失敗しました')
+          } else {
+            const data = await response.json();
+            if (data.action === 'disband') {
+              toast.success('評価を完了し、パーティを解散しました');
+            } else {
+              toast.success('評価を完了し、パーティから退出しました');
+            }
           }
         } catch (error) {
           console.warn('評価完了時のエラー:', error)
+          toast.success('評価を完了しました');
         }
-        
-        toast.success('評価を完了しました')
       }
       
       onComplete()
@@ -182,7 +195,7 @@ export default function PartyEvaluationModal({
 
 
   const getTitle = () => {
-    return 'パーティ退出時の評価'
+    return 'パーティ参加メンバーの評価'
   }
 
   const getDescription = () => {
@@ -210,7 +223,7 @@ export default function PartyEvaluationModal({
           ) : evaluationTargets.length === 0 ? (
             <div className="text-center py-4 text-muted-foreground">
               <p className="mb-2">評価対象のメンバーがいません</p>
-              <p className="text-xs">一緒にプレイしたメンバーが退出済みの場合は、退出時に評価画面が表示されます</p>
+              <p className="text-xs">一緒にプレイしたメンバーが既に退出済みの場合や、一人でパーティを作成した場合は評価対象がいません</p>
             </div>
           ) : (
             evaluationTargets.map((member: PartyMember) => {

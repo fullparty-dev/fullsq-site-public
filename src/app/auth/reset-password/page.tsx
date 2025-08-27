@@ -32,79 +32,16 @@ function ResetPasswordContent() {
 
 
   useEffect(() => {
-    // Supabase認証リンクからのリダイレクト処理
-    if (typeof window !== 'undefined') {
-      const url = new URL(window.location.href);
-      const urlToken = url.searchParams.get('token');
-      const urlType = url.searchParams.get('type');
-      
-      // Supabase認証リンクからの場合
-      if (urlToken && urlType === 'recovery') {
+    const checkSession = async () => {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (session) {
         setStatus('idle');
-        return;
-      }
-      
-      // 通常のURLパラメータの場合
-      if (token && type === 'recovery') {
+      } else {
         setStatus('idle');
-        return;
       }
-      
-            // フラグメント（#）がある場合の処理（Supabase認証成功後）
-      if (window.location.hash && window.location.hash.includes('access_token')) {
-        
-        // フラグメントからトークンを取得
-        const hash = window.location.hash.substring(1);
-        const hashParams = new URLSearchParams(hash);
-        const accessToken = hashParams.get('access_token');
-        const refreshToken = hashParams.get('refresh_token');
-        
-        if (accessToken) {
-          // まず既存のセッションを確認
-          supabase.auth.getSession().then(({ data: { session } }) => {
-            if (session) {
-              setStatus('idle');
-              return;
-            }
-            
-            // セッションがない場合は、フラグメントから手動でセッションを設定
-            supabase.auth.setSession({
-              access_token: accessToken,
-              refresh_token: refreshToken || '',
-            }).then(({ data, error: sessionError }) => {
-              if (sessionError) {
-                console.error('Session set error:', sessionError);
-                setStatus('error');
-                setErrorMessage('認証セッションの設定に失敗しました');
-              } else if (data.session) {
-                setStatus('idle');
-              } else {
-                setStatus('error');
-                setErrorMessage('認証セッションの設定に失敗しました');
-              }
-            });
-          });
-        } else {
-          setStatus('error');
-          setErrorMessage('認証セッションが見つかりません');
-        }
-        return;
-      }
-      
-      // 既存のセッションを確認
-      supabase.auth.getSession().then(({ data: { session } }) => {
-        if (session) {
-          setStatus('idle');
-          return;
-        }
-        
-        // セッションがない場合
-        if (!token && !urlToken) {
-          setStatus('error');
-          setErrorMessage('無効なリンクです');
-        }
-      });
-    }
+    };
+
+    checkSession();
   }, [token, type]);
 
   const handleSubmit = async (e: React.FormEvent) => {

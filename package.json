@@ -7,7 +7,18 @@
     "build": "prisma generate && next build",
     "start": "next start",
     "lint": "next lint",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "check:unused": "node scripts/find-unused-files.js",
+    "check:quality": "node scripts/check-code-quality.js",
+    "check:security": "npm audit",
+    "check:types": "tsc --noEmit",
+    "check:all": "npm run lint && npm run check:types && npm run check:unused && npm run check:quality && npm run check:security",
+    "analyze:issues": "node scripts/analyze-issues.js",
+    "check:semantic": "node scripts/check-semantic-issues.js",
+    "check:type-duplicates": "node scripts/check-type-duplicates.js",
+    "cleanup:data": "node scripts/cleanup-database.js",
+    "check:data": "node scripts/check-data.js",
+    "check:master": "node scripts/check-master-data.js"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",
@@ -60,6 +71,7 @@
     "@types/react-dom": "^19",
     "eslint": "^9",
     "eslint-config-next": "15.4.5",
+    "glob": "^10.3.10",
     "ts-node": "^10.9.2",
     "typescript": "^5.8.3"
   }

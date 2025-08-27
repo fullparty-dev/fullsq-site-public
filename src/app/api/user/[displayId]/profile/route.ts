@@ -6,58 +6,58 @@ export async function GET(
   { params }: { params: Promise<{ displayId: string }> }
 ) {
   try {
-    const { displayId } = await params
-    
-    console.log('🔍 Public profile API called - PRISMA VERSION for:', displayId);
+    const { displayId } = await params;
 
-    // Prismaで型安全にユーザー情報を取得
-    const userData = await prisma.user.findUnique({
-      where: { 
-        displayID: displayId,
-        // 退会していないユーザーのみ取得
-        deletedAt: null
-      },
-      include: {
-        account: true,
-        gameProfile: true,
-        settings: true,
-        profile: true
-      }
-    });
+    // 公開プロフィールビューからユーザー情報を取得
+    const user = await prisma.$queryRaw`
+      SELECT 
+        u.id,
+        u.display_id as "displayID",
+        u.name,
+        u.avatar_url as "avatarUrl",
+        u.banner_url as "bannerUrl",
+        u.bio,
+        u.created_at as "createdAt"
+      FROM public.profiles u
+      WHERE u.display_id = ${displayId}
+      AND u.deleted_at IS NULL
+      LIMIT 1
+    ` as Array<{
+      id: string;
+      displayID: string;
+      name: string;
+      avatarUrl: string | null;
+      bannerUrl: string | null;
+      bio: string | null;
+      createdAt: Date;
+    }>;
 
-    if (!userData) {
-      console.log('❌ User not found or withdrawn:', displayId);
+    if (!user || user.length === 0) {
       return NextResponse.json(
-        { error: 'User not found' },
+        { error: 'ユーザーが見つかりません' },
         { status: 404 }
-      )
+      );
     }
-    
-    console.log('✅ Public profile data found for:', displayId, {
-      id: userData.id,
-      displayID: userData.displayID,
-      name: userData.name,
-      hasAccount: !!userData.account,
-      hasGameProfile: !!userData.gameProfile,
-      hasSettings: !!userData.settings,
-      hasProfile: !!userData.profile
-    });
+
+    const userData = user[0];
 
     return NextResponse.json({
-      user: userData,
-    }, {
-      headers: {
-        'Cache-Control': 'no-cache, no-store, must-revalidate',
-        'Pragma': 'no-cache',
-        'Expires': '0'
+      success: true,
+      data: {
+        id: userData.id,
+        displayID: userData.displayID,
+        name: userData.name,
+        avatarUrl: userData.avatarUrl,
+        bannerUrl: userData.bannerUrl,
+        bio: userData.bio,
+        createdAt: userData.createdAt
       }
-    })
-    
-  } catch (error) {
-    console.error('Public profile fetch error:', error)
+    });
+
+  } catch {
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }
-    )
+    );
   }
 }

@@ -5,6 +5,7 @@ import { Users, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtime } from '@/hooks/useRealtime';
 import { usePartyPolling } from '@/hooks/usePartyPolling';
+import { usePartyStatus } from '@/hooks/usePartyStatus';
 import { getAuthToken } from '@/lib/auth';
 import PartyStatusManager from '@/components/party/PartyStatusManager';
 import PartyEvaluationModal from '@/components/party/PartyEvaluationModal';
@@ -16,42 +17,13 @@ import type { Party } from '@/types/schema';
 export default function ParticipatingTab() {
   const { user, isInitialized, isLoggingOut } = useAuth();
   const toast = useToast();
+  const { refetch: refetchPartyStatus } = usePartyStatus();
   const [isLeaveConfirmDialogOpen, setIsLeaveConfirmDialogOpen] = useState(false);
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
   const [isEvaluationModalOpen, setIsEvaluationModalOpen] = useState(false);
   const [evaluationType, setEvaluationType] = useState<'leave'>('leave');
   const [isEvaluating, setIsEvaluating] = useState(false);
   const evaluationModalRef = useRef(false);
-
-
-
-  // パーティ成立判定関数
-  const isPartyEstablished = (party: Party) => {
-    const activeMembers = party.members?.filter(member => 
-      member.leftAt === null || member.leftAt === undefined
-    ) || []
-    const activeMemberCount = activeMembers.length
-    
-    const isFullParty = party.requireFull && activeMemberCount === party.maxMembers
-    const isPartialParty = !party.requireFull && activeMemberCount >= 2
-    
-    // スケジュール開始パーティの場合は開始時刻も考慮（ただし最低2人は必要）
-    if (!party.requireFull && activeMemberCount >= 2) {
-      const startDate = new Date(party.startAt);
-      const now = new Date();
-      const diffMinutes = Math.floor((startDate.getTime() - now.getTime()) / (1000 * 60));
-      const isStartTimeReached = diffMinutes <= 5;
-      
-      // 開始時刻に達していれば成立
-      if (isStartTimeReached) {
-        return true;
-      }
-    }
-    
-    return isFullParty || isPartialParty
-  }
-
-  // リアルタイム接続（フォールバック用）
 
   // ポーリングを使用してパーティ情報を監視
   const { parties, loading, error, refetch } = usePartyPolling({
@@ -70,7 +42,8 @@ export default function ParticipatingTab() {
       refetch();
     },
     onMemberLeft: (partyId, memberId) => {
-      if (memberId === user?.id) {
+      // 手動退出処理中はリアルタイム更新のメッセージを抑制
+      if (memberId === user?.id && !isEvaluating) {
         toast.info('パーティから退出しました');
       }
       refetch();
@@ -81,48 +54,38 @@ export default function ParticipatingTab() {
   const handleLeavePartyClick = (party: Party, skipConfirmation = false) => {
     setSelectedParty(party);
     
-    // プレイ終了ボタンから呼ばれた場合は直接評価画面に遷移
+    // プレイ終了ボタンから呼ばれた場合（成立済みパーティ）
     if (skipConfirmation) {
-      handleLeavePartyConfirm();
+      // 成立済みパーティの場合は直接評価画面を表示
+      if (party.hasBeenEstablished) {
+        setEvaluationType('leave');
+        setIsEvaluationModalOpen(true);
+        setIsLeaveConfirmDialogOpen(false);
+      } else {
+        // 未成立パーティの場合は通常の退出処理
+        handleLeavePartyConfirm(party);
+      }
     } else {
+      // 退出ボタンから呼ばれた場合は確認ダイアログを表示
       setIsLeaveConfirmDialogOpen(true);
     }
   };
-
-
-
-
 
   // 評価完了後の処理
   const handleEvaluationComplete = async () => {
     if (!selectedParty) return;
     
     try {
-      // 評価完了後、実際の退出処理を実行
-      const response = await fetch(`/api/party/${selectedParty.id}/leave`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${await getAuthToken()}`
-        },
-        body: JSON.stringify({
-          isEvaluationComplete: true
-        })
-      });
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'パーティからの退出に失敗しました');
-      }
-
+      // 評価完了APIで評価と退出が同時に処理されるため、追加の処理は不要
       // 成功時の処理
-      toast.success('パーティから退出しました');
+      toast.success('評価を完了しました');
       await refetch();
+      // パーティ状況を更新
+      await refetchPartyStatus();
 
     } catch (error) {
-      console.error('評価完了後の退出エラー:', error);
-      toast.error('パーティからの退出に失敗しました', error instanceof Error ? error.message : undefined);
+      console.error('評価完了エラー:', error);
+      toast.error('評価の完了に失敗しました', error instanceof Error ? error.message : undefined);
     } finally {
       setIsEvaluationModalOpen(false);
       evaluationModalRef.current = false;
@@ -132,13 +95,16 @@ export default function ParticipatingTab() {
   };
 
   // 退出後の評価画面表示処理
-  const handleLeavePartyConfirm = async () => {
-    if (!selectedParty) return;
+  const handleLeavePartyConfirm = async (party?: Party) => {
+    const targetParty = party || selectedParty;
+    if (!targetParty) {
+      return;
+    }
     
     setIsEvaluating(true);
     
     try {
-      const response = await fetch(`/api/party/${selectedParty.id}/leave`, {
+      const response = await fetch(`/api/party/${targetParty.id}/leave`, {
         method: 'POST',
         headers: {
           'Content-Type': 'application/json',
@@ -157,23 +123,27 @@ export default function ParticipatingTab() {
         setEvaluationType(data.action);
         // 退出時点でのパーティ情報を保存
         setSelectedParty({
-          ...selectedParty,
-          members: data.partyMembers || selectedParty.members
+          ...targetParty,
+          members: data.partyMembers || targetParty.members
         });
         setIsEvaluationModalOpen(true);
         setIsLeaveConfirmDialogOpen(false);
-        setIsEvaluating(false); // 評価画面が開いたらローディング状態をリセット
+        // 評価画面が開いたらローディング状態をリセット
+        setIsEvaluating(false);
       } else {
         // 評価が不要な場合は通常の退出処理
         toast.success('パーティから退出しました');
         await refetch();
+        // パーティ状況を更新
+        await refetchPartyStatus();
+        // 通常の退出処理が完了したらローディング状態をリセット
+        setIsEvaluating(false);
+        setSelectedParty(null);
       }
 
     } catch (error) {
-      console.error('退出エラー:', error);
+      console.error('パーティ退出エラー:', error);
       toast.error('パーティからの退出に失敗しました', error instanceof Error ? error.message : undefined);
-    } finally {
-      setIsLeaveConfirmDialogOpen(false);
       setIsEvaluating(false);
       setSelectedParty(null);
     }
@@ -187,6 +157,22 @@ export default function ParticipatingTab() {
           <Loader2 className="h-5 w-5 animate-spin" />
           <span>認証状態を確認中...</span>
         </div>
+      </div>
+    );
+  }
+
+  // 未ログインの場合は専用の表示
+  if (!user) {
+    return (
+      <div className="text-center py-12 text-muted-foreground">
+        <Users className="h-16 w-16 mx-auto mb-6 opacity-50" />
+        <h2 className="text-xl font-semibold mb-4">参加中のパーティ</h2>
+        <p className="mb-8 max-w-md mx-auto">
+          ログインして参加中のパーティを確認しましょう
+        </p>
+        <p className="text-sm">
+          パーティに参加するにはログインが必要です
+        </p>
       </div>
     );
   }
@@ -235,10 +221,10 @@ export default function ParticipatingTab() {
         <Users className="h-16 w-16 mx-auto mb-6 opacity-50" />
         <h2 className="text-xl font-semibold mb-4">参加中のパーティ</h2>
         <p className="mb-8 max-w-md mx-auto">
-          {!user ? 'ログインして参加中のパーティを確認しましょう' : '現在参加中のパーティはありません'}
+          現在参加中のパーティはありません
         </p>
         <p className="text-sm">
-          {!user ? '' : 'パーティを探して参加してみましょう'}
+          パーティを探して参加してみましょう
         </p>
       </div>
     );
@@ -284,13 +270,13 @@ export default function ParticipatingTab() {
       <Dialog open={isLeaveConfirmDialogOpen} onOpenChange={setIsLeaveConfirmDialogOpen}>
         <DialogContent className="max-w-lg p-6">
           <DialogTitle className="text-lg font-semibold text-center">
-            {selectedParty && isPartyEstablished(selectedParty)
+            {selectedParty && selectedParty.hasBeenEstablished
               ? 'パーティを終了しますか？'
               : 'このパーティから退出しますか？'
             }
           </DialogTitle>
           <DialogDescription className="text-center text-muted-foreground mb-6">
-            {selectedParty && isPartyEstablished(selectedParty)
+            {selectedParty && selectedParty.hasBeenEstablished
               ? 'パーティから退出すると、一緒にプレイしたメンバーを評価できます。'
               : '退出すると、このパーティに参加できなくなります。'
             }
@@ -300,7 +286,7 @@ export default function ParticipatingTab() {
           
           <div className="flex flex-col gap-3">
             <Button 
-              onClick={handleLeavePartyConfirm}
+              onClick={() => selectedParty && handleLeavePartyConfirm(selectedParty)}
               className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/80"
             >
               退出する

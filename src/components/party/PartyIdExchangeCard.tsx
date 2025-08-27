@@ -23,6 +23,7 @@ import { COLORS } from '@/lib/constants/colors'
 
 import type { Party } from '@/types/schema'
 
+
 // APIレスポンス用の型定義
 interface UserWithGameProfile {
   id: string;
@@ -79,6 +80,8 @@ export default function PartyIdExchangeCard({
   isEvaluating = false
 }: PartyIdExchangeCardProps) {
   const toast = useToast()
+
+
 
   // アクティブメンバー数を計算（ホストを先頭にソート）
   const activeMembers = party.members

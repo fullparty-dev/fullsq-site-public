@@ -74,9 +74,9 @@ export async function POST(
     ) || [];
     const activeMemberCount = activeMembers.length;
 
-    // 一度成立したパーティで評価未完了の場合は評価画面を表示
-    if (party.hasBeenEstablished && !party.isRated) {
-      // 評価画面用に必要なメンバー情報のみ取得
+    // 一度成立したパーティの場合は評価画面を表示
+    if (party.hasBeenEstablished) {
+      // 評価画面用に必要なメンバー情報のみ取得（パーティの全メンバー）
       const membersForEvaluation = await prisma.partyMember.findMany({
         where: { partyId: partyId },
         include: {
@@ -100,7 +100,7 @@ export async function POST(
       });
     }
 
-    // 最後のメンバーが退出する場合
+    // 最後のメンバーが退出する場合（未成立パーティの場合のみパーティを削除）
     if (activeMemberCount === 1) {
       await prisma.party.delete({
         where: { id: partyId }
@@ -131,33 +131,60 @@ export async function POST(
 
       const newHost = remainingMembers[0];
 
-      // トランザクションでホスト権限移譲とメンバー退出を同時に実行
-      await prisma.$transaction([
-        // ホスト権限を移譲（成立フラグは変更しない）
-        prisma.party.update({
-          where: { id: partyId },
-          data: { 
-            hostId: newHost.userId
-          }
-        }),
-        // 現在のホストを退出状態にする
-        prisma.partyMember.update({
+      // 新しいホストが存在する場合のみホスト権限移譲を実行
+      if (newHost) {
+        // トランザクションでホスト権限移譲とメンバー退出を同時に実行
+        await prisma.$transaction([
+          // ホスト権限を移譲（成立フラグは変更しない）
+          prisma.party.update({
+            where: { id: partyId },
+            data: { 
+              hostId: newHost.userId
+            }
+          }),
+          // 現在のホストを退出状態にする
+          prisma.partyMember.update({
+            where: { id: memberRecord.id },
+            data: { leftAt: new Date() }
+          })
+        ]);
+
+        SecurityRequestLogger.logDataAccess('UPDATE', 'parties', user.id, 1);
+        SecurityRequestLogger.logDataAccess('UPDATE', 'party_members', user.id, 1);
+        
+        logger.userAction('host_transferred', user.id, 'party', {
+          partyId: partyId,
+          gameTitle: party.gameTitle,
+          oldHostId: party.hostId,
+          newHostId: newHost.userId
+        });
+      } else {
+        // 新しいホストが存在しない場合（最後のメンバー）はパーティを削除
+        await prisma.party.delete({
+          where: { id: partyId }
+        });
+
+        SecurityRequestLogger.logDataAccess('DELETE', 'parties', user.id, 1);
+        logger.userAction('party_disbanded', user.id, 'party', {
+          partyId: partyId,
+          gameTitle: party.gameTitle,
+          hostId: party.hostId
+        });
+
+        return NextResponse.json({
+          success: true,
+          message: 'パーティーを解散しました',
+          action: 'disband'
+        });
+      }
+
+      // ホスト権限移譲後にメンバー退出処理を実行
+      if (memberRecord) {
+        await prisma.partyMember.update({
           where: { id: memberRecord.id },
           data: { leftAt: new Date() }
-        })
-      ]);
-
-      SecurityRequestLogger.logDataAccess('UPDATE', 'parties', user.id, 1);
-      SecurityRequestLogger.logDataAccess('UPDATE', 'party_members', user.id, 1);
-      
-      logger.userAction('host_transferred', user.id, 'party', {
-        partyId: partyId,
-        gameTitle: party.gameTitle,
-        oldHostId: party.hostId,
-        newHostId: newHost.userId
-      });
-
-
+        });
+      }
 
       return NextResponse.json({
         success: true,

@@ -1,79 +1,65 @@
-# fullsq-site  
-FullSq の公式ランディングページです。
+# FullSQ Site
 
-これは [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app) で作成された [Next.js](https://nextjs.org) プロジェクトです。
+## プロジェクトのチェック機能
 
-## 開発サーバーの起動方法
+このプロジェクトには、コード品質とデータベースの整合性を保つための様々なチェック機能が含まれています。
 
-まずは開発サーバーを起動してください：
-
-```bash
-npm run dev
-# または
-yarn dev
-# または
-pnpm dev
-# または
-bun dev
-```
-
-ブラウザで [http://localhost:3000](http://localhost:3000) を開くと、結果を確認できます。
-
-`app/page.tsx` を編集するとページが自動的に更新されますので、そちらを編集して開発を進めてください。
-
-このプロジェクトでは [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) を使用しており、Vercel の新しいフォントファミリーである [Geist](https://vercel.com/font) を自動的に最適化して読み込みます。
-
-## Next.js をさらに学ぶ
-
-Next.js について詳しく知りたい方は、以下のリソースをご覧ください：
-
-- [Next.js Documentation](https://nextjs.org/docs) - Next.js の機能や API について学べます。
-- [Learn Next.js](https://nextjs.org/learn) - インタラクティブな Next.js チュートリアルです。
-
-また、[Next.js の GitHub リポジトリ](https://github.com/vercel/next.js) もご覧いただけます。フィードバックや貢献も歓迎されています！
-
-## Vercel へのデプロイ
-
-Next.js アプリをデプロイする最も簡単な方法は、Next.js の開発元である Vercel のプラットフォームを利用することです。詳しくは [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) をご覧ください。
-
-詳細は [Next.js のデプロイに関するドキュメント](https://nextjs.org/docs/app/building-your-application/deploying) をご参照ください。
-
-// プレビュー トリガー
-
-## Git ブランチ運用ガイド
-
-現在のブランチを確認したり、すべてのブランチを一覧表示するには：
+### コード品質チェック
 
 ```bash
-git branch        # ローカルブランチを表示
-git branch -a     # ローカルとリモートの両方のブランチを表示
+# すべてのチェックを実行
+npm run check:all
+
+# 個別のチェック
+npm run lint              # ESLintによるコード品質チェック
+npm run check:types       # TypeScript型チェック
+npm run check:unused      # 未使用ファイル検出
+npm run check:quality     # コード品質詳細チェック
+npm run check:security    # セキュリティ脆弱性チェック
 ```
 
-既存のブランチに切り替えるには：
+### データベースチェック
 
 ```bash
-git checkout branch-name
+# データベースの状態確認
+npm run check:data        # データベースの全体的な状態確認
+npm run check:master      # マスターデータの整合性チェック
+npm run cleanup:data      # データベースのクリーンアップ（開発環境用）
 ```
 
-新しいブランチを作成して切り替えるには：
+### チェック機能の詳細
 
-```bash
-git checkout -b new-branch-name
-```
+#### 1. 未使用ファイル検出 (`check:unused`)
+- プロジェクト内で使用されていないファイルを検出
+- コンポーネントファイルの使用状況を特別にチェック
+- 削除候補のファイルを特定
 
-## ブランチ命名規則
+#### 2. コード品質チェック (`check:quality`)
+- `console.log`文の検出
+- TODO/FIXMEコメントの検出
+- 長い関数（50行以上）の検出
+- 大きなファイル（10KB以上）の検出
+- 重複インポートの検出
+- ハードコードされた文字列の検出
+- マジックナンバーの検出
 
-チームでの開発効率を高めるため、以下のようなブランチ命名規則を推奨します：
+#### 3. データベースチェック
+- ユーザー、パーティ、通知などのデータ量確認
+- マスターデータ（ゲーム、デバイス、VCツールなど）の整合性確認
+- データベースのクリーンアップ機能
 
-```
-feature/frontend-xxx  # フロントエンドの機能開発
-feature/backend-yyy   # バックエンドの機能開発
-fix/zzz               # バグ修正など
-hotfix/urgent-aaa     # 緊急対応系
-```
+#### 4. セキュリティチェック
+- npmパッケージの脆弱性チェック
+- 依存関係のセキュリティ問題検出
 
-例：
-- `feature/frontend-login-form`
-- `feature/backend-auth-handler`
-- `fix/layout-overlap`
-# Force deploy 2025年 8月12日 火曜日 22時34分01秒 JST
+### 開発時の推奨ワークフロー
+
+1. **定期的なチェック**: `npm run check:all`を定期的に実行
+2. **コミット前チェック**: コード変更前に品質チェックを実行
+3. **データベース監視**: 本番環境のデータベース状態を定期的に確認
+
+### 注意事項
+
+- `cleanup:data`スクリプトは開発環境でのみ使用してください
+- セキュリティチェックで脆弱性が見つかった場合は、すぐに対応してください
+- 未使用ファイルの削除前は、バックアップを取ることをお勧めします

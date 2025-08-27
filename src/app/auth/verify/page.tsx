@@ -88,7 +88,6 @@ function VerifyPageContent() {
       
       // メール変更確認の場合
       if (supabaseToken && supabaseType === 'email_change') {
-        console.log('メール変更確認トークンを検出:', { token: supabaseToken, type: supabaseType });
         // メール変更確認ページにリダイレクト
         router.push(`/auth/verify-email-change?token=${supabaseToken}&type=${supabaseType}`);
         return;
@@ -96,7 +95,6 @@ function VerifyPageContent() {
       
       // Supabase認証リンクからの場合
       if (supabaseToken && supabaseType === 'signup') {
-        console.log('Supabase認証トークンを検出:', { token: supabaseToken, type: supabaseType });
         handleTokenVerification(supabaseToken);
         return; // 他の処理をスキップ
       }

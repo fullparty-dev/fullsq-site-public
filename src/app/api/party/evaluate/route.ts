@@ -163,9 +163,87 @@ export async function POST(request: NextRequest) {
       }
     })
 
+    // 評価完了後の退出処理（既存のparty変数を再利用）
+    // 自分の参加情報を取得
+    const memberRecord = party.members.find(member => 
+      member.userId === currentUserId && (member.leftAt === null || member.leftAt === undefined)
+    );
+
+    if (memberRecord) {
+      // アクティブメンバー数を計算
+      const activeMembers = party.members?.filter(member => 
+        member.leftAt === null || member.leftAt === undefined
+      ) || [];
+      const activeMemberCount = activeMembers.length;
+
+      // 最後のメンバーが退出する場合はパーティを削除
+      if (activeMemberCount === 1) {
+        await prisma.party.delete({
+          where: { id: partyId }
+        });
+
+        return NextResponse.json({ 
+          success: true, 
+          message: '評価を完了し、パーティを解散しました',
+          action: 'disband',
+          newScore: targetUser ? Math.max(0, (targetUser.reputationScore || 0) + scoreChange) : 0
+        });
+      }
+
+      // ホストが退出する場合は、最古参メンバーをホストに昇格
+      if (party.hostId === currentUserId) {
+        // 参加順でソートして最古参メンバーを取得
+        const remainingMembers = party.members
+          .filter(member => 
+            member.userId !== currentUserId && (member.leftAt === null || member.leftAt === undefined)
+          )
+          .sort((a, b) => new Date(a.joinedAt).getTime() - new Date(b.joinedAt).getTime());
+
+        const newHost = remainingMembers[0];
+
+        // 新しいホストが存在する場合のみホスト権限移譲を実行
+        if (newHost) {
+          // トランザクションでホスト権限移譲とメンバー退出を同時に実行
+          await prisma.$transaction([
+            // ホスト権限を移譲（成立フラグは変更しない）
+            prisma.party.update({
+              where: { id: partyId },
+              data: { 
+                hostId: newHost.userId
+              }
+            }),
+            // 現在のホストを退出状態にする
+            prisma.partyMember.update({
+              where: { id: memberRecord.id },
+              data: { leftAt: new Date() }
+            })
+          ]);
+        } else {
+          // 新しいホストが存在しない場合（最後のメンバー）はパーティを削除
+          await prisma.party.delete({
+            where: { id: partyId }
+          });
+
+          return NextResponse.json({ 
+            success: true, 
+            message: '評価を完了し、パーティを解散しました',
+            action: 'disband',
+            newScore: targetUser ? Math.max(0, (targetUser.reputationScore || 0) + scoreChange) : 0
+          });
+        }
+      } else {
+        // 通常のメンバー退出
+        await prisma.partyMember.update({
+          where: { id: memberRecord.id },
+          data: { leftAt: new Date() }
+        });
+      }
+    }
+
     return NextResponse.json({ 
       success: true, 
-      message: '評価を保存しました',
+      message: '評価を完了し、パーティから退出しました',
+      action: 'leave',
       newScore: targetUser ? Math.max(0, (targetUser.reputationScore || 0) + scoreChange) : 0
     })
 
