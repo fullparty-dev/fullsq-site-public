@@ -17,7 +17,7 @@ export default function DmPage() {
         <div className="pt-16 flex items-center justify-center p-4">
           <DevelopmentCard 
             title="DM" 
-            description="DMを利用するにはアカウントが必要です。\n他のユーザーとメッセージをやり取りするには、アカウントを作成してログインしてください。"
+            description="DMを利用するにはアカウントが必要です。他のユーザーとメッセージをやり取りするには、アカウントを作成してログインしてください。"
             icon={Mail}
           />
         </div>

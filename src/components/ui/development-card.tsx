@@ -29,7 +29,7 @@ export function DevelopmentCard({
           <Construction className="h-16 w-16 mx-auto text-muted-foreground" />
           <div>
             <h2 className="text-lg font-semibold mb-2">開発中</h2>
-            <p className="text-muted-foreground whitespace-pre-line">
+            <p className="text-muted-foreground">
               {description}
             </p>
           </div>

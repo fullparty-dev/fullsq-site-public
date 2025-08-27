@@ -12,7 +12,7 @@ export default function HistoryTab() {
       <div className="flex items-center justify-center p-4">
         <DevelopmentCard 
           title="マッチ履歴" 
-          description="マッチ履歴を利用するにはアカウントが必要です。\nパーティ参加履歴を確認するには、アカウントを作成してログインしてください。"
+          description="マッチ履歴を利用するにはアカウントが必要です。パーティ参加履歴を確認するには、アカウントを作成してログインしてください。"
           icon={History}
           showBackButton={false}
         />
