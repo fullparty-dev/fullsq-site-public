@@ -8,29 +8,22 @@ export async function GET(
   try {
     const { displayId } = await params;
 
-    // 公開プロフィールビューからユーザー情報を取得
-    const user = await prisma.$queryRaw`
-      SELECT 
-        u.id,
-        u.display_id as "displayID",
-        u.name,
-        u.avatar_url as "avatarUrl",
-        u.banner_url as "bannerUrl",
-        u.bio,
-        u.created_at as "createdAt"
-      FROM public.profiles u
-      WHERE u.display_id = ${displayId}
-      AND u.deleted_at IS NULL
-      LIMIT 1
-    ` as Array<{
-      id: string;
-      displayID: string;
-      name: string;
-      avatarUrl: string | null;
-      bannerUrl: string | null;
-      bio: string | null;
-      createdAt: Date;
-    }>;
+    // usersテーブルからユーザー情報を取得
+    const user = await prisma.user.findMany({
+      where: {
+        displayID: displayId,
+        deletedAt: null
+      },
+      select: {
+        id: true,
+        displayID: true,
+        name: true,
+        avatarUrl: true,
+        bannerUrl: true,
+        bio: true,
+        createdAt: true
+      }
+    });
 
     if (!user || user.length === 0) {
       return NextResponse.json(

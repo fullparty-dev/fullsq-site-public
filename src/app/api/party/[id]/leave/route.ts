@@ -11,6 +11,7 @@ export async function POST(
 ) {
   try {
     const { id: partyId } = await params;
+    console.log('パーティ退出API開始 - partyId:', partyId);
     
     // 認証チェック
     const authHeader = request.headers.get('authorization');
@@ -74,8 +75,11 @@ export async function POST(
     ) || [];
     const activeMemberCount = activeMembers.length;
 
+    console.log('パーティ情報 - hasBeenEstablished:', party.hasBeenEstablished, 'activeMemberCount:', activeMemberCount);
+
     // 一度成立したパーティの場合は評価画面を表示
     if (party.hasBeenEstablished) {
+      console.log('成立済みパーティの退出処理開始');
       // 評価画面用に必要なメンバー情報のみ取得（パーティの全メンバー）
       const membersForEvaluation = await prisma.partyMember.findMany({
         where: { partyId: partyId },
@@ -91,6 +95,9 @@ export async function POST(
         }
       });
 
+      // 成立済みパーティの場合は評価完了後に退出通知を送信するため、
+      // ここでは通知を送信しない
+
       return NextResponse.json({
         success: true,
         message: 'パーティ退出の準備ができました',
@@ -102,6 +109,8 @@ export async function POST(
 
     // 最後のメンバーが退出する場合（未成立パーティの場合のみパーティを削除）
     if (activeMemberCount === 1) {
+      // 最後のメンバーが退出する場合は自分への通知も作成しない
+
       await prisma.party.delete({
         where: { id: partyId }
       });
@@ -122,6 +131,39 @@ export async function POST(
 
     // ホストが退出する場合は、最古参メンバーをホストに昇格
     if (party.hostId === user.id) {
+      // ホスト退出時の通知を作成
+      const otherMembers = party.members.filter(member => 
+        (member.leftAt === null || member.leftAt === undefined)
+      );
+
+      if (otherMembers.length > 0) {
+        // ユーザー情報を取得
+        const userData = await prisma.user.findUnique({
+          where: { id: user.id },
+          select: { displayID: true, name: true }
+        });
+
+        const notificationPromises = otherMembers.map(member => {
+          return prisma.notification.create({
+            data: {
+              userId: member.userId,
+              type: 'party_member_left',
+              title: 'メンバーが退出しました',
+              body: `@${userData?.displayID || userData?.name || 'ユーザー'} がパーティから退出しました`,
+              linkUrl: `/home`,
+              metadata: {
+                partyId,
+                leftUserId: user.id,
+                leftUserDisplayId: userData?.displayID,
+                leftUserName: userData?.name
+              }
+            }
+          });
+        });
+
+        await Promise.all(notificationPromises);
+      }
+
       // 参加順でソートして最古参メンバーを取得
       const remainingMembers = party.members
         .filter(member => 
@@ -191,6 +233,34 @@ export async function POST(
         message: 'パーティーから退出しました',
         action: 'leave'
       });
+    }
+
+    // パーティの他のメンバーに通知を送信（自分も含む）
+    // 退出処理の前に通知を作成する必要がある
+    const otherMembers = party.members.filter(member => 
+      (member.leftAt === null || member.leftAt === undefined)
+    );
+
+    if (otherMembers.length > 0) {
+      // ユーザー情報を取得
+      const userData = await prisma.user.findUnique({
+        where: { id: user.id },
+        select: { displayID: true, name: true }
+      });
+
+      const notificationPromises = otherMembers.map(member => {
+        return prisma.notification.create({
+          data: {
+            userId: member.userId,
+            type: 'party_member_left',
+            title: 'メンバーが退出しました',
+            body: `@${userData?.displayID || userData?.name || 'ユーザー'} がパーティから退出しました`,
+            linkUrl: `/home`
+          }
+        });
+      });
+
+      await Promise.all(notificationPromises);
     }
 
     // 通常のメンバー退出

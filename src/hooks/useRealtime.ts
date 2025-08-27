@@ -1,7 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
-import type { Party, PartyMember } from '@/types/schema';
+import type { Party, PartyMember, Notification } from '@/types/schema';
 
 interface UseRealtimeOptions {
   onPartyCreated?: (party: Party) => void;
@@ -10,6 +10,9 @@ interface UseRealtimeOptions {
   onMemberJoined?: (partyId: string, member: PartyMember) => void;
   onMemberLeft?: (partyId: string, memberId: string) => void;
   onPartyStatusChanged?: (partyId: string, status: string) => void;
+  onNotificationCreated?: (notification: Notification) => void;
+  onNotificationUpdated?: (notification: Notification) => void;
+  onNotificationDeleted?: (notificationId: string) => void;
 }
 
 export function useRealtime(options: UseRealtimeOptions = {}) {
@@ -28,7 +31,10 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
       onPartyDeleted: options.onPartyDeleted,
       onMemberJoined: options.onMemberJoined,
       onMemberLeft: options.onMemberLeft,
-      onPartyStatusChanged: options.onPartyStatusChanged
+      onPartyStatusChanged: options.onPartyStatusChanged,
+      onNotificationCreated: options.onNotificationCreated,
+      onNotificationUpdated: options.onNotificationUpdated,
+      onNotificationDeleted: options.onNotificationDeleted
     };
 
     // パーティテーブルの変更を監視
@@ -96,6 +102,35 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
           }
         }
       )
+      .on(
+        'postgres_changes',
+        {
+          event: '*',
+          schema: 'public',
+          table: 'notifications'
+        },
+        (payload) => {
+          switch (payload.eventType) {
+            case 'INSERT':
+              if (callbacks.onNotificationCreated) {
+                callbacks.onNotificationCreated(payload.new as Notification);
+              }
+              break;
+              
+            case 'UPDATE':
+              if (callbacks.onNotificationUpdated) {
+                callbacks.onNotificationUpdated(payload.new as Notification);
+              }
+              break;
+              
+            case 'DELETE':
+              if (callbacks.onNotificationDeleted) {
+                callbacks.onNotificationDeleted(payload.old.id);
+              }
+              break;
+          }
+        }
+      )
       .subscribe();
 
     subscriptionRef.current = partiesSubscription;
@@ -113,7 +148,10 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
     options.onPartyDeleted, 
     options.onMemberJoined, 
     options.onMemberLeft, 
-    options.onPartyStatusChanged
+    options.onPartyStatusChanged,
+    options.onNotificationCreated,
+    options.onNotificationUpdated,
+    options.onNotificationDeleted
   ]);
 
   // 手動でリアルタイム接続を解除する関数

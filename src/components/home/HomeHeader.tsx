@@ -5,11 +5,12 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 
 import { useAuth } from '@/hooks/useAuth';
-import { Users, History, Bell, Menu, CircleUserRound, GlobeLock, LogOut, BellPlus, FileText, RectangleEllipsis, Shield, ChevronLeft } from 'lucide-react';
+import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, FileText, RectangleEllipsis, Shield, ChevronLeft } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
 import { TabHeader } from '@/components/ui/tab-header';
+import { NotificationBell } from '../ui/notification-bell';
 
 import Image from 'next/image';
 
@@ -91,12 +92,7 @@ export function CommonHeader({ showBackButton = false }: { showBackButton?: bool
                       アカウント管理
                     </Link>
                   </Button>
-                  <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
-                    <Link href="/notifications">
-                      <BellPlus className="h-5 w-5 mr-2" />
-                      通知設定
-                    </Link>
-                  </Button>
+
                   <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
                     <Link href="/privacy">
                       <GlobeLock className="h-5 w-5 mr-2" />
@@ -167,28 +163,7 @@ export function CommonHeader({ showBackButton = false }: { showBackButton?: bool
 
       {/* 右側: 通知 */}
       <div className="flex items-center">
-        <Sheet>
-          <SheetTrigger asChild>
-            <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground hover:bg-accent">
-              <Bell className="h-5 w-5" />
-              <span className="sr-only">通知</span>
-            </Button>
-          </SheetTrigger>
-          <SheetContent side="right" className="bg-card [&>button]:text-muted-foreground [&>button]:hover:text-foreground">
-            <SheetHeader>
-              <SheetTitle className="text-foreground">通知</SheetTitle>
-            </SheetHeader>
-            <div className="mt-6">
-              <div className="text-center py-12 text-muted-foreground">
-                <Bell className="h-16 w-16 mx-auto mb-6 opacity-50" />
-                <h2 className="text-lg font-semibold mb-2 text-foreground">開発中</h2>
-                <p className="text-muted-foreground whitespace-pre-line">
-                  通知機能は現在開発中です。
-                </p>
-              </div>
-            </div>
-          </SheetContent>
-        </Sheet>
+        <NotificationBell />
       </div>
     </div>
   );

@@ -15,6 +15,10 @@ export function usePartyPolling(options: UsePartyPollingOptions = {}) {
   const [error, setError] = useState<string | null>(null);
   const intervalRef = useRef<NodeJS.Timeout | null>(null);
   const lastUpdateRef = useRef<string>('');
+  const optionsRef = useRef(options);
+
+  // optionsRefを最新のoptionsで更新
+  optionsRef.current = options;
 
   const fetchParties = useCallback(async () => {
     if (!user?.id || !isAuthenticated) return;
@@ -54,8 +58,8 @@ export function usePartyPolling(options: UsePartyPollingOptions = {}) {
         setParties(participatingParties);
         
         // options.onPartyUpdatedは直接呼び出し（依存配列から除外）
-        if (options.onPartyUpdated) {
-          options.onPartyUpdated(participatingParties);
+        if (optionsRef.current.onPartyUpdated) {
+          optionsRef.current.onPartyUpdated(participatingParties);
         }
       }
       
@@ -67,7 +71,7 @@ export function usePartyPolling(options: UsePartyPollingOptions = {}) {
     } finally {
       setLoading(false);
     }
-  }, [user?.id, isAuthenticated, options.onPartyUpdated]);
+  }, [user?.id, isAuthenticated]);
 
   // 初回取得
   useEffect(() => {
@@ -97,7 +101,7 @@ export function usePartyPolling(options: UsePartyPollingOptions = {}) {
       return;
     }
 
-    const interval = options.intervalMs || 3000; // デフォルト3秒間隔
+    const interval = optionsRef.current.intervalMs || 3000; // デフォルト3秒間隔
     
     intervalRef.current = setInterval(() => {
       fetchParties();
@@ -109,7 +113,7 @@ export function usePartyPolling(options: UsePartyPollingOptions = {}) {
         intervalRef.current = null;
       }
     };
-  }, [isAuthenticated, user?.id, options.intervalMs, fetchParties]);
+  }, [isAuthenticated, user?.id, fetchParties]);
 
   return {
     parties,

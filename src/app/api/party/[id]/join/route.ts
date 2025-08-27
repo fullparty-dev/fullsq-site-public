@@ -206,6 +206,39 @@ export async function POST(
         where: { id: partyId },
         data: { hasBeenEstablished: true }
       });
+
+      // パーティ成立通知を全メンバーに送信（自分も含む）
+      const allMembers = party.members.filter(member => 
+        (member.leftAt === null || member.leftAt === undefined)
+      );
+      
+      // 自分も含めて全メンバーに通知を送信
+      const allMembersWithSelf = [...allMembers, { userId: user.id }];
+      
+      if (allMembersWithSelf.length > 0) {
+        const establishmentNotificationPromises = allMembersWithSelf.map(member => {
+          return prisma.notification.create({
+            data: {
+              userId: member.userId,
+              type: 'party_established',
+              title: 'パーティが成立しました！',
+              body: 'パーティのメンバーが揃いました。ゲームを開始できます。',
+              linkUrl: `/home`,
+              category: 'party',
+              priority: 3, // 高優先度
+              createdAt: new Date(Date.now() + 1000), // 1秒後に作成時刻を設定
+              metadata: {
+                partyId,
+                gameTitle: party.gameTitle,
+                memberCount: allMembersWithSelf.length
+              }
+            }
+          });
+        });
+
+        const establishmentNotifications = await Promise.all(establishmentNotificationPromises);
+        console.log('パーティ成立通知作成完了:', establishmentNotifications.length, '件');
+      }
     }
 
     // ユーザーのゲームプロフィールを更新
@@ -221,6 +254,52 @@ export async function POST(
         updatedAt: new Date().toISOString()
       }
     });
+
+    // パーティの既存メンバーに通知を送信（新しく参加した人以外）
+    const existingMembers = party.members.filter(member => 
+      (member.leftAt === null || member.leftAt === undefined) && 
+      member.userId !== user.id  // 新しく参加した人を除外
+    );
+
+    // ユーザー情報を取得
+    const userData = await prisma.user.findUnique({
+      where: { id: user.id },
+      select: { displayID: true, name: true }
+    });
+
+    // 既存メンバーに通知を送信
+    if (existingMembers.length > 0) {
+      const notificationPromises = existingMembers.map(member => {
+        return prisma.notification.create({
+          data: {
+            userId: member.userId,
+            type: 'party_member_joined',
+            title: '新しいメンバーが参加しました',
+            body: `@${userData?.displayID || userData?.name || 'ユーザー'} がパーティに参加しました`,
+            linkUrl: `/home`,
+            category: 'party',
+            priority: 2, // 通常優先度（成立通知より低い）
+            metadata: {
+              partyId,
+              joinedUserId: user.id,
+              joinedUserDisplayId: userData?.displayID,
+              joinedUserName: userData?.name
+            }
+          }
+        });
+      });
+
+      const createdNotifications = await Promise.all(notificationPromises);
+      console.log('通知作成完了:', createdNotifications.length, '件');
+      createdNotifications.forEach(notification => {
+        console.log('作成された通知:', {
+          id: notification.id,
+          userId: notification.userId,
+          title: notification.title,
+          type: notification.type
+        });
+      });
+    }
 
     // セキュリティログ
     SecurityRequestLogger.logDataAccess('INSERT', 'party_members', user.id, 1);

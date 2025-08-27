@@ -9,7 +9,6 @@ datasource db {
 
 model User {
   id                   String             @id @default(cuid())
-  email                String             @unique
   displayID            String             @unique
   name                 String
   avatarUrl            String?
@@ -25,6 +24,7 @@ model User {
   inviteCode           String             @unique
   usedInviteCode       String?
   deletedAt            DateTime?
+  email                String             @unique
   coinTransactions     CoinTransaction[]
   receivedMessages     DirectMessage[]    @relation("ReceivedMessages")
   sentMessages         DirectMessage[]    @relation("SentMessages")
@@ -132,31 +132,31 @@ model UserProfile {
 }
 
 model Party {
-  id              String             @id @default(cuid())
-  hostId          String
-  gameTitle       String
-  type            String
-  startAt         DateTime
-  requireFull     Boolean            @default(false)
-  maxMembers      Int
-  acceptedDevices String[]           @default([])
-  rankRange       String[]           @default([])
-  vcTool          String
-  message         String
-  createdAt       DateTime           @default(now())
-  updatedAt       DateTime           @updatedAt
-  isFullConfirmed Boolean            @default(false)
-  status          String             @default("open")
-  endedAt         DateTime?
-  isRated         Boolean            @default(false)
-  hasBeenEstablished Boolean         @default(false)
-  deletedAt       DateTime?
-  styleTags       String[]           @default([])
-  ageGroup        String?
-  roles           Json?
-  host            User               @relation("HostedParties", fields: [hostId], references: [id], onDelete: Cascade)
-  chatMessages    PartyChatMessage[]
-  members         PartyMember[]
+  id                 String             @id @default(cuid())
+  hostId             String
+  gameTitle          String
+  type               String
+  startAt            DateTime
+  requireFull        Boolean            @default(false)
+  maxMembers         Int
+  acceptedDevices    String[]           @default([])
+  rankRange          String[]           @default([])
+  vcTool             String
+  message            String
+  createdAt          DateTime           @default(now())
+  updatedAt          DateTime           @updatedAt
+  isFullConfirmed    Boolean            @default(false)
+  status             String             @default("open")
+  endedAt            DateTime?
+  isRated            Boolean            @default(false)
+  deletedAt          DateTime?
+  styleTags          String[]           @default([])
+  ageGroup           String?
+  roles              Json?
+  hasBeenEstablished Boolean            @default(false)
+  host               User               @relation("HostedParties", fields: [hostId], references: [id], onDelete: Cascade)
+  chatMessages       PartyChatMessage[]
+  members            PartyMember[]
 
   @@map("parties")
 }
@@ -298,15 +298,19 @@ model CoinTransaction {
 }
 
 model Notification {
-  id        String   @id @default(cuid())
+  id        String    @id @default(cuid())
   userId    String
   type      String
   title     String
   body      String
   linkUrl   String?
-  isRead    Boolean  @default(false)
-  createdAt DateTime @default(now())
-  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isRead    Boolean   @default(false)
+  createdAt DateTime  @default(now())
+  category  String?
+  expiresAt DateTime?
+  metadata  Json?
+  priority  Int       @default(2)
+  user      User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@map("notifications")
 }

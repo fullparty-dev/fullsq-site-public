@@ -21,7 +21,7 @@ interface PartyEvaluationModalProps {
   onClose: () => void
   party: Party
   currentUserId: string
-  evaluationType: 'leave'
+  evaluationType?: 'leave'
   onComplete: () => void
 }
 

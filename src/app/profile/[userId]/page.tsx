@@ -238,8 +238,8 @@ export default function UserProfilePage() {
 
           if (response.ok) {
             const data = await response.json();
-            setUser(data.user);
-            setGameProfile(data.user?.gameProfile || null);
+            setUser(data.data);
+            setGameProfile(data.data?.gameProfile || null);
           } else if (response.status === 404) {
             throw new Error('ユーザーが見つかりません');
           } else {

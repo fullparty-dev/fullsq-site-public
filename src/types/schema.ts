@@ -250,13 +250,33 @@ export type CoinTransaction = {
 export type Notification = {
   id: string; // 通知ID
   userId: string; // 対象ユーザーID
-  type: 'partyConfirmed' | 'dmReceived' | 'coinGained' | string; // 通知種別
+  type: 'party_member_joined' | 'party_member_left' | 'party_established' | 'party_started' | 'party_ended' | 'party_chat_message' | 'dm_received' | 'chat_mention' | 'friend_request' | 'friend_request_accepted' | 'user_followed' | 'system_announcement' | 'maintenance_notice' | 'feature_update' | string; // 通知種別
   title: string; // 通知タイトル
   body: string; // 通知本文
   linkUrl?: string; // 関連リンクURL（任意）
   isRead: boolean; // 既読フラグ
   createdAt: string; // 作成日時（ISO文字列）
+  priority: number; // 優先度（1: 低, 2: 通常, 3: 高, 4: 緊急）
+  category?: string; // カテゴリ（'party', 'chat', 'social', 'system'）
+  metadata?: Record<string, unknown>; // メタデータ（JSON）
+  expiresAt?: string; // 有効期限（ISO文字列）
 };
+
+// 通知優先度
+export enum NotificationPriority {
+  LOW = 1,
+  NORMAL = 2,
+  HIGH = 3,
+  URGENT = 4
+}
+
+// 通知カテゴリ
+export enum NotificationCategory {
+  PARTY = 'party',
+  CHAT = 'chat',
+  SOCIAL = 'social',
+  SYSTEM = 'system'
+}
 
 /* ----------------------------- マスタデータ ----------------------------- */
 /** ゲームごとのモード定義（マスタ連携用） */
