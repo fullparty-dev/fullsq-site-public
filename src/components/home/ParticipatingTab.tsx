@@ -25,12 +25,12 @@ export default function ParticipatingTab() {
   const [isEvaluating, setIsEvaluating] = useState(false);
   const evaluationModalRef = useRef(false);
 
-  // ポーリングを使用してパーティ情報を監視
+  // 認証済みの場合のみポーリングを使用してパーティ情報を監視
   const { parties, loading, error, refetch } = usePartyPolling({
     intervalMs: 2000 // 2秒間隔で監視
   });
 
-  // リアルタイム更新の設定（実際の更新はポーリングに任せる）
+  // 認証済みの場合のみリアルタイム更新の設定（実際の更新はポーリングに任せる）
   useRealtime({
     onPartyCreated: () => refetch(),
     onPartyUpdated: () => refetch(),

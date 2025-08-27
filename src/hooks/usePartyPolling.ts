@@ -67,7 +67,7 @@ export function usePartyPolling(options: UsePartyPollingOptions = {}) {
     } finally {
       setLoading(false);
     }
-  }, [user?.id, isAuthenticated, options]);
+  }, [user?.id, isAuthenticated, options.onPartyUpdated]);
 
   // 初回取得
   useEffect(() => {
@@ -78,12 +78,22 @@ export function usePartyPolling(options: UsePartyPollingOptions = {}) {
       setLoading(false);
       setParties([]);
       setError(null);
+      // 既存のインターバルをクリア
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
     }
   }, [isAuthenticated, user?.id, fetchParties]);
 
   // ポーリング開始
   useEffect(() => {
     if (!isAuthenticated || !user?.id) {
+      // 未ログイン時は既存のインターバルをクリア
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
       return;
     }
 
