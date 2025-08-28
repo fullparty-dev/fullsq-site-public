@@ -45,6 +45,7 @@ model User {
   targetRelations      UserRelation[]     @relation("TargetUserRelations")
   relations            UserRelation[]     @relation("UserRelations")
   settings             UserSettings?
+  matchHistory         MatchHistory[]
 
   @@map("users")
 }
@@ -157,6 +158,7 @@ model Party {
   host               User               @relation("HostedParties", fields: [hostId], references: [id], onDelete: Cascade)
   chatMessages       PartyChatMessage[]
   members            PartyMember[]
+  matchHistory       MatchHistory[]
 
   @@map("parties")
 }
@@ -199,6 +201,21 @@ model PartyChatMessage {
   sender    User     @relation(fields: [senderId], references: [id], onDelete: Cascade)
 
   @@map("party_chat_messages")
+}
+
+model MatchHistory {
+  id        String   @id @default(cuid())
+  partyId   String
+  userId    String
+  gameTitle String
+  startAt   DateTime
+  endedAt   DateTime
+  createdAt DateTime @default(now())
+  party     Party    @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([partyId, userId])
+  @@map("match_history")
 }
 
 model DMLog {

@@ -1,29 +1,18 @@
 'use client'
 
 import { useState, useEffect, useCallback, useMemo } from 'react'
-import { Card, CardContent } from '@/components/ui/card'
+
 import { Button } from '@/components/ui/button'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { 
-  ThumbsUp, 
-  ThumbsDown, 
-  Crown,
   LogOut
 } from 'lucide-react'
+import UserCard from '@/components/ui/user-card'
 import { useToast } from '@/components/ui/toast'
 import { getAuthToken } from '@/lib/auth'
 import { COLORS } from '@/lib/constants/colors'
-import type { Party, PartyMember } from '@/types/schema'
-
-interface PartyEvaluationModalProps {
-  isOpen: boolean
-  onClose: () => void
-  party: Party
-  currentUserId: string
-  evaluationType?: 'leave'
-  onComplete: () => void
-}
+import { getEncounteredMembers } from '@/lib/partyUtils'
+import type { PartyMember, PartyEvaluationModalProps } from '@/types/schema'
 
 export default function PartyEvaluationModal({ 
   isOpen, 
@@ -41,19 +30,8 @@ export default function PartyEvaluationModal({
 
   // 評価対象のメンバーを取得
   const evaluationTargets = useMemo(() => {
-    if (!party.members) return []
-    
-    // パーティの全メンバー（自分以外）を評価対象とする
-    // 自分が参加してから遭遇した人全員が対象
-    const targets = party.members.filter(member => {
-      // 自分以外
-      if (member.userId === currentUserId) return false
-      
-      return true; // 自分以外の全員が対象（遭遇した人全員）
-    });
-    
-    return targets;
-  }, [party.members, currentUserId])
+    return getEncounteredMembers(party, currentUserId);
+  }, [party, currentUserId])
 
   // 過去の評価を読み込む
   const loadPastEvaluations = useCallback(async (targetUserIds: string[]) => {
@@ -195,7 +173,7 @@ export default function PartyEvaluationModal({
 
 
   const getTitle = () => {
-    return 'パーティ参加メンバーの評価'
+    return '一緒にプレイしたメンバーの評価'
   }
 
   const getDescription = () => {
@@ -223,67 +201,24 @@ export default function PartyEvaluationModal({
           ) : evaluationTargets.length === 0 ? (
             <div className="text-center py-4 text-muted-foreground">
               <p className="mb-2">評価対象のメンバーがいません</p>
-              <p className="text-xs">一緒にプレイしたメンバーが既に退出済みの場合や、一人でパーティを作成した場合は評価対象がいません</p>
+              <p className="text-xs">一人でパーティを作成した場合や、他のメンバーが参加する前に退出した場合は評価対象がいません</p>
             </div>
           ) : (
             evaluationTargets.map((member: PartyMember) => {
-              const isHost = member.userId === party.hostId
               const currentRating = evaluations[member.userId] || null
               
               return (
-                <Card key={member.userId} className="border border-border">
-                  <CardContent className="p-4">
-                    <div className="flex items-center justify-between">
-                      <div className="flex items-center space-x-3">
-                        <Avatar className="h-10 w-10">
-                          <AvatarImage src={member.user?.avatarUrl} />
-                          <AvatarFallback>
-                            {member.user?.name?.charAt(0) || 'U'}
-                          </AvatarFallback>
-                        </Avatar>
-                        <div>
-                          <div className="flex items-center space-x-2">
-                            <span className="font-medium">{member.user?.name}</span>
-                            {isHost && <Crown className="h-4 w-4 text-yellow-500" />}
-                          </div>
-                          <div className="text-sm text-muted-foreground">
-                            @{member.user?.displayID}
-                            {member.leftAt && (
-                              <span className="ml-2 text-xs text-orange-500">
-                                (退出済み)
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                      
-                      <div className="flex space-x-2">
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleEvaluation(member.userId, 'up')}
-                          disabled={isEvaluating}
-                        >
-                          <ThumbsUp 
-                            className="h-4 w-4" 
-                            style={{ color: currentRating === 'up' ? COLORS.secondary.main : undefined }}
-                          />
-                        </Button>
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          onClick={() => handleEvaluation(member.userId, 'down')}
-                          disabled={isEvaluating}
-                        >
-                          <ThumbsDown 
-                            className="h-4 w-4" 
-                            style={{ color: currentRating === 'down' ? COLORS.secondary.main : undefined }}
-                          />
-                        </Button>
-                      </div>
-                    </div>
-                  </CardContent>
-                </Card>
+                <UserCard
+                  key={member.userId}
+                  member={member}
+                  party={party}
+                  currentUserId={currentUserId}
+                  showHost={true}
+                  showEvaluation={true}
+                  onEvaluation={handleEvaluation}
+                  currentRating={currentRating}
+                  isEvaluating={isEvaluating}
+                />
               )
             })
           )}

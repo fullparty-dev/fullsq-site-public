@@ -1,14 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtime } from '@/hooks/useRealtime';
-import type { Party, PartyMember } from '@/types/schema';
-
-interface UsePartiesOptions {
-  gameTitle?: string;
-  mode?: string;
-  limit?: number;
-  autoRefresh?: boolean;
-}
+import type { Party, PartyMember, UsePartiesOptions } from '@/types/schema';
 
 export function useParties(options: UsePartiesOptions = {}) {
   const { isAuthenticated, user } = useAuth();

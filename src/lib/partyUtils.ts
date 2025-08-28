@@ -1,4 +1,78 @@
-import type { Party } from '@/types/schema';
+import type { Party, PartyMember } from '@/types/schema'
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function transformPartyFromPrisma(prismaParty: any): Party {
+  return {
+    id: prismaParty.id,
+    hostId: prismaParty.hostId,
+    gameTitle: prismaParty.gameTitle,
+    type: prismaParty.type,
+    startAt: prismaParty.startAt instanceof Date ? prismaParty.startAt.toISOString() : prismaParty.startAt,
+    requireFull: prismaParty.requireFull,
+    maxMembers: prismaParty.maxMembers,
+    acceptedDevices: prismaParty.acceptedDevices,
+    rankRange: prismaParty.rankRange,
+    vcTool: prismaParty.vcTool,
+    message: prismaParty.message,
+    createdAt: prismaParty.createdAt instanceof Date ? prismaParty.createdAt.toISOString() : prismaParty.createdAt,
+    updatedAt: prismaParty.updatedAt instanceof Date ? prismaParty.updatedAt.toISOString() : prismaParty.updatedAt,
+    isFullConfirmed: prismaParty.isFullConfirmed,
+    status: prismaParty.status,
+    endedAt: prismaParty.endedAt instanceof Date ? prismaParty.endedAt.toISOString() : prismaParty.endedAt,
+    isRated: prismaParty.isRated,
+    deletedAt: prismaParty.deletedAt instanceof Date ? prismaParty.deletedAt.toISOString() : prismaParty.deletedAt,
+    styleTags: prismaParty.styleTags,
+    ageGroup: prismaParty.ageGroup,
+    roles: prismaParty.roles,
+    hasBeenEstablished: prismaParty.hasBeenEstablished,
+    members: prismaParty.members?.map(transformPartyMemberFromPrisma) || []
+  }
+}
+
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function transformPartyMemberFromPrisma(prismaMember: any): PartyMember {
+  return {
+    id: prismaMember.id,
+    partyId: prismaMember.partyId,
+    userId: prismaMember.userId,
+    joinedAt: prismaMember.joinedAt instanceof Date ? prismaMember.joinedAt.toISOString() : prismaMember.joinedAt,
+    leftAt: prismaMember.leftAt instanceof Date ? prismaMember.leftAt.toISOString() : prismaMember.leftAt,
+    user: prismaMember.user
+  }
+}
+
+/**
+ * 自分が遭遇した人全員を取得する
+ * @param party パーティ情報
+ * @param currentUserId 現在のユーザーID
+ * @returns 遭遇した人全員のリスト
+ */
+export function getEncounteredMembers(party: Party, currentUserId: string): PartyMember[] {
+  if (!party.members) return [];
+  
+  const myMemberRecord = party.members.find(member => member.userId === currentUserId);
+  if (!myMemberRecord) return [];
+  
+  const myJoinedAt = new Date(myMemberRecord.joinedAt);
+  
+  return party.members.filter(member => {
+    if (member.userId === currentUserId) return false; // 自分は除外
+    
+    // 自分が参加した時点で既にいた人（自分より前に参加）
+    if (new Date(member.joinedAt) <= myJoinedAt) {
+      // 遭遇した人全員（退出済みも含む）
+      return true;
+    }
+    
+    // 自分が参加中に参加した人
+    if (new Date(member.joinedAt) > myJoinedAt) {
+      // 遭遇した人全員（退出済みも含む）
+      return true;
+    }
+    
+    return false;
+  });
+}
 
 /**
  * PrismaのParty型をフロントエンドのParty型に変換する

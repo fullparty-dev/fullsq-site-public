@@ -278,7 +278,10 @@ export default function PartyIdExchangeCard({
               <div className="flex items-start space-x-3">
                 {/* アバター */}
                 <div className="relative">
-                  <Avatar className="h-10 w-10">
+                  <Avatar 
+                    className="h-10 w-10 cursor-pointer"
+                    onClick={() => window.location.href = `/profile/${member.displayID}`}
+                  >
                     <AvatarImage src={member.avatarUrl} alt={member.name} />
                     <AvatarFallback className="bg-muted text-muted-foreground">
                       {member.name.charAt(0).toUpperCase()}
@@ -294,7 +297,10 @@ export default function PartyIdExchangeCard({
                 {/* メンバー情報 */}
                 <div className="flex-1 min-w-0">
                   <div className="flex items-center space-x-2 mb-2">
-                    <h3 className="font-medium text-foreground truncate text-sm sm:text-base">
+                    <h3 
+                      className="font-medium text-foreground truncate text-sm sm:text-base cursor-pointer"
+                      onClick={() => window.location.href = `/profile/${member.displayID}`}
+                    >
                       {member.name}
                     </h3>
                     {member.isCurrentUser && (

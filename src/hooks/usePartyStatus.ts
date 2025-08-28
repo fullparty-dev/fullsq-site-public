@@ -1,28 +1,19 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from './useAuth';
 import { getAuthToken } from '@/lib/auth';
+import type { PartyStatusState, UsePartyStatusReturn } from '@/types/schema';
 
-interface PartyStatus {
-  isParticipating: boolean;
-  party: {
-    id: string;
-    gameTitle: string;
-    isHost: boolean;
-    memberCount: number;
-    maxMembers: number;
-  } | null;
-}
-
-export function usePartyStatus() {
+export function usePartyStatus(): UsePartyStatusReturn {
   const { isAuthenticated, user } = useAuth();
-  const [status, setStatus] = useState<PartyStatus | null>(null);
+  const [status, setStatus] = useState<PartyStatusState | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const checkPartyStatus = useCallback(async () => {
+  const checkPartyStatus = useCallback(async (): Promise<PartyStatusState> => {
     if (!isAuthenticated || !user) {
-      setStatus({ isParticipating: false, party: null });
-      return { isParticipating: false, party: null };
+      const defaultStatus = { isParticipating: false, party: null };
+      setStatus(defaultStatus);
+      return defaultStatus;
     }
 
     setLoading(true);

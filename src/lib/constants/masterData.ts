@@ -396,8 +396,7 @@ export const ALL_PARTY_STATUSES: PartyStatus[] = [
 
 // パーティ状態の定数
 export const PARTY_STATUS_OPEN = 'open' as const;
-export const PARTY_STATUS_CLOSED = 'closed' as const;
-export const PARTY_STATUS_CANCELLED = 'cancelled' as const;
+export const PARTY_STATUS_ENDED = 'ended' as const;
 
 // パーティタイプの選択肢
 export const ALL_PARTY_TYPES: PartyType[] = [

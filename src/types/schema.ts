@@ -133,6 +133,49 @@ export type PartyMember = {
   user: User; // ユーザー情報
 };
 
+/* ----------------------------- マッチ履歴 ----------------------------- */
+export type MatchHistory = {
+  id: string; // マッチ履歴ID
+  partyId: string; // パーティID
+  userId: string; // ユーザーID
+  gameTitle: string; // ゲームタイトル
+  startAt: string; // マッチ開始日時（ISO文字列）
+  endedAt: string; // マッチ終了日時（ISO文字列）
+  createdAt: string; // 作成日時（ISO文字列）
+  party?: Party; // パーティ情報（フロントエンド表示用）
+};
+
+// フロントエンド表示用の拡張型
+export type MatchHistoryItem = MatchHistory & {
+  party?: {
+    id: string;
+    hostId: string;
+    members: Array<{
+      id: string;
+      userId: string;
+      joinedAt: string;
+      leftAt?: string;
+      user: {
+        id: string;
+        name: string;
+        displayID: string;
+        avatarUrl?: string;
+      };
+    }>;
+  };
+};
+
+// APIレスポンス型
+export type MatchHistoryResponse = {
+  matchHistory: MatchHistoryItem[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+};
+
 /* ----------------------------- パーティ ----------------------------- */
 export type Party = {
   id: string; // パーティID
@@ -368,6 +411,26 @@ export type PartyStatus = {
   name: string; // 表示名
 };
 
+// フック用の状態型
+export type PartyStatusState = {
+  isParticipating: boolean;
+  party: {
+    id: string;
+    gameTitle: string;
+    isHost: boolean;
+    memberCount: number;
+    maxMembers: number;
+  } | null;
+};
+
+// フックの戻り値型
+export type UsePartyStatusReturn = {
+  status: PartyStatusState | null;
+  loading: boolean;
+  error: string | null;
+  refetch: () => Promise<PartyStatusState>;
+};
+
 export type PartyType = {
   id: string; // パーティタイプID
   name: string; // 表示名
@@ -386,6 +449,85 @@ export type RelationType = {
 export type UserStatus = {
   id: string; // ユーザー状態ID
   name: string; // 表示名
+};
+
+/* ----------------------------- コンポーネントProps型 ----------------------------- */
+export type UserCardProps = {
+  member: {
+    userId: string;
+    user: {
+      id: string;
+      name: string;
+      displayID: string;
+      avatarUrl?: string;
+    };
+    leftAt?: string;
+  };
+  party: {
+    hostId: string;
+  };
+  currentUserId: string;
+  showHost?: boolean;
+  showEvaluation?: boolean;
+  onEvaluation?: (memberId: string, rating: 'up' | 'down' | null) => void;
+  currentRating?: 'up' | 'down' | null;
+  isEvaluating?: boolean;
+};
+
+export type PartyEvaluationModalProps = {
+  isOpen: boolean;
+  onClose: () => void;
+  party: Party;
+  currentUserId: string;
+  evaluationType?: 'leave';
+  onComplete: () => void;
+};
+
+export type PartyWaitingCardProps = {
+  party: Party;
+  currentUserId: string;
+  onLeave: () => void;
+  onStart: () => void;
+};
+
+export type PartyStatusManagerProps = {
+  party: Party;
+  currentUserId: string;
+  onStatusChange: (status: string) => void;
+};
+
+/* ----------------------------- フックオプション型 ----------------------------- */
+export type UsePartiesOptions = {
+  gameTitle?: string;
+  mode?: string;
+  status?: string;
+  limit?: number;
+  autoRefresh?: boolean;
+};
+
+export type UsePartyLeaveOptions = {
+  onSuccess?: () => void;
+  onError?: (error: string) => void;
+};
+
+export type UsePartyPollingOptions = {
+  interval?: number;
+  enabled?: boolean;
+};
+
+export type UseRealtimeOptions = {
+  enabled?: boolean;
+  onMessage?: (message: unknown) => void;
+};
+
+export type UseRealtimePartiesOptions = {
+  enabled?: boolean;
+  onPartyUpdate?: (party: Party) => void;
+};
+
+export type UsePullToRefreshOptions = {
+  onRefresh?: () => Promise<void>;
+  threshold?: number;
 };
 
 
