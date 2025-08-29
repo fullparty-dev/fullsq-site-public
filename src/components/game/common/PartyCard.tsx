@@ -30,9 +30,9 @@ type PartyCardProps = {
   users?: User[]; // パーティメンバーのユーザー情報
   currentUserId?: string;
   onJoin?: () => void;
-  onLeave?: (partyId: string) => void;
   showJoinButton?: boolean;
   className?: string;
+  isJoining?: boolean;
 };
 
 export default function PartyCard({
@@ -40,7 +40,6 @@ export default function PartyCard({
   users = [],
   currentUserId,
   onJoin,
-  onLeave,
   showJoinButton = true,
   className = '',
   isJoining = false

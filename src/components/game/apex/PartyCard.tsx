@@ -26,7 +26,6 @@ type PartyCardApexProps = {
   users?: User[];
   currentUserId?: string;
   onJoin?: () => void;
-  onLeave?: (partyId: string) => void;
   showJoinButton?: boolean;
   className?: string;
   isJoining?: boolean;
@@ -37,7 +36,6 @@ export default function PartyCardApex({
   users = [],
   currentUserId,
   onJoin,
-  onLeave,
   showJoinButton = true,
   className = '',
   isJoining = false

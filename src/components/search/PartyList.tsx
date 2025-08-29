@@ -15,7 +15,6 @@ type PartyListProps = {
   isLoading?: boolean;
   error?: string | null;
   onJoin?: (party: Party) => void;
-  onLeave?: (partyId: string) => void;
   className?: string;
   isJoining?: boolean;
 };
@@ -28,7 +27,6 @@ export default function PartyList({
   isLoading = false,
   error = null,
   onJoin,
-  onLeave,
   className = '',
   isJoining = false
 }: PartyListProps) {
@@ -95,7 +93,6 @@ export default function PartyList({
           users={users}
           currentUserId={currentUserId}
           onJoin={() => onJoin?.(party)}
-          onLeave={onLeave}
           showJoinButton={true}
           isJoining={isJoining}
         />

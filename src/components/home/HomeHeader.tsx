@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useRouter, usePathname } from 'next/navigation';
 
 import { useAuth } from '@/hooks/useAuth';
 import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, FileText, RectangleEllipsis, Shield, ChevronLeft } from 'lucide-react';
