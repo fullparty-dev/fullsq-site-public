@@ -81,24 +81,28 @@ export async function POST(
       );
     }
 
-    // 他のパーティに参加中かチェック
+    // 他のパーティに参加中かチェック（アクティブなパーティのみ）
     const otherActiveParties = await prisma.partyMember.findMany({
       where: {
         userId: user.id,
-        leftAt: null
+        leftAt: null,
+        party: {
+          status: {
+            not: 'ended'  // endedステータスのパーティは除外
+          }
+        }
       },
       include: {
         party: {
           select: {
             id: true,
             gameTitle: true,
-            hostId: true
+            hostId: true,
+            status: true
           }
         }
       }
     });
-
-
 
     // 現在のパーティ以外に参加中の場合
     const otherParties = otherActiveParties.filter(member => member.partyId !== partyId);
@@ -107,8 +111,6 @@ export async function POST(
       const otherParty = otherParties[0];
       const isHost = otherParty.party.hostId === user.id;
       const partyType = isHost ? '主催している' : '参加している';
-      
-
       
       return NextResponse.json(
         { 

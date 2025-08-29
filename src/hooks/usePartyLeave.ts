@@ -51,10 +51,6 @@ export function usePartyLeave(options: UsePartyLeaveOptions = {}) {
         return;
       }
 
-      // 評価が不要な場合の成功処理
-      toast.success('パーティから退出しました');
-      options.onSuccess?.();
-
       // 成功時の処理
       toast.success('パーティから退出しました');
       options.onSuccess?.();
