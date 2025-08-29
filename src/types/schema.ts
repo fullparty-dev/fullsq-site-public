@@ -483,12 +483,7 @@ export type PartyEvaluationModalProps = {
   onComplete: () => void;
 };
 
-export type PartyWaitingCardProps = {
-  party: Party;
-  currentUserId: string;
-  onLeave: () => void;
-  onStart: () => void;
-};
+
 
 export type PartyStatusManagerProps = {
   party: Party;
