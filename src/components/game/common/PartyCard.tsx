@@ -20,20 +20,14 @@ import {
   Handshake,
   ShieldUser
 } from 'lucide-react';
-import type { Party, User } from '@/types/schema';
+import type { PartyCardProps } from '@/types/schema';
 import { GAME_PLAY_STYLES } from '@/lib/constants/masterData';
 import { COLORS } from '@/lib/constants/colors';
 
-
-type PartyCardProps = {
-  party: Party;
-  users?: User[]; // パーティメンバーのユーザー情報
-  currentUserId?: string;
-  onJoin?: () => void;
-  showJoinButton?: boolean;
+// UI固有のPropsを拡張
+interface PartyCardUIProps extends PartyCardProps {
   className?: string;
-  isJoining?: boolean;
-};
+}
 
 export default function PartyCard({
   party,
@@ -43,7 +37,7 @@ export default function PartyCard({
   showJoinButton = true,
   className = '',
   isJoining = false
-}: PartyCardProps) {
+}: PartyCardUIProps) {
   // 参加者データの取得（party.members > users > 空配列の順で優先）
   const isPreview = party.id === 'preview-party';
   const allMembers = party.members || users || [];

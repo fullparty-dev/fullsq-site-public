@@ -17,7 +17,7 @@ import {
 } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 
-import type { Party } from '@/types/schema'
+import type { PartyWaitingCardProps } from '@/types/schema'
 
 // ゲーム名マッピング
 const GAME_NAMES: Record<string, string> = {
@@ -41,13 +41,7 @@ const VC_TOOL_NAMES: Record<string, string> = {
   'none': 'なし'
 };
 
-interface PartyWaitingCardProps {
-  party: Party
-  currentUserId: string
-  onLeaveParty?: (skipConfirmation?: boolean) => void
-  partyCard?: React.ReactNode
-  isEvaluating?: boolean
-}
+
 
 export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEvaluating = false }: PartyWaitingCardProps) {
   const router = useRouter()

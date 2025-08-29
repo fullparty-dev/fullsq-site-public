@@ -488,7 +488,36 @@ export type PartyEvaluationModalProps = {
 export type PartyStatusManagerProps = {
   party: Party;
   currentUserId: string;
-  onStatusChange: (status: string) => void;
+  onLeaveParty: (skipConfirmation?: boolean) => void;
+  isEvaluating?: boolean;
+};
+
+export type PartyWaitingCardProps = {
+  party: Party;
+  currentUserId: string;
+  onLeaveParty?: (skipConfirmation?: boolean) => void;
+  partyCard?: React.ReactNode;
+  isEvaluating?: boolean;
+};
+
+export type PartyCardProps = {
+  party: Party;
+  users?: User[];
+  currentUserId?: string;
+  onJoin?: () => void;
+  showJoinButton?: boolean;
+  isJoining?: boolean;
+};
+
+export type PartyListProps = {
+  parties: Party[];
+  users?: User[];
+  currentUserId?: string;
+  gameId?: string;
+  isLoading?: boolean;
+  error?: string | null;
+  onJoin?: (party: Party) => void;
+  isJoining?: boolean;
 };
 
 /* ----------------------------- フックオプション型 ----------------------------- */

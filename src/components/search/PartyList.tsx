@@ -5,19 +5,12 @@ import { Loader2, AlertCircle } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
 import PartyCard from '@/components/game/common/PartyCard';
 import PartyCardApex from '@/components/game/apex/PartyCard';
-import type { Party, User } from '@/types/schema';
+import type { PartyListProps } from '@/types/schema';
 
-type PartyListProps = {
-  parties: Party[];
-  users?: User[];
-  currentUserId?: string;
-  gameId?: string;
-  isLoading?: boolean;
-  error?: string | null;
-  onJoin?: (party: Party) => void;
+// UI固有のPropsを拡張
+interface PartyListUIProps extends PartyListProps {
   className?: string;
-  isJoining?: boolean;
-};
+}
 
 export default function PartyList({
   parties,
@@ -29,7 +22,7 @@ export default function PartyList({
   onJoin,
   className = '',
   isJoining = false
-}: PartyListProps) {
+}: PartyListUIProps) {
   const toast = useToast();
   // ゲームに応じたパーティカードコンポーネントを取得
   const getPartyCardComponent = (gameId?: string) => {

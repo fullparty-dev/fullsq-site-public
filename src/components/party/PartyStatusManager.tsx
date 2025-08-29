@@ -4,14 +4,7 @@ import PartyIdExchangeCard from './PartyIdExchangeCard'
 import PartyWaitingCard from './PartyWaitingCard'
 import PartyCard from '@/components/game/common/PartyCard'
 import PartyCardApex from '@/components/game/apex/PartyCard'
-import type { Party } from '@/types/schema'
-
-interface PartyStatusManagerProps {
-  party: Party
-  currentUserId: string
-  onLeaveParty: (skipConfirmation?: boolean) => void
-  isEvaluating?: boolean
-}
+import type { PartyStatusManagerProps } from '@/types/schema'
 
 export default function PartyStatusManager({ 
   party, 
