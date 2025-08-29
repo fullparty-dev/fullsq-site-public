@@ -25,6 +25,7 @@ type PostHeaderProps = {
   onModeChange?: (modeId: string) => void;
   onGameChange?: (gameId: string) => void;
   onStartTimeChange?: (startTime: string) => void;
+  isSubmitting?: boolean;
 };
 
 export default function PostHeader({
@@ -36,6 +37,7 @@ export default function PostHeader({
   onModeChange,
   onGameChange,
   onStartTimeChange,
+  isSubmitting = false
 }: PostHeaderProps) {
 
 
@@ -133,9 +135,10 @@ export default function PostHeader({
                 size="sm" 
                 variant="default" 
                 onClick={onSubmitHost}
+                disabled={isSubmitting}
                 className="ml-auto bg-secondary text-secondary-foreground hover:bg-secondary/80"
               >
-                投稿
+                {isSubmitting ? '投稿中...' : '投稿'}
               </Button>
             </div>
           </div>

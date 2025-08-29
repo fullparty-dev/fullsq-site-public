@@ -39,7 +39,7 @@ export default function Home() {
 
       const raw = localStorage.getItem('game-storage');
       if (!raw) {
-        window.location.replace('/home');
+        window.location.replace('/home/participating');
         return;
       }
       
@@ -47,7 +47,7 @@ export default function Home() {
       try {
         parsed = JSON.parse(raw);
       } catch {
-        window.location.replace('/home');
+        window.location.replace('/home/participating');
         return;
       }
       
@@ -77,10 +77,10 @@ export default function Home() {
         const qs = mode ? `?mode=${encodeURIComponent(mode)}` : '';
         window.location.replace(`/search/${encodeURIComponent(title)}${qs}`);
       } else {
-        window.location.replace('/home');
+        window.location.replace('/home/participating');
       }
     } catch {
-      window.location.replace('/home');
+      window.location.replace('/home/participating');
     }
   }, [hasMounted]);
 

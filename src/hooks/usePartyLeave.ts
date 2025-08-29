@@ -10,6 +10,7 @@ interface UsePartyLeaveOptions {
   onSuccess?: () => void;
   onError?: (error: Error) => void;
   onRequiresEvaluation?: (party: Party, partyMembers: unknown[]) => void;
+  onStateSync?: () => void;
 }
 
 export function usePartyLeave(options: UsePartyLeaveOptions = {}) {
@@ -62,6 +63,10 @@ export function usePartyLeave(options: UsePartyLeaveOptions = {}) {
       console.error('統一退出処理エラー:', error);
       const errorMessage = error instanceof Error ? error.message : '退出に失敗しました';
       toast.error(errorMessage);
+      
+      // 状態の不整合を防ぐため、状態同期を実行
+      options.onStateSync?.();
+      
       options.onError?.(error instanceof Error ? error : new Error(errorMessage));
     } finally {
       setIsLeaving(false);

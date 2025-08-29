@@ -36,13 +36,14 @@ interface PostFormProps {
   gameId?: string;
   modeId?: string;
   startTime?: string;
+  onSubmittingChange?: (submitting: boolean) => void;
 }
 
 export interface PostFormRef {
   triggerPreview: () => void;
 }
 
-const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, modeId, startTime }, ref) => {
+const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, modeId, startTime, onSubmittingChange }, ref) => {
   const { user, userData } = useAuth();
   // ゲーム・モードごとの最大メンバー数を取得
   const getMaxMembersForGameMode = (gameId?: string, modeId?: string): number => {
@@ -292,6 +293,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   const handleConfirmPost = async () => {
     setIsSubmitting(true);
     setSubmitStatus(null);
+    onSubmittingChange?.(true); // 投稿処理開始を通知
     
     try {
       // Supabaseから認証トークンを取得
@@ -349,8 +351,13 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       setErrorToastMessage(errorMessage);
       setShowErrorToast(true);
       setTimeout(() => setShowErrorToast(false), 3000);
+      
+      // エラー時はモーダルを閉じて状態をリセット
+      setShowPreviewModal(false);
+      setSubmitStatus(null);
     } finally {
       setIsSubmitting(false);
+      onSubmittingChange?.(false); // 投稿処理終了を通知
     }
   };
 

@@ -35,7 +35,7 @@ export default function LoginPage() {
       
       if (!error) {
         toast.success('ログイン成功', 'ホームページにリダイレクトします');
-        router.push('/home');
+        router.push('/home/participating');
       } else {
         toast.error('ログイン失敗', error.message || 'ログインに失敗しました');
       }

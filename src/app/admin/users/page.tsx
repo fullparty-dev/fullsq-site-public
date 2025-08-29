@@ -65,7 +65,7 @@ export default function AdminUsersPage() {
     if (userData?.account?.role !== 'admin') {
       toast.error('アクセス拒否', '管理者権限が必要です');
       // 管理者でない場合はリダイレクト
-      window.location.href = '/home';
+      window.location.href = '/home/participating';
     }
   }, [userData, isInitialized, isAuthenticated, toast]);
 

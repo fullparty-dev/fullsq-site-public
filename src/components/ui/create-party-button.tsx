@@ -65,7 +65,7 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
 
   const handleGoToParty = () => {
     // /homeの参加中タブに遷移
-    router.push('/home');
+    router.push('/home/participating');
     setIsPartyLimitDialogOpen(false);
   };
 

@@ -40,9 +40,10 @@ export default function PartyCard({
   users = [],
   currentUserId,
   onJoin,
-
+  onLeave,
   showJoinButton = true,
-  className = ''
+  className = '',
+  isJoining = false
 }: PartyCardProps) {
   // 参加者データの取得（party.members > users > 空配列の順で優先）
   const isPreview = party.id === 'preview-party';
@@ -379,9 +380,10 @@ export default function PartyCard({
             <Button 
               size="sm" 
               onClick={onJoin}
+              disabled={isJoining}
               className="bg-secondary hover:bg-secondary/80"
             >
-              参加する
+              {isJoining ? '参加中...' : '参加する'}
             </Button>
           )}
         </div>

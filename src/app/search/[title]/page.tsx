@@ -37,6 +37,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
+  const [isJoining, setIsJoining] = useState(false); // 参加処理中の状態を追加
 
   // パーティデータを再取得する関数
   const refetchParties = useCallback(async (fromPullRefresh = false) => {
@@ -114,6 +115,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const handleJoinPartyConfirm = async () => {
     if (!selectedParty) return;
 
+    setIsJoining(true); // 参加処理開始
+
     try {
       const response = await fetch(`/api/party/${selectedParty.id}/join`, {
         method: 'POST',
@@ -137,7 +140,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       setSelectedParty(null);
 
       // /homeに遷移
-      router.push('/home');
+      router.push('/home/participating');
 
     } catch (error) {
       console.error('パーティ参加エラー:', error);
@@ -145,18 +148,14 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       // エラーメッセージを表示
       toast.error('パーティの参加に失敗しました', error instanceof Error ? error.message : undefined);
       
-      // パーティが見つからない場合や削除・解散された場合は、パーティ一覧を更新
-      if (error instanceof Error && (
-        error.message.includes('パーティが見つかりません') ||
-        error.message.includes('参加を受け付けていません')
-      )) {
-        // パーティ一覧を再取得
-        await refetchParties();
-      }
+      // 状態の不整合を防ぐため、パーティ一覧を再取得してフロントエンドの状態を同期
+      await refetchParties();
       
       // エラー時もモーダルを閉じる
       setIsJoinConfirmDialogOpen(false);
       setSelectedParty(null);
+    } finally {
+      setIsJoining(false); // 参加処理終了
     }
   };
 
@@ -380,6 +379,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                 gameId={title}
                 onJoin={handleJoinPartyClick}
                 className="space-y-2 w-full max-w-md"
+                isJoining={isJoining}
               />
             )}
           </div>
@@ -422,8 +422,9 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
             <Button 
               onClick={handleJoinPartyConfirm}
               className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
+              disabled={isJoining} // 参加処理中はボタンを無効化
             >
-              参加する
+              {isJoining ? '参加中...' : '参加する'}
             </Button>
             <Button 
               onClick={() => {

@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo, useRef } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import { use } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useGameStore } from '@/store/useGameStore';
@@ -20,6 +20,7 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
   const router = useRouter();
   const postFormRef = useRef<PostFormRef>(null);
   const toast = useToast();
+  const [isSubmitting, setIsSubmitting] = useState(false); // 投稿処理中の状態を追加
   useRequireAuth({ redirectTo: '/auth/login' });
   
   // URLパラメータを安全に取得
@@ -62,8 +63,9 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
   const handleFormSubmit = () => {
     // PostFormコンポーネント内でAPI呼び出しが実行される
     // この関数は成功時のコールバックとして使用される
+    setIsSubmitting(true); // 投稿処理開始
     toast.success('パーティが作成されました！');
-    router.push('/home');
+    router.push('/home/participating');
   };
 
   const handleModeChange = (newModeId: string) => {
@@ -100,6 +102,7 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
         onGameChange={handleGameChange}
         onStartTimeChange={handleStartTimeChange}
         defaultStart={urlStartTime}
+        isSubmitting={isSubmitting}
       />
       
       <main className="pb-18" style={{ paddingTop: '94px' }}>
@@ -109,6 +112,7 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
           gameId={game?.id}
           modeId={modeId || undefined}
           startTime={urlStartTime}
+          onSubmittingChange={setIsSubmitting}
         />
       </main>
     </div>

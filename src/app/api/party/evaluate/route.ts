@@ -28,11 +28,6 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { targetUserId, rating, partyId, skipEvaluation } = body
 
-    // バリデーション
-    if (!partyId) {
-      return NextResponse.json({ error: 'パーティIDが必要です' }, { status: 400 })
-    }
-
     // 評価スキップの場合（マッチ履歴からの評価）
     if (skipEvaluation) {
       // マッチ履歴からの評価の場合は、パーティ情報なしで評価のみ処理
@@ -128,7 +123,7 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: '無効な評価値です' }, { status: 400 })
     }
 
-    // パーティIDが必要
+    // パーティIDが必要（通常の評価の場合のみ）
     if (!partyId) {
       return NextResponse.json({ error: 'パーティIDが必要です' }, { status: 400 })
     }

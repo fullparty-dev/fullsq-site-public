@@ -17,6 +17,7 @@ type PartyListProps = {
   onJoin?: (party: Party) => void;
   onLeave?: (partyId: string) => void;
   className?: string;
+  isJoining?: boolean;
 };
 
 export default function PartyList({
@@ -28,7 +29,8 @@ export default function PartyList({
   error = null,
   onJoin,
   onLeave,
-  className = ''
+  className = '',
+  isJoining = false
 }: PartyListProps) {
   const toast = useToast();
   // ゲームに応じたパーティカードコンポーネントを取得
@@ -95,6 +97,7 @@ export default function PartyList({
           onJoin={() => onJoin?.(party)}
           onLeave={onLeave}
           showJoinButton={true}
+          isJoining={isJoining}
         />
       ))}
     </div>

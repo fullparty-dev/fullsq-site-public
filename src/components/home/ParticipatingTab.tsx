@@ -29,6 +29,9 @@ export default function ParticipatingTab() {
       await refetch();
       await refetchPartyStatus();
     },
+    onError: (error) => {
+      console.error('退出エラー:', error);
+    },
     onRequiresEvaluation: (party, partyMembers) => {
       setSelectedParty({
         ...party,
@@ -36,6 +39,11 @@ export default function ParticipatingTab() {
       });
       setIsEvaluationModalOpen(true);
       setIsLeaveConfirmDialogOpen(false);
+    },
+    onStateSync: async () => {
+      // 状態の不整合を防ぐため、パーティ情報を再取得
+      await refetch();
+      await refetchPartyStatus();
     }
   });
   const evaluationModalRef = useRef(false);

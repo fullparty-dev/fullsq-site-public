@@ -169,7 +169,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             if (!currentPath.includes('/auth/verify') && !currentPath.includes('/home')) {
               // 即座にリダイレクトせず、少し遅延させる
               setTimeout(() => {
-                window.location.href = '/home'
+                window.location.href = '/home/participating'
               }, 100)
             }
           }

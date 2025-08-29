@@ -148,7 +148,6 @@ function normalizeGameProfile(row: UserGameProfileRow | null, userId: string): U
 export default function UserProfilePage() {
   const { userId } = useParams<{ userId: string }>();
 
-
   // `/profile/me` は自分、それ以外は displayID として扱う
   const raw = String(userId || "");
   const isMeRoute = raw.toLowerCase() === "me";
@@ -328,7 +327,7 @@ export default function UserProfilePage() {
                     </Button>
                   ) : (
                     <Button asChild>
-                      <Link href="/home">ホームに戻る</Link>
+                      <Link href="/home/history">ホームに戻る</Link>
                     </Button>
                   )}
                 </div>
@@ -357,9 +356,9 @@ export default function UserProfilePage() {
                 <p className="text-muted-foreground mb-8 max-w-md mx-auto">
                   指定されたユーザーは存在しないか、削除されている可能性があります。
                 </p>
-                <Button asChild>
-                  <Link href="/home">ホームに戻る</Link>
-                </Button>
+                                  <Button asChild>
+                    <Link href="/home/history">ホームに戻る</Link>
+                  </Button>
               </div>
             </div>
           </div>
@@ -370,10 +369,15 @@ export default function UserProfilePage() {
 
   const isSelf = meUid !== null && user?.id === meUid;
 
+  // 戻り先のパスを決定
+  const getBackToPath = () => {
+    return '/home/history'; // 常に/home/historyに戻る
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-        <CommonHeader showBackButton={!isSelf} />
+        <CommonHeader showBackButton={!isSelf} backTo={getBackToPath()} />
       </header>
       <main className="pt-16">
         <div className="max-w-2xl mx-auto px-4 p-4 bg-background">

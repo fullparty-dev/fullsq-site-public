@@ -37,7 +37,7 @@ export function DevelopmentCard({
 
         {showBackButton && (
           <Button variant="outline" asChild className="w-full">
-            <Link href="/home">
+            <Link href="/home/participating">
               ホームに戻る
             </Link>
           </Button>

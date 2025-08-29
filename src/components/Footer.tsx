@@ -58,7 +58,7 @@ export default function Footer() {
       id: 'home' as FooterTab,
       icon: Home,
       label: 'ホーム',
-      path: '/home'
+      path: '/home/participating'
     },
     {
       id: 'search' as FooterTab,
@@ -94,7 +94,7 @@ export default function Footer() {
           const isActive =
             (tab.id === 'profile' && pathname.startsWith('/profile')) ||
             (tab.id === 'search' && pathname.startsWith('/search')) ||
-            (tab.id === 'home' && pathname.startsWith('/home')) ||
+            (tab.id === 'home' && (pathname.startsWith('/home') || pathname === '/home')) ||
             (tab.id === 'shop' && pathname.startsWith('/shop')) ||
             (tab.id === 'message' && pathname.startsWith('/dm'))
 

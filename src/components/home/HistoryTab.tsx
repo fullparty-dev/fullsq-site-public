@@ -241,11 +241,7 @@ export default function HistoryTab() {
 
   return (
     <div className="p-4 space-y-4">
-      {/* ヘッダー */}
-      <div className="flex items-center space-x-2 mb-4">
-        <History className="h-5 w-5 text-muted-foreground" />
-        <h2 className="text-lg font-semibold">マッチ履歴</h2>
-      </div>
+
 
       {/* フラットなユーザーリスト */}
       {flatUserList.length === 0 && !loading ? (

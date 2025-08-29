@@ -2,7 +2,7 @@
 
 import { useState } from 'react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 
 import { useAuth } from '@/hooks/useAuth';
 import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, FileText, RectangleEllipsis, Shield, ChevronLeft } from 'lucide-react';
@@ -15,7 +15,13 @@ import { NotificationBell } from '../ui/notification-bell';
 import Image from 'next/image';
 
 // 共通のヘッダー部分（メニュー、ロゴ、通知）
-export function CommonHeader({ showBackButton = false }: { showBackButton?: boolean }) {
+export function CommonHeader({ 
+  showBackButton = false, 
+  backTo = null 
+}: { 
+  showBackButton?: boolean;
+  backTo?: string | null; // 戻り先のパスを指定
+}) {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const router = useRouter();
@@ -60,7 +66,13 @@ export function CommonHeader({ showBackButton = false }: { showBackButton?: bool
             variant="ghost" 
             size="icon" 
             className="text-muted-foreground hover:text-foreground hover:bg-accent"
-            onClick={() => router.back()}
+            onClick={() => {
+              if (backTo) {
+                router.push(backTo);
+              } else {
+                router.back();
+              }
+            }}
           >
             <ChevronLeft className="h-5 w-5" />
             <span className="sr-only">戻る</span>
@@ -175,9 +187,26 @@ type HeaderProps = {
 };
 
 export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: HeaderProps) {
+  const router = useRouter();
+  const pathname = usePathname();
+  
   // 現在のパスに基づいてアクティブタブを決定（外部から渡されていない場合）
-  const internalActiveTab = 'participating';
+  const internalActiveTab = pathname.includes('/history') ? 'history' : 'participating';
   const activeTab = externalActiveTab ?? internalActiveTab;
+
+  // タブ変更時のページ遷移
+  const handleTabChange = (value: string) => {
+    if (onTabChange) {
+      onTabChange(value as 'participating' | 'history');
+    } else {
+      // 外部制御がない場合はページ遷移
+      if (value === 'history') {
+        router.push('/home/history');
+      } else {
+        router.push('/home/participating');
+      }
+    }
+  };
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-card">
@@ -188,13 +217,7 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
       <div className="w-full overflow-x-hidden px-3">
         <TabHeader
           value={activeTab}
-          onValueChange={(value) => {
-            if (onTabChange) {
-              onTabChange(value as 'participating' | 'history');
-            } else {
-              // 外部制御がない場合は何もしない（タブ切り替えのみ）
-            }
-          }}
+          onValueChange={handleTabChange}
           tabs={[
             { id: 'participating', name: '参加中', icon: <Users className="h-5 w-5" /> },
             { id: 'history', name: 'マッチ履歴', icon: <History className="h-5 w-5" /> }
