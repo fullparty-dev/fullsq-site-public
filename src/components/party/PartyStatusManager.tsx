@@ -14,12 +14,8 @@ export default function PartyStatusManager({
   // 超シンプルな判定：hasBeenEstablishedがtrueならID交換画面、それ以外は待機画面
   const showIdExchange = party.hasBeenEstablished === true
 
-  // ゲームに応じたパーティカードコンポーネントを取得
-  const getPartyCardComponent = (gameTitle?: string) => {
-    return PartyCard; // すべてのゲームで共通PartyCardを使用
-  };
-
-  const PartyCardComponent = getPartyCardComponent(party.gameTitle);
+  // すべてのゲームで共通PartyCardを使用
+  const PartyCardComponent = PartyCard;
 
   // パーティカードを共通で作成
   const partyCard = (

@@ -3,11 +3,14 @@
 import { useEffect, useState, useCallback } from 'react';
 import { use } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
+import Image from 'next/image';
 
 import { useGameStore } from '@/store/useGameStore';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthToken } from '@/lib/auth';
-import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO, GAME_PLAY_STYLES } from '@/lib/constants/masterData';
+import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO, GAME_PLAY_STYLES, ALL_ROLE_DEFINITIONS } from '@/lib/constants/masterData';
+import { Shapes } from 'lucide-react';
+import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
 import SearchHeader from '@/components/search/SearchHeader';
 import PartyList from '@/components/search/PartyList';
 import { FilterState } from '@/components/game/Filter';
@@ -37,6 +40,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
   const [isJoining, setIsJoining] = useState(false); // 参加処理中の状態を追加
+  const [selectedRoles, setSelectedRoles] = useState<string[]>([]); // 選択されたロール（複数）
 
   // パーティデータを再取得する関数
   const refetchParties = useCallback(async (fromPullRefresh = false) => {
@@ -120,12 +124,20 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
     
     setSelectedParty(party);
+    setSelectedRoles([]); // ロール選択をリセット
     setIsJoinConfirmDialogOpen(true);
   };
 
   // パーティ参加実行ハンドラー
   const handleJoinPartyConfirm = async () => {
     if (!selectedParty) return;
+
+    // ロールが必須のゲームでロールが選択されていない場合はエラー
+    const gameRoles = ALL_ROLE_DEFINITIONS.find(def => def.gameId === title)?.roles || [];
+    if (gameRoles.length > 0 && selectedRoles.length === 0) {
+      toast.error('希望ロールを最低1つ選択してください');
+      return;
+    }
 
     setIsJoining(true); // 参加処理開始
 
@@ -135,7 +147,10 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${await getAuthToken()}`
-        }
+        },
+        body: JSON.stringify({
+          roles: selectedRoles
+        })
       });
 
       const data = await response.json();
@@ -150,6 +165,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       // モーダルを閉じる
       setIsJoinConfirmDialogOpen(false);
       setSelectedParty(null);
+      setSelectedRoles([]); // ロール選択もリセット
 
       // /homeに遷移
       router.push('/home/participating');
@@ -166,6 +182,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       // エラー時もモーダルを閉じる
       setIsJoinConfirmDialogOpen(false);
       setSelectedParty(null);
+      setSelectedRoles([]); // ロール選択もリセット
     } finally {
       setIsJoining(false); // 参加処理終了
     }
@@ -440,13 +457,81 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           {selectedParty && (
             <div className="mb-6 -mx-2">
               <PartyCard
-                party={selectedParty}
+                party={{
+                  ...selectedParty,
+                  id: 'preview-party' // プレビューモードを有効にする
+                }}
                 currentUserId={user?.id}
-                showJoinButton={false}
+                showJoinButton={true}
                 className="w-full"
+                previewRoles={selectedRoles}
+                isJoinPreview={true}
               />
             </div>
           )}
+          
+          {/* 希望ロール選択 - ロールがあるゲームのみ表示 */}
+          {(() => {
+            const gameRoles = ALL_ROLE_DEFINITIONS.find(def => def.gameId === title)?.roles || [];
+            if (gameRoles.length === 0) return null;
+            
+            return (
+              <div className="mb-6 space-y-3">
+                <div className="text-sm font-medium text-center flex items-center justify-center gap-2">
+                  <Shapes className="h-4 w-4" />
+                  希望ロール <span className="text-red-500">*</span>
+                </div>
+                <div className={`grid gap-2 ${gameRoles.length <= 3 ? `grid-cols-${gameRoles.length}` : 'grid-cols-2'}`}>
+                  {gameRoles
+                    .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
+                    .map(role => (
+                    <button
+                      key={role.id}
+                      onClick={() => {
+                        setSelectedRoles(prev => 
+                          prev.includes(role.id) 
+                            ? prev.filter(r => r !== role.id)
+                            : [...prev, role.id]
+                        );
+                      }}
+                      className={`
+                        flex items-center justify-center gap-2 px-3 py-2 rounded-lg border transition-colors
+                        ${selectedRoles.includes(role.id)
+                          ? 'bg-secondary text-secondary-foreground border-secondary' 
+                          : 'bg-background text-foreground border-border hover:bg-accent'
+                        }
+                      `}
+                    >
+                                              {role.iconType === 'material' || role.iconType === 'svg' ? (
+                        title === 'valorant' ? (
+                          <ValorantRoleIcon 
+                            roleId={role.id} 
+                            size={16}
+                            className="text-foreground" 
+                          />
+                        ) : (
+                          <RoleIcon 
+                            roleId={role.id} 
+                            size={16}
+                            className="text-foreground" 
+                          />
+                        )
+                      ) : (
+                        <Image 
+                          src={role.iconUrl || ''} 
+                          alt={role.name} 
+                          width={16}
+                          height={16}
+                          className="w-4 h-4" 
+                        />
+                      )}
+                      <span className="text-sm">{role.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            );
+          })()}
           
           <div className="flex flex-col gap-3">
             <Button 
@@ -460,6 +545,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
               onClick={() => {
                 setIsJoinConfirmDialogOpen(false);
                 setSelectedParty(null);
+                setSelectedRoles([]); // ロール選択もリセット
               }}
               variant="outline"
               className="w-full"

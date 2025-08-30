@@ -55,6 +55,7 @@ export async function POST(request: NextRequest) {
 
     // リクエストボディの取得と検証
     const body = await request.json();
+    console.log('Received request body:', body);
     
     const validationResult = createPartySchema.safeParse(body);
     
@@ -86,6 +87,8 @@ export async function POST(request: NextRequest) {
       rankRange,
       startTime
     } = validationResult.data;
+    
+    console.log('Parsed data:', { gameId, modeId, maxMembers, requireFull, vcTool, acceptedDevices, styleTags, ageGroup, message, roles, rankRange, startTime });
 
     // ユーザー存在確認
     const userData = await prisma.user.findUnique({
@@ -201,6 +204,20 @@ export async function POST(request: NextRequest) {
     }
 
     // データベースにパーティを保存
+    console.log('Creating party with data:', {
+      id: partyId,
+      hostId: user.id,
+      gameTitle: gameId,
+      type: modeId.toUpperCase(),
+      startAt: startAtDate,
+      requireFull,
+      maxMembers,
+      acceptedDevices,
+      vcTool,
+      message,
+      roles: roles && roles.length > 0 ? roles : undefined,
+      rankRange: rankRange || []
+    });
     
     const createdParty = await prisma.party.create({
       data: {
@@ -220,13 +237,14 @@ export async function POST(request: NextRequest) {
         hasBeenEstablished: false,
         styleTags: styleTags || [],
         ageGroup: ageGroup || null,
-        roles: roles ? roles.map(roleId => ({ role: roleId, max: 1 })) : undefined,
+        roles: roles && roles.length > 0 ? roles : undefined,
         rankRange: rankRange || [],
         // ホストを最初のメンバーとして追加
         members: {
           create: {
             userId: user.id,
-            joinedAt: new Date()
+            joinedAt: new Date(),
+            roles: roles || []
           }
         }
       }
@@ -276,9 +294,12 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (error) {
+    console.error('Party creation error:', error);
+    
     const errorResponse = {
       error: 'Internal server error',
       details: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined,
       timestamp: new Date().toISOString()
     };
 

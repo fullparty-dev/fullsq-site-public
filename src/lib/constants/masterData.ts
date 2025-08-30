@@ -148,18 +148,18 @@ export const ALL_ROLE_DEFINITIONS: RoleDefinition[] = [
   {
     gameId: "valorant",
     roles: [
-      { id: "duelist", name: "デュエリスト", max: 5 },
-      { id: "initiator", name: "イニシエーター", max: 5 },
-      { id: "sentinel", name: "センチネル", max: 5 },
-      { id: "controller", name: "コントローラー", max: 5 }
+      { id: "initiator", name: "イニシエーター", max: 5, iconType: "svg", displayOrder: 1 },
+      { id: "duelist", name: "デュエリスト", max: 5, iconType: "svg", displayOrder: 2 },
+      { id: "sentinel", name: "センチネル", max: 5, iconType: "svg", displayOrder: 3 },
+      { id: "controller", name: "コントローラー", max: 5, iconType: "svg", displayOrder: 4 }
     ]
   },
   {
     gameId: "ow2",
     roles: [
-      { id: "tank", name: "タンク", max: 1 },
-      { id: "damage", name: "ダメージ", max: 2 },
-      { id: "support", name: "サポート", max: 2 }
+      { id: "tank", name: "タンク", max: 1, iconType: "svg", displayOrder: 1 },
+      { id: "damage", name: "ダメージ", max: 2, iconType: "svg", displayOrder: 2 },
+      { id: "support", name: "サポート", max: 2, iconType: "svg", displayOrder: 3 }
     ]
   },
 ];

@@ -110,6 +110,7 @@ export async function GET(request: NextRequest) {
           userId: member.userId,
           joinedAt: member.joinedAt.toISOString(),
           leftAt: member.leftAt?.toISOString() || null,
+          roles: member.roles,
           user: {
             id: member.user.id,
             displayID: member.user.displayID,

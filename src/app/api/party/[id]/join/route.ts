@@ -12,6 +12,16 @@ export async function POST(
   try {
     const { id: partyId } = await params;
     
+    // リクエストボディからロール情報を取得（オプショナル）
+    let roles = [];
+    try {
+      const body = await request.json();
+      roles = body?.roles || [];
+    } catch {
+      // リクエストボディが空または無効な場合は無視
+      roles = [];
+    }
+    
     // 認証チェック
     const authHeader = request.headers.get('authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -158,7 +168,8 @@ export async function POST(
         where: { id: existingLeftMember.id },
         data: {
           leftAt: null,
-          joinedAt: new Date()
+          joinedAt: new Date(),
+          roles: roles
         },
         include: {
           user: {
@@ -177,7 +188,8 @@ export async function POST(
         data: {
           partyId: partyId,
           userId: user.id,
-          joinedAt: new Date()
+          joinedAt: new Date(),
+          roles: roles
         },
         include: {
           user: {
@@ -330,6 +342,7 @@ export async function POST(
     const errorResponse = {
       error: 'Internal server error',
       details: error instanceof Error ? error.message : 'Unknown error',
+      stack: error instanceof Error ? error.stack : undefined,
       timestamp: new Date().toISOString()
     };
 

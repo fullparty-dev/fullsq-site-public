@@ -8,7 +8,6 @@ import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
 
 import { 
-  Users, 
   Gamepad2, 
   Headset, 
   CheckCircle2, 
@@ -42,27 +41,7 @@ interface UserWithGameProfile {
   } | null;
 }
 
-// ゲーム名とVCツール名のマッピング
-const GAME_NAMES: Record<string, string> = {
-  'apex': 'Apex Legends',
-  'valorant': 'VALORANT',
-  'ow2': 'Overwatch 2',
-  'r6s': 'Rainbow Six Siege',
-  'bf': 'Battlefield',
-  'cod': 'Call of Duty',
-  'marvelrivals': 'Marvel Rivals',
-  'fortnite': 'Fortnite',
-  'csgo2': 'CS:GO 2'
-};
 
-const VC_TOOL_NAMES: Record<string, string> = {
-  'discord': 'Discord',
-  'ps_party': 'PlayStation Party',
-  'switch': 'Nintendo Switch',
-  'xbox': 'Xbox Live',
-  'in_game': 'ゲーム内VC',
-  'none': 'なし'
-};
 
 interface PartyIdExchangeCardProps {
   party: Party
@@ -229,18 +208,7 @@ export default function PartyIdExchangeCard({
             {isFullParty ? "フルパーティ成立!" : "パーティ成立!"}
           </CardTitle>
         </div>
-        <div className="flex justify-center space-x-4 text-sm text-muted-foreground">
-          <div className="flex items-center space-x-1">
-            <Gamepad2 className="h-4 w-4" />
-            <span>{GAME_NAMES[party.gameTitle] || party.gameTitle}</span>
-          </div>
-          {party.vcTool && party.vcTool !== 'なし' && (
-            <div className="flex items-center space-x-1">
-              <Headset className="h-4 w-4" />
-              <span>{VC_TOOL_NAMES[party.vcTool.toLowerCase()] || party.vcTool}</span>
-            </div>
-          )}
-        </div>
+
         {party.requireFull && !isFullParty && (
           <div className="flex justify-center">
             <Badge variant="outline" className="text-orange-500 border-orange-500/30">
@@ -254,18 +222,7 @@ export default function PartyIdExchangeCard({
           メンバーとIDを交換して、さっそく一緒に遊びましょう！
         </p>
 
-        {/* メンバー状況 */}
-        <div className="bg-card rounded-lg p-3 border border-border">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center space-x-2">
-              <Users className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm font-medium text-foreground">参加メンバー</span>
-            </div>
-            <span className="text-sm font-semibold text-foreground">
-              {activeMemberCount}/{party.maxMembers}人
-            </span>
-          </div>
-        </div>
+
 
         {/* ID交換表示 */}
         <div className="space-y-3">
@@ -390,6 +347,9 @@ export default function PartyIdExchangeCard({
           ))}
         </div>
 
+        {/* パーティ詳細カード */}
+        {partyCard}
+
         {/* 退出ボタン */}
         <div className="text-center pt-4 border-t border-border">
           <Button 
@@ -406,9 +366,6 @@ export default function PartyIdExchangeCard({
             {isEvaluating ? '処理中...' : 'プレイ終了'}
           </Button>
         </div>
-
-        {/* パーティ詳細カード */}
-        {partyCard}
 
       </CardContent>
     </Card>

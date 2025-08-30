@@ -153,7 +153,7 @@ model Party {
   deletedAt          DateTime?
   styleTags          String[]           @default([])
   ageGroup           String?
-  roles              Json?
+  roles              String[]           @default([])
   hasBeenEstablished Boolean            @default(false)
   host               User               @relation("HostedParties", fields: [hostId], references: [id], onDelete: Cascade)
   chatMessages       PartyChatMessage[]
@@ -169,6 +169,7 @@ model PartyMember {
   userId   String
   joinedAt DateTime  @default(now())
   leftAt   DateTime?
+  roles    String[]  @default([])
   party    Party     @relation(fields: [partyId], references: [id], onDelete: Cascade)
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 

@@ -4,29 +4,30 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { 
   Clock, 
   Users, 
   Crown, 
-  MessageSquare, 
   Headset, 
   Gamepad2,
-  CheckCircle,
-  XCircle,
   Swords,
   Handshake,
   ShieldUser
 } from 'lucide-react';
 import type { PartyCardProps } from '@/types/schema';
-import { GAME_PLAY_STYLES, ALL_VC_TOOLS, ALL_AGE_STANCES, GAME_RANK_INFO } from '@/lib/constants/masterData';
+import { GAME_PLAY_STYLES, ALL_VC_TOOLS, ALL_AGE_STANCES, GAME_RANK_INFO, ALL_ROLE_DEFINITIONS } from '@/lib/constants/masterData';
 import { COLORS } from '@/lib/constants/colors';
+import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
+
+
 
 // UI固有のPropsを拡張
 interface PartyCardUIProps extends PartyCardProps {
   className?: string;
+  previewRoles?: string[]; // プレビュー用のロール選択
+  isJoinPreview?: boolean; // 参加確認モーダル用のプレビューフラグ
 }
 
 export default function PartyCard({
@@ -36,7 +37,9 @@ export default function PartyCard({
   onJoin,
   showJoinButton = true,
   className = '',
-  isJoining = false
+  isJoining = false,
+  previewRoles = [],
+  isJoinPreview = false
 }: PartyCardUIProps) {
   // 参加者データの取得（party.members > users > 空配列の順で優先）
   const isPreview = party.id === 'preview-party';
@@ -83,6 +86,28 @@ export default function PartyCard({
       return false;
     })
   );
+
+  // 参加確認モーダル用のプレビューメンバー
+  const previewMembers = isJoinPreview && currentUserId
+    ? [
+        ...activeMembers,
+        {
+          id: 'join-preview-member', // 参加確認モーダル用のユニークキー
+          partyId: party.id,
+          userId: currentUserId,
+          joinedAt: new Date().toISOString(),
+          leftAt: undefined,
+          roles: previewRoles,
+          user: {
+            id: currentUserId,
+            name: 'あなた',
+            displayID: 'you',
+            avatarUrl: undefined,
+            isOnline: true
+          }
+        } as unknown as typeof activeMembers[0]
+      ]
+    : activeMembers;
   const isPartyFull = activeMembers.length >= party.maxMembers;
 
   // 開始時刻のフォーマット（15分刻み）
@@ -191,6 +216,74 @@ export default function PartyCard({
     return rankInfo ? rankInfo.name : rankId;
   };
 
+  // ロールアイコンのURLを取得
+  const getRoleIconUrl = (roleId: string) => {
+    const roleInfo = getRoleInfo(roleId);
+    return roleInfo?.iconUrl || '/assets/icons/roles/default.png';
+  };
+
+  // ロール名を取得
+  const getRoleName = (roleId: string) => {
+    const roleInfo = getRoleInfo(roleId);
+    return roleInfo ? roleInfo.name : roleId;
+  };
+
+  // ロール情報を取得
+  const getRoleInfo = (roleId: string) => {
+    const roleInfo = ALL_ROLE_DEFINITIONS
+      .flatMap(game => game.roles)
+      .find(role => role.id === roleId);
+    return roleInfo;
+  };
+
+  // ロールを表示順序でソートする関数
+  const sortRolesByDisplayOrder = (roles: string[]) => {
+    return roles.sort((a, b) => {
+      const roleA = getRoleInfo(a);
+      const roleB = getRoleInfo(b);
+      const orderA = roleA?.displayOrder || 999;
+      const orderB = roleB?.displayOrder || 999;
+      return orderA - orderB;
+    });
+  };
+
+  // ロールアイコンを表示する関数（バッジなし）
+  const renderRoleIcon = (userRole: string) => {
+    const roleInfo = getRoleInfo(userRole);
+    if (roleInfo?.iconType === 'material' || roleInfo?.iconType === 'svg') {
+      const gameId = ALL_ROLE_DEFINITIONS.find(def => 
+        def.roles.some(role => role.id === userRole)
+      )?.gameId;
+      
+      if (gameId === 'valorant') {
+        return (
+          <ValorantRoleIcon 
+            roleId={userRole} 
+            size={12}
+            className="text-foreground" 
+          />
+        );
+      } else {
+        return (
+          <RoleIcon 
+            roleId={userRole} 
+            size={12}
+            className="text-foreground" 
+          />
+        );
+      }
+    } else {
+      return (
+        <Image 
+          src={getRoleIconUrl(userRole)} 
+          alt={getRoleName(userRole)} 
+          width={12} 
+          height={12} 
+        />
+      );
+    }
+  };
+
   return (
     <Card className={`w-full hover:shadow-lg transition-shadow duration-200 ${className}`}>
       <CardHeader className="pt-2.5 px-4 pb-3">
@@ -207,7 +300,7 @@ export default function PartyCard({
             </div>
           )}
           <div className={`flex gap-2 ${!showJoinButton ? 'invisible' : ''}`}>
-            {isCurrentUserInParty ? (
+            {(isCurrentUserInParty || (isJoinPreview && currentUserId)) ? (
               <Button 
                 variant="outline" 
                 size="sm" 
@@ -247,31 +340,84 @@ export default function PartyCard({
         {/* メンバー表示 */}
         <div className="flex items-center gap-2">
           <div className="flex gap-1">
-            {activeMembers.map((member) => {
+            {previewMembers.map((member) => {
               // APIレスポンスの構造に合わせてプロパティアクセス
               const userId = 'user' in member ? member.user?.id : member.id;
               const userDisplayId = 'user' in member ? member.user?.displayID : member.displayID;
               const userName = 'user' in member ? member.user?.name : member.name;
               const userAvatarUrl = 'user' in member ? member.user?.avatarUrl : member.avatarUrl;
+              const userRoles = 'roles' in member ? (member.roles || []) : [];
               
               if (!userId || !userName) return null;
               
               return (
-                <Link
-                  key={member.id}
-                  href={`/profile/${userDisplayId || userId}`}
-                  className="relative group"
-                >
-                  <Avatar className="h-10 w-10 border-2 border-white">
-                    <AvatarImage src={userAvatarUrl} alt={userName} />
-                    <AvatarFallback className="text-xs">
-                      {userName.slice(0, 2)}
-                    </AvatarFallback>
-                  </Avatar>
-                  {userId === party.hostId && (
-                    <Crown className="absolute -top-1 -left-1 h-4 w-4 text-yellow-500 bg-card-highlight rounded-full p-0.5" />
+                <div key={member.id} className="flex flex-col items-center gap-1">
+                  <div className="relative group">
+                    <Link
+                      href={`/profile/${userDisplayId || userId}`}
+                      className="block"
+                    >
+                      <Avatar className="h-10 w-10 border-2 border-white">
+                        <AvatarImage src={userAvatarUrl} alt={userName} />
+                        <AvatarFallback className="text-xs">
+                          {userName.slice(0, 2)}
+                        </AvatarFallback>
+                      </Avatar>
+                      {userId === party.hostId && (
+                        <Crown className="absolute -top-1 -left-1 h-4 w-4 text-yellow-500 bg-card-highlight rounded-full p-0.5" />
+                      )}
+                    </Link>
+                  </div>
+                  {/* ロールアイコン - ユーザーアイコンの下に表示 */}
+                  {userRoles.length > 0 && (
+                    <div className="flex justify-center">
+                      {(() => {
+                        const sortedRoles = sortRolesByDisplayOrder([...userRoles]);
+                        if (sortedRoles.length === 1) {
+                          return (
+                            // 1個の場合は横並び
+                            <div className="flex items-center gap-1">
+                              {renderRoleIcon(sortedRoles[0])}
+                            </div>
+                          );
+                        } else if (sortedRoles.length === 2) {
+                          return (
+                            // 2個の場合は横並び
+                            <div className="flex items-center gap-1">
+                              {sortedRoles.map((userRole: string, index: number) => (
+                                <div key={index}>
+                                  {renderRoleIcon(userRole)}
+                                </div>
+                              ))}
+                            </div>
+                          );
+                        } else {
+                          return (
+                            // 3個以上の場合は2段構成
+                            <div className="flex flex-col gap-1">
+                              {/* 1段目 */}
+                              <div className="flex items-center gap-1 justify-center">
+                                {sortedRoles.slice(0, Math.ceil(sortedRoles.length / 2)).map((userRole: string, index: number) => (
+                                  <div key={index}>
+                                    {renderRoleIcon(userRole)}
+                                  </div>
+                                ))}
+                              </div>
+                              {/* 2段目 */}
+                              <div className="flex items-center gap-1 justify-center">
+                                {sortedRoles.slice(Math.ceil(sortedRoles.length / 2)).map((userRole: string, index: number) => (
+                                  <div key={index + Math.ceil(sortedRoles.length / 2)}>
+                                    {renderRoleIcon(userRole)}
+                                  </div>
+                                ))}
+                              </div>
+                            </div>
+                          );
+                        }
+                      })()}
+                    </div>
                   )}
-                </Link>
+                </div>
               );
             })}
             {Array.from({ length: emptySlots }).map((_, index) => (
@@ -284,7 +430,7 @@ export default function PartyCard({
             ))}
           </div>
           <div className="flex items-center gap-1 text-sm text-muted-foreground">
-            <span>{activeMembers.length}</span>
+            <span>{previewMembers.length}</span>
             <span>/</span>
             <span>{party.maxMembers}</span>
           </div>

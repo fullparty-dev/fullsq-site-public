@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
+import React, { useState, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
@@ -18,12 +18,14 @@ import {
   ShieldUser,
   Swords,
   Handshake,
-  Settings2
+  Settings2,
+  Shapes
 } from 'lucide-react';
 import Image from 'next/image';
 import { ALL_VC_TOOLS, GAME_PLAY_STYLES, ALL_AGE_STANCES, ALL_ROLE_DEFINITIONS, GAME_MAX_MEMBERS, GAME_RANK_INFO, ALL_DEVICES, PARTY_STATUS_OPEN } from '@/lib/constants/masterData';
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/lib/supabase';
+import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
 
 import PartyCard from '@/components/game/PartyCard';
 import RankRangeSlider from '@/components/game/RankRangeSlider';
@@ -66,7 +68,20 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   };
 
   const maxMembersOptions = getMaxMembersOptions(gameId, modeId);
-  const defaultMaxMembers = Math.min(3, getMaxMembersForGameMode(gameId, modeId));
+  
+  // ゲームに応じた初期メンバー数を取得
+  const getDefaultMaxMembers = useCallback((gameId?: string, modeId?: string): number => {
+    const maxForGameMode = getMaxMembersForGameMode(gameId, modeId);
+    
+    // VALORANTとOW2は5人、その他は3人を初期値とする
+    if (gameId === 'valorant' || gameId === 'ow2') {
+      return Math.min(5, maxForGameMode);
+    }
+    
+    return Math.min(3, maxForGameMode);
+  }, []);
+  
+  const defaultMaxMembers = getDefaultMaxMembers(gameId, modeId);
 
   // ゲームごとのプレイスタイルを取得
   const getPlayStylesForGame = (gameId?: string) => {
@@ -84,12 +99,12 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   const isRankMode = modeId === 'rank';
 
   // ゲームに応じたランク範囲を取得する関数
-  const getDefaultRankRange = (gameId?: string): [number, number] => {
+  const getDefaultRankRange = useCallback((gameId?: string): [number, number] => {
     if (!gameId) return [0, 7];
     const gameRanks = GAME_RANK_INFO.find(game => game.gameId === gameId)?.ranks || [];
     const maxRankIndex = gameRanks.length - 1;
     return [0, maxRankIndex];
-  };
+  }, []);
 
   const [formData, setFormData] = useState({
     maxMembers: defaultMaxMembers,
@@ -105,14 +120,14 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
 
   // gameIdやmodeIdが変更された時にmaxMembersとrankRangeを適切な値にリセット
   useEffect(() => {
-    const newDefaultMaxMembers = Math.min(3, getMaxMembersForGameMode(gameId, modeId));
+    const newDefaultMaxMembers = getDefaultMaxMembers(gameId, modeId);
     const newDefaultRankRange = getDefaultRankRange(gameId);
     setFormData(prev => ({
       ...prev,
       maxMembers: newDefaultMaxMembers,
       rankRange: newDefaultRankRange
     }));
-  }, [gameId, modeId]);
+  }, [gameId, modeId, getDefaultMaxMembers, getDefaultRankRange]);
 
 
 
@@ -146,10 +161,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   const [errorToastMessage, setErrorToastMessage] = useState('');
   const [isMobile, setIsMobile] = useState(false);
 
-  // ゲームに応じたパーティカードコンポーネントを取得
-  const getPartyCardComponent = (gameId?: string) => {
-    return PartyCard; // すべてのゲームで共通PartyCardを使用
-  };
+
 
   // プレビュー用のパーティデータを生成
   const generatePreviewParty = (): Party => {
@@ -209,7 +221,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       deletedAt: undefined,
       styleTags: formData.styleTags,
       ageGroup: formData.ageGroup || undefined,
-      roles: formData.roles.length > 0 ? formData.roles.map(roleId => ({ role: roleId, max: 1 })) : undefined,
+      roles: formData.roles.length > 0 ? formData.roles : undefined,
       members: [generatePreviewPartyMember()] // プレビュー時は自分を参加者として追加
     };
   };
@@ -242,6 +254,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       userId: user?.id || 'current-user',
       joinedAt: new Date().toISOString(),
       leftAt: undefined,
+      roles: formData.roles,
       user: previewUser
     };
   };
@@ -266,6 +279,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
 
     if (formData.acceptedDevices.length === 0) {
       validationErrors.push('対応デバイスを最低1つ選択してください');
+    }
+
+    // VALORANTとOW2の場合は希望ロールが必須
+    if ((gameId === 'valorant' || gameId === 'ow2') && formData.roles.length === 0) {
+      validationErrors.push('希望ロールを最低1つ選択してください');
     }
 
     // Apexのランクモード時はランクレンジも必須
@@ -405,6 +423,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
         validationErrors.push('対応デバイスを最低1つ選択してください');
       }
 
+      // VALORANTとOW2の場合は希望ロールが必須
+      if ((gameId === 'valorant' || gameId === 'ow2') && formData.roles.length === 0) {
+        validationErrors.push('希望ロールを最低1つ選択してください');
+      }
+
       // Apexのランクモード時はランクレンジも必須
       if (gameId === 'apex' && modeId === 'rank') {
         if (!formData.rankRange || formData.rankRange[0] === undefined || formData.rankRange[1] === undefined) {
@@ -472,6 +495,57 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                       onChange={(value) => setFormData(prev => ({ ...prev, rankRange: value }))}
                     />
                   </div>
+                </div>
+              </div>
+            )}
+
+            {/* 希望ロール - ロールがあるゲームのみ表示 */}
+            {gameRoles.length > 0 && (
+              <div className="space-y-2">
+                <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
+                  <Shapes className="h-4 w-4" />
+                  希望ロール
+                  <span className="text-red-500 ml-1">*</span>
+                </Label>
+                <div className={`grid gap-2 ${gameRoles.length <= 3 ? `grid-cols-${gameRoles.length}` : 'grid-cols-2'}`}>
+                  {gameRoles
+                    .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
+                    .map(role => {
+                    const isSelected = formData.roles.includes(role.id);
+                    return (
+                      <Badge
+                        key={role.id}
+                        variant={isSelected ? "filterSelected" : "filter"}
+                        className={`cursor-pointer ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'} flex items-center justify-center`}
+                        onClick={() => toggleRole(role.id)}
+                      >
+                        {role.iconType === 'material' || role.iconType === 'svg' ? (
+                          gameId === 'valorant' ? (
+                            <ValorantRoleIcon 
+                              roleId={role.id} 
+                              size={16}
+                              className="mr-1" 
+                            />
+                          ) : (
+                            <RoleIcon 
+                              roleId={role.id} 
+                              size={16}
+                              className="mr-1" 
+                            />
+                          )
+                        ) : (
+                          <Image 
+                            src={role.iconUrl || ''} 
+                            alt={role.name} 
+                            width={16} 
+                            height={16} 
+                            className={`${isMobile ? "h-3 w-3" : "h-4 w-4"} mr-1`} 
+                          />
+                        )}
+                        <span className={isMobile ? "text-xs" : "text-sm"}>{role.name}</span>
+                      </Badge>
+                    );
+                  })}
                 </div>
               </div>
             )}
@@ -639,32 +713,6 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
               />
             </div>
 
-            {/* 役割 - Apex以外のゲームでのみ表示 */}
-            {gameRoles.length > 0 && gameId !== 'apex' && (
-              <div className="space-y-2">
-                <Label className={isMobile ? 'text-xs' : 'text-sm'}>募集役割</Label>
-                <div className="flex flex-wrap gap-2">
-                  {gameRoles.map(role => (
-                    <button
-                      key={role.id}
-                      type="button"
-                      onClick={() => toggleRole(role.id)}
-                      className={`
-                        px-3 py-1 rounded-full text-sm transition-colors
-                        ${formData.roles.includes(role.id)
-                          ? 'bg-secondary/20 text-secondary border border-secondary/30'
-                          : 'bg-muted text-muted-foreground border border-border hover:bg-accent hover:text-foreground'
-                        }
-                      `}
-                    >
-                      {role.name}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-
           </form>
         </CardContent>
       </Card>
@@ -692,19 +740,14 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
             )}
             
             {/* プレビュー内容 */}
-            {(() => {
-              const PartyCardComponent = getPartyCardComponent(gameId);
-              return (
-                <div className="flex justify-center">
-                  <PartyCardComponent
-                    party={generatePreviewParty()}
-                    users={[]} // membersフィールドを使用するため空配列
-                    currentUserId={user?.id}
-                    showJoinButton={true}
-                  />
-                </div>
-              );
-            })()}
+            <div className="flex justify-center">
+              <PartyCard
+                party={generatePreviewParty()}
+                users={[]} // membersフィールドを使用するため空配列
+                currentUserId={user?.id}
+                showJoinButton={true}
+              />
+            </div>
           </div>
 
           <DialogFooter className="flex gap-2">

@@ -130,6 +130,7 @@ export type PartyMember = {
   userId: string; // ユーザーID
   joinedAt: string; // 参加日時（ISO文字列）
   leftAt?: string; // 退出日時（任意、ISO文字列）
+  roles?: string[]; // 選択したロール（任意）
   user: User; // ユーザー情報
 };
 
@@ -201,7 +202,7 @@ export type Party = {
 
   styleTags: string[]; // プレイスタイルタグ
   ageGroup?: string; // 年齢スタンス（任意、AgeStance.idに対応）
-  roles?: object; // 役割定義リスト（任意）
+  roles?: string[]; // 役割定義リスト（任意）
   members?: PartyMember[]; // 参加者一覧（フロントエンド表示用）
 };
 
@@ -386,6 +387,9 @@ export type RoleDefinition = {
     id: string; // 役割ID
     name: string; // 役割名
     max: number; // 最大人数制限
+    iconUrl?: string; // アイコン画像URL（任意）
+    iconType?: 'material' | 'image' | 'svg'; // アイコンタイプ（任意）
+    displayOrder?: number; // 表示順序（任意）
   }[];
 };
 
@@ -504,7 +508,7 @@ export type PartyCardProps = {
   party: Party;
   users?: User[];
   currentUserId?: string;
-  onJoin?: () => void;
+  onJoin?: (party: Party) => void;
   showJoinButton?: boolean;
   isJoining?: boolean;
 };

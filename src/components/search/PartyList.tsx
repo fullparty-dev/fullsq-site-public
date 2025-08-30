@@ -15,7 +15,6 @@ export default function PartyList({
   parties,
   users = [],
   currentUserId,
-  gameId,
   isLoading = false,
   error = null,
   onJoin,
@@ -23,12 +22,7 @@ export default function PartyList({
   isJoining = false
 }: PartyListUIProps) {
   const toast = useToast();
-  // ゲームに応じたパーティカードコンポーネントを取得
-  const getPartyCardComponent = (gameId?: string) => {
-    return PartyCard; // すべてのゲームで共通PartyCardを使用
-  };
 
-  const PartyCardComponent = getPartyCardComponent(gameId);
 
   if (isLoading) {
     return (
@@ -69,7 +63,7 @@ export default function PartyList({
   return (
     <div className={`space-y-1 ${className}`}>
       {parties.map((party) => (
-        <PartyCardComponent
+        <PartyCard
           key={party.id}
           party={party}
           users={users}
