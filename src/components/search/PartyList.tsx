@@ -3,8 +3,7 @@
 import React from 'react';
 import { Loader2, AlertCircle } from 'lucide-react';
 import { useToast } from '@/components/ui/toast';
-import PartyCard from '@/components/game/common/PartyCard';
-import PartyCardApex from '@/components/game/apex/PartyCard';
+import PartyCard from '@/components/game/PartyCard';
 import type { PartyListProps } from '@/types/schema';
 
 // UI固有のPropsを拡張
@@ -26,17 +25,7 @@ export default function PartyList({
   const toast = useToast();
   // ゲームに応じたパーティカードコンポーネントを取得
   const getPartyCardComponent = (gameId?: string) => {
-    switch (gameId) {
-      case 'apex':
-        return PartyCardApex;
-      // 他のゲーム用のカードコンポーネントを追加
-      // case 'valorant':
-      //   return PartyCardValorant;
-      // case 'ow2':
-      //   return PartyCardOW2;
-      default:
-        return PartyCard;
-    }
+    return PartyCard; // すべてのゲームで共通PartyCardを使用
   };
 
   const PartyCardComponent = getPartyCardComponent(gameId);

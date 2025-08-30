@@ -6,7 +6,7 @@ import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
 import { ALL_DEVICES, ALL_VC_TOOLS, GAME_PLAY_STYLES, ALL_AGE_STANCES } from '@/lib/constants/masterData';
-import RankRangeSlider from '../common/RankRangeSlider';
+import RankRangeSlider from './RankRangeSlider';
 import Image from 'next/image';
 import { 
   Settings2, 
@@ -17,8 +17,7 @@ import {
   Handshake 
 } from 'lucide-react';
 
-
-export interface ApexFilterState {
+export interface FilterState {
   rankRange: [number, number]; // [minIndex, maxIndex]
   devices: string[];
   vcTool: string[];
@@ -27,33 +26,35 @@ export interface ApexFilterState {
   requireFull: boolean[];
 }
 
-interface ApexFilterProps {
-  filters: ApexFilterState;
-  onFiltersChange: (filters: ApexFilterState) => void;
+interface FilterProps {
+  gameId: string;
+  filters: FilterState;
+  onFiltersChange: (filters: FilterState) => void;
   onReset: () => void;
-  currentMode?: string; // 'casual' | 'rank' | 'other'
+  currentMode?: string;
 }
 
-export default function ApexFilter({
+export default function Filter({
+  gameId,
   filters,
   onFiltersChange,
-  currentMode = 'casual'
-}: ApexFilterProps) {
-  const [localFilters, setLocalFilters] = useState<ApexFilterState>(filters);
+  currentMode
+}: FilterProps) {
+  const [localFilters, setLocalFilters] = useState<FilterState>(filters);
   
   // 外部フィルターが変更された時にローカルフィルターを同期
   useEffect(() => {
     setLocalFilters(filters);
   }, [filters]);
 
-  const updateFilter = (key: keyof ApexFilterState, value: ApexFilterState[keyof ApexFilterState]) => {
+  const updateFilter = (key: keyof FilterState, value: FilterState[keyof FilterState]) => {
     const newFilters = { ...localFilters, [key]: value };
     setLocalFilters(newFilters);
     onFiltersChange(newFilters);
   };
 
   // 選択状態を即座に反映するためのヘルパー関数
-  const isSelected = (key: keyof ApexFilterState, value: string | boolean) => {
+  const isSelected = (key: keyof FilterState, value: string | boolean) => {
     const filterValue = localFilters[key];
     if (Array.isArray(filterValue)) {
       return filterValue.includes(value as never);
@@ -72,12 +73,15 @@ export default function ApexFilter({
     updateFilter('devices', newDevices);
   };
 
-
+  // ゲームに応じたランク表示条件を取得
+  const shouldShowRankRange = () => {
+    return currentMode === 'rank';
+  };
 
   return (
     <div className="space-y-6 text-foreground">
-      {/* ランク範囲 - ランクモードの時のみ表示 */}
-      {currentMode === 'rank' && (
+      {/* ランク範囲 - 条件付き表示 */}
+      {shouldShowRankRange() && (
         <>
           <div className="space-y-2">
             <Label className="text-xs font-medium text-foreground flex items-center gap-1">
@@ -86,7 +90,7 @@ export default function ApexFilter({
             </Label>
             <div className="w-full">
               <RankRangeSlider
-                gameId="apex"
+                gameId={gameId}
                 value={localFilters.rankRange}
                 onChange={handleRankRangeChange}
               />
@@ -189,7 +193,7 @@ export default function ApexFilter({
           プレイスタイル
         </Label>
         <div className="flex flex-wrap gap-2">
-          {(GAME_PLAY_STYLES.find(game => game.gameId === "apex")?.styleTags || []).map((style) => {
+          {(GAME_PLAY_STYLES.find(game => game.gameId === gameId)?.styleTags || []).map((style) => {
             const selected = isSelected('styleTags', style.id);
             return (
               <Badge

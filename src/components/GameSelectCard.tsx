@@ -13,8 +13,8 @@ export default function GameSelectCard({
 }) {
   const router = useRouter();
 
-  // APEX以外のゲームは開発中
-  const isDevelopmentGame = (gameId: string) => gameId !== 'apex';
+  // APEX、VALORANT、OW2以外のゲームは開発中
+  const isDevelopmentGame = (gameId: string) => !['apex', 'valorant', 'ow2'].includes(gameId);
 
   return (
     <div className="grid grid-cols-2 gap-4">

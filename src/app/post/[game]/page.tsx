@@ -42,7 +42,10 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     game ? (ALL_GAME_MODES.find((m) => m.gameId === gameId)?.modes ?? []) : [], 
     [game, gameId]
   );
-  const modeId = urlMode || (modes[0]?.id ?? null);
+  
+  // ストアからモードIDを取得（URLパラメータより優先）
+  const { selectedModeId } = useGameStore();
+  const modeId = urlMode || selectedModeId || (modes[0]?.id ?? null);
 
   // ストアは参考程度に更新（必須ではない）
   useEffect(() => {
@@ -69,6 +72,9 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
   };
 
   const handleModeChange = (newModeId: string) => {
+    // ストアを更新
+    useGameStore.getState().setModeId(newModeId);
+    
     // URLを更新
     const newParams = new URLSearchParams(searchParams.toString());
     newParams.set('mode', newModeId);
@@ -89,6 +95,13 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     if (urlStartTime) newParams.set('start', urlStartTime);
     const queryString = newParams.toString();
     router.push(`/post/${newGameId}${queryString ? `?${queryString}` : ''}`);
+    
+    // ストアも更新（新しいゲームページで読み込まれる）
+    const newGame = ALL_GAMES.find((g) => g.id === newGameId);
+    const newModes = newGame ? (ALL_GAME_MODES.find((m) => m.gameId === newGameId)?.modes ?? []) : [];
+    if (newGame) {
+      useGameStore.getState().setGameAndModes(newGame, newModes);
+    }
   };
 
   return (

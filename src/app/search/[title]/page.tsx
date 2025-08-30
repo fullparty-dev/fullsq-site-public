@@ -7,16 +7,15 @@ import { useSearchParams, useRouter } from 'next/navigation';
 import { useGameStore } from '@/store/useGameStore';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthToken } from '@/lib/auth';
-import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO } from '@/lib/constants/masterData';
+import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO, GAME_PLAY_STYLES } from '@/lib/constants/masterData';
 import SearchHeader from '@/components/search/SearchHeader';
 import PartyList from '@/components/search/PartyList';
-import { ApexFilterState } from '@/components/game/apex/Filter';
+import { FilterState } from '@/components/game/Filter';
 import { CreatePartyButton } from '@/components/ui/create-party-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
-import PartyCard from '@/components/game/common/PartyCard';
-import PartyCardApex from '@/components/game/apex/PartyCard';
+import PartyCard from '@/components/game/PartyCard';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { PullToRefreshIndicator } from '@/components/ui/pull-to-refresh-indicator';
 
@@ -89,12 +88,25 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     setStartTimeFilter(urlStartTime);
   }, [urlStartTime]);
   
+  // ゲームに応じたランク範囲を取得する関数
+  const getDefaultRankRange = (gameId: string): [number, number] => {
+    const gameRanks = GAME_RANK_INFO.find(game => game.gameId === gameId)?.ranks || [];
+    const maxRankIndex = gameRanks.length - 1;
+    return [0, maxRankIndex];
+  };
+
+  // ゲームに応じたプレイスタイルを取得する関数
+  const getDefaultStyleTags = (gameId: string): string[] => {
+    const gameStyles = GAME_PLAY_STYLES.find(game => game.gameId === gameId)?.styleTags || [];
+    return gameStyles.map(style => style.id);
+  };
+
   // フィルター状態管理
-  const [filters, setFilters] = useState<ApexFilterState>({
-    rankRange: [0, 7], // 全ランク選択 (Rookie to Predator)
+  const [filters, setFilters] = useState<FilterState>({
+    rankRange: [0, 7], // 初期値（後で動的に更新）
     devices: ['PC', 'PS', 'XBOX', 'SWITCH'],
     vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
-    styleTags: ['killmove', 'antimove', 'hide', 'enjoy'],
+    styleTags: ['killmove', 'antimove', 'hide', 'enjoy'], // 初期値（後で動的に更新）
     ageGroup: ['10s', '20s', '30s', 'any'],
     requireFull: []
   });
@@ -174,6 +186,15 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       if (state.selectedGame?.id !== found.id || JSON.stringify(state.selectedModes) !== JSON.stringify(modes)) {
         state.setGameAndModes(found, modes);
       }
+      
+      // ゲームが変更された時にフィルターのランク範囲とプレイスタイルを更新
+      const newRankRange = getDefaultRankRange(title);
+      const newStyleTags = getDefaultStyleTags(title);
+      setFilters((prev: FilterState) => ({
+        ...prev,
+        rankRange: newRankRange,
+        styleTags: newStyleTags
+      }));
     }
   }, [title]);
 
@@ -196,13 +217,31 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     
     // モードでフィルタリング（URLパラメータがある場合）
     if (urlMode) {
-      // モードIDとパーティタイプのマッピング
-      const modeTypeMapping: { [key: string]: string } = {
-        'casual': 'CASUAL',
-        'rank': 'RANK',
-        'other': 'OTHER'
+      // ゲーム別のモードIDとパーティタイプのマッピング
+      const modeTypeMappings: { [key: string]: { [key: string]: string } } = {
+        'apex': {
+          'casual': 'CASUAL',
+          'rank': 'RANK',
+          'other': 'OTHER'
+        },
+        'valorant': {
+          'unrated': 'UNRATED',
+          'competitive': 'COMPETITIVE',
+          'swiftplay': 'SWIFTPLAY',
+          'spikerush': 'SPIKERUSH',
+          'custom': 'CUSTOM',
+          'other': 'OTHER'
+        },
+        'ow2': {
+          'quickplay': 'QUICKPLAY',
+          'competitive': 'COMPETITIVE',
+          'arcade': 'ARCADE',
+          'custom': 'CUSTOM',
+          'other': 'OTHER'
+        }
       };
       
+      const modeTypeMapping = modeTypeMappings[title] || modeTypeMappings['apex'];
       const expectedType = modeTypeMapping[urlMode];
       if (expectedType && party.type !== expectedType) return false;
     }
@@ -211,8 +250,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     // ランク範囲フィルター
     if (party.rankRange && party.rankRange.length > 0) {
       const hasMatchingRank = party.rankRange.some(rank => {
-        const apexRanks = GAME_RANK_INFO.find(game => game.gameId === "apex")?.ranks.map(rank => rank.id) || [];
-        const rankIndex = apexRanks.indexOf(rank);
+        const gameRanks = GAME_RANK_INFO.find(game => game.gameId === title)?.ranks.map(rank => rank.id) || [];
+        const rankIndex = gameRanks.indexOf(rank);
         return rankIndex >= filters.rankRange[0] && rankIndex <= filters.rankRange[1];
       });
       if (!hasMatchingRank) return false;
@@ -220,8 +259,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     
     // デバイスフィルター
     if (filters.devices.length > 0 && party.acceptedDevices) {
-      const hasMatchingDevice = filters.devices.some(device => 
-        party.acceptedDevices!.some(partyDevice => 
+      const hasMatchingDevice = filters.devices.some((device: string) => 
+        party.acceptedDevices!.some((partyDevice: string) => 
           partyDevice.toLowerCase() === device.toLowerCase()
         )
       );
@@ -400,21 +439,12 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           {/* パーティカード表示 */}
           {selectedParty && (
             <div className="mb-6 -mx-2">
-              {title === 'apex' ? (
-                <PartyCardApex
-                  party={selectedParty}
-                  currentUserId={user?.id}
-                  showJoinButton={false}
-                  className="w-full"
-                />
-              ) : (
-                <PartyCard
-                  party={selectedParty}
-                  currentUserId={user?.id}
-                  showJoinButton={false}
-                  className="w-full"
-                />
-              )}
+              <PartyCard
+                party={selectedParty}
+                currentUserId={user?.id}
+                showJoinButton={false}
+                className="w-full"
+              />
             </div>
           )}
           

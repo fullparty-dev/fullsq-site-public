@@ -23,15 +23,16 @@ import {
 } from "@/components/ui/sheet";
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import GameSelectCard from '@/components/GameSelectCard';
-import ApexFilter, { ApexFilterState } from '@/components/game/apex/Filter';
+import Filter, { FilterState } from '@/components/game/Filter';
 import { SlidersHorizontal } from "lucide-react";
-import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
+import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO, GAME_PLAY_STYLES } from '@/lib/constants/masterData';
 import { TabHeader } from '@/components/ui/tab-header';
+import { useGameStore } from '@/store/useGameStore';
 
 type SearchHeaderProps = {
   className?: string;
-  onFiltersChange?: (filters: ApexFilterState) => void;
-  filters?: ApexFilterState;
+  onFiltersChange?: (filters: FilterState) => void;
+  filters?: FilterState;
   onChange?: (filters: { start: string; modeId: string | null }) => void;
   defaultStart?: string;
   defaultModeId?: string;
@@ -68,6 +69,19 @@ export default function SearchHeader({
   }, [urlStartTime]);
   const [isGameSelectOpen, setIsGameSelectOpen] = useState(false);
 
+  // ゲームに応じたランク範囲を取得する関数
+  const getDefaultRankRange = (gameId?: string): [number, number] => {
+    const gameRanks = GAME_RANK_INFO.find(game => game.gameId === gameId)?.ranks || [];
+    const maxRankIndex = gameRanks.length - 1;
+    return [0, maxRankIndex];
+  };
+
+  // ゲームに応じたプレイスタイルを取得する関数
+  const getDefaultStyleTags = (gameId?: string): string[] => {
+    const gameStyles = GAME_PLAY_STYLES.find(game => game.gameId === gameId)?.styleTags || [];
+    return gameStyles.map(style => style.id);
+  };
+
   // URLクエリを書き換えるユーティリティ（メモ化）
   const replaceQuery = useCallback(
     (updates: { mode?: string | null; start?: string | null }) => {
@@ -98,13 +112,13 @@ export default function SearchHeader({
   }, [searchParams, modeId, replaceQuery]);
 
   // フィルター状態管理
-  const [internalFilters, setInternalFilters] = useState<ApexFilterState>({
-    rankRange: [0, 7],
+  const [internalFilters, setInternalFilters] = useState<FilterState>({
+    rankRange: getDefaultRankRange(gameId), // 動的な全ランク選択
     devices: ['PC', 'PS', 'XBOX', 'SWITCH'],
     vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
-    styleTags: ['killmove', 'antimove', 'hide', 'enjoy'],
+    styleTags: getDefaultStyleTags(gameId), // 動的なプレイスタイル選択
     ageGroup: ['10s', '20s', '30s', 'any'],
-    requireFull: [true, false]
+    requireFull: []
   });
 
   const filters = externalFilters || internalFilters;
@@ -115,7 +129,7 @@ export default function SearchHeader({
     }
   }, [externalFilters]);
   
-  const handleFiltersChange = (newFilters: ApexFilterState) => {
+  const handleFiltersChange = (newFilters: FilterState) => {
     if (onFiltersChange) {
       onFiltersChange(newFilters);
     } else {
@@ -124,7 +138,10 @@ export default function SearchHeader({
   };
 
   const handleModeChange = (v: string) => {
-    // URLを更新（ストア更新は不要）
+    // ストアを更新
+    useGameStore.getState().setModeId(v);
+    
+    // URLを更新
     replaceQuery({ mode: v });
     
     // 親コンポーネントに変更を通知
@@ -134,13 +151,13 @@ export default function SearchHeader({
   };
 
   const resetFilters = () => {
-    const resetFilters: ApexFilterState = {
-      rankRange: [0, 7] as [number, number],
+    const resetFilters: FilterState = {
+      rankRange: getDefaultRankRange(gameId),
       devices: ['PC', 'PS', 'XBOX', 'SWITCH'],
       vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
-      styleTags: ['killmove', 'antimove', 'hide', 'enjoy'],
+      styleTags: getDefaultStyleTags(gameId),
       ageGroup: ['10s', '20s', '30s', 'any'],
-      requireFull: [true, false]
+      requireFull: []
     };
     handleFiltersChange(resetFilters);
   };
@@ -256,7 +273,8 @@ export default function SearchHeader({
                     <div className="w-[60px]"></div>
                   </div>
                   <div className="py-4 px-4 overflow-y-auto max-h-[calc(100vh-120px)]">
-                    <ApexFilter
+                    <Filter
+                      gameId={gameId || 'apex'}
                       filters={filters}
                       onFiltersChange={handleFiltersChange}
                       onReset={resetFilters}

@@ -2,8 +2,7 @@
 
 import PartyIdExchangeCard from './PartyIdExchangeCard'
 import PartyWaitingCard from './PartyWaitingCard'
-import PartyCard from '@/components/game/common/PartyCard'
-import PartyCardApex from '@/components/game/apex/PartyCard'
+import PartyCard from '@/components/game/PartyCard'
 import type { PartyStatusManagerProps } from '@/types/schema'
 
 export default function PartyStatusManager({ 
@@ -17,12 +16,7 @@ export default function PartyStatusManager({
 
   // ゲームに応じたパーティカードコンポーネントを取得
   const getPartyCardComponent = (gameTitle?: string) => {
-    switch (gameTitle) {
-      case 'apex':
-        return PartyCardApex;
-      default:
-        return PartyCard;
-    }
+    return PartyCard; // すべてのゲームで共通PartyCardを使用
   };
 
   const PartyCardComponent = getPartyCardComponent(party.gameTitle);

@@ -25,9 +25,8 @@ import { ALL_VC_TOOLS, GAME_PLAY_STYLES, ALL_AGE_STANCES, ALL_ROLE_DEFINITIONS, 
 import { Badge } from '@/components/ui/badge';
 import { supabase } from '@/lib/supabase';
 
-import PartyCard from '@/components/game/common/PartyCard';
-import PartyCardApex from '@/components/game/apex/PartyCard';
-import RankRangeSlider from '@/components/game/common/RankRangeSlider';
+import PartyCard from '@/components/game/PartyCard';
+import RankRangeSlider from '@/components/game/RankRangeSlider';
 import type { Party, User, PartyMember } from '@/types/schema';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -81,8 +80,16 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   // ランク情報があるゲームかチェック
   const hasRankInfo = gameId && GAME_RANK_INFO.some(game => game.gameId === gameId);
   
-  // ランクモードかチェック（rank, competitive, compなど）
-  const isRankMode = modeId && ['rank', 'competitive', 'comp'].includes(modeId);
+  // ランクモードかチェック
+  const isRankMode = modeId === 'rank';
+
+  // ゲームに応じたランク範囲を取得する関数
+  const getDefaultRankRange = (gameId?: string): [number, number] => {
+    if (!gameId) return [0, 7];
+    const gameRanks = GAME_RANK_INFO.find(game => game.gameId === gameId)?.ranks || [];
+    const maxRankIndex = gameRanks.length - 1;
+    return [0, maxRankIndex];
+  };
 
   const [formData, setFormData] = useState({
     maxMembers: defaultMaxMembers,
@@ -93,15 +100,17 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     ageGroup: '',
     message: '',
     roles: [] as string[],
-    rankRange: [0, 7] as [number, number] // デフォルト: ルーキー〜プレデター
+    rankRange: getDefaultRankRange(gameId) // 動的な全ランク選択
   });
 
-  // gameIdやmodeIdが変更された時にmaxMembersを適切な値にリセット
+  // gameIdやmodeIdが変更された時にmaxMembersとrankRangeを適切な値にリセット
   useEffect(() => {
     const newDefaultMaxMembers = Math.min(3, getMaxMembersForGameMode(gameId, modeId));
+    const newDefaultRankRange = getDefaultRankRange(gameId);
     setFormData(prev => ({
       ...prev,
-      maxMembers: newDefaultMaxMembers
+      maxMembers: newDefaultMaxMembers,
+      rankRange: newDefaultRankRange
     }));
   }, [gameId, modeId]);
 
@@ -139,17 +148,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
 
   // ゲームに応じたパーティカードコンポーネントを取得
   const getPartyCardComponent = (gameId?: string) => {
-    switch (gameId) {
-      case 'apex':
-        return PartyCardApex;
-      // 他のゲーム用のカードコンポーネントを追加
-      // case 'valorant':
-      //   return PartyCardValorant;
-      // case 'ow2':
-      //   return PartyCardOW2;
-      default:
-        return PartyCard;
-    }
+    return PartyCard; // すべてのゲームで共通PartyCardを使用
   };
 
   // プレビュー用のパーティデータを生成
@@ -184,7 +183,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     
     // ゲームタイプを適切に設定
     const getGameType = () => {
-      if (gameId === 'apex' && modeId === 'rank') return 'RANK';
+      if (modeId === 'rank') return 'RANK';
       return modeId || 'casual';
     };
     

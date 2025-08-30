@@ -4,29 +4,32 @@ import React from 'react';
 import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
-
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import {
-  Clock,
-  Users,
-  Crown,
-  Headset,
+import { 
+  Clock, 
+  Users, 
+  Crown, 
+  MessageSquare, 
+  Headset, 
   Gamepad2,
+  CheckCircle,
+  XCircle,
   Swords,
   Handshake,
   ShieldUser
 } from 'lucide-react';
 import type { PartyCardProps } from '@/types/schema';
-import { GAME_PLAY_STYLES, ALL_AGE_STANCES, ALL_VC_TOOLS, GAME_RANK_INFO } from '@/lib/constants/masterData';
+import { GAME_PLAY_STYLES, ALL_VC_TOOLS, ALL_AGE_STANCES, GAME_RANK_INFO } from '@/lib/constants/masterData';
 import { COLORS } from '@/lib/constants/colors';
 
 // UI固有のPropsを拡張
-interface PartyCardApexUIProps extends PartyCardProps {
+interface PartyCardUIProps extends PartyCardProps {
   className?: string;
 }
 
-export default function PartyCardApex({
+export default function PartyCard({
   party,
   users = [],
   currentUserId,
@@ -34,7 +37,7 @@ export default function PartyCardApex({
   showJoinButton = true,
   className = '',
   isJoining = false
-}: PartyCardApexUIProps) {
+}: PartyCardUIProps) {
   // 参加者データの取得（party.members > users > 空配列の順で優先）
   const isPreview = party.id === 'preview-party';
   const allMembers = party.members || users || [];
@@ -82,8 +85,6 @@ export default function PartyCardApex({
   );
   const isPartyFull = activeMembers.length >= party.maxMembers;
 
-
-
   // 開始時刻のフォーマット（15分刻み）
   const formatStartTime = (startAt: string) => {
     const date = new Date(startAt);
@@ -115,20 +116,11 @@ export default function PartyCardApex({
     return `${finalHours}:${finalMinutes.toString().padStart(2, '0')}`;
   };
 
-  // ランク色の取得
-  const getRankColor = (rank: string) => {
-    const rankColors: { [key: string]: string } = {
-      'Rookie': COLORS.ranks.rookie,
-      'Bronze': COLORS.ranks.bronze,
-      'Silver': COLORS.ranks.silver,
-      'Gold': COLORS.ranks.gold,
-      'Platinum': COLORS.ranks.platinum,
-      'Diamond': COLORS.ranks.diamond,
-      'Master': COLORS.ranks.master,
-      'Predator': COLORS.ranks.predator,
-    };
-    return rankColors[rank] || COLORS.text.muted;
-  };
+
+
+
+
+
 
   // デバイスアイコンの取得
   const getDeviceIcon = (device: string) => {
@@ -141,31 +133,61 @@ export default function PartyCardApex({
     return mapping[device.toLowerCase()] || null;
   };
 
+  // ランク色の取得
+  const getRankColor = (rank: string) => {
+    const rankInfo = getRankInfo(rank);
+    return rankInfo?.color || COLORS.text.muted;
+  };
+
+  // ランク情報の取得
+  const getRankInfo = (rankId: string) => {
+    const rankInfo = GAME_RANK_INFO
+      .flatMap(game => game.ranks)
+      .find(rank => rank.id === rankId);
+    return rankInfo;
+  };
+
+  // VCツール情報の取得
+  const getVcToolInfo = (vcToolId: string) => {
+    const vcTool = ALL_VC_TOOLS.find(vc => vc.id === vcToolId);
+    return vcTool;
+  };
+
+  // 年齢スタンス情報の取得
+  const getAgeStanceInfo = (ageGroup: string) => {
+    const stance = ALL_AGE_STANCES.find(age => age.id === ageGroup);
+    return stance;
+  };
+
+  // プレイスタイル情報の取得
+  const getStyleInfo = (styleId: string) => {
+    const styleInfo = GAME_PLAY_STYLES
+      .flatMap(game => game.styleTags)
+      .find(style => style.id === styleId);
+    return styleInfo;
+  };
+
   // 年齢スタンスラベルの取得
   const getAgeGroupLabel = (ageGroup: string) => {
-    const stance = ALL_AGE_STANCES.find(a => a.id === ageGroup);
+    const stance = getAgeStanceInfo(ageGroup);
     return stance ? stance.name : ageGroup;
   };
 
   // プレイスタイルラベルの取得
   const getStyleTagLabel = (styleId: string) => {
-    const apexStyleTags = GAME_PLAY_STYLES.find(game => game.gameId === "apex")?.styleTags || [];
-    const styleTag = apexStyleTags.find(s => s.id === styleId);
-    return styleTag ? styleTag.name : styleId;
+    const styleInfo = getStyleInfo(styleId);
+    return styleInfo ? styleInfo.name : styleId;
   };
 
   // VCツールラベルの取得
   const getVcToolLabel = (vcToolId: string) => {
-    const vcTool = ALL_VC_TOOLS.find(v => v.id === vcToolId);
+    const vcTool = getVcToolInfo(vcToolId);
     return vcTool ? vcTool.name : vcToolId;
   };
 
-
-
   // ランクの日本語名を取得
   const getRankName = (rankId: string) => {
-    const apexRankInfo = GAME_RANK_INFO.find(game => game.gameId === "apex")?.ranks || [];
-    const rankInfo = apexRankInfo.find(r => r.id === rankId);
+    const rankInfo = getRankInfo(rankId);
     return rankInfo ? rankInfo.name : rankId;
   };
 
@@ -210,7 +232,7 @@ export default function PartyCardApex({
             ) : (
               <Button
                 size="sm"
-                onClick={onJoin}
+                onClick={() => onJoin?.(party)}
                 disabled={isJoining}
                 className="bg-secondary hover:bg-secondary/80"
               >
@@ -366,9 +388,6 @@ export default function PartyCardApex({
             <p className="text-xs sm:text-sm text-foreground leading-relaxed">{party.message}</p>
           </div>
         )}
-
-
-
       </CardContent>
     </Card>
   );
