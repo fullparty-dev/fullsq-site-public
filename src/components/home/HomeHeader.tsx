@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 
 import { useAuth } from '@/hooks/useAuth';
-import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, FileText, RectangleEllipsis, Shield, ChevronLeft } from 'lucide-react';
+import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, FileText, RectangleEllipsis, Shield, ChevronLeft, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
@@ -112,17 +112,18 @@ export function CommonHeader({
                     </Link>
                   </Button>
 
-                  <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
-                    <Link href="/">
-                      <FileText className="h-5 w-5 mr-2" />
-                      LPに移動
-                    </Link>
-                  </Button>
+
                   <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
                     <Link href="/invite">
                       <RectangleEllipsis className="h-5 w-5 mr-2" />
                       友達紹介
                     </Link>
+                  </Button>
+                  <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
+                    <a href="https://discord.gg/aETGfuBgFy" target="_blank" rel="noopener noreferrer">
+                      <MessageCircle className="h-5 w-5 mr-2" />
+                      Discordコミュニティ
+                    </a>
                   </Button>
                   {userData?.account?.role === 'admin' && (
                     <Button variant="ghost" className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10" asChild>
