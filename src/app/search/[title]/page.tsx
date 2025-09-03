@@ -479,7 +479,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
               <div className="mb-6 space-y-3">
                 <div className="text-sm font-medium text-center flex items-center justify-center gap-2">
                   <Shapes className="h-4 w-4" />
-                  希望ロール <span className="text-red-500">*</span>
+                  希望ロール <span className="text-[hsl(var(--state-error))]">*</span>
                 </div>
                 <div className={`grid gap-2 ${gameRoles.length <= 3 ? `grid-cols-${gameRoles.length}` : 'grid-cols-2'}`}>
                   {gameRoles

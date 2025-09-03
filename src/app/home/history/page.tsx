@@ -9,7 +9,7 @@ export default function HistoryPage() {
     <div className="min-h-screen bg-background">
       <HomeHeader activeTab="history" />
       
-      <main className="pt-[91px] pb-8">
+      <main className="pt-[92px] pb-8">
         <HistoryTab />
       </main>
 

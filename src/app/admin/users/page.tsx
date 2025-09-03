@@ -362,21 +362,21 @@ export default function AdminUsersPage() {
                             <h3 className="font-semibold">{user.name}</h3>
                             <Badge 
                               variant={user.role === 'admin' ? 'destructive' : 'secondary'}
-                              className={user.role === 'admin' ? 'bg-red-100 text-red-800 border-red-200' : ''}
+                              className={user.role === 'admin' ? 'bg-[hsl(var(--state-error-bg))] text-[hsl(var(--state-error-dark))] border-[hsl(var(--state-error-border))]' : ''}
                             >
                               {user.role}
                             </Badge>
                             <Badge 
                               variant={user.accountStatus === 'active' ? 'secondary' : 'outline'}
                               className={
-                                user.accountStatus === 'active' ? 'bg-green-100 text-green-800 border-green-200' :
-                                user.accountStatus === 'withdrawn' ? 'bg-gray-100 text-gray-800 border-gray-200' : ''
+                                            user.accountStatus === 'active' ? 'bg-[hsl(var(--state-success-bg))] text-[hsl(var(--state-success-dark))] border-[hsl(var(--state-success-border))]' :
+user.accountStatus === 'withdrawn' ? 'bg-[hsl(var(--system-gray-100))] text-[hsl(var(--system-gray-800))] border-[hsl(var(--system-gray-200))]' : ''
                               }
                             >
                               {user.accountStatus}
                             </Badge>
                             {user.deletedAt && (
-                              <Badge variant="outline" className="bg-gray-100 text-gray-600 border-gray-200">
+                              <Badge variant="outline" className="bg-[hsl(var(--system-gray-100))] text-[hsl(var(--system-gray-600))] border-[hsl(var(--system-gray-100))]">
                                 退会済み
                               </Badge>
                             )}
@@ -390,8 +390,8 @@ export default function AdminUsersPage() {
                             <span>パーティ主催: {user.hostedPartyCount}回</span>
                             <span>パーティ参加: {user.joinedPartyCount}回</span>
                             <span className={`font-medium ${
-                              user.reputationScore > 0 ? 'text-green-600' : 
-                              user.reputationScore < 0 ? 'text-red-600' : 'text-gray-600'
+                                          user.reputationScore > 0 ? 'text-[hsl(var(--state-success))]' :
+user.reputationScore < 0 ? 'text-[hsl(var(--state-error))]' : 'text-[hsl(var(--system-gray-600))]'
                             }`}>
                               評価スコア: {user.reputationScore}
                             </span>
@@ -417,18 +417,18 @@ export default function AdminUsersPage() {
           {activeTab === 'auth' && (
             <div className="grid gap-4">
               {filteredAuthUsers.map((user) => (
-                <Card key={user.id} className={`hover:shadow-md transition-shadow ${user.isIncomplete ? 'border-orange-200 bg-orange-50' : ''}`}>
+                <Card key={user.id} className={`hover:shadow-md transition-shadow ${user.isIncomplete ? 'border-[hsl(var(--state-warning-border))] bg-[hsl(var(--state-warning-bg))]' : ''}`}>
                   <CardContent className="p-6">
                     <div className="flex items-center justify-between">
                       <div className="flex items-center space-x-4">
-                        <div className={`w-12 h-12 rounded-full flex items-center justify-center ${user.isIncomplete ? 'bg-orange-100' : 'bg-primary/10'}`}>
-                          <Users className={`h-6 w-6 ${user.isIncomplete ? 'text-orange-600' : 'text-primary'}`} />
+                        <div className={`w-12 h-12 rounded-full flex items-center justify-center ${user.isIncomplete ? 'bg-[hsl(var(--state-warning-bg))]' : 'bg-primary/10'}`}>
+                          <Users className={`h-6 w-6 ${user.isIncomplete ? 'text-[hsl(var(--state-warning))]' : 'text-primary'}`} />
                         </div>
                         <div>
                           <div className="flex items-center space-x-2 mb-1">
                             <h3 className="font-semibold">{user.email}</h3>
                             {user.isIncomplete && (
-                              <Badge variant="outline" className="bg-orange-100 text-orange-800 border-orange-200">
+                              <Badge variant="outline" className="bg-[hsl(var(--state-warning-bg))] text-[hsl(var(--state-warning-dark))] border-[hsl(var(--state-warning-border))]">
                                 登録未完了
                               </Badge>
                             )}
@@ -456,7 +456,7 @@ export default function AdminUsersPage() {
                         <Button
                           variant="outline"
                           size="sm"
-                          className="text-orange-600 border-orange-200 hover:bg-orange-50"
+                          className="text-[hsl(var(--state-warning))] border-[hsl(var(--state-warning-border))] hover:bg-[hsl(var(--state-warning-bg))]"
                           onClick={() => handleDeleteAuthUser(user)}
                         >
                           <Trash2 className="h-4 w-4 mr-1" />
@@ -477,7 +477,7 @@ export default function AdminUsersPage() {
         <DialogContent>
           <DialogHeader>
             <DialogTitle className="flex items-center space-x-2">
-              <AlertTriangle className="h-5 w-5 text-red-500" />
+              <AlertTriangle className="h-5 w-5 text-[hsl(var(--state-error))]" />
               <span>アカウント削除の確認</span>
             </DialogTitle>
             <DialogDescription>
@@ -501,7 +501,7 @@ export default function AdminUsersPage() {
           )}
 
           {selectedAuthUser && (
-            <div className="bg-orange-100 p-4 rounded-lg">
+            <div className="bg-[hsl(var(--state-warning-bg))] p-4 rounded-lg">
               <h4 className="font-semibold mb-2">削除対象ユーザー（Supabase Auth）</h4>
               <div className="space-y-1 text-sm">
                 <p><strong>メール:</strong> {selectedAuthUser.email}</p>
@@ -513,14 +513,14 @@ export default function AdminUsersPage() {
                 {selectedAuthUser.emailConfirmedAt && (
                   <p><strong>メール確認日:</strong> {formatDate(selectedAuthUser.emailConfirmedAt)}</p>
                 )}
-                <p><strong>状態:</strong> <span className="text-orange-600 font-medium">登録未完了</span></p>
+                <p><strong>状態:</strong> <span className="text-[hsl(var(--state-warning))] font-medium">登録未完了</span></p>
               </div>
             </div>
           )}
 
-          <div className="bg-yellow-50 border border-yellow-200 p-4 rounded-lg">
-            <h4 className="font-semibold text-yellow-800 mb-2">削除されるデータ</h4>
-            <ul className="text-sm text-yellow-700 space-y-1">
+          <div className="bg-[hsl(var(--state-warning-bg))] border border-[hsl(var(--state-warning-border))] p-4 rounded-lg">
+<h4 className="font-semibold text-[hsl(var(--state-warning-dark))] mb-2">削除されるデータ</h4>
+<ul className="text-sm text-[hsl(var(--state-warning))] space-y-1">
               <li>• Supabase Auth アカウント</li>
               <li>• プロフィール情報</li>
               <li>• パーティ参加履歴</li>

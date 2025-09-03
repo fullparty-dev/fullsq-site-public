@@ -45,15 +45,15 @@ export default function LPFooter() {
     <footer className="bg-[var(--header-color)] text-white py-4 px-8 text-center" style={{ margin: 0, marginTop: 'auto' }}>
       <div className="max-w-4xl mx-auto">
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
-          <div className="text-sm text-gray-300">
+          <div className="text-sm text-[hsl(var(--system-gray-300))]">
             <p>© 2025 FullSq. All rights reserved.</p>
           </div>
-          <div className="text-sm text-gray-300">
+          <div className="text-sm text-[hsl(var(--system-gray-300))]">
             <p>最終更新: {lastUpdated} (JST)</p>
           </div>
         </div>
-        <div className="mt-4 pt-4 border-t border-gray-600">
-          <div className="flex flex-col sm:flex-row justify-center items-center gap-6 text-sm text-gray-400">
+        <div className="mt-4 pt-4 border-t border-[hsl(var(--system-gray-600))]">
+          <div className="flex flex-col sm:flex-row justify-center items-center gap-6 text-sm text-[hsl(var(--system-gray-400))]">
             <a href="/terms" className="hover:text-white transition-colors">
               利用規約
             </a>

@@ -1,5 +1,5 @@
 import type { Game, Plan, Badge, RoleDefinition, VcTool, GameMode, GameRankInfo, GameMaxMembers, GameStyleTags, Device, AgeGroup, PartyStatus, PartyType, UserRole, RelationType, UserStatus } from "@/types/schema";
-import { COLORS } from './colors';
+// colors.tsは削除され、globals.cssで一元管理
 
 export const ALL_GAMES: Game[] = [
   {
@@ -63,55 +63,55 @@ export const GAME_RANK_INFO: GameRankInfo[] = [
   {
     gameId: "apex",
     ranks: [
-      { id: "Rookie", name: "ルーキー", color: COLORS.ranks.rookie },
-      { id: "Bronze", name: "ブロンズ", color: COLORS.ranks.bronze },
-      { id: "Silver", name: "シルバー", color: COLORS.ranks.silver },
-      { id: "Gold", name: "ゴールド", color: COLORS.ranks.gold },
-      { id: "Platinum", name: "プラチナ", color: COLORS.ranks.platinum },
-      { id: "Diamond", name: "ダイヤ", color: COLORS.ranks.diamond },
-      { id: "Master", name: "マスター", color: COLORS.ranks.master },
-      { id: "Predator", name: "プレデター", color: COLORS.ranks.predator }
+      { id: "Rookie", name: "ルーキー", color: "#7C3AED" },
+      { id: "Bronze", name: "ブロンズ", color: "#A855F7" },
+      { id: "Silver", name: "シルバー", color: "#C4B5FD" },
+      { id: "Gold", name: "ゴールド", color: "#F59E0B" },
+      { id: "Platinum", name: "プラチナ", color: "#10B981" },
+      { id: "Diamond", name: "ダイヤ", color: "#3B82F6" },
+      { id: "Master", name: "マスター", color: "#8B5CF6" },
+      { id: "Predator", name: "プレデター", color: "#EF4444" }
     ]
   },
   {
     gameId: "valorant",
     ranks: [
-      { id: "Iron", name: "アイアン", color: COLORS.ranks.iron },
-      { id: "Bronze", name: "ブロンズ", color: COLORS.ranks.bronze },
-      { id: "Silver", name: "シルバー", color: COLORS.ranks.silver },
-      { id: "Gold", name: "ゴールド", color: COLORS.ranks.gold },
-      { id: "Platinum", name: "プラチナ", color: COLORS.ranks.platinum },
-      { id: "Diamond", name: "ダイヤモンド", color: COLORS.ranks.diamond },
-      { id: "Ascendant", name: "アセンダント", color: COLORS.ranks.ascendant },
-      { id: "Immortal", name: "イモータル", color: COLORS.ranks.immortal },
-      { id: "Radiant", name: "レディアント", color: COLORS.ranks.radiant }
+      { id: "Iron", name: "アイアン", color: "#6B7280" },
+      { id: "Bronze", name: "ブロンズ", color: "#A855F7" },
+      { id: "Silver", name: "シルバー", color: "#C4B5FD" },
+      { id: "Gold", name: "ゴールド", color: "#F59E0B" },
+      { id: "Platinum", name: "プラチナ", color: "#10B981" },
+      { id: "Diamond", name: "ダイヤモンド", color: "#3B82F6" },
+      { id: "Ascendant", name: "アセンダント", color: "#10B981" },
+      { id: "Immortal", name: "イモータル", color: "#EC4899" },
+      { id: "Radiant", name: "レディアント", color: "#F59E0B" }
     ]
   },
   {
     gameId: "ow2",
     ranks: [
-      { id: "Bronze", name: "ブロンズ", color: COLORS.ranks.bronze },
-      { id: "Silver", name: "シルバー", color: COLORS.ranks.silver },
-      { id: "Gold", name: "ゴールド", color: COLORS.ranks.gold },
-      { id: "Platinum", name: "プラチナ", color: COLORS.ranks.platinum },
-      { id: "Diamond", name: "ダイヤモンド", color: COLORS.ranks.diamond },
-      { id: "Master", name: "マスター", color: COLORS.ranks.master },
-      { id: "Grandmaster", name: "グランドマスター", color: COLORS.ranks.grandmaster },
-      { id: "Champion", name: "チャンピオン", color: COLORS.ranks.champion },
-      { id: "Top 500", name: "トップ500", color: COLORS.ranks.top500 }
+      { id: "Bronze", name: "ブロンズ", color: "#A855F7" },
+      { id: "Silver", name: "シルバー", color: "#C4B5FD" },
+      { id: "Gold", name: "ゴールド", color: "#F59E0B" },
+      { id: "Platinum", name: "プラチナ", color: "#10B981" },
+      { id: "Diamond", name: "ダイヤモンド", color: "#3B82F6" },
+      { id: "Master", name: "マスター", color: "#8B5CF6" },
+      { id: "Grandmaster", name: "グランドマスター", color: "#F97316" },
+      { id: "Champion", name: "チャンピオン", color: "#EF4444" },
+      { id: "Top 500", name: "トップ500", color: "#EF4444" }
     ]
   },
   {
     gameId: "r6s",
     ranks: [
-      { id: "Copper", name: "コッパー", color: COLORS.ranks.copper },
-      { id: "Bronze", name: "ブロンズ", color: COLORS.ranks.bronze },
-      { id: "Silver", name: "シルバー", color: COLORS.ranks.silver },
-      { id: "Gold", name: "ゴールド", color: COLORS.ranks.gold },
-      { id: "Platinum", name: "プラチナ", color: COLORS.ranks.platinum },
-      { id: "Emerald", name: "エメラルド", color: COLORS.ranks.emerald },
-      { id: "Diamond", name: "ダイヤモンド", color: COLORS.ranks.diamond },
-      { id: "Champion", name: "チャンピオン", color: COLORS.ranks.champion }
+      { id: "Copper", name: "コッパー", color: "#F59E0B" },
+      { id: "Bronze", name: "ブロンズ", color: "#A855F7" },
+      { id: "Silver", name: "シルバー", color: "#C4B5FD" },
+      { id: "Gold", name: "ゴールド", color: "#F59E0B" },
+      { id: "Platinum", name: "プラチナ", color: "#10B981" },
+      { id: "Emerald", name: "エメラルド", color: "#10B981" },
+      { id: "Diamond", name: "ダイヤモンド", color: "#3B82F6" },
+      { id: "Champion", name: "チャンピオン", color: "#EF4444" }
     ]
   }
 ];

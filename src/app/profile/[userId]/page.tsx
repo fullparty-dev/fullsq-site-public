@@ -270,7 +270,7 @@ export default function UserProfilePage() {
     return (
       <div className="min-h-screen bg-background">
         <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-          <CommonHeader showBackButton={true} />
+          <CommonHeader showBackButton={true} showBorder={true} />
         </header>
         <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
@@ -296,7 +296,7 @@ export default function UserProfilePage() {
     return (
       <div className="min-h-screen bg-background">
         <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-          <CommonHeader showBackButton={!isMeRoute} />
+          <CommonHeader showBackButton={!isMeRoute} showBorder={true} />
         </header>
         <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
@@ -313,7 +313,7 @@ export default function UserProfilePage() {
     return (
       <div className="min-h-screen bg-background">
         <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-          <CommonHeader showBackButton={!isMeRoute} />
+          <CommonHeader showBackButton={!isMeRoute} showBorder={true} />
         </header>
         <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
@@ -345,7 +345,7 @@ export default function UserProfilePage() {
     return (
       <div className="min-h-screen bg-background">
         <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-          <CommonHeader showBackButton={!isMeRoute} />
+          <CommonHeader showBackButton={!isMeRoute} showBorder={true} />
         </header>
         <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
@@ -377,7 +377,7 @@ export default function UserProfilePage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-        <CommonHeader showBackButton={!isSelf} backTo={getBackToPath()} />
+        <CommonHeader showBackButton={!isSelf} backTo={getBackToPath()} showBorder={true} />
       </header>
       <main className="pt-16">
         <div className="max-w-2xl mx-auto px-4 p-4 bg-background">

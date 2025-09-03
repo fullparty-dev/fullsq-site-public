@@ -4,7 +4,7 @@
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar'
+import { SmartAvatar } from '@/components/ui/avatar'
 import { Separator } from '@/components/ui/separator'
 
 import { 
@@ -17,7 +17,7 @@ import {
   LogOut
 } from 'lucide-react'
 import { useToast } from '@/components/ui/toast'
-import { COLORS } from '@/lib/constants/colors'
+// colors.tsは削除され、globals.cssで一元管理
 
 
 import type { Party } from '@/types/schema'
@@ -200,10 +200,10 @@ export default function PartyIdExchangeCard({
   };
 
   return (
-    <Card className="mb-4 border-0 shadow-lg bg-gradient-to-br from-green-500/10 to-emerald-500/10">
+    <Card className="mb-4 border-0 shadow-lg bg-gradient-to-br from-[hsl(var(--state-success))]/10 to-[hsl(var(--state-success-light))]/10">
       <CardHeader className="pb-4">
         <div className="flex items-center justify-center space-x-2 mb-2">
-          <CheckCircle2 className="h-5 w-5 text-green-500" />
+          <CheckCircle2 className="h-5 w-5 text-[hsl(var(--state-success))]" />
           <CardTitle className="text-lg font-semibold text-foreground">
             {isFullParty ? "フルパーティ成立!" : "パーティ成立!"}
           </CardTitle>
@@ -211,7 +211,7 @@ export default function PartyIdExchangeCard({
 
         {party.requireFull && !isFullParty && (
           <div className="flex justify-center">
-            <Badge variant="outline" className="text-orange-500 border-orange-500/30">
+            <Badge variant="outline" className="text-[hsl(var(--state-warning))] border-[hsl(var(--state-warning))]/30">
               部分成立
             </Badge>
           </div>
@@ -235,19 +235,15 @@ export default function PartyIdExchangeCard({
               <div className="flex items-start space-x-3">
                 {/* アバター */}
                 <div className="relative">
-                  <Avatar 
+                  <SmartAvatar 
+                    src={member.avatarUrl} 
+                    alt={member.name} 
                     className="h-10 w-10 cursor-pointer"
+                    size={40}
                     onClick={() => window.location.href = `/profile/${member.displayID}`}
-                  >
-                    <AvatarImage src={member.avatarUrl} alt={member.name} />
-                    <AvatarFallback className="bg-muted text-muted-foreground">
-                      {member.name.charAt(0).toUpperCase()}
-                    </AvatarFallback>
-                  </Avatar>
+                  />
                   {member.id === hostId && (
-                    <div className="absolute -top-1 -left-1 bg-yellow-500 rounded-full p-0.5 shadow-sm">
-                      <Crown className="h-3 w-3 text-foreground" />
-                    </div>
+                    <Crown className="absolute -top-1 -left-1 h-4 w-4 text-[hsl(var(--state-warning))] bg-card-highlight rounded-full p-0.5" />
                   )}
                 </div>
 
@@ -356,11 +352,11 @@ export default function PartyIdExchangeCard({
             onClick={() => onLeaveParty(true)}
             disabled={isEvaluating}
             className="w-full"
-            style={{ 
-              backgroundColor: COLORS.secondary.main,
-              borderColor: COLORS.secondary.main,
-              color: COLORS.secondary.contrast
-            }}
+                          style={{ 
+                        backgroundColor: 'hsl(var(--theme-secondary))',
+        borderColor: 'hsl(var(--theme-secondary))',
+        color: 'hsl(var(--theme-secondary-foreground))'
+              }}
           >
             <LogOut className="h-4 w-4 mr-2" />
             {isEvaluating ? '処理中...' : 'プレイ終了'}

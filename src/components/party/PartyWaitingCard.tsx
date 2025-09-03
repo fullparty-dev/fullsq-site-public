@@ -84,28 +84,28 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEva
 
   // カードの色とアイコンを決定
   const getCardStyle = () => {
-    if (isWaitingForTime && isWaitingForMembers) {
+            if (isWaitingForTime && isWaitingForMembers) {
+          return {
+            bg: "bg-gradient-to-br from-[hsl(var(--state-warning))]/10 to-[hsl(var(--state-error))]/10",
+            icon: UserX,
+            iconColor: "text-[hsl(var(--state-warning))]",
+            title: party.requireFull ? "開始時間・フルパーティ成立待ち" : "開始時間・参加者待ち"
+          };
+        } else if (isWaitingForTime) {
       return {
-        bg: "bg-gradient-to-br from-orange-500/10 to-red-500/10",
-        icon: UserX,
-        iconColor: "text-orange-500",
-        title: party.requireFull ? "開始時間・フルパーティ成立待ち" : "開始時間・参加者待ち"
-      };
-    } else if (isWaitingForTime) {
-      return {
-        bg: "bg-gradient-to-br from-blue-500/10 to-indigo-500/10",
+        bg: "bg-gradient-to-br from-[hsl(var(--ui-waiting-blue))]/10 to-[hsl(var(--ui-waiting-indigo))]/10",
         icon: Clock,
         iconColor: "text-secondary",
         title: "開始時間待ち"
       };
-    } else if (isWaitingForMembers) {
-      return {
-        bg: "bg-gradient-to-br from-orange-500/10 to-red-500/10",
-        icon: UserX,
-        iconColor: "text-orange-500",
-        title: party.requireFull ? "フルパーティ成立待ち" : "参加者待ち"
-      };
-    }
+            } else if (isWaitingForMembers) {
+          return {
+            bg: "bg-gradient-to-br from-[hsl(var(--state-warning))]/10 to-[hsl(var(--state-error))]/10",
+            icon: UserX,
+            iconColor: "text-[hsl(var(--state-warning))]",
+            title: party.requireFull ? "フルパーティ成立待ち" : "参加者待ち"
+          };
+        }
   };
 
   const cardStyle = getCardStyle();
@@ -149,10 +149,10 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEva
         {/* お知らせ */}
         <div className={`flex items-start space-x-2 text-xs rounded-lg p-3 border ${
           isWaitingForTime && isWaitingForMembers
-            ? "text-orange-500 bg-orange-500/10 border-orange-500/20"
+            ? "text-[hsl(var(--state-warning))] bg-[hsl(var(--state-warning))]/10 border-[hsl(var(--state-warning))]/20"
             : isWaitingForTime
-            ? "text-blue-500 bg-blue-500/10 border-blue-500/20"
-            : "text-orange-500 bg-orange-500/10 border-orange-500/20"
+            ? "text-[hsl(var(--ui-waiting-blue))] bg-[hsl(var(--ui-waiting-blue))]/10 border-[hsl(var(--ui-waiting-blue))]/10"
+            : "text-[hsl(var(--state-warning))] bg-[hsl(var(--state-warning))]/10 border-[hsl(var(--state-warning))]/20"
         }`}>
           <Info className="h-4 w-4 mt-0.5 flex-shrink-0" />
           <div className="space-y-1">
@@ -202,7 +202,7 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEva
               size="sm"
               onClick={() => onLeaveParty(false)}
               disabled={isEvaluating}
-              className="text-red-500 border-red-500 hover:bg-red-500 hover:text-white"
+              className="text-[hsl(var(--state-error))] border-[hsl(var(--state-error))] hover:bg-[hsl(var(--state-error))] hover:text-white"
             >
               <LogOut className="h-4 w-4 mr-2" />
               {isEvaluating ? '処理中...' : 'パーティから退出'}

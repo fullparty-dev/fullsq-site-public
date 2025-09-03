@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { GAME_RANK_INFO } from '@/lib/constants/masterData';
-import { COLORS } from '@/lib/constants/colors';
+// colors.tsは削除され、globals.cssで一元管理
 
 interface RankRangeSliderProps {
   gameId: string;
@@ -111,7 +111,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
   };
 
   const getRankColor = (index: number) => {
-    return GAME_RANKS[index]?.color || COLORS.text.muted;
+    return GAME_RANKS[index]?.color || 'hsl(var(--theme-muted-foreground))';
   };
 
   return (

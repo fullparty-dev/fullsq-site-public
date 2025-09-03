@@ -12,8 +12,8 @@ import {
   ThumbsUp,
   ThumbsDown
 } from 'lucide-react';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { COLORS } from '@/lib/constants/colors';
+import { SmartAvatar } from '@/components/ui/avatar';
+// colors.tsは削除され、globals.cssで一元管理
 
 
 import { useToast } from '@/components/ui/toast';
@@ -264,15 +264,13 @@ export default function HistoryTab() {
                 <CardContent className="p-4">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
-                      <Avatar 
+                      <SmartAvatar 
+                        src={userInfo.user.avatarUrl} 
+                        alt={userInfo.user.name}
                         className="h-10 w-10 cursor-pointer"
+                        size={40}
                         onClick={() => window.location.href = `/profile/${userInfo.user.displayID}`}
-                      >
-                        <AvatarImage src={userInfo.user.avatarUrl} />
-                        <AvatarFallback>
-                          {userInfo.user.name?.charAt(0) || 'U'}
-                        </AvatarFallback>
-                      </Avatar>
+                      />
                       <div>
                         <div className="flex items-center space-x-2">
                           <span 
@@ -300,7 +298,7 @@ export default function HistoryTab() {
                       >
                         <ThumbsUp 
                           className="h-4 w-4" 
-                          style={{ color: currentRating === 'up' ? COLORS.secondary.main : undefined }}
+                          style={{ color: currentRating === 'up' ? 'hsl(var(--theme-secondary))' : undefined }}
                         />
                       </Button>
                       <Button
@@ -311,7 +309,7 @@ export default function HistoryTab() {
                       >
                         <ThumbsDown 
                           className="h-4 w-4" 
-                          style={{ color: currentRating === 'down' ? COLORS.secondary.main : undefined }}
+                          style={{ color: currentRating === 'down' ? 'hsl(var(--theme-secondary))' : undefined }}
                         />
                       </Button>
                     </div>

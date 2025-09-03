@@ -3,62 +3,133 @@
 @tailwind utilities;
 
 body {
-  background: hsl(var(--background));
-  color: hsl(var(--foreground));
+  background: hsl(var(--theme-background));
+  color: hsl(var(--theme-foreground));
 }
 
 @layer utilities {
   :root {
-    /* シックなダークテーマ */
-    --background: 0 0% 4%;
-    --foreground: 0 0% 100%;
-    --card: 0 0% 10%;
-    --card-foreground: 0 0% 100%;
-    --card-inner: 0 0% 6%;
-    --card-highlight: 0 0% 14%;
-    --popover: 0 0% 16%;
-    --popover-foreground: 0 0% 100%;
-    --primary: 0 0% 10%;
-    --primary-foreground: 0 0% 100%;
-    --secondary: 210 100% 50%;
-    --secondary-foreground: 0 0% 100%;
-    --muted: 0 0% 14%;
-    --muted-foreground: 0 0% 50%;
-    --accent: 0 0% 16%;
-    --accent-foreground: 0 0% 100%;
-    --destructive: 0 84% 60%;
-    --destructive-foreground: 0 0% 100%;
-    --border: 0 0% 20%;
-    --input: 0 0% 16%;
-    --ring: 210 100% 50%;
-    --chart-1: 210 100% 50%;
-    --chart-2: 142 76% 36%;
-    --chart-3: 30 100% 50%;
-    --chart-4: 0 84% 60%;
-    --chart-5: 280 100% 60%;
+    /* 基本テーマ色 */
+    --theme-background: 18 65% 25%;        /* #2E1065 */
+    --theme-foreground: 267 100% 96%;      /* #F3E8FF */
+    --theme-card: 267 65% 35%;             /* #4C1D95 */
+    --theme-card-foreground: 267 100% 96%; /* #F3E8FF */
+    --theme-card-inner: 267 65% 30%;       /* #581C87 */
+    --theme-card-highlight: 267 65% 45%;   /* #6D28D9 */
+    --theme-popover: 267 65% 40%;          /* #5B21B6 */
+    --theme-popover-foreground: 267 100% 96%; /* #F3E8FF */
+    --theme-primary: 267 65% 35%;          /* #4C1D95 */
+    --theme-primary-foreground: 267 100% 96%; /* #F3E8FF */
+    --theme-secondary: 267 65% 60%;        /* #8B5CF6 */
+    --theme-secondary-foreground: 267 100% 96%; /* #F3E8FF */
+    --theme-muted: 267 65% 45%;            /* #6D28D9 */
+    --theme-muted-foreground: 267 65% 60%; /* #A78BFA */
+    --theme-accent: 267 65% 40%;           /* #5B21B6 */
+    --theme-accent-foreground: 267 100% 96%; /* #F3E8FF */
+    --theme-destructive: 0 84% 60%;        /* #EF4444 */
+    --theme-destructive-foreground: 267 100% 96%; /* #F3E8FF */
+    --theme-border: 267 65% 45%;           /* #6D28D9 */
+    --theme-input: 267 65% 40%;            /* #5B21B6 */
+    --theme-ring: 267 65% 60%;             /* #8B5CF6 */
     --radius: 0.5rem;
     
+    /* UI待機カード色 */
+    --ui-waiting-blue: 217 91% 60%;         /* #3B82F6 */
+    --ui-waiting-indigo: 238 83% 67%;       /* #6366F1 */
+    
+    /* 状態色 */
+    /* 成功・完了系 */
+    --state-success: 142 76% 36%;              /* #10B981 */
+    --state-success-light: 142 76% 46%;        /* #34D399 */
+    --state-success-dark: 142 76% 26%;         /* #059669 */
+    --state-success-bg: 142 76% 36% / 0.1;    /* rgba(16, 185, 129, 0.1) */
+    --state-success-border: 142 76% 36% / 0.2; /* rgba(16, 185, 129, 0.2) */
+    
+    /* 警告・注意系 */
+    --state-warning: 38 96% 50%;               /* #F59E0B */
+    --state-warning-light: 43 96% 56%;         /* #FBBF24 */
+    --state-warning-dark: 32 96% 44%;          /* #D97706 */
+    --state-warning-bg: 38 96% 50% / 0.1;     /* rgba(245, 158, 11, 0.1) */
+    --state-warning-border: 38 96% 50% / 0.2; /* rgba(245, 158, 11, 0.2) */
+    
+    /* エラー・削除系 */
+    --state-error: 0 84% 60%;                  /* #EF4444 */
+    --state-error-light: 0 84% 70%;            /* #F87171 */
+    --state-error-dark: 0 84% 50%;             /* #DC2626 */
+    --state-error-bg: 0 84% 60% / 0.1;        /* rgba(239, 68, 68, 0.1) */
+    --state-error-border: 0 84% 60% / 0.2;    /* rgba(239, 68, 68, 0.2) */
+    
+    /* 情報・開発中系 */
+    --state-info: 217 91% 60%;                 /* #3B82F6 */
+    --state-info-light: 217 91% 70%;           /* #60A5FA */
+    --state-info-dark: 217 91% 50%;            /* #2563EB */
+    --state-info-bg: 217 91% 60% / 0.1;       /* rgba(59, 130, 246, 0.1) */
+    --state-info-border: 217 91% 60% / 0.2;   /* rgba(59, 130, 246, 0.2) */
+    
+    /* システムグレー色 */
+    --system-gray-100: 220 14% 94%;             /* #F3F4F6 */
+    --system-gray-300: 216 12% 84%;             /* #D1D5DB */
+    --system-gray-400: 218 11% 65%;             /* #9CA3AF */
+    --system-gray-600: 215 16% 47%;             /* #4B5563 */
+    --system-gray-800: 217 19% 27%;             /* #1F2937 */
+    
+    /* ブラウザ・PWA色 */
+    --browser-theme: 18 65% 25%;         /* #2E1065 */
+    --pwa-background: 200 20% 20%;       /* #103339 */
+    --pwa-theme: 200 20% 20%;            /* #103339 */
+    
+    /* ランク色はmasterData.tsで管理 */
+    
     /* カスタム変数 */
-    --font-main: 'Arial, Helvetica, sans-serif';
-    --icon-color: hsl(var(--foreground));
-    --logo-main: hsl(var(--foreground));
-    --header-color: hsl(var(--card));
-    --footer-color: hsl(var(--background));
+    --header-color: hsl(var(--theme-card));
+    --footer-color: hsl(var(--theme-background));
   }
 
   .btn-cta {
-    background-color: hsl(var(--secondary));
-    color: hsl(var(--secondary-foreground));
+    background-color: hsl(var(--theme-secondary));
+    color: hsl(var(--theme-secondary-foreground));
   }
 
   /* カード色バリアント */
   .bg-card-inner {
-    background-color: hsl(var(--card-inner));
+    background-color: hsl(var(--theme-card-inner));
   }
   
   .bg-card-highlight {
-    background-color: hsl(var(--card-highlight));
+    background-color: hsl(var(--theme-card-highlight));
   }
+  
+  /* 状態別の色のユーティリティクラス */
+  .text-success { color: hsl(var(--state-success)); }
+  .text-warning { color: hsl(var(--state-warning)); }
+  .text-error { color: hsl(var(--state-error)); }
+  .text-info { color: hsl(var(--state-info)); }
+  
+  .bg-success { background-color: hsl(var(--state-success)); }
+  .bg-warning { background-color: hsl(var(--state-warning)); }
+  .bg-error { background-color: hsl(var(--state-error)); }
+  .bg-info { background-color: hsl(var(--state-info)); }
+  
+  .bg-success-light { background-color: hsl(var(--state-success-bg)); }
+  .bg-warning-light { background-color: hsl(var(--state-warning-bg)); }
+  .bg-error-light { background-color: hsl(var(--state-error-bg)); }
+  .bg-info-light { background-color: hsl(var(--state-info-bg)); }
+  
+  .border-success { border-color: hsl(var(--state-success-border)); }
+  .border-warning { border-color: hsl(var(--state-warning-border)); }
+  .border-error { border-color: hsl(var(--state-error-border)); }
+  .border-info { border-color: hsl(var(--state-info-border)); }
+  
+  /* システムグレーのユーティリティクラス */
+  .text-gray-100 { color: hsl(var(--system-gray-100)); }
+  .text-gray-300 { color: hsl(var(--system-gray-300)); }
+  .text-gray-400 { color: hsl(var(--system-gray-400)); }
+  .text-gray-600 { color: hsl(var(--system-gray-600)); }
+  .text-gray-800 { color: hsl(var(--system-gray-800)); }
+  
+  .bg-gray-100 { background-color: hsl(var(--system-gray-100)); }
+  
+  .border-gray-600 { border-color: hsl(var(--system-gray-600)); }
 }
 
 

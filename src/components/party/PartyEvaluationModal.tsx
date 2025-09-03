@@ -10,7 +10,7 @@ import {
 import UserCard from '@/components/ui/user-card'
 import { useToast } from '@/components/ui/toast'
 import { getAuthToken } from '@/lib/auth'
-import { COLORS } from '@/lib/constants/colors'
+// colors.tsは削除され、globals.cssで一元管理
 import { getEncounteredMembers } from '@/lib/partyUtils'
 import type { PartyMember, PartyEvaluationModalProps } from '@/types/schema'
 
@@ -238,11 +238,11 @@ export default function PartyEvaluationModal({
             onClick={handleFinishEvaluation}
             disabled={isEvaluating || evaluationTargets.length === 0}
             className="w-full"
-            style={{ 
-              backgroundColor: COLORS.secondary.main,
-              borderColor: COLORS.secondary.main,
-              color: COLORS.secondary.contrast
-            }}
+                          style={{ 
+                        backgroundColor: 'hsl(var(--theme-secondary))',
+        borderColor: 'hsl(var(--theme-secondary))',
+        color: 'hsl(var(--theme-secondary-foreground))'
+              }}
           >
             {isEvaluating ? '評価中...' : '評価を完了・退出'}
           </Button>

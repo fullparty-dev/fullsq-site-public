@@ -262,9 +262,9 @@ export default function RegisterPage() {
                   value={formData.displayID}
                   onChange={(e) => handleInputChange('displayID', e.target.value)}
                   className={`pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground text-sm ${
-                    displayIDStatus === 'available' ? 'border-green-500' : 
-                    displayIDStatus === 'unavailable' ? 'border-red-500' : 
-                    displayIDStatus === 'checking' ? 'border-yellow-500' : ''
+                                    displayIDStatus === 'available' ? 'border-[hsl(var(--state-success))]' :
+displayIDStatus === 'unavailable' ? 'border-[hsl(var(--state-error))]' :
+displayIDStatus === 'checking' ? 'border-[hsl(var(--state-warning))]' : ''
                   }`}
                   required
                 />
@@ -274,10 +274,10 @@ export default function RegisterPage() {
               </p>
               {displayIDMessage && (
                 <p className={`text-xs ${
-                  displayIDStatus === 'available' ? 'text-green-600' : 
-                  displayIDStatus === 'unavailable' ? 'text-red-600' : 
-                  displayIDStatus === 'checking' ? 'text-yellow-600' : 
-                  'text-red-600'
+                                  displayIDStatus === 'available' ? 'text-[hsl(var(--state-success))]' :
+displayIDStatus === 'unavailable' ? 'text-[hsl(var(--state-error))]' :
+displayIDStatus === 'checking' ? 'text-[hsl(var(--state-warning))]' :
+'text-[hsl(var(--state-error))]'
                 }`}>
                   {displayIDMessage}
                 </p>
@@ -297,19 +297,19 @@ export default function RegisterPage() {
                   value={formData.email}
                   onChange={(e) => handleInputChange('email', e.target.value)}
                   className={`pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground text-sm ${
-                    emailStatus === 'available' ? 'border-green-500' : 
-                    emailStatus === 'unavailable' ? 'border-red-500' : 
-                    emailStatus === 'checking' ? 'border-yellow-500' : ''
+                                    emailStatus === 'available' ? 'border-[hsl(var(--state-success))]' :
+emailStatus === 'unavailable' ? 'border-[hsl(var(--state-error))]' :
+emailStatus === 'checking' ? 'border-[hsl(var(--state-warning))]' : ''
                   }`}
                   required
                 />
               </div>
               {emailMessage && (
                 <p className={`text-xs ${
-                  emailStatus === 'available' ? 'text-green-600' : 
-                  emailStatus === 'unavailable' ? 'text-red-600' : 
-                  emailStatus === 'checking' ? 'text-yellow-600' : 
-                  'text-red-600'
+                                  emailStatus === 'available' ? 'text-[hsl(var(--state-success))]' :
+emailStatus === 'unavailable' ? 'text-[hsl(var(--state-error))]' :
+displayIDStatus === 'checking' ? 'text-[hsl(var(--state-warning))]' :
+'text-[hsl(var(--state-error))]'
                 }`}>
                   {emailMessage}
                 </p>

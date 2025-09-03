@@ -5,7 +5,7 @@ import Link from 'next/link';
 import Image from 'next/image';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { SmartAvatar } from '@/components/ui/avatar';
 import { 
   Clock, 
   Users, 
@@ -18,7 +18,7 @@ import {
 } from 'lucide-react';
 import type { PartyCardProps } from '@/types/schema';
 import { GAME_PLAY_STYLES, ALL_VC_TOOLS, ALL_AGE_STANCES, GAME_RANK_INFO, ALL_ROLE_DEFINITIONS } from '@/lib/constants/masterData';
-import { COLORS } from '@/lib/constants/colors';
+// colors.tsは削除され、globals.cssで一元管理
 import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
 
 
@@ -161,7 +161,7 @@ export default function PartyCard({
   // ランク色の取得
   const getRankColor = (rank: string) => {
     const rankInfo = getRankInfo(rank);
-    return rankInfo?.color || COLORS.text.muted;
+    return rankInfo?.color || 'hsl(var(--theme-muted-foreground))';
   };
 
   // ランク情報の取得
@@ -311,8 +311,8 @@ export default function PartyCard({
                     45deg,
                     transparent,
                     transparent 4px,
-                    rgba(0, 122, 255, 0.1) 4px,
-                    rgba(0, 122, 255, 0.1) 8px
+                    hsl(var(--theme-accent)) 4px,
+                    hsl(var(--theme-accent)) 8px
                   )`
                 }}
               >
@@ -357,14 +357,14 @@ export default function PartyCard({
                       href={`/profile/${userDisplayId || userId}`}
                       className="block"
                     >
-                      <Avatar className="h-10 w-10 border-2 border-white">
-                        <AvatarImage src={userAvatarUrl} alt={userName} />
-                        <AvatarFallback className="text-xs">
-                          {userName.slice(0, 2)}
-                        </AvatarFallback>
-                      </Avatar>
+                      <SmartAvatar 
+                        src={userAvatarUrl} 
+                        alt={userName} 
+                        className="h-10 w-10 border-2 border-white"
+                        size={40}
+                      />
                       {userId === party.hostId && (
-                        <Crown className="absolute -top-1 -left-1 h-4 w-4 text-yellow-500 bg-card-highlight rounded-full p-0.5" />
+                        <Crown className="absolute -top-1 -left-1 h-4 w-4 text-[hsl(var(--state-warning))] bg-card-highlight rounded-full p-0.5" />
                       )}
                     </Link>
                   </div>

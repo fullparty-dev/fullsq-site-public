@@ -5,22 +5,25 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 
 import { useAuth } from '@/hooks/useAuth';
-import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, FileText, RectangleEllipsis, Shield, ChevronLeft, MessageCircle } from 'lucide-react';
+import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, RectangleEllipsis, Shield, ChevronLeft, MessageCircle } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
 import { TabHeader } from '@/components/ui/tab-header';
 import { NotificationBell } from '../ui/notification-bell';
+// colors.tsは削除され、globals.cssで一元管理
 
 import Image from 'next/image';
 
 // 共通のヘッダー部分（メニュー、ロゴ、通知）
 export function CommonHeader({ 
   showBackButton = false, 
-  backTo = null 
+  backTo = null,
+  showBorder = false
 }: { 
   showBackButton?: boolean;
   backTo?: string | null; // 戻り先のパスを指定
+  showBorder?: boolean; // 下部に区切り線を表示するかどうか
 }) {
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
@@ -148,7 +151,7 @@ export function CommonHeader({
             </SheetContent>
           </Sheet>
         ) : (
-          <Button variant="default" size="sm" className="bg-[#007AFF] hover:bg-[#007AFF]/90 text-white" asChild>
+          <Button variant="default" size="sm" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground" asChild>
             <Link href="/auth/login">
               ログイン
             </Link>
@@ -178,6 +181,9 @@ export function CommonHeader({
       <div className="flex items-center">
         <NotificationBell />
       </div>
+      
+      {/* 区切り線（オプション） */}
+      {showBorder && <div className="absolute bottom-0 left-0 right-0 border-t border-border" />}
     </div>
   );
 }
@@ -225,6 +231,9 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
           ]}
         />
       </div>
+      
+      {/* タブ部分の下の区切り線 */}
+      <div className="border-t border-border" />
     </header>
   );
 }

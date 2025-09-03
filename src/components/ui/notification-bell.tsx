@@ -321,7 +321,7 @@ export function NotificationBell() {
               onClick={() => setIsDeleteDialogOpen(true)}
               className="text-foreground hover:text-foreground hover:bg-accent"
             >
-              <Trash className="h-4 w-4 text-red-500" />
+              <Trash className="h-4 w-4 text-[hsl(var(--state-error))]" />
             </Button>
             <SheetTitle className="text-foreground flex-1 text-center absolute left-1/2 transform -translate-x-1/2">通知</SheetTitle>
             <div className="w-20"></div> {/* 右側のスペーサー（ボタン幅に合わせて調整） */}
@@ -343,7 +343,7 @@ export function NotificationBell() {
                 <div 
                   key={notification.id}
                   className={`p-4 rounded-lg border border-border transition-colors cursor-pointer hover:bg-accent/50 relative w-full mx-0 overflow-hidden ${
-                    !notification.isRead ? 'before:absolute before:top-0 before:left-0 before:w-0 before:h-0 before:border-l-[16px] before:border-l-red-500 before:border-b-[16px] before:border-b-transparent before:z-10' : ''
+                    !notification.isRead ? 'before:absolute before:top-0 before:left-0 before:w-0 before:h-0 before:border-l-[16px] before:border-l-[hsl(var(--state-error))] before:border-b-[16px] before:border-b-transparent before:z-10' : ''
                   }`}
                   onClick={() => {
                     // 通知を既読にする
@@ -386,7 +386,7 @@ export function NotificationBell() {
       <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
         <DialogContent>
           <DialogTitle className="flex items-center gap-2">
-            <Trash className="h-5 w-5 text-red-500" />
+            <Trash className="h-5 w-5 text-[hsl(var(--state-error))]" />
             通知を削除
           </DialogTitle>
           <DialogDescription>

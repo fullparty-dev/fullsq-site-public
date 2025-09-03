@@ -149,7 +149,7 @@ function ResetPasswordContent() {
           </CardHeader>
           <CardContent className="space-y-4">
             <div className="text-center space-y-4">
-              <CheckCircle className="h-12 w-12 text-green-500 mx-auto" />
+              <CheckCircle className="h-12 w-12 text-[hsl(var(--state-success))] mx-auto" />
               <p className="text-foreground">パスワードが正常に変更されました</p>
               <p className="text-muted-foreground text-sm">ログインページにリダイレクトします...</p>
             </div>

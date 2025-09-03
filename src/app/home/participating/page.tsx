@@ -9,7 +9,7 @@ export default function ParticipatingPage() {
     <div className="min-h-screen bg-background">
       <HomeHeader activeTab="participating" />
       
-      <main className="pt-[91px] pb-8">
+      <main className="pt-[92px] pb-8">
         <ParticipatingTab />
       </main>
 

@@ -12,7 +12,7 @@ export default function ShopPage() {
     return (
       <div className="min-h-screen bg-background">
         <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-          <CommonHeader />
+          <CommonHeader showBorder={true} />
         </header>
         <div className="pt-16 flex items-center justify-center p-4">
           <DevelopmentCard 
@@ -28,7 +28,7 @@ export default function ShopPage() {
   return (
     <div className="min-h-screen bg-background">
       <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-        <CommonHeader />
+        <CommonHeader showBorder={true} />
       </header>
       <div className="pt-16 flex items-center justify-center p-4">
         <DevelopmentCard 

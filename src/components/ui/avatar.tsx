@@ -2,6 +2,7 @@
 
 import * as React from "react"
 import * as AvatarPrimitive from "@radix-ui/react-avatar"
+import Image from "next/image"
 
 import { cn } from "@/lib/utils"
 
@@ -47,4 +48,52 @@ const AvatarFallback = React.forwardRef<
 ))
 AvatarFallback.displayName = AvatarPrimitive.Fallback.displayName
 
-export { Avatar, AvatarImage, AvatarFallback }
+// 初期アイコンを自動表示するカスタムAvatarコンポーネント
+interface SmartAvatarProps {
+  src?: string | null
+  alt?: string
+  fallback?: React.ReactNode
+  className?: string
+  size?: number
+  onClick?: () => void
+}
+
+const SmartAvatar = React.forwardRef<
+  React.ElementRef<typeof AvatarPrimitive.Root>,
+  SmartAvatarProps
+>(({ src, alt, fallback, className, size = 40, onClick, ...props }, ref) => {
+  const hasValidAvatar = src && src.trim() !== ''
+  
+  return (
+    <Avatar 
+      className={cn("relative flex shrink-0 overflow-hidden rounded-full", className)} 
+      ref={ref} 
+      onClick={onClick}
+      {...props}
+    >
+      {hasValidAvatar ? (
+        <AvatarImage src={src} alt={alt} />
+      ) : (
+        // 初期アイコンを表示
+        <div className="flex h-full w-full items-center justify-center rounded-full bg-muted">
+          <Image
+            src="/assets/defaults/default-avatar.svg"
+            alt="デフォルトアバター"
+            width={size}
+            height={size}
+            className="h-full w-full object-cover"
+          />
+        </div>
+      )}
+      {/* フォールバックは初期アイコンがある場合は非表示 */}
+      {hasValidAvatar && fallback && (
+        <AvatarFallback>
+          {fallback}
+        </AvatarFallback>
+      )}
+    </Avatar>
+  )
+})
+SmartAvatar.displayName = "SmartAvatar"
+
+export { Avatar, AvatarImage, AvatarFallback, SmartAvatar }

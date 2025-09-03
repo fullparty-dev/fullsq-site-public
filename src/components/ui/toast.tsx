@@ -86,11 +86,11 @@ function ToastIcon({ type }: { type: ToastType }) {
   
   switch (type) {
     case 'success':
-      return <CheckCircle className={cn(iconClasses, "text-green-500")} />;
+      return <CheckCircle className={cn(iconClasses, "text-[hsl(var(--state-success))]")} />;
     case 'error':
       return <AlertCircle className={cn(iconClasses, "text-destructive")} />;
     case 'warning':
-      return <AlertTriangle className={cn(iconClasses, "text-yellow-500")} />;
+      return <AlertTriangle className={cn(iconClasses, "text-[hsl(var(--state-warning))]")} />;
     case 'info':
       return <Info className={cn(iconClasses, "text-secondary")} />;
     default:
@@ -130,25 +130,25 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
   }, [toast.duration, toast.startTime, toast.id, onRemove]);
 
   const bgColor = {
-    success: 'bg-green-500/10 border-green-500/20',
+    success: 'bg-[hsl(var(--state-success-bg))] border-[hsl(var(--state-success-border))]',
     error: 'bg-destructive/10 border-destructive/20',
-    warning: 'bg-yellow-500/10 border-yellow-500/20',
+    warning: 'bg-[hsl(var(--state-warning-bg))] border-[hsl(var(--state-warning-border))]',
     info: 'bg-secondary/10 border-secondary/20',
   }[toast.type];
 
-  const textColor = {
-    success: 'text-green-500',
-    error: 'text-destructive',
-    warning: 'text-yellow-500',
-    info: 'text-secondary',
-  }[toast.type];
+      const textColor = {
+      success: 'text-[hsl(var(--state-success))]',
+      error: 'text-destructive',
+      warning: 'text-[hsl(var(--state-warning))]',
+      info: 'text-secondary',
+    }[toast.type];
 
-  const progressColor = {
-    success: 'text-green-500',
-    error: 'text-destructive',
-    warning: 'text-yellow-500',
-    info: 'text-secondary',
-  }[toast.type];
+      const progressColor = {
+      success: 'text-[hsl(var(--state-success))]',
+      error: 'text-destructive',
+      warning: 'text-[hsl(var(--state-warning))]',
+      info: 'text-secondary',
+    }[toast.type];
 
   if (!isVisible) return null;
 

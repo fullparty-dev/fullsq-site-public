@@ -197,7 +197,7 @@ function VerifyPageContent() {
             </>
           ) : verificationStatus === 'success' ? (
             <>
-              <CheckCircle className="h-12 w-12 text-green-500 mx-auto" />
+              <CheckCircle className="h-12 w-12 text-[hsl(var(--state-success))] mx-auto" />
               <p className="text-foreground">認証が完了しました！</p>
               <p className="text-muted-foreground">ログインページにリダイレクトします...</p>
             </>

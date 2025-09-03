@@ -485,7 +485,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                 <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
                   <Settings2 className="h-4 w-4" />
                   募集ランク帯
-                  <span className="text-red-500 ml-1">*</span>
+                  <span className="text-[hsl(var(--state-error))] ml-1">*</span>
                 </Label>
                 <div className="flex justify-center">
                   <div className="w-full max-w-md">
@@ -505,7 +505,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                 <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
                   <Shapes className="h-4 w-4" />
                   希望ロール
-                  <span className="text-red-500 ml-1">*</span>
+                  <span className="text-[hsl(var(--state-error))] ml-1">*</span>
                 </Label>
                 <div className={`grid gap-2 ${gameRoles.length <= 3 ? `grid-cols-${gameRoles.length}` : 'grid-cols-2'}`}>
                   {gameRoles
@@ -595,7 +595,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
               <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
                 <Headset className="h-4 w-4" />
                 VCツール
-                <span className="text-red-500">*</span>
+                                  <span className="text-[hsl(var(--state-error))]">*</span>
               </Label>
               <Select 
                 value={formData.vcTool} 
@@ -651,7 +651,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                 <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
                   <Swords className="h-4 w-4" />
                   プレイスタイル
-                  <span className="text-red-500 ml-1">*</span>
+                  <span className="text-[hsl(var(--state-error))] ml-1">*</span>
                 </Label>
                 <Select 
                   value={formData.styleTags[0] || ''} 
@@ -678,7 +678,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                 <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
                   <Handshake className="h-4 w-4" />
                   年齢スタンス
-                  <span className="text-red-500 ml-1">*</span>
+                  <span className="text-[hsl(var(--state-error))] ml-1">*</span>
                 </Label>
                 <Select 
                   value={formData.ageGroup} 

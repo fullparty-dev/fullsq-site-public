@@ -59,8 +59,8 @@ export default function GameSelectCard({
             {/* 開発中オーバーレイ */}
             {isDev && (
               <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-background/30 backdrop-blur-[1px]">
-                <Construction className="h-6 w-6 text-yellow-400 mb-1" />
-                <span className="text-yellow-400 text-xs font-medium">開発中</span>
+                        <Construction className="h-6 w-6 text-[hsl(var(--state-warning-light))] mb-1" />
+<span className="text-[hsl(var(--state-warning-light))] text-xs font-medium">開発中</span>
               </div>
             )}
           </div>

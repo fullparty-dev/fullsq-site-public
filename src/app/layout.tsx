@@ -1,14 +1,14 @@
 import type { Metadata } from "next";
-// import { Geist } from "next/font/google";
+import { Inter } from "next/font/google";
 import "./globals.css";
 import Footer from "@/components/Footer";
 import AuthProvider from "@/components/AuthProvider";
 import { GlobalError } from "@/components/ui/global-error";
 import { ToastProvider } from "@/components/ui/toast";
 import { ConfirmModalProvider } from "@/components/ui/confirm-modal";
-import { ColorProvider } from "@/components/ui/color-provider";
+// ColorProviderは削除されました
 import { Suspense } from "react";
-import { COLORS } from '@/lib/constants/colors';
+// colors.tsは削除され、globals.cssで一元管理
 
 
 export const metadata: Metadata = {
@@ -38,6 +38,8 @@ export const metadata: Metadata = {
   },
 };
 
+const inter = Inter({ subsets: ["latin"] });
+
 export default function RootLayout({
   children,
 }: Readonly<{
@@ -48,11 +50,10 @@ export default function RootLayout({
       <head>
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
-        <meta name="theme-color" content={COLORS.background.main} />
-        <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0&icon_names=health_cross,shield,lists&display=optional" />
+        <meta name="theme-color" content="hsl(var(--browser-theme))" />
+        {/* Material Symbolsフォントは必要に応じて読み込み */}
       </head>
-      <body>
-        <ColorProvider>
+      <body className={inter.className}>
           <AuthProvider>
             <ToastProvider>
               <ConfirmModalProvider>
@@ -66,7 +67,6 @@ export default function RootLayout({
               </ConfirmModalProvider>
             </ToastProvider>
           </AuthProvider>
-        </ColorProvider>
       </body>
     </html>
   );
