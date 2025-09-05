@@ -9,88 +9,108 @@ body {
 
 @layer utilities {
   :root {
-    /* 基本テーマ色 */
-    --theme-background: 18 65% 25%;        /* #2E1065 */
-    --theme-foreground: 267 100% 96%;      /* #F3E8FF */
-    --theme-card: 267 65% 35%;             /* #4C1D95 */
-    --theme-card-foreground: 267 100% 96%; /* #F3E8FF */
-    --theme-card-inner: 267 65% 30%;       /* #581C87 */
-    --theme-card-highlight: 267 65% 45%;   /* #6D28D9 */
-    --theme-popover: 267 65% 40%;          /* #5B21B6 */
-    --theme-popover-foreground: 267 100% 96%; /* #F3E8FF */
-    --theme-primary: 267 65% 35%;          /* #4C1D95 */
-    --theme-primary-foreground: 267 100% 96%; /* #F3E8FF */
-    --theme-secondary: 267 65% 60%;        /* #8B5CF6 */
-    --theme-secondary-foreground: 267 100% 96%; /* #F3E8FF */
-    --theme-muted: 267 65% 45%;            /* #6D28D9 */
-    --theme-muted-foreground: 267 65% 60%; /* #A78BFA */
-    --theme-accent: 267 65% 40%;           /* #5B21B6 */
-    --theme-accent-foreground: 267 100% 96%; /* #F3E8FF */
-    --theme-destructive: 0 84% 60%;        /* #EF4444 */
-    --theme-destructive-foreground: 267 100% 96%; /* #F3E8FF */
-    --theme-border: 267 65% 45%;           /* #6D28D9 */
-    --theme-input: 267 65% 40%;            /* #5B21B6 */
-    --theme-ring: 267 65% 60%;             /* #8B5CF6 */
+    /* ===== メインテーマ色（明るい紫ベース） ===== */
+    /* 背景色：明るい紫のダークテーマ */
+    --theme-background: 260 60% 15%;        /* #2D1B4E - 明るい紫の背景 */
+    --theme-foreground: 270 100% 95%;       /* #F8F4FF - 明るい紫がかった白 */
+    
+    /* カード色：明るい紫のグラデーション */
+    --theme-card: 260 55% 25%;              /* #4A2A7A - 明るい紫のカード背景 */
+    --theme-card-foreground: 270 100% 95%;  /* #F8F4FF - カード内のテキスト */
+    --theme-card-inner: 260 50% 22%;        /* #3D2A6A - カード内部の少し濃い紫 */
+    --theme-card-highlight: 260 60% 30%;    /* #5A3A8A - カードのハイライト色 */
+    
+    /* ポップオーバー・モーダル色 */
+    --theme-popover: 260 55% 28%;           /* #523A7A - ポップオーバー背景 */
+    --theme-popover-foreground: 270 100% 95%; /* #F8F4FF - ポップオーバーテキスト */
+    
+    /* プライマリ色：メインアクション用 */
+    --theme-primary: 260 70% 35%;           /* #5A2A8A - プライマリボタン色 */
+    --theme-primary-foreground: 270 100% 95%; /* #F8F4FF - プライマリテキスト */
+    
+    /* セカンダリ色：サブアクション用 */
+    --theme-secondary: 260 65% 45%;         /* #7A4AAA - セカンダリボタン色 */
+    --theme-secondary-foreground: 270 100% 95%; /* #F8F4FF - セカンダリテキスト */
+    
+    /* ミュート色：控えめな要素用 */
+    --theme-muted: 260 45% 30%;             /* #4A3A6A - ミュート背景 */
+    --theme-muted-foreground: 260 25% 75%;  /* #B8A8C8 - ミュートテキスト */
+    
+    /* アクセント色：強調用 */
+    --theme-accent: 260 60% 40%;            /* #6A4A9A - アクセント色 */
+    --theme-accent-foreground: 270 100% 95%; /* #F8F4FF - アクセントテキスト */
+    
+    /* 破壊的アクション色：削除・危険用 */
+    --theme-destructive: 0 75% 55%;         /* #D6336C - 赤系の破壊色 */
+    --theme-destructive-foreground: 270 100% 95%; /* #F8F4FF - 破壊的アクションテキスト */
+    
+    /* 境界線・入力フィールド色 */
+    --theme-border: 260 40% 40%;            /* #6A5A8A - 境界線色 */
+    --theme-input: 260 45% 30%;             /* #4A3A6A - 入力フィールド背景 */
+    --theme-ring: 260 65% 50%;              /* #8A5AAA - フォーカスリング色 */
+    
+    /* 角丸の設定 */
     --radius: 0.5rem;
     
-    /* UI待機カード色 */
-    --ui-waiting-blue: 217 91% 60%;         /* #3B82F6 */
-    --ui-waiting-indigo: 238 83% 67%;       /* #6366F1 */
+    /* ===== ゲーム待機状態のカード色 ===== */
+    --ui-waiting-blue: 220 80% 50%;         /* #3B82F6 - 待機中の青 */
+    --ui-waiting-indigo: 240 75% 55%;       /* #6366F1 - 待機中のインディゴ */
     
-    /* 状態色 */
-    /* 成功・完了系 */
-    --state-success: 142 76% 36%;              /* #10B981 */
-    --state-success-light: 142 76% 46%;        /* #34D399 */
-    --state-success-dark: 142 76% 26%;         /* #059669 */
-    --state-success-bg: 142 76% 36% / 0.1;    /* rgba(16, 185, 129, 0.1) */
-    --state-success-border: 142 76% 36% / 0.2; /* rgba(16, 185, 129, 0.2) */
+    /* ===== 状態別の色（成功・警告・エラー・情報） ===== */
+    /* 成功状態：緑系（完了・成功メッセージ用） */
+    --state-success: 142 76% 36%;              /* #10B981 - 成功のメイン色 */
+    --state-success-light: 142 76% 46%;        /* #34D399 - 成功の明るい色 */
+    --state-success-dark: 142 76% 26%;         /* #059669 - 成功の濃い色 */
+    --state-success-bg: 142 76% 36% / 0.1;    /* rgba(16, 185, 129, 0.1) - 成功背景（薄い） */
+    --state-success-border: 142 76% 36% / 0.2; /* rgba(16, 185, 129, 0.2) - 成功境界線 */
     
-    /* 警告・注意系 */
-    --state-warning: 38 96% 50%;               /* #F59E0B */
-    --state-warning-light: 43 96% 56%;         /* #FBBF24 */
-    --state-warning-dark: 32 96% 44%;          /* #D97706 */
-    --state-warning-bg: 38 96% 50% / 0.1;     /* rgba(245, 158, 11, 0.1) */
-    --state-warning-border: 38 96% 50% / 0.2; /* rgba(245, 158, 11, 0.2) */
+    /* 警告状態：オレンジ系（注意・警告メッセージ用） */
+    --state-warning: 38 96% 50%;               /* #F59E0B - 警告のメイン色 */
+    --state-warning-light: 43 96% 56%;         /* #FBBF24 - 警告の明るい色 */
+    --state-warning-dark: 32 96% 44%;          /* #D97706 - 警告の濃い色 */
+    --state-warning-bg: 38 96% 50% / 0.1;     /* rgba(245, 158, 11, 0.1) - 警告背景（薄い） */
+    --state-warning-border: 38 96% 50% / 0.2; /* rgba(245, 158, 11, 0.2) - 警告境界線 */
     
-    /* エラー・削除系 */
-    --state-error: 0 84% 60%;                  /* #EF4444 */
-    --state-error-light: 0 84% 70%;            /* #F87171 */
-    --state-error-dark: 0 84% 50%;             /* #DC2626 */
-    --state-error-bg: 0 84% 60% / 0.1;        /* rgba(239, 68, 68, 0.1) */
-    --state-error-border: 0 84% 60% / 0.2;    /* rgba(239, 68, 68, 0.2) */
+    /* エラー状態：赤系（エラー・削除確認用） */
+    --state-error: 0 84% 60%;                  /* #EF4444 - エラーのメイン色 */
+    --state-error-light: 0 84% 70%;            /* #F87171 - エラーの明るい色 */
+    --state-error-dark: 0 84% 50%;             /* #DC2626 - エラーの濃い色 */
+    --state-error-bg: 0 84% 60% / 0.1;        /* rgba(239, 68, 68, 0.1) - エラー背景（薄い） */
+    --state-error-border: 0 84% 60% / 0.2;    /* rgba(239, 68, 68, 0.2) - エラー境界線 */
     
-    /* 情報・開発中系 */
-    --state-info: 217 91% 60%;                 /* #3B82F6 */
-    --state-info-light: 217 91% 70%;           /* #60A5FA */
-    --state-info-dark: 217 91% 50%;            /* #2563EB */
-    --state-info-bg: 217 91% 60% / 0.1;       /* rgba(59, 130, 246, 0.1) */
-    --state-info-border: 217 91% 60% / 0.2;   /* rgba(59, 130, 246, 0.2) */
+    /* 情報状態：青系（情報・開発中表示用） */
+    --state-info: 217 91% 60%;                 /* #3B82F6 - 情報のメイン色 */
+    --state-info-light: 217 91% 70%;           /* #60A5FA - 情報の明るい色 */
+    --state-info-dark: 217 91% 50%;            /* #2563EB - 情報の濃い色 */
+    --state-info-bg: 217 91% 60% / 0.1;       /* rgba(59, 130, 246, 0.1) - 情報背景（薄い） */
+    --state-info-border: 217 91% 60% / 0.2;   /* rgba(59, 130, 246, 0.2) - 情報境界線 */
     
-    /* システムグレー色 */
-    --system-gray-100: 220 14% 94%;             /* #F3F4F6 */
-    --system-gray-300: 216 12% 84%;             /* #D1D5DB */
-    --system-gray-400: 218 11% 65%;             /* #9CA3AF */
-    --system-gray-600: 215 16% 47%;             /* #4B5563 */
-    --system-gray-800: 217 19% 27%;             /* #1F2937 */
+    /* ===== システムグレー色（テキスト・境界線用） ===== */
+    --system-gray-100: 220 14% 94%;             /* #F3F4F6 - 非常に明るいグレー */
+    --system-gray-300: 216 12% 84%;             /* #D1D5DB - 明るいグレー */
+    --system-gray-400: 218 11% 65%;             /* #9CA3AF - 中間グレー */
+    --system-gray-600: 215 16% 47%;             /* #4B5563 - 暗いグレー */
+    --system-gray-800: 217 19% 27%;             /* #1F2937 - 非常に暗いグレー */
     
-    /* ブラウザ・PWA色 */
-    --browser-theme: 18 65% 25%;         /* #2E1065 */
-    --pwa-background: 200 20% 20%;       /* #103339 */
-    --pwa-theme: 200 20% 20%;            /* #103339 */
+    /* ===== ブラウザ・PWA色（メタデータ用） ===== */
+    --browser-theme: 260 60% 15%;        /* #2D1B4E - ブラウザテーマ色（メインテーマと同じ） */
+    --pwa-background: 260 60% 15%;       /* #2D1B4E - PWA背景色（メインテーマと同じ） */
+    --pwa-theme: 260 60% 15%;            /* #2D1B4E - PWAテーマ色（メインテーマと同じ） */
     
-    /* ランク色はmasterData.tsで管理 */
+    /* 注意：ランク色はmasterData.tsファイルで管理されています */
     
-    /* カスタム変数 */
-    --header-color: hsl(var(--theme-card));
-    --footer-color: hsl(var(--theme-background));
+    /* ===== カスタム変数（ヘッダー・フッター用） ===== */
+    --header-color: hsl(var(--theme-card));      /* ヘッダー背景色 */
+    --footer-color: hsl(var(--theme-background)); /* フッター背景色 */
   }
 
+  /* ===== カスタムボタンスタイル ===== */
   .btn-cta {
     background-color: hsl(var(--theme-secondary));
     color: hsl(var(--theme-secondary-foreground));
   }
 
-  /* カード色バリアント */
+  /* ===== カード色のバリアントクラス ===== */
   .bg-card-inner {
     background-color: hsl(var(--theme-card-inner));
   }
@@ -99,45 +119,43 @@ body {
     background-color: hsl(var(--theme-card-highlight));
   }
   
-  /* 状態別の色のユーティリティクラス */
-  .text-success { color: hsl(var(--state-success)); }
-  .text-warning { color: hsl(var(--state-warning)); }
-  .text-error { color: hsl(var(--state-error)); }
-  .text-info { color: hsl(var(--state-info)); }
+  /* ===== 状態別テキスト色のユーティリティクラス ===== */
+  .text-success { color: hsl(var(--state-success)); }    /* 成功メッセージのテキスト色 */
+  .text-warning { color: hsl(var(--state-warning)); }    /* 警告メッセージのテキスト色 */
+  .text-error { color: hsl(var(--state-error)); }        /* エラーメッセージのテキスト色 */
+  .text-info { color: hsl(var(--state-info)); }          /* 情報メッセージのテキスト色 */
   
-  .bg-success { background-color: hsl(var(--state-success)); }
-  .bg-warning { background-color: hsl(var(--state-warning)); }
-  .bg-error { background-color: hsl(var(--state-error)); }
-  .bg-info { background-color: hsl(var(--state-info)); }
+  /* ===== 状態別背景色のユーティリティクラス ===== */
+  .bg-success { background-color: hsl(var(--state-success)); }    /* 成功状態の背景色 */
+  .bg-warning { background-color: hsl(var(--state-warning)); }    /* 警告状態の背景色 */
+  .bg-error { background-color: hsl(var(--state-error)); }        /* エラー状態の背景色 */
+  .bg-info { background-color: hsl(var(--state-info)); }          /* 情報状態の背景色 */
   
-  .bg-success-light { background-color: hsl(var(--state-success-bg)); }
-  .bg-warning-light { background-color: hsl(var(--state-warning-bg)); }
-  .bg-error-light { background-color: hsl(var(--state-error-bg)); }
-  .bg-info-light { background-color: hsl(var(--state-info-bg)); }
+  /* ===== 状態別薄い背景色のユーティリティクラス ===== */
+  .bg-success-light { background-color: hsl(var(--state-success-bg)); }    /* 成功状態の薄い背景 */
+  .bg-warning-light { background-color: hsl(var(--state-warning-bg)); }    /* 警告状態の薄い背景 */
+  .bg-error-light { background-color: hsl(var(--state-error-bg)); }        /* エラー状態の薄い背景 */
+  .bg-info-light { background-color: hsl(var(--state-info-bg)); }          /* 情報状態の薄い背景 */
   
-  .border-success { border-color: hsl(var(--state-success-border)); }
-  .border-warning { border-color: hsl(var(--state-warning-border)); }
-  .border-error { border-color: hsl(var(--state-error-border)); }
-  .border-info { border-color: hsl(var(--state-info-border)); }
+  /* ===== 状態別境界線色のユーティリティクラス ===== */
+  .border-success { border-color: hsl(var(--state-success-border)); }    /* 成功状態の境界線色 */
+  .border-warning { border-color: hsl(var(--state-warning-border)); }    /* 警告状態の境界線色 */
+  .border-error { border-color: hsl(var(--state-error-border)); }        /* エラー状態の境界線色 */
+  .border-info { border-color: hsl(var(--state-info-border)); }          /* 情報状態の境界線色 */
   
-  /* システムグレーのユーティリティクラス */
-  .text-gray-100 { color: hsl(var(--system-gray-100)); }
-  .text-gray-300 { color: hsl(var(--system-gray-300)); }
-  .text-gray-400 { color: hsl(var(--system-gray-400)); }
-  .text-gray-600 { color: hsl(var(--system-gray-600)); }
-  .text-gray-800 { color: hsl(var(--system-gray-800)); }
+  /* ===== システムグレー色のユーティリティクラス ===== */
+  .text-gray-100 { color: hsl(var(--system-gray-100)); }    /* 非常に明るいグレーテキスト */
+  .text-gray-300 { color: hsl(var(--system-gray-300)); }    /* 明るいグレーテキスト */
+  .text-gray-400 { color: hsl(var(--system-gray-400)); }    /* 中間グレーテキスト */
+  .text-gray-600 { color: hsl(var(--system-gray-600)); }    /* 暗いグレーテキスト */
+  .text-gray-800 { color: hsl(var(--system-gray-800)); }    /* 非常に暗いグレーテキスト */
   
-  .bg-gray-100 { background-color: hsl(var(--system-gray-100)); }
+  .bg-gray-100 { background-color: hsl(var(--system-gray-100)); }    /* 非常に明るいグレー背景 */
   
-  .border-gray-600 { border-color: hsl(var(--system-gray-600)); }
+  .border-gray-600 { border-color: hsl(var(--system-gray-600)); }    /* 暗いグレー境界線 */
 }
 
-
-
-
-
-
-
+/* ===== Tailwind CSSのベースレイヤー設定 ===== */
 @layer base {
   * {
     @apply border-border;
@@ -146,7 +164,3 @@ body {
     @apply bg-background text-foreground;
   }
 }
-
-
-
-

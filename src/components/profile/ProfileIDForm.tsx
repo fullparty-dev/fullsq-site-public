@@ -207,7 +207,7 @@ export function ProfileIDForm() {
               type="submit"
               form="id-form"
               size="sm"
-              className="bg-card border border-border text-foreground hover:bg-accent"
+              variant="default"
               disabled={saving}
             >
               {saving ? "保存中..." : "保存"}
@@ -230,8 +230,8 @@ export function ProfileIDForm() {
             <Button
               type="button"
               size="sm"
-              variant="outline"
-              className="text-foreground px-2 py-1 border border-border hover:bg-accent"
+              variant="default"
+              className="px-2 py-1"
               onClick={() => setIsGameModalOpen(true)}
             >
               <Plus className="w-4 h-4" />
@@ -267,8 +267,8 @@ export function ProfileIDForm() {
             <Button
               type="button"
               size="sm"
-              variant="outline"
-              className="text-foreground px-2 py-1 border border-border hover:bg-accent"
+              variant="default"
+              className="px-2 py-1"
               onClick={() => setIsVcModalOpen(true)}
             >
               <Plus className="w-4 h-4" />
@@ -319,8 +319,8 @@ export function ProfileIDForm() {
             </ul>
             <Button
               size="sm"
-              variant="outline"
-              className="mt-4 text-xs text-foreground"
+              variant="default"
+              className="mt-4 text-xs"
               onClick={() => setIsGameModalOpen(false)}
             >
               閉じる
@@ -350,8 +350,8 @@ export function ProfileIDForm() {
             </ul>
             <Button
               size="sm"
-              variant="outline"
-              className="mt-4 text-xs text-foreground"
+              variant="default"
+              className="mt-4 text-xs"
               onClick={() => setIsVcModalOpen(false)}
             >
               閉じる

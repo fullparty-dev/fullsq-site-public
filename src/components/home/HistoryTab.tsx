@@ -4,7 +4,8 @@ import { useState, useEffect, useCallback, useMemo } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthToken } from '@/lib/auth';
 import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge';
 import { 
   History, 
   Users, 
@@ -290,28 +291,20 @@ export default function HistoryTab() {
                     </div>
                     
                     <div className="flex space-x-2">
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEvaluation(userInfo.userId, 'up')}
-                        disabled={isEvaluating}
+                      <Badge
+                        variant={currentRating === 'up' ? 'filterSelected' : 'filter'}
+                        className={`p-2 ${isEvaluating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+                        onClick={isEvaluating ? undefined : () => handleEvaluation(userInfo.userId, 'up')}
                       >
-                        <ThumbsUp 
-                          className="h-4 w-4" 
-                          style={{ color: currentRating === 'up' ? 'hsl(var(--theme-secondary))' : undefined }}
-                        />
-                      </Button>
-                      <Button
-                        variant="outline"
-                        size="sm"
-                        onClick={() => handleEvaluation(userInfo.userId, 'down')}
-                        disabled={isEvaluating}
+                        <ThumbsUp className="h-4 w-4" />
+                      </Badge>
+                      <Badge
+                        variant={currentRating === 'down' ? 'filterSelected' : 'filter'}
+                        className={`p-2 ${isEvaluating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+                        onClick={isEvaluating ? undefined : () => handleEvaluation(userInfo.userId, 'down')}
                       >
-                        <ThumbsDown 
-                          className="h-4 w-4" 
-                          style={{ color: currentRating === 'down' ? 'hsl(var(--theme-secondary))' : undefined }}
-                        />
-                      </Button>
+                        <ThumbsDown className="h-4 w-4" />
+                      </Badge>
                     </div>
                   </div>
                 </CardContent>
@@ -325,7 +318,7 @@ export default function HistoryTab() {
       {hasMore && (
         <div className="text-center pt-4">
           <Button 
-            variant="outline" 
+            variant="default" 
             onClick={loadMore}
             disabled={loading}
             className="w-full"

@@ -145,7 +145,7 @@ export default function ProfileForm() {
               type="submit"
               form="profile-form"
               size="sm"
-              className="bg-card border border-border text-foreground hover:bg-accent"
+              variant="default"
               disabled={saving}
             >
               {saving ? "保存中..." : "保存"}
@@ -159,15 +159,15 @@ export default function ProfileForm() {
           <div className="bg-card border border-border rounded p-4 flex flex-col items-center gap-2 w-[96px]">
             <p className="text-xs font-bold text-muted-foreground">アイコン</p>
             <div className="flex flex-col items-center">
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="px-2 py-[3px] text-xs text-foreground border-border hover:bg-accent"
-                onClick={() => avatarInputRef.current?.click()}
-              >
-                変更
-              </Button>
+                              <Button
+                  type="button"
+                  size="sm"
+                  variant="default"
+                  className="px-2 py-[3px] text-xs"
+                  onClick={() => avatarInputRef.current?.click()}
+                >
+                  変更
+                </Button>
               <div className="relative w-16 h-16 mt-2">
                 <Avatar className="w-16 h-16 border-2 border-white">
                   <div className="relative w-16 h-16">
@@ -199,15 +199,15 @@ export default function ProfileForm() {
           <div className="bg-card border border-border rounded p-4 space-y-2 flex-1">
             <div className="flex justify-between items-center">
               <p className="text-xs font-bold text-muted-foreground">バナー</p>
-              <Button
-                type="button"
-                size="sm"
-                variant="outline"
-                className="px-2 py-[3px] text-xs text-foreground border-border hover:bg-accent"
-                onClick={() => bannerInputRef.current?.click()}
-              >
-                変更
-              </Button>
+                              <Button
+                  type="button"
+                  size="sm"
+                  variant="default"
+                  className="px-2 py-[3px] text-xs"
+                  onClick={() => bannerInputRef.current?.click()}
+                >
+                  変更
+                </Button>
             </div>
             <div className="relative flex-1 h-[100px] rounded overflow-hidden">
               <div className="relative w-full h-full min-h-[100px]">
@@ -290,15 +290,15 @@ export default function ProfileForm() {
         <div className="flex flex-col bg-card border border-border rounded p-3">
           <div className="flex justify-between items-center mb-2">
             <label className="text-xs font-medium text-foreground">マイクリップ</label>
-            <Button
-              type="button"
-              size="sm"
-              variant="outline"
-              className="px-2 py-[3px] text-xs text-foreground border-border hover:bg-accent"
-              onClick={() => clipInputRef.current?.click()}
-            >
-              変更
-            </Button>
+                          <Button
+                type="button"
+                size="sm"
+                variant="default"
+                className="px-2 py-[3px] text-xs"
+                onClick={() => clipInputRef.current?.click()}
+              >
+                変更
+              </Button>
           </div>
           <div className="w-full">
             <video controls className="w-full rounded border border-border" src={clipUrl || undefined}>

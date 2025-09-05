@@ -59,7 +59,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
               <div className="flex gap-2">
                 {isSelf ? (
                   <Button
-                    variant="outline"
+                    variant="default"
                     size="sm"
                     onClick={() => router.push("/profile/edit")}
                   >
@@ -68,14 +68,14 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                 ) : (
                   <>
                     <Button 
-                      variant="outline" 
+                      variant="default" 
                       size="sm"
                       onClick={() => router.push("/friends")}
                     >
                       <UserPlus className="w-5 h-5" />
                     </Button>
                     <Button 
-                      variant="outline" 
+                      variant="default" 
                       size="sm"
                       onClick={() => router.push("/dm")}
                     >

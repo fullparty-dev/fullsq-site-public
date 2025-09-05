@@ -64,7 +64,7 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
         <div className="flex items-center justify-between mb-2">
           <p className="text-xs text-muted-foreground">※ パーティ成立時のみ他者に公開されます</p>
           {isSelf && (
-            <Button variant="outline" size="sm" onClick={() => router.push("/profile/edit/IDs")}> 
+            <Button variant="default" size="sm" onClick={() => router.push("/profile/edit/IDs")}> 
               <Pencil className="w-4 h-4" />
             </Button>
           )}

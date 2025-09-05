@@ -54,7 +54,7 @@ export default function AccountSettingsForm() {
               <p className="text-sm text-muted-foreground">{userData?.email || '読み込み中...'}</p>
             </div>
             <Button
-              variant="outline"
+              variant="default"
               size="sm"
               onClick={() => setEmailDialogOpen(true)}
             >
@@ -68,7 +68,7 @@ export default function AccountSettingsForm() {
               <p className="text-sm text-muted-foreground">••••••••</p>
             </div>
             <Button
-              variant="outline"
+              variant="default"
               size="sm"
               onClick={() => setPasswordDialogOpen(true)}
             >
@@ -82,7 +82,7 @@ export default function AccountSettingsForm() {
               <p className="text-sm text-muted-foreground">@{userData?.displayID || '読み込み中...'}</p>
             </div>
             <Button
-              variant="outline"
+              variant="default"
               size="sm"
               onClick={() => setDisplayIdDialogOpen(true)}
             >
@@ -155,7 +155,7 @@ export default function AccountSettingsForm() {
 
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="default"
               onClick={() => {
                 setEmailDialogOpen(false)
                 setNewEmail('')
@@ -223,7 +223,7 @@ export default function AccountSettingsForm() {
 
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="default"
               onClick={() => {
                 setPasswordDialogOpen(false)
                 setCurrentPassword('')
@@ -281,7 +281,7 @@ export default function AccountSettingsForm() {
 
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="default"
               onClick={() => {
                 setDisplayIdDialogOpen(false)
                 setNewDisplayId('')
@@ -327,7 +327,7 @@ export default function AccountSettingsForm() {
 
           <DialogFooter>
             <Button
-              variant="outline"
+              variant="default"
               onClick={() => setWithdrawDialogOpen(false)}
               disabled={withdrawing}
             >

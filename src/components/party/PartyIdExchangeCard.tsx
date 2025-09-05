@@ -227,11 +227,7 @@ export default function PartyIdExchangeCard({
         {/* ID交換表示 */}
         <div className="space-y-3">
           {allMembers.map((member) => (
-            <div key={member.id} className={`p-4 rounded-lg border ${
-              member.isCurrentUser 
-                ? 'bg-secondary/10 border-secondary/20 shadow-sm' 
-                : 'bg-card border-border shadow-sm'
-            }`}>
+            <div key={member.id} className="p-4 rounded-lg border bg-card border-border shadow-sm">
               <div className="flex items-start space-x-3">
                 {/* アバター */}
                 <div className="relative">

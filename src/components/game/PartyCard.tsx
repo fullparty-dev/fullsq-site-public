@@ -305,7 +305,7 @@ export default function PartyCard({
                 variant="outline" 
                 size="sm" 
                 disabled 
-                className="bg-card text-secondary border-secondary hover:bg-card relative overflow-hidden"
+                className="bg-card text-white border-secondary hover:bg-card relative overflow-hidden"
                 style={{
                   backgroundImage: `repeating-linear-gradient(
                     45deg,

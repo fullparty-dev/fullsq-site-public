@@ -16,7 +16,7 @@ const badgeVariants = cva(
           "border-transparent bg-destructive text-destructive-foreground shadow hover:bg-destructive/80",
         outline: "border-border bg-background text-foreground hover:bg-accent hover:text-accent-foreground",
         filter: "border-border bg-card-inner text-muted-foreground hover:bg-card-highlight hover:text-foreground",
-        filterSelected: "border-secondary/20 bg-secondary/10 text-secondary shadow-sm hover:bg-secondary/20 hover:border-secondary/30",
+        filterSelected: "border-primary bg-primary text-primary-foreground shadow-sm",
       },
     },
     defaultVariants: {

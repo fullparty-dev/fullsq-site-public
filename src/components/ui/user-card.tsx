@@ -2,7 +2,7 @@
 
 import { Card, CardContent } from '@/components/ui/card'
 import { SmartAvatar } from '@/components/ui/avatar'
-import { Button } from '@/components/ui/button'
+import { Badge } from '@/components/ui/badge'
 import { Crown, ThumbsUp, ThumbsDown } from 'lucide-react'
 import { useRouter } from 'next/navigation'
 // colors.tsは削除され、globals.cssで一元管理
@@ -66,34 +66,26 @@ export default function UserCard({
           
           {showEvaluation && onEvaluation && (
             <div className="flex space-x-2">
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={(e) => {
+              <Badge
+                variant={currentRating === 'up' ? 'filterSelected' : 'filter'}
+                className={`p-2 ${isEvaluating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+                onClick={isEvaluating ? undefined : (e) => {
                   e.stopPropagation()
                   onEvaluation(member.userId, 'up')
                 }}
-                disabled={isEvaluating}
               >
-                <ThumbsUp 
-                  className="h-4 w-4" 
-                  style={{ color: currentRating === 'up' ? 'hsl(var(--theme-secondary))' : undefined }}
-                />
-              </Button>
-              <Button
-                variant="outline"
-                size="sm"
-                onClick={(e) => {
+                <ThumbsUp className="h-4 w-4" />
+              </Badge>
+              <Badge
+                variant={currentRating === 'down' ? 'filterSelected' : 'filter'}
+                className={`p-2 ${isEvaluating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+                onClick={isEvaluating ? undefined : (e) => {
                   e.stopPropagation()
                   onEvaluation(member.userId, 'down')
                 }}
-                disabled={isEvaluating}
               >
-                <ThumbsDown 
-                  className="h-4 w-4" 
-                  style={{ color: currentRating === 'down' ? 'hsl(var(--theme-secondary))' : undefined }}
-                />
-              </Button>
+                <ThumbsDown className="h-4 w-4" />
+              </Badge>
             </div>
           )}
         </div>
