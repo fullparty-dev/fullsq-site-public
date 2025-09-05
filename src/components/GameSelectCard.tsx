@@ -46,21 +46,31 @@ export default function GameSelectCard({
                   router.push(`/search/${game.id}`);
                 }
               }}
-              className={`flex flex-col items-center justify-center rounded-xl p-4 transition ${
+              className={`flex flex-col items-center justify-center rounded-xl p-3 h-20 w-full transition-all duration-200 ${
                 isDev 
                   ? 'bg-muted cursor-not-allowed opacity-60' 
-                  : 'bg-card hover:scale-105 hover:bg-accent'
+                  : 'bg-card hover:scale-105 hover:bg-accent hover:shadow-lg'
               }`}
               disabled={isDev}
             >
-              <span className="text-foreground text-base font-semibold text-center">{game.name}</span>
+              {/* ゲーム名 */}
+              <span className={`text-foreground font-semibold text-center leading-tight truncate w-full ${
+                game.name.length > 12 ? 'text-xs' : 'text-sm'
+              }`}>
+                {game.name}
+              </span>
+              
+              {/* ゲーム略称 */}
+              <span className="text-muted-foreground text-xs mt-1 opacity-70 truncate w-full">
+                {game.short}
+              </span>
             </button>
             
             {/* 開発中オーバーレイ */}
             {isDev && (
               <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-background/30 backdrop-blur-[1px]">
-                        <Construction className="h-6 w-6 text-[hsl(var(--state-warning-light))] mb-1" />
-<span className="text-[hsl(var(--state-warning-light))] text-xs font-medium">開発中</span>
+                <Construction className="h-5 w-5 text-[hsl(var(--state-warning-light))] mb-1" />
+                <span className="text-[hsl(var(--state-warning-light))] text-xs font-medium">開発中</span>
               </div>
             )}
           </div>

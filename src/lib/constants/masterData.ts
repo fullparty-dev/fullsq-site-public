@@ -64,8 +64,8 @@ export const GAME_RANK_INFO: GameRankInfo[] = [
     gameId: "apex",
     ranks: [
       { id: "Rookie", name: "ルーキー", color: "#7C3AED" },
-      { id: "Bronze", name: "ブロンズ", color: "#A855F7" },
-      { id: "Silver", name: "シルバー", color: "#C4B5FD" },
+      { id: "Bronze", name: "ブロンズ", color: "#CD7F32" },
+      { id: "Silver", name: "シルバー", color: "#C0C0C0" },
       { id: "Gold", name: "ゴールド", color: "#F59E0B" },
       { id: "Platinum", name: "プラチナ", color: "#10B981" },
       { id: "Diamond", name: "ダイヤ", color: "#3B82F6" },
@@ -77,8 +77,8 @@ export const GAME_RANK_INFO: GameRankInfo[] = [
     gameId: "valorant",
     ranks: [
       { id: "Iron", name: "アイアン", color: "#6B7280" },
-      { id: "Bronze", name: "ブロンズ", color: "#A855F7" },
-      { id: "Silver", name: "シルバー", color: "#C4B5FD" },
+      { id: "Bronze", name: "ブロンズ", color: "#CD7F32" },
+      { id: "Silver", name: "シルバー", color: "#C0C0C0" },
       { id: "Gold", name: "ゴールド", color: "#F59E0B" },
       { id: "Platinum", name: "プラチナ", color: "#10B981" },
       { id: "Diamond", name: "ダイヤモンド", color: "#3B82F6" },
@@ -90,8 +90,8 @@ export const GAME_RANK_INFO: GameRankInfo[] = [
   {
     gameId: "ow2",
     ranks: [
-      { id: "Bronze", name: "ブロンズ", color: "#A855F7" },
-      { id: "Silver", name: "シルバー", color: "#C4B5FD" },
+      { id: "Bronze", name: "ブロンズ", color: "#CD7F32" },
+      { id: "Silver", name: "シルバー", color: "#C0C0C0" },
       { id: "Gold", name: "ゴールド", color: "#F59E0B" },
       { id: "Platinum", name: "プラチナ", color: "#10B981" },
       { id: "Diamond", name: "ダイヤモンド", color: "#3B82F6" },
@@ -104,9 +104,9 @@ export const GAME_RANK_INFO: GameRankInfo[] = [
   {
     gameId: "r6s",
     ranks: [
-      { id: "Copper", name: "コッパー", color: "#F59E0B" },
-      { id: "Bronze", name: "ブロンズ", color: "#A855F7" },
-      { id: "Silver", name: "シルバー", color: "#C4B5FD" },
+      { id: "Copper", name: "コッパー", color: "#B87333" },
+      { id: "Bronze", name: "ブロンズ", color: "#CD7F32" },
+      { id: "Silver", name: "シルバー", color: "#C0C0C0" },
       { id: "Gold", name: "ゴールド", color: "#F59E0B" },
       { id: "Platinum", name: "プラチナ", color: "#10B981" },
       { id: "Emerald", name: "エメラルド", color: "#10B981" },

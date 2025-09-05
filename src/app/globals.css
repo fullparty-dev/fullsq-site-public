@@ -9,72 +9,72 @@ body {
 
 @layer utilities {
   :root {
-    /* ===== メインテーマ色（明るい紫ベース） ===== */
-    /* 背景色：明るい紫のダークテーマ */
-    --theme-background: 260 60% 15%;        /* #2D1B4E - 明るい紫の背景 */
-    --theme-foreground: 270 100% 95%;       /* #F8F4FF - 明るい紫がかった白 */
+    /* ===== メインテーマ色（改善された紫ベース） ===== */
+    /* 背景色：見やすさを向上させた紫のダークテーマ */
+    --theme-background: 260 50% 18%;        /* #3A2A5A - 少し明るい紫（改善） */
+    --theme-foreground: 270 100% 97%;       /* #FDFAFF - より明るい白（コントラスト向上） */
     
     /* カード色：明るい紫のグラデーション */
-    --theme-card: 260 55% 25%;              /* #4A2A7A - 明るい紫のカード背景 */
-    --theme-card-foreground: 270 100% 95%;  /* #F8F4FF - カード内のテキスト */
-    --theme-card-inner: 260 50% 22%;        /* #3D2A6A - カード内部の少し濃い紫 */
-    --theme-card-highlight: 260 60% 30%;    /* #5A3A8A - カードのハイライト色 */
+    --theme-card: 260 55% 28%;              /* #523A7A - 少し明るい紫（改善） */
+    --theme-card-foreground: 270 100% 97%;  /* #FDFAFF - より明るい白（コントラスト向上） */
+    --theme-card-inner: 260 50% 25%;        /* #4A3A6A - 少し明るい紫（改善） */
+    --theme-card-highlight: 260 60% 35%;    /* #6A4A9A - やや明るい紫（改善） */
     
     /* ポップオーバー・モーダル色 */
-    --theme-popover: 260 55% 28%;           /* #523A7A - ポップオーバー背景 */
-    --theme-popover-foreground: 270 100% 95%; /* #F8F4FF - ポップオーバーテキスト */
+    --theme-popover: 260 55% 32%;           /* #5A4A8A - 少し明るい紫（改善） */
+    --theme-popover-foreground: 270 100% 97%; /* #FDFAFF - より明るい白（コントラスト向上） */
     
     /* プライマリ色：メインアクション用 */
-    --theme-primary: 260 70% 35%;           /* #5A2A8A - プライマリボタン色 */
-    --theme-primary-foreground: 270 100% 95%; /* #F8F4FF - プライマリテキスト */
+    --theme-primary: 260 70% 40%;           /* #6A3A9A - より鮮やかな紫（改善） */
+    --theme-primary-foreground: 270 100% 97%; /* #FDFAFF - より明るい白（コントラスト向上） */
     
-    /* セカンダリ色：サブアクション用 */
-    --theme-secondary: 260 65% 45%;         /* #7A4AAA - セカンダリボタン色 */
-    --theme-secondary-foreground: 270 100% 95%; /* #F8F4FF - セカンダリテキスト */
+    /* セカンダリ色：サブアクション用（強化） */
+    --theme-secondary: 260 75% 65%;         /* #9A6ACA - より鮮やかで目立つ紫（強化） */
+    --theme-secondary-foreground: 270 100% 98%; /* #FEFBFF - ほぼ白 */
     
     /* ミュート色：控えめな要素用 */
-    --theme-muted: 260 45% 30%;             /* #4A3A6A - ミュート背景 */
-    --theme-muted-foreground: 260 25% 75%;  /* #B8A8C8 - ミュートテキスト */
+    --theme-muted: 260 45% 35%;             /* #5A4A7A - 少し明るい紫（改善） */
+    --theme-muted-foreground: 260 25% 80%;  /* #C8B8D8 - より明るいグレー（可読性向上） */
     
-    /* アクセント色：強調用 */
-    --theme-accent: 260 60% 40%;            /* #6A4A9A - アクセント色 */
-    --theme-accent-foreground: 270 100% 95%; /* #F8F4FF - アクセントテキスト */
+    /* アクセント色：強調用（強化） */
+    --theme-accent: 260 70% 50%;            /* #8A5AAA - より鮮やかな紫（強化） */
+    --theme-accent-foreground: 270 100% 97%; /* #FDFAFF - より明るい白（コントラスト向上） */
     
     /* 破壊的アクション色：削除・危険用 */
-    --theme-destructive: 0 75% 55%;         /* #D6336C - 赤系の破壊色 */
-    --theme-destructive-foreground: 270 100% 95%; /* #F8F4FF - 破壊的アクションテキスト */
+    --theme-destructive: 0 75% 55%;         /* #D6336C - 明るい赤 */
+    --theme-destructive-foreground: 270 100% 97%; /* #FDFAFF - より明るい白（コントラスト向上） */
     
-    /* 境界線・入力フィールド色 */
-    --theme-border: 260 40% 40%;            /* #6A5A8A - 境界線色 */
-    --theme-input: 260 45% 30%;             /* #4A3A6A - 入力フィールド背景 */
-    --theme-ring: 260 65% 50%;              /* #8A5AAA - フォーカスリング色 */
+    /* 境界線・入力フィールド色（改善） */
+    --theme-border: 260 45% 45%;            /* #7A6A9A - より明るい紫（改善） */
+    --theme-input: 260 45% 35%;             /* #5A4A7A - 少し明るい紫（改善） */
+    --theme-ring: 260 75% 60%;              /* #9A6ACA - より鮮やかな紫（強化） */
     
     /* 角丸の設定 */
     --radius: 0.5rem;
     
     /* ===== ゲーム待機状態のカード色 ===== */
-    --ui-waiting-blue: 220 80% 50%;         /* #3B82F6 - 待機中の青 */
-    --ui-waiting-indigo: 240 75% 55%;       /* #6366F1 - 待機中のインディゴ */
+    --ui-waiting-blue: 220 80% 50%;         /* #3B82F6 - 明るい青 */
+    --ui-waiting-indigo: 240 75% 55%;       /* #6366F1 - 明るいインディゴ */
     
     /* ===== 状態別の色（成功・警告・エラー・情報） ===== */
     /* 成功状態：緑系（完了・成功メッセージ用） */
-    --state-success: 142 76% 36%;              /* #10B981 - 成功のメイン色 */
-    --state-success-light: 142 76% 46%;        /* #34D399 - 成功の明るい色 */
-    --state-success-dark: 142 76% 26%;         /* #059669 - 成功の濃い色 */
+    --state-success: 142 76% 36%;              /* #10B981 - やや濃い緑 */
+    --state-success-light: 142 76% 46%;        /* #34D399 - 明るい緑 */
+    --state-success-dark: 142 76% 26%;         /* #059669 - かなり濃い緑 */
     --state-success-bg: 142 76% 36% / 0.1;    /* rgba(16, 185, 129, 0.1) - 成功背景（薄い） */
     --state-success-border: 142 76% 36% / 0.2; /* rgba(16, 185, 129, 0.2) - 成功境界線 */
     
     /* 警告状態：オレンジ系（注意・警告メッセージ用） */
-    --state-warning: 38 96% 50%;               /* #F59E0B - 警告のメイン色 */
-    --state-warning-light: 43 96% 56%;         /* #FBBF24 - 警告の明るい色 */
-    --state-warning-dark: 32 96% 44%;          /* #D97706 - 警告の濃い色 */
+    --state-warning: 38 96% 50%;               /* #F59E0B - 明るいオレンジ */
+    --state-warning-light: 43 96% 56%;         /* #FBBF24 - 明るい黄色味のオレンジ */
+    --state-warning-dark: 32 96% 44%;          /* #D97706 - やや濃いオレンジ */
     --state-warning-bg: 38 96% 50% / 0.1;     /* rgba(245, 158, 11, 0.1) - 警告背景（薄い） */
     --state-warning-border: 38 96% 50% / 0.2; /* rgba(245, 158, 11, 0.2) - 警告境界線 */
     
     /* エラー状態：赤系（エラー・削除確認用） */
-    --state-error: 0 84% 60%;                  /* #EF4444 - エラーのメイン色 */
-    --state-error-light: 0 84% 70%;            /* #F87171 - エラーの明るい色 */
-    --state-error-dark: 0 84% 50%;             /* #DC2626 - エラーの濃い色 */
+    --state-error: 0 84% 60%;                  /* #EF4444 - 明るい赤 */
+    --state-error-light: 0 84% 70%;            /* #F87171 - かなり明るい赤 */
+    --state-error-dark: 0 84% 50%;             /* #DC2626 - やや濃い赤 */
     --state-error-bg: 0 84% 60% / 0.1;        /* rgba(239, 68, 68, 0.1) - エラー背景（薄い） */
     --state-error-border: 0 84% 60% / 0.2;    /* rgba(239, 68, 68, 0.2) - エラー境界線 */
     
@@ -93,9 +93,9 @@ body {
     --system-gray-800: 217 19% 27%;             /* #1F2937 - 非常に暗いグレー */
     
     /* ===== ブラウザ・PWA色（メタデータ用） ===== */
-    --browser-theme: 260 60% 15%;        /* #2D1B4E - ブラウザテーマ色（メインテーマと同じ） */
-    --pwa-background: 260 60% 15%;       /* #2D1B4E - PWA背景色（メインテーマと同じ） */
-    --pwa-theme: 260 60% 15%;            /* #2D1B4E - PWAテーマ色（メインテーマと同じ） */
+    --browser-theme: 260 50% 18%;        /* #3A2A5A - ブラウザテーマ色（改善されたメインテーマと同じ） */
+    --pwa-background: 260 50% 18%;       /* #3A2A5A - PWA背景色（改善されたメインテーマと同じ） */
+    --pwa-theme: 260 50% 18%;            /* #3A2A5A - PWAテーマ色（改善されたメインテーマと同じ） */
     
     /* 注意：ランク色はmasterData.tsファイルで管理されています */
     
