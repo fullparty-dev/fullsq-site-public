@@ -67,25 +67,6 @@ export default function PartyCard({
       if (bUserId === party.hostId) return 1;
       return 0;
     });
-  const emptySlots = party.maxMembers - activeMembers.length;
-  const isCurrentUserInParty = currentUserId && (
-    isPreview || 
-    party.hostId === currentUserId || 
-    allMembers.some((member) => {
-      // APIレスポンスの構造に合わせて型チェック
-      if ('leftAt' in member && 'user' in member) {
-        // PartyMember型の場合
-        return member.user && 
-          member.user.id === currentUserId && 
-          (member.leftAt === null || member.leftAt === undefined);
-      } else if ('leftAt' in member && 'id' in member) {
-        // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
-        return member.id === currentUserId && 
-          (member.leftAt === null || member.leftAt === undefined);
-      }
-      return false;
-    })
-  );
 
   // 参加確認モーダル用のプレビューメンバー
   const previewMembers = isJoinPreview && currentUserId
@@ -106,8 +87,28 @@ export default function PartyCard({
             isOnline: true
           }
         } as unknown as typeof activeMembers[0]
-      ]
+      ].slice(0, party.maxMembers) // 最大人数で制限
     : activeMembers;
+
+  const emptySlots = party.maxMembers - (isJoinPreview ? previewMembers.length : activeMembers.length);
+  const isCurrentUserInParty = currentUserId && (
+    isPreview || 
+    party.hostId === currentUserId || 
+    allMembers.some((member) => {
+      // APIレスポンスの構造に合わせて型チェック
+      if ('leftAt' in member && 'user' in member) {
+        // PartyMember型の場合
+        return member.user && 
+          member.user.id === currentUserId && 
+          (member.leftAt === null || member.leftAt === undefined);
+      } else if ('leftAt' in member && 'id' in member) {
+        // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
+        return member.id === currentUserId && 
+          (member.leftAt === null || member.leftAt === undefined);
+      }
+      return false;
+    })
+  );
   const isPartyFull = activeMembers.length >= party.maxMembers;
 
   // 開始時刻のフォーマット（15分刻み）

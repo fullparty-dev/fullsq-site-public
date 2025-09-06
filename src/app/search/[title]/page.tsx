@@ -17,6 +17,7 @@ import { FilterState } from '@/components/game/Filter';
 import { CreatePartyButton } from '@/components/ui/create-party-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/toast';
 import PartyCard from '@/components/game/PartyCard';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
@@ -424,13 +425,12 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           <DialogTitle className="text-lg font-semibold text-center">
             このパーティに参加しますか？
           </DialogTitle>
-          <DialogDescription className="text-center text-muted-foreground mb-6">
-            参加すると、パーティの詳細画面に移動します。
+          <DialogDescription className="text-center text-muted-foreground">
           </DialogDescription>
           
           {/* パーティカード表示 */}
           {selectedParty && (
-            <div className="mb-6 -mx-2">
+            <div className="-mx-2">
               <PartyCard
                 party={{
                   ...selectedParty,
@@ -456,57 +456,63 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                   <Shapes className="h-4 w-4" />
                   希望ロール <span className="text-[hsl(var(--state-error))]">*</span>
                 </div>
-                <div className={`grid gap-2 ${gameRoles.length <= 3 ? `grid-cols-${gameRoles.length}` : 'grid-cols-2'}`}>
+                <div className={`grid gap-2 ${
+                  gameRoles.length === 1 ? 'grid-cols-1' :
+                  gameRoles.length === 2 ? 'grid-cols-2' :
+                  gameRoles.length === 3 ? 'grid-cols-3' :
+                  'grid-cols-2'
+                }`}>
                   {gameRoles
                     .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
-                    .map(role => (
-                    <button
-                      key={role.id}
-                      onClick={() => {
-                        setSelectedRoles(prev => 
-                          prev.includes(role.id) 
-                            ? prev.filter(r => r !== role.id)
-                            : [...prev, role.id]
-                        );
-                      }}
-                      className={`
-                        flex items-center justify-center gap-2 px-3 py-2 rounded-lg border transition-colors
-                        ${selectedRoles.includes(role.id)
-                          ? 'bg-secondary text-secondary-foreground border-secondary' 
-                          : 'bg-background text-foreground border-border hover:bg-accent'
-                        }
-                      `}
-                    >
-                                              {role.iconType === 'material' || role.iconType === 'svg' ? (
-                        title === 'valorant' ? (
-                          <ValorantRoleIcon 
-                            roleId={role.id} 
-                            size={16}
-                            className="text-foreground" 
-                          />
-                        ) : (
-                          <RoleIcon 
-                            roleId={role.id} 
-                            size={16}
-                            className="text-foreground" 
-                          />
-                        )
-                      ) : (
-                        <Image 
-                          src={role.iconUrl || ''} 
-                          alt={role.name} 
-                          width={16}
-                          height={16}
-                          className="w-4 h-4" 
-                        />
-                      )}
-                      <span className="text-sm">{role.name}</span>
-                    </button>
-                  ))}
+                    .map(role => {
+                      const isSelected = selectedRoles.includes(role.id);
+                      return (
+                        <Badge
+                          key={role.id}
+                          variant={isSelected ? "filterSelected" : "filter"}
+                          className="cursor-pointer badge-filter-hover px-3 py-2 flex items-center justify-center"
+                          onClick={() => {
+                            setSelectedRoles(prev => 
+                              prev.includes(role.id) 
+                                ? prev.filter(r => r !== role.id)
+                                : [...prev, role.id]
+                            );
+                          }}
+                        >
+                          {role.iconType === 'material' || role.iconType === 'svg' ? (
+                            title === 'valorant' ? (
+                              <ValorantRoleIcon 
+                                roleId={role.id} 
+                                size={16}
+                                className="mr-1" 
+                              />
+                            ) : (
+                              <RoleIcon 
+                                roleId={role.id} 
+                                size={16}
+                                className="mr-1" 
+                              />
+                            )
+                          ) : (
+                            <Image 
+                              src={role.iconUrl || ''} 
+                              alt={role.name} 
+                              width={16}
+                              height={16}
+                              className="h-4 w-4 mr-1" 
+                            />
+                          )}
+                          <span className="text-sm">{role.name}</span>
+                        </Badge>
+                      );
+                    })}
                 </div>
               </div>
             );
           })()}
+          
+          {/* 区切り線 */}
+          <hr className="border-border" />
           
           <div className="flex flex-col gap-3">
             <Button 

@@ -167,15 +167,16 @@ export const ALL_VC_TOOLS: VcTool[] = [
   { id: "IN_GAME", name: "ゲーム内", iconUrl: "/assets/icons/vc/ingame.png" },
   { id: "PS_PARTY", name: "PS Party", iconUrl: "/assets/icons/vc/psparty.png" },
   { id: "SWITCH", name: "Switch", iconUrl: "/assets/icons/vc/switch.png" },
+  { id: "XBOX_PARTY", name: "Xbox Party", iconUrl: "/assets/icons/vc/xbox.png" },
   { id: "NONE", name: "なし", iconUrl: "/assets/icons/vc/other.png" }
 ];
 
-// プロフィール編集用（ゲーム内VCを除外）
+// プロフィール編集用（ID表示用、ゲーム内VCとNONEを除外）
 export const PROFILE_VC_TOOLS: VcTool[] = [
   { id: "discord", name: "Discord", iconUrl: "/assets/icons/vc/discord.png" },
   { id: "ps_party", name: "PlayStation Party", iconUrl: "/assets/icons/vc/psparty.png" },
   { id: "switch", name: "Nintendo Switch", iconUrl: "/assets/icons/vc/switch.png" },
-  { id: "xbox", name: "Xbox Live", iconUrl: "/assets/icons/vc/xbox.png" }
+  { id: "xbox_party", name: "Xbox Party", iconUrl: "/assets/icons/vc/xbox.png" }
 ];
 
 // ゲームごと・モードごとの最大人数設定

@@ -4,7 +4,7 @@ import { config } from 'dotenv';
 import { 
   ALL_GAMES, 
   ALL_DEVICES, 
-  ALL_VC_TOOLS, 
+  PROFILE_VC_TOOLS, 
   GAME_PLAY_STYLES, 
   ALL_AGE_STANCES
 } from '../src/lib/constants/masterData';
@@ -61,7 +61,7 @@ const userNames = [
 ];
 
 async function createMockUsers() {
-  console.log('👥 100人のモックユーザーを作成中...');
+  console.log('👥 40人のモックユーザーを作成中...');
   
   try {
     // 1. 既存のモックユーザーを削除
@@ -120,11 +120,11 @@ async function createMockUsers() {
       
       // ランダムなプロフィール情報を生成
       const randomDevices = getRandomElements(ALL_DEVICES, Math.floor(Math.random() * 3) + 1);
-      const randomVcTools = getRandomElements(ALL_VC_TOOLS, Math.floor(Math.random() * 3) + 1);
       const randomAgeStance = getRandomElement(ALL_AGE_STANCES).id;
       
-      // 全ゲームを所有していると仮定
+      // 全ゲームと全VCツールを所有していると仮定
       const allGameIds = ALL_GAMES.map(game => game.id);
+      const allVcToolIds = PROFILE_VC_TOOLS.map(vc => vc.id);
       
       // Prismaユーザー作成
       const user = await prisma.user.create({
@@ -152,7 +152,7 @@ async function createMockUsers() {
           gameProfile: {
             create: {
               ownedGames: allGameIds,
-              ownedVcTools: randomVcTools.map(vc => vc.id),
+              ownedVcTools: allVcToolIds,
               isDiscordLinked: Math.random() > 0.5,
               hostedPartyCount: 0,
               joinedPartyCount: 0,
@@ -164,9 +164,9 @@ async function createMockUsers() {
                 }))
               },
               vcIds: {
-                create: randomVcTools.map(vcTool => ({
-                  vcToolId: vcTool.id,
-                  value: `${userName}_vc_${vcTool.id}`
+                create: allVcToolIds.map(vcToolId => ({
+                  vcToolId,
+                  value: `${userName}_vc_${vcToolId}`
                 }))
               }
             }
@@ -195,8 +195,8 @@ async function createMockUsers() {
     console.log('🎉 40人のモックユーザー作成が完了しました！');
     console.log(`📊 作成されたデータ:`);
     console.log(`   - ユーザー: ${createdUsers.length}人`);
-    console.log(`   - 全ゲームのID生成済み`);
-    console.log(`   - 全VCツールのID生成済み`);
+    console.log(`   - 全ゲームのID生成済み (${ALL_GAMES.length}ゲーム × ${createdUsers.length}人)`);
+    console.log(`   - 全VCツールのID生成済み (${PROFILE_VC_TOOLS.length}VCツール × ${createdUsers.length}人)`);
     console.log(`   - ランダムなデバイス・年齢設定`);
     
   } catch (error) {

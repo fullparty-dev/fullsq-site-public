@@ -115,8 +115,12 @@ export async function PUT(request: NextRequest) {
     
   } catch (error) {
     console.error('Game profile update error:', error)
+    logger.error('Game profile update failed', error as Error)
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { 
+        error: 'Internal server error',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      },
       { status: 500 }
     )
   }
