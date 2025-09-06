@@ -62,11 +62,11 @@ export const GAME_RANK_INFO: GameRankInfo[] = [
   {
     gameId: "apex",
     ranks: [
-      { id: "Rookie", name: "ルーキー", color: "#7C3AED" },
+      { id: "Rookie", name: "ルーキー", color: "#B87333" },
       { id: "Bronze", name: "ブロンズ", color: "#CD7F32" },
       { id: "Silver", name: "シルバー", color: "#C0C0C0" },
       { id: "Gold", name: "ゴールド", color: "#F59E0B" },
-      { id: "Platinum", name: "プラチナ", color: "#10B981" },
+      { id: "Platinum", name: "プラチナ", color: "#00BFFF" },
       { id: "Diamond", name: "ダイヤ", color: "#3B82F6" },
       { id: "Master", name: "マスター", color: "#8B5CF6" },
       { id: "Predator", name: "プレデター", color: "#EF4444" }
@@ -79,7 +79,7 @@ export const GAME_RANK_INFO: GameRankInfo[] = [
       { id: "Bronze", name: "ブロンズ", color: "#CD7F32" },
       { id: "Silver", name: "シルバー", color: "#C0C0C0" },
       { id: "Gold", name: "ゴールド", color: "#F59E0B" },
-      { id: "Platinum", name: "プラチナ", color: "#10B981" },
+      { id: "Platinum", name: "プラチナ", color: "#00BFFF" },
       { id: "Diamond", name: "ダイヤモンド", color: "#3B82F6" },
       { id: "Ascendant", name: "アセンダント", color: "#10B981" },
       { id: "Immortal", name: "イモータル", color: "#EC4899" },
@@ -92,7 +92,7 @@ export const GAME_RANK_INFO: GameRankInfo[] = [
       { id: "Bronze", name: "ブロンズ", color: "#CD7F32" },
       { id: "Silver", name: "シルバー", color: "#C0C0C0" },
       { id: "Gold", name: "ゴールド", color: "#F59E0B" },
-      { id: "Platinum", name: "プラチナ", color: "#10B981" },
+      { id: "Platinum", name: "プラチナ", color: "#00BFFF" },
       { id: "Diamond", name: "ダイヤモンド", color: "#3B82F6" },
       { id: "Master", name: "マスター", color: "#8B5CF6" },
       { id: "Grandmaster", name: "グランドマスター", color: "#F97316" },
