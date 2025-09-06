@@ -1,5 +1,4 @@
 import type { Game, Plan, Badge, RoleDefinition, VcTool, GameMode, GameRankInfo, GameMaxMembers, GameStyleTags, Device, AgeGroup, PartyStatus, PartyType, UserRole, RelationType, UserStatus } from "@/types/schema";
-// colors.tsは削除され、globals.cssで一元管理
 
 export const ALL_GAMES: Game[] = [
   {

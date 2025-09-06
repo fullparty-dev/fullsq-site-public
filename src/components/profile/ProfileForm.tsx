@@ -7,6 +7,7 @@ import { ChevronLeft } from "lucide-react";
 import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/components/ui/toast";
 import { getImageUrl } from "@/lib/constants/defaultImages";
@@ -18,7 +19,7 @@ import { uploadProfileImage, uploadProfileVideo } from "@/lib/storage";
 
 export default function ProfileForm() {
   const router = useRouter();
-  const { user, userData, updateProfile } = useAuth();
+  const { user, userData, updateProfile, fetchUserData } = useAuth();
   const toast = useToast();
 
   const [name, setName] = useState("");
@@ -111,6 +112,9 @@ export default function ProfileForm() {
       if (updateError) {
         throw new Error(updateError.message);
       }
+
+      // 保存後にユーザーデータを再取得して状態を更新
+      await fetchUserData();
 
       toast.success("保存しました");
       // 必要ならマイページへ戻す: router.push("/profile/me");
@@ -240,14 +244,10 @@ export default function ProfileForm() {
           <label className="text-xs font-medium text-foreground w-24 pt-1">使用デバイス</label>
           <div className="flex flex-wrap gap-1 w-full">
             {["PC", "PS", "Switch", "Xbox"].map((d) => (
-              <button
+              <Badge
                 key={d}
-                type="button"
-                className={`min-w-[48px] h-[32px] px-1 py-[1px] text-[10px] rounded flex items-center justify-center ${
-                  devices.includes(d)
-                    ? "border border-foreground text-foreground bg-card"
-                    : "border border-border bg-muted text-muted-foreground"
-                }`}
+                variant={devices.includes(d) ? "filterSelected" : "filter"}
+                className="min-w-[48px] h-[32px] px-1 py-[1px] text-[10px] cursor-pointer flex items-center justify-center active:bg-card-inner active:text-muted-foreground"
                 onClick={() => toggleDevice(d)}
               >
                 <div className="flex flex-col items-center text-center leading-tight">
@@ -260,7 +260,7 @@ export default function ProfileForm() {
                     className={`${devices.includes(d) ? "" : "opacity-40"} mt-0.5`}
                   />
                 </div>
-              </button>
+              </Badge>
             ))}
           </div>
         </div>

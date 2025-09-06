@@ -516,7 +516,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                       <Badge
                         key={role.id}
                         variant={isSelected ? "filterSelected" : "filter"}
-                        className={`cursor-pointer ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'} flex items-center justify-center`}
+                        className={`cursor-pointer badge-filter-hover ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'} flex items-center justify-center`}
                         onClick={() => toggleRole(role.id)}
                       >
                         {role.iconType === 'material' || role.iconType === 'svg' ? (
@@ -627,7 +627,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                     <Badge
                       key={device.id}
                       variant={isSelected ? "filterSelected" : "filter"}
-                      className={`cursor-pointer ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'}`}
+                      className={`cursor-pointer badge-filter-hover ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'}`}
                       onClick={() => toggleDevice(device.id)}
                     >
                       <Image 

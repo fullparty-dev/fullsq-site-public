@@ -65,10 +65,46 @@ export async function PUT(request: NextRequest) {
       throw error
     }
 
-    // ゲームプロフィールを更新
-    const updatedProfile = await prisma.userGameProfile.update({
-      where: { userId: user.id },
-      data: validatedData
+    // 構造化データを処理
+    const { ingameId, vcId, ...otherData } = validatedData;
+    
+    // トランザクションで構造化データを更新
+    const updatedProfile = await prisma.$transaction(async (tx) => {
+      // 既存のゲームIDとVC IDを削除
+      await tx.userGameId.deleteMany({
+        where: { userId: user.id }
+      });
+      await tx.userVcId.deleteMany({
+        where: { userId: user.id }
+      });
+      
+      // 新しいゲームIDを挿入
+      if (ingameId && Object.keys(ingameId).length > 0) {
+        await tx.userGameId.createMany({
+          data: Object.entries(ingameId).map(([gameId, value]) => ({
+            userId: user.id,
+            gameId,
+            value: value.trim()
+          }))
+        });
+      }
+      
+      // 新しいVC IDを挿入
+      if (vcId && Object.keys(vcId).length > 0) {
+        await tx.userVcId.createMany({
+          data: Object.entries(vcId).map(([vcToolId, value]) => ({
+            userId: user.id,
+            vcToolId,
+            value: value.trim()
+          }))
+        });
+      }
+      
+      // その他のフィールドを更新
+      return await tx.userGameProfile.update({
+        where: { userId: user.id },
+        data: otherData
+      });
     });
 
     return NextResponse.json({

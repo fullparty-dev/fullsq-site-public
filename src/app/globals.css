@@ -33,8 +33,8 @@ body {
     --theme-secondary-foreground: 270 100% 98%; /* #FEFBFF - ほぼ白 */
     
     /* ミュート色：控えめな要素用 */
-    --theme-muted: 260 45% 35%;             /* #5A4A7A - 少し明るい紫（改善） */
-    --theme-muted-foreground: 260 25% 80%;  /* #C8B8D8 - より明るいグレー（可読性向上） */
+    --theme-muted: 260 45% 25%;             /* #4A3A6A - より暗い紫 */
+    --theme-muted-foreground: 260 25% 65%;  /* #A898C8 - より暗いグレー */
     
     /* アクセント色：強調用（強化） */
     --theme-accent: 260 70% 50%;            /* #8A5AAA - より鮮やかな紫（強化） */
@@ -153,6 +153,42 @@ body {
   .bg-gray-100 { background-color: hsl(var(--system-gray-100)); }    /* 非常に明るいグレー背景 */
   
   .border-gray-600 { border-color: hsl(var(--system-gray-600)); }    /* 暗いグレー境界線 */
+}
+
+/* ===== スマホでのホバー問題解決 ===== */
+@layer utilities {
+  /* デスクトップでのみホバー効果を有効にする */
+  @media (hover: hover) and (pointer: fine) {
+    .hover-desktop-only:hover {
+      /* ホバー効果は各コンポーネントで個別に定義 */
+    }
+    
+    /* Badgeのfilter variant用のデスクトップ専用ホバー */
+    .badge-filter-hover:hover {
+      background-color: hsl(var(--theme-card-highlight));
+      color: hsl(var(--theme-foreground));
+    }
+    
+    /* シートの閉じるボタン用のデスクトップ専用ホバー */
+    .sheet-close-hover:hover {
+      opacity: 1;
+    }
+  }
+  
+  /* タッチデバイスではホバー効果を無効化 */
+  @media (hover: none) and (pointer: coarse) {
+    .hover-desktop-only:hover {
+      /* ホバー効果を無効化 */
+    }
+    
+    .badge-filter-hover:hover {
+      /* ホバー効果を無効化 */
+    }
+    
+    .sheet-close-hover:hover {
+      /* ホバー効果を無効化 */
+    }
+  }
 }
 
 /* ===== Tailwind CSSのベースレイヤー設定 ===== */

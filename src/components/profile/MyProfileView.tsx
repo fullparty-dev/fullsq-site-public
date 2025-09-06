@@ -1,5 +1,6 @@
 "use client";
 
+import { useEffect, useState } from "react";
 import type { User } from "@/types/schema";
 import type { UserGameProfile } from "@/types/schema";
 import { ProfileLayout } from "@/components/profile/ProfileLayout";
@@ -17,6 +18,7 @@ type MyProfileViewProps = {
 
 export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileViewProps) {
   const router = useRouter();
+  const [currentGameProfile, setCurrentGameProfile] = useState(gameProfile);
 
   // 型安全なデフォルトのゲームプロフィール（表示用の空値）
   const fallbackGameProfile: UserGameProfile = {
@@ -34,10 +36,15 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
     vcIds: [],
   };
 
+  // gameProfileが変更されたときに状態を更新
+  useEffect(() => {
+    setCurrentGameProfile(gameProfile);
+  }, [gameProfile]);
+
   // 構造化データからIDを取得
   const ingameEntries = ALL_GAMES
     .map((g) => {
-      const value = gameProfile?.gameIds?.find(item => item.gameId === g.id)?.value;
+      const value = currentGameProfile?.gameIds?.find(item => item.gameId === g.id)?.value;
       
       return {
         short: g.short,
@@ -49,7 +56,7 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
 
   const vcEntries = PROFILE_VC_TOOLS
     .map((t) => {
-      const value = gameProfile?.vcIds?.find(item => item.vcToolId === t.id)?.value;
+      const value = currentGameProfile?.vcIds?.find(item => item.vcToolId === t.id)?.value;
       
       return {
         name: t.name,
@@ -59,7 +66,7 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
     .filter((e) => !!e.value);
 
   return (
-    <ProfileLayout user={user} userGameProfile={gameProfile ?? fallbackGameProfile} isSelf={!!isSelf}>
+    <ProfileLayout user={user} userGameProfile={currentGameProfile ?? fallbackGameProfile} isSelf={!!isSelf}>
       <Card className="p-4 mt-4 space-y-2">
         <div className="flex items-center justify-between mb-2">
           <p className="text-xs text-muted-foreground">※ パーティ成立時のみ他者に公開されます</p>
@@ -72,7 +79,7 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
 
         <div className="bg-card border rounded-lg p-4 mt-4">
           <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-            <span className="w-1 h-4 bg-primary rounded-full"></span>
+            <span className="w-1 h-4 bg-secondary rounded-full"></span>
             ゲームID
           </h3>
           {ingameEntries.length > 0 ? (
@@ -91,7 +98,7 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
 
         <div className="bg-card border rounded-lg p-4 mt-4">
           <h3 className="text-sm font-semibold text-foreground mb-3 flex items-center gap-2">
-            <span className="w-1 h-4 bg-primary rounded-full"></span>
+            <span className="w-1 h-4 bg-secondary rounded-full"></span>
             VCツールID
           </h3>
           {vcEntries.length > 0 ? (

@@ -298,7 +298,7 @@ export function NotificationBell() {
         <Button 
           variant="ghost" 
           size="icon" 
-          className="text-muted-foreground hover:text-foreground hover:bg-accent relative"
+          className="text-foreground hover:bg-muted relative"
         >
           <Bell className="h-5 w-5" />
           {unreadCount > 0 && (

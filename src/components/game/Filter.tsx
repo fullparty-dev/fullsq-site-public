@@ -137,7 +137,7 @@ export default function Filter({
               <Badge
                 key={device.id}
                 variant={selected ? "filterSelected" : "filter"}
-                className="cursor-pointer"
+                className="cursor-pointer badge-filter-hover"
                 onClick={() => toggleDevice(device.id)}
               >
                 <Image
@@ -169,7 +169,7 @@ export default function Filter({
               <Badge
                 key={tool.id}
                 variant={selected ? "filterSelected" : "filter"}
-                className="cursor-pointer"
+                className="cursor-pointer badge-filter-hover"
                 onClick={() => {
                   const newVcTools = selected
                     ? localFilters.vcTool.filter(t => t !== tool.id)
@@ -199,7 +199,7 @@ export default function Filter({
               <Badge
                 key={style.id}
                 variant={selected ? "filterSelected" : "filter"}
-                className="cursor-pointer"
+                className="cursor-pointer badge-filter-hover"
                 onClick={() => {
                   const newStyleTags = selected
                     ? localFilters.styleTags.filter(s => s !== style.id)
@@ -229,7 +229,7 @@ export default function Filter({
               <Badge
                 key={stance.id}
                 variant={selected ? "filterSelected" : "filter"}
-                className="cursor-pointer"
+                className="cursor-pointer badge-filter-hover"
                 onClick={() => {
                   const newAgeGroups = selected
                     ? localFilters.ageGroup.filter(a => a !== stance.id)

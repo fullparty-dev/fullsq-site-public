@@ -68,7 +68,7 @@ export function CommonHeader({
           <Button 
             variant="ghost" 
             size="icon" 
-            className="text-muted-foreground hover:text-foreground hover:bg-accent"
+            className="text-foreground hover:bg-muted"
             onClick={() => {
               if (backTo) {
                 router.push(backTo);
@@ -86,7 +86,7 @@ export function CommonHeader({
         ) : isAuthenticated ? (
           <Sheet open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
             <SheetTrigger asChild>
-              <Button variant="ghost" size="icon" className="text-muted-foreground hover:text-foreground hover:bg-accent">
+              <Button variant="ghost" size="icon" className="text-foreground hover:bg-muted">
                 <Menu className="h-5 w-5" />
                 <span className="sr-only">メニュー</span>
               </Button>

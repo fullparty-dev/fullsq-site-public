@@ -167,7 +167,10 @@ export function ProfileIDForm() {
         toast.success("保存しました");
         
         // 保存後にユーザーデータを再取得して状態を更新
-        await fetchUserData();
+        // 少し遅延を入れてからデータを再取得（APIの反映を待つ）
+        setTimeout(async () => {
+          await fetchUserData();
+        }, 500);
   
       } else {
         const errorData = await response.json();

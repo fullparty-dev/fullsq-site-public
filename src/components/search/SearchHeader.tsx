@@ -254,7 +254,7 @@ export default function SearchHeader({
                 <SheetTrigger className="p-1 hover:bg-muted rounded text-muted-foreground ml-auto">
                   <SlidersHorizontal className="h-5 w-5 text-foreground" />
                 </SheetTrigger>
-                <SheetContent side="right" className="w-full sm:w-[380px] bg-background" aria-describedby="filter-sheet-description">
+                <SheetContent side="right" className="w-full sm:w-[380px] bg-card [&>button]:text-muted-foreground [&>button]:hover:text-foreground" aria-describedby="filter-sheet-description">
                   <SheetHeader className="sr-only">
                     <SheetTitle>フィルター</SheetTitle>
                   </SheetHeader>

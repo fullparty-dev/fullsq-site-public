@@ -49,19 +49,19 @@ export default function GameSelectCard({
               className={`flex flex-col items-center justify-center rounded-xl p-3 h-20 w-full transition-all duration-200 ${
                 isDev 
                   ? 'bg-muted cursor-not-allowed opacity-60' 
-                  : 'bg-card hover:scale-105 hover:bg-accent hover:shadow-lg'
+                  : 'bg-secondary hover:scale-105 hover:bg-accent hover:shadow-lg'
               }`}
               disabled={isDev}
             >
               {/* ゲーム名 */}
-              <span className={`text-foreground font-semibold text-center leading-tight truncate w-full ${
+              <span className={`text-secondary-foreground font-semibold text-center leading-tight truncate w-full ${
                 game.name.length > 12 ? 'text-xs' : 'text-sm'
               }`}>
                 {game.name}
               </span>
               
               {/* ゲーム略称 */}
-              <span className="text-muted-foreground text-xs mt-1 opacity-70 truncate w-full">
+              <span className="text-secondary-foreground text-xs mt-1 opacity-70 truncate w-full">
                 {game.short}
               </span>
             </button>

@@ -96,7 +96,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
           <div className="mt-4 mb-4">
             <div className="flex items-center gap-2">
               <h3 className="text-sm text-foreground flex items-center gap-2">
-                <span className="w-1 h-4 bg-primary rounded-full"></span>
+                <span className="w-1 h-4 bg-secondary rounded-full"></span>
                 デバイス
               </h3>
               <div className="flex items-center gap-1">
@@ -116,7 +116,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
           {/* クリップ */}
           <div className="mb-6">
             <h3 className="text-sm text-foreground mb-2 flex items-center gap-2">
-              <span className="w-1 h-4 bg-primary rounded-full"></span>
+              <span className="w-1 h-4 bg-secondary rounded-full"></span>
               マイクリップ
             </h3>
             {user.clipUrl?.trim() ? (
