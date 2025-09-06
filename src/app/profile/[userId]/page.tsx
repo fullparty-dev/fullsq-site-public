@@ -154,16 +154,14 @@ export default function UserProfilePage() {
   const displayId = raw.replace(/^@/, "").toLowerCase();
 
   // useAuthフックから認証状態を取得
-  const { user: authUser, userData } = useAuth();
+  const { user: authUser, userData, isAuthenticated, isInitialized } = useAuth();
   const meUid = authUser?.id || null;
   
   const [user, setUser] = useState<User | null>(null);
   const [gameProfile, setGameProfile] = useState<UserGameProfile | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  
-  // 認証状態を取得
-  const { isAuthenticated, isInitialized } = useAuth();
+
 
 
 
@@ -270,7 +268,7 @@ export default function UserProfilePage() {
     return (
       <div className="min-h-screen bg-background">
         <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-          <CommonHeader showBackButton={true} showBorder={true} />
+          <CommonHeader showBackButton={false} showBorder={true} />
         </header>
         <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
@@ -290,13 +288,14 @@ export default function UserProfilePage() {
   }
 
   // 認証状態の初期化中またはローディング中
-  const showLoading = loading || (isMeRoute && !isInitialized);
+  const showLoading = loading || (isMeRoute && !isInitialized && isAuthenticated);
+  
     
   if (showLoading) {
     return (
       <div className="min-h-screen bg-background">
         <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-          <CommonHeader showBackButton={!isMeRoute} showBorder={true} />
+          <CommonHeader showBackButton={!isMeRoute && isAuthenticated} showBorder={true} />
         </header>
         <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
@@ -313,7 +312,7 @@ export default function UserProfilePage() {
     return (
       <div className="min-h-screen bg-background">
         <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-          <CommonHeader showBackButton={!isMeRoute} showBorder={true} />
+          <CommonHeader showBackButton={!isMeRoute && isAuthenticated} showBorder={true} />
         </header>
         <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
@@ -345,7 +344,7 @@ export default function UserProfilePage() {
     return (
       <div className="min-h-screen bg-background">
         <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-          <CommonHeader showBackButton={!isMeRoute} showBorder={true} />
+          <CommonHeader showBackButton={!isMeRoute && isAuthenticated} showBorder={true} />
         </header>
         <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
@@ -374,11 +373,14 @@ export default function UserProfilePage() {
     return '/home/history'; // 常に/home/historyに戻る
   };
 
+  // /profile/me の場合は未ログイン状態では戻るボタンを表示しない
+  const shouldShowBackButton = isMeRoute ? false : (!isSelf && isAuthenticated);
+
   return (
     <div className="min-h-screen bg-background">
       <header className="fixed top-0 left-0 right-0 z-50 bg-card">
         <CommonHeader 
-          showBackButton={!isSelf && isAuthenticated} 
+          showBackButton={shouldShowBackButton} 
           backTo={getBackToPath()} 
           showBorder={true} 
         />
