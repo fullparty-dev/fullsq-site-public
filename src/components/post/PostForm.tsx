@@ -195,7 +195,6 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     
     // ゲームタイプを適切に設定
     const getGameType = () => {
-      if (modeId === 'rank') return 'RANK';
       return modeId || 'casual';
     };
     

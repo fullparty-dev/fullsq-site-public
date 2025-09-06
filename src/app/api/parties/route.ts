@@ -29,15 +29,7 @@ export async function GET(request: NextRequest) {
     
     // モードでフィルタリング
     if (mode) {
-      const modeTypeMapping: { [key: string]: string } = {
-        'casual': 'CASUAL',
-        'rank': 'RANK',
-        'other': 'OTHER'
-      };
-      const expectedType = modeTypeMapping[mode];
-      if (expectedType) {
-        whereClause.type = expectedType;
-      }
+      whereClause.type = mode;
     }
     
 

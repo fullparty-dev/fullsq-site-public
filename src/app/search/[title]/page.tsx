@@ -234,33 +234,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     
     // モードでフィルタリング（URLパラメータがある場合）
     if (urlMode) {
-      // ゲーム別のモードIDとパーティタイプのマッピング
-      const modeTypeMappings: { [key: string]: { [key: string]: string } } = {
-        'apex': {
-          'casual': 'CASUAL',
-          'rank': 'RANK',
-          'other': 'OTHER'
-        },
-        'valorant': {
-          'unrated': 'UNRATED',
-          'competitive': 'COMPETITIVE',
-          'swiftplay': 'SWIFTPLAY',
-          'spikerush': 'SPIKERUSH',
-          'custom': 'CUSTOM',
-          'other': 'OTHER'
-        },
-        'ow2': {
-          'quickplay': 'QUICKPLAY',
-          'competitive': 'COMPETITIVE',
-          'arcade': 'ARCADE',
-          'custom': 'CUSTOM',
-          'other': 'OTHER'
-        }
-      };
-      
-      const modeTypeMapping = modeTypeMappings[title] || modeTypeMappings['apex'];
-      const expectedType = modeTypeMapping[urlMode];
-      if (expectedType && party.type !== expectedType) return false;
+      // モードIDとパーティタイプは直接一致（小文字統一）
+      if (party.type !== urlMode) return false;
     }
     
     // フィルター適用

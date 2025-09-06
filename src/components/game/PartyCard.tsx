@@ -294,7 +294,7 @@ export default function PartyCard({
             <span className="font-medium">{formatStartTime(party.startAt)}</span>
           </div>
           {party.requireFull && (
-            <div className="flex items-center gap-1 text-sm text-secondary font-medium">
+            <div className="flex items-center gap-1 text-sm text-foreground font-medium">
               <ShieldUser className="h-4 w-4" />
               <span>フルパで成立</span>
             </div>
@@ -442,7 +442,7 @@ export default function PartyCard({
           <div className="flex items-center justify-between">
             {/* ランクレンジ - 左寄せ */}
             <div className="flex-1">
-              {party.type === 'RANK' && party.rankRange && party.rankRange.length > 0 && (
+              {party.type === 'rank' && party.rankRange && party.rankRange.length > 0 && (
                 <div className="flex items-center gap-1">
                   {party.rankRange.length === 1 || party.rankRange[0] === party.rankRange[1] ? (
                     // 単一ランクの場合

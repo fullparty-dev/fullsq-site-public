@@ -185,7 +185,7 @@ export const GAME_MAX_MEMBERS: GameMaxMembers[] = [
     modes: [
       { modeId: "casual", maxMembers: 3 },
       { modeId: "rank", maxMembers: 3 },
-      { modeId: "other", maxMembers: 6 }
+      { modeId: "other", maxMembers: 3 }
     ]
   },
   {
@@ -193,7 +193,7 @@ export const GAME_MAX_MEMBERS: GameMaxMembers[] = [
     modes: [
       { modeId: "casual", maxMembers: 5 },
       { modeId: "rank", maxMembers: 5 },
-      { modeId: "other", maxMembers: 10 }
+      { modeId: "other", maxMembers: 5 }
     ]
   },
   {
@@ -201,7 +201,7 @@ export const GAME_MAX_MEMBERS: GameMaxMembers[] = [
     modes: [
       { modeId: "casual", maxMembers: 6 },
       { modeId: "rank", maxMembers: 6 },
-      { modeId: "other", maxMembers: 12 }
+      { modeId: "other", maxMembers: 6 }
     ]
   },
   {
@@ -209,7 +209,7 @@ export const GAME_MAX_MEMBERS: GameMaxMembers[] = [
     modes: [
       { modeId: "casual", maxMembers: 5 },
       { modeId: "rank", maxMembers: 5 },
-      { modeId: "other", maxMembers: 10 }
+      { modeId: "other", maxMembers: 5 }
     ]
   },
   {
@@ -217,7 +217,7 @@ export const GAME_MAX_MEMBERS: GameMaxMembers[] = [
     modes: [
       { modeId: "casual", maxMembers: 4 },
       { modeId: "rank", maxMembers: 4 },
-      { modeId: "other", maxMembers: 8 }
+      { modeId: "other", maxMembers: 4 }
     ]
   },
   {
@@ -225,7 +225,7 @@ export const GAME_MAX_MEMBERS: GameMaxMembers[] = [
     modes: [
       { modeId: "casual", maxMembers: 6 },
       { modeId: "rank", maxMembers: 6 },
-      { modeId: "other", maxMembers: 8 }
+      { modeId: "other", maxMembers: 6 }
     ]
   },
   {
@@ -233,7 +233,7 @@ export const GAME_MAX_MEMBERS: GameMaxMembers[] = [
     modes: [
       { modeId: "casual", maxMembers: 6 },
       { modeId: "rank", maxMembers: 6 },
-      { modeId: "other", maxMembers: 12 }
+      { modeId: "other", maxMembers: 6 }
     ]
   },
   {
@@ -241,7 +241,7 @@ export const GAME_MAX_MEMBERS: GameMaxMembers[] = [
     modes: [
       { modeId: "casual", maxMembers: 4 },
       { modeId: "rank", maxMembers: 4 },
-      { modeId: "other", maxMembers: 16 }
+      { modeId: "other", maxMembers: 4 }
     ]
   },
   {
@@ -249,7 +249,7 @@ export const GAME_MAX_MEMBERS: GameMaxMembers[] = [
     modes: [
       { modeId: "casual", maxMembers: 5 },
       { modeId: "rank", maxMembers: 5 },
-      { modeId: "other", maxMembers: 10 }
+      { modeId: "other", maxMembers: 5 }
     ]
   }
 ];
