@@ -30,6 +30,7 @@ model User {
   sentMessages         DirectMessage[]    @relation("SentMessages")
   dmLogs               DMLog[]            @relation("User1")
   dmLogs2              DMLog[]            @relation("User2")
+  matchHistory         MatchHistory[]
   notifications        Notification[]
   hostedParties        Party[]            @relation("HostedParties")
   partyChatMessages    PartyChatMessage[]
@@ -45,7 +46,6 @@ model User {
   targetRelations      UserRelation[]     @relation("TargetUserRelations")
   relations            UserRelation[]     @relation("UserRelations")
   settings             UserSettings?
-  matchHistory         MatchHistory[]
 
   @@map("users")
 }
@@ -153,12 +153,12 @@ model Party {
   deletedAt          DateTime?
   styleTags          String[]           @default([])
   ageGroup           String?
-  roles              String[]           @default([])
   hasBeenEstablished Boolean            @default(false)
+  roles              String[]           @default([])
+  matchHistory       MatchHistory[]
   host               User               @relation("HostedParties", fields: [hostId], references: [id], onDelete: Cascade)
   chatMessages       PartyChatMessage[]
   members            PartyMember[]
-  matchHistory       MatchHistory[]
 
   @@map("parties")
 }
