@@ -103,6 +103,7 @@ function VerifyPageContent() {
       if (emailParam && !supabaseToken && !supabaseType && verificationStatus === 'idle') {
         setEmail(emailParam);
         // メール送信完了画面として表示（認証は未完了）
+        // 認証成功のトーストは表示しない
         return;
       }
       
@@ -113,9 +114,13 @@ function VerifyPageContent() {
 
         
         // 認証成功を示すフラグメントがある場合は認証完了として扱う
+        // ただし、新規登録直後の場合は認証成功のトーストを表示しない
         if (hash.includes('access_token') || hash.includes('success') || hash.includes('verified')) {
           setVerificationStatus('success');
-          toast.success('認証成功', 'メールアドレスが正常に認証されました。ログインページに移動します。');
+          // 新規登録直後の場合は認証成功のトーストを表示しない
+          if (!emailParam) {
+            toast.success('認証成功', 'メールアドレスが正常に認証されました。ログインページに移動します。');
+          }
           setTimeout(() => {
             router.push('/auth/login');
           }, 2000);

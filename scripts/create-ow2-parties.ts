@@ -100,9 +100,10 @@ async function createOW2Parties() {
         // ランクレンジ（ランクモードの場合のみ）
         let rankRange: string[] = [];
         if (config.type === 'rank') {
+          // 連続したランクレンジを生成（低いランクから高いランクへ）
           const rankCount = Math.floor(Math.random() * 3) + 1; // 1-3個のランク
-          const randomRanks = getRandomElements(ow2Ranks.ranks, rankCount);
-          rankRange = randomRanks.map(rank => rank.id);
+          const startIndex = Math.floor(Math.random() * (ow2Ranks.ranks.length - rankCount + 1));
+          rankRange = ow2Ranks.ranks.slice(startIndex, startIndex + rankCount).map(rank => rank.id);
         }
         
         // 募集最大人数を決定（OW2: 5または6、ほとんど5）

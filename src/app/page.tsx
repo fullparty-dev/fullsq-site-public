@@ -119,12 +119,6 @@ export default function Home() {
         <p className="text-[var(--text-main)] text-lg">フルパを当たり前に</p>
         <p className="text-[var(--text-main)] text-lg">FPS専用パーティ結成サービス</p>
         <div className="flex flex-col sm:flex-row gap-2">
-          <a
-            href="/home/participating"
-            className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
-          >
-            Web版で使う
-          </a>
           {os === "ios" && (
             <a
               href="/how-to-ios"

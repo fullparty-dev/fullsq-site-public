@@ -223,7 +223,7 @@ export default function RegisterPage() {
       const error = await signup(formData.email, formData.password, formData.displayID);
       
       if (!error) {
-        toast.success('登録成功', 'メール認証ページにリダイレクトします');
+        toast.success('登録成功', '確認メールを送信しました。メールボックスをご確認ください。');
         router.push(`/auth/verify?email=${encodeURIComponent(formData.email)}`);
       } else {
         toast.error('登録失敗', error.message || 'アカウント登録に失敗しました');

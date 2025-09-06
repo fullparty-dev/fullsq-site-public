@@ -98,10 +98,10 @@ async function createMockUsers() {
     
     console.log('✅ 既存データの削除完了');
     
-    // 2. 100人のユーザーを作成
+    // 2. 40人のユーザーを作成
     const createdUsers = [];
     
-    for (let i = 1; i <= 100; i++) {
+    for (let i = 1; i <= 40; i++) {
       const userName = userNames[i - 1] || `Player${i}`;
       const email = `${userName.toLowerCase().replace(/[^a-z0-9]/g, '_')}_${i}@mock.com`;
       const displayID = `${userName.toLowerCase().replace(/[^a-z0-9]/g, '_')}_${i}`;
@@ -188,11 +188,11 @@ async function createMockUsers() {
       createdUsers.push(user);
       
       if (i % 10 === 0) {
-        console.log(`✅ ${i}/100 ユーザー作成完了`);
+        console.log(`✅ ${i}/40 ユーザー作成完了`);
       }
     }
     
-    console.log('🎉 100人のモックユーザー作成が完了しました！');
+    console.log('🎉 40人のモックユーザー作成が完了しました！');
     console.log(`📊 作成されたデータ:`);
     console.log(`   - ユーザー: ${createdUsers.length}人`);
     console.log(`   - 全ゲームのID生成済み`);

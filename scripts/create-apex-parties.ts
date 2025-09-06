@@ -92,9 +92,10 @@ async function createApexParties() {
         // ランクレンジ（ランクモードの場合のみ）
         let rankRange: string[] = [];
         if (config.type === 'rank') {
+          // 連続したランクレンジを生成（低いランクから高いランクへ）
           const rankCount = Math.floor(Math.random() * 3) + 1; // 1-3個のランク
-          const randomRanks = getRandomElements(apexRanks.ranks, rankCount);
-          rankRange = randomRanks.map(rank => rank.id);
+          const startIndex = Math.floor(Math.random() * (apexRanks.ranks.length - rankCount + 1));
+          rankRange = apexRanks.ranks.slice(startIndex, startIndex + rankCount).map(rank => rank.id);
         }
         
         // 募集最大人数を決定（Apex: 2または3、ほとんど3）
