@@ -1,6 +1,7 @@
 'use client';
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { Download, ExternalLink, SquarePlus } from "lucide-react";
 // iOS Safari PWA flag typing
 declare global {
   interface Navigator {
@@ -10,6 +11,7 @@ declare global {
 
 import GameSelectCard from "@/components/GameSelectCard";
 import LPFooter from "@/components/LPFooter";
+import ScreenshotCarousel from "@/components/ScreenshotCarousel";
 import { isNavigatorStandalone, isStringOrNull } from "@/types/schema";
 
 export default function Home() {
@@ -86,7 +88,7 @@ export default function Home() {
 
   return (
     <div
-      className="font-sans text-white bg-[var(--primary)] flex flex-col min-h-screen h-screen"
+      className="font-sans text-[hsl(var(--theme-foreground))] bg-[var(--primary)] flex flex-col min-h-screen h-screen"
       style={{ margin: 0, padding: 0 }}
     >
       <header className="fixed top-0 left-0 right-0 flex items-center gap-4 p-4 bg-[var(--header-color)] z-50">
@@ -116,36 +118,73 @@ export default function Home() {
         )}
       </header>
       <main className="flex flex-col items-center justify-center gap-6 text-center pt-24 p-8 sm:p-20 flex-1">
-        <p className="text-[var(--text-main)] text-lg">フルパを当たり前に</p>
-        <p className="text-[var(--text-main)] text-lg">FPS専用パーティ結成サービス</p>
-        <div className="flex flex-col sm:flex-row gap-2">
+        {/* 1. 補助的な画像 */}
+        <div className="mb-6">
+          <Image
+            src="/OG.png"
+            alt="FullSq - FPS専用パーティ結成サービス"
+            width={400}
+            height={200}
+            className="rounded-lg shadow-lg max-w-full h-auto"
+            priority
+          />
+        </div>
+        
+        {/* 2. メインタイトル */}
+        <h1 className="text-[hsl(var(--theme-foreground))] font-bold text-2xl sm:text-3xl">フルパを当たり前に</h1>
+        <p className="text-[hsl(var(--theme-foreground))] text-sm sm:text-base max-w-2xl leading-relaxed">
+          FullSqはFPS専用パーティ結成サービスですぐにIDを交換しパーティを組むことができます<br />
+          戦略や目的で繋がり勝利を目指しましょう
+        </p>
+        
+        {/* 3. モバイルダウンロードCTA（大きく、目立つ） */}
+        <div className="flex flex-col sm:flex-row gap-3">
           {os === "ios" && (
             <a
               href="/how-to-ios"
-              className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
+              className="btn-cta no-underline font-bold py-3 px-6 text-sm rounded-full text-center shadow-lg min-w-[200px] flex items-center justify-center gap-2"
             >
-              iOS版で使う
+              <SquarePlus className="w-5 h-5" />
+              iOS版をホームに追加
             </a>
           )}
           {os === "android" && (
             <a
               href="/how-to-android"
-              className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
+              className="btn-cta no-underline font-bold py-3 px-6 text-sm rounded-full text-center shadow-lg min-w-[200px] flex items-center justify-center gap-2"
             >
-              Android版で使う
+              <Download className="w-5 h-5" />
+              Android版をホームに追加
             </a>
           )}
         </div>
-        <a
-          href="https://discord.gg/aETGfuBgFy"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
-        >
-          Discordコミュニティに参加
-        </a>
-        <h2 className="mt-12 mb-4 text-white font-bold text-lg">ゲームを選んでパーティを組もう</h2>
+        
+        {/* 4. 「ゲームを選んでパーティを組もう」 */}
+        <h2 className="mt-8 mb-4 text-[hsl(var(--theme-foreground))] font-bold text-lg">ゲームを選んでパーティを組もう</h2>
         <GameSelectCard onSelect={() => {}} />
+        
+        {/* 5. スクリーンショットカルーセル（機能説明） */}
+        <div className="mt-12 w-full">
+          <ScreenshotCarousel />
+        </div>
+        
+        {/* 6. Discord CTA（小さめ、補完的） */}
+        <div className="text-center">
+          <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg mb-3">コミュニティに参加</h3>
+          <p className="text-[hsl(var(--theme-foreground))] text-xs mb-4">
+            進捗やフィードバック 開発者への質問など何でもここからどうぞ<br />
+            サービスの成長を共に追いませんか
+          </p>
+          <a
+            href="https://discord.gg/aETGfuBgFy"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="btn-cta no-underline font-semibold py-2 px-4 text-xs rounded-full text-center shadow min-w-[180px] hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+          >
+            <ExternalLink className="w-3 h-3" />
+            Discordコミュニティに参加
+          </a>
+        </div>
       </main>
       <LPFooter />
     </div>

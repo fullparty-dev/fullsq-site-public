@@ -14,7 +14,7 @@ export default function HowToIOSPage() {
       <div className="bg-card border rounded-lg p-6">
         <div className="space-y-4">
           <div className="flex items-start gap-3">
-            <span className="text-primary font-semibold text-sm">1.</span>
+            <span className="text-[var(--theme-accent)] font-semibold text-sm">1.</span>
             <div className="flex-1">
               <h3 className="font-semibold text-sm mb-1">SafariでFullSqを開く</h3>
               <p className="text-sm text-muted-foreground mb-1">
@@ -25,7 +25,7 @@ export default function HowToIOSPage() {
           </div>
 
           <div className="flex items-start gap-3">
-            <span className="text-primary font-semibold text-sm">2.</span>
+            <span className="text-[var(--theme-accent)] font-semibold text-sm">2.</span>
             <div className="flex-1">
               <h3 className="font-semibold text-sm mb-1">共有ボタンをタップ</h3>
               <div className="flex items-center gap-2 mb-1">
@@ -38,7 +38,7 @@ export default function HowToIOSPage() {
           </div>
 
           <div className="flex items-start gap-3">
-            <span className="text-primary font-semibold text-sm">3.</span>
+            <span className="text-[var(--theme-accent)] font-semibold text-sm">3.</span>
             <div className="flex-1">
               <h3 className="font-semibold text-sm mb-1">ホーム画面に追加</h3>
               <div className="flex items-center gap-2 mb-1">
@@ -51,7 +51,7 @@ export default function HowToIOSPage() {
           </div>
 
           <div className="flex items-start gap-3">
-            <span className="text-primary font-semibold text-sm">4.</span>
+            <span className="text-[var(--theme-accent)] font-semibold text-sm">4.</span>
             <div className="flex-1">
               <h3 className="font-semibold text-sm mb-1">完了</h3>
               <div className="flex items-center gap-2 mb-1">
