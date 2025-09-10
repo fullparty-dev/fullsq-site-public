@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { Button } from '@/components/ui/button';
@@ -30,13 +30,24 @@ export default function RegisterPage() {
   const router = useRouter();
   const toast = useToast();
   const { signup } = useAuthStore();
+  
+  // デバウンス用のタイマー
+  const displayIDCheckTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const handleInputChange = (field: string, value: string) => {
     setFormData(prev => ({ ...prev, [field]: value }));
     
-    // displayIDが変更された場合、重複チェックを実行
+    // displayIDが変更された場合、デバウンス付きで重複チェックを実行
     if (field === 'displayID') {
-      checkDisplayIDAvailability(value);
+      // 既存のタイマーをクリア
+      if (displayIDCheckTimeoutRef.current) {
+        clearTimeout(displayIDCheckTimeoutRef.current);
+      }
+      
+      // 500ms後にチェックを実行
+      displayIDCheckTimeoutRef.current = setTimeout(() => {
+        checkDisplayIDAvailability(value);
+      }, 500);
     }
     
     // emailが変更された場合、重複チェックを実行
@@ -99,7 +110,15 @@ export default function RegisterPage() {
     setDisplayIDMessage('確認中...');
 
     try {
-      const response = await fetch(`/api/user/displayid/check?id=${encodeURIComponent(displayID)}`);
+      // タイムアウトを設定してレースコンディションを防ぐ
+      const controller = new AbortController();
+      const timeoutId = setTimeout(() => controller.abort(), 10000); // 10秒タイムアウト
+      
+      const response = await fetch(`/api/user/displayid/check?id=${encodeURIComponent(displayID)}`, {
+        signal: controller.signal
+      });
+      
+      clearTimeout(timeoutId);
       const data = await response.json();
 
       if (data.available) {
@@ -109,9 +128,14 @@ export default function RegisterPage() {
         setDisplayIDStatus('unavailable');
         setDisplayIDMessage(data.message);
       }
-    } catch {
-      setDisplayIDStatus('error');
-      setDisplayIDMessage('確認中にエラーが発生しました');
+    } catch (error) {
+      if (error instanceof Error && error.name === 'AbortError') {
+        setDisplayIDStatus('error');
+        setDisplayIDMessage('確認がタイムアウトしました。再度お試しください。');
+      } else {
+        setDisplayIDStatus('error');
+        setDisplayIDMessage('確認中にエラーが発生しました');
+      }
     }
   };
 

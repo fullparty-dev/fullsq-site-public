@@ -109,11 +109,14 @@ export async function POST(request: NextRequest) {
 
     if (existingDisplayId) {
       logger.warn('DisplayID already exists', { displayID: cleanDisplayId, existingUserId: existingDisplayId.id });
-      // 重複している場合は、ユニークなdisplayIDを生成
-      const timestamp = Date.now().toString(36);
-      const uniqueDisplayId = `${cleanDisplayId}_${timestamp}`;
-      logger.info('Generated unique displayID', { original: cleanDisplayId, new: uniqueDisplayId });
-      displayID = uniqueDisplayId;
+      // 重複している場合は、エラーを返す
+      return NextResponse.json(
+        { 
+          error: 'DisplayID already exists',
+          message: 'このサービスIDは既に使用されています'
+        },
+        { status: 409 }
+      );
     } else {
       displayID = cleanDisplayId;
     }

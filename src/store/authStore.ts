@@ -468,7 +468,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           set({ userData: createData.user })
           return null
         } else {
-          const authError = { message: 'ユーザー情報の作成に失敗しました' }
+          const errorData = await createResponse.json()
+          let errorMessage = 'ユーザー情報の作成に失敗しました'
+          
+          // 重複エラーの場合は具体的なメッセージを表示
+          if (createResponse.status === 409 && errorData.message) {
+            errorMessage = errorData.message
+          }
+          
+          const authError = { message: errorMessage }
           set({ error: authError })
           return authError
         }
