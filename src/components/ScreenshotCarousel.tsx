@@ -12,37 +12,37 @@ interface ScreenshotData {
 
 const screenshots: ScreenshotData[] = [
   {
-    src: '/image1.png',
+    src: '/image1.PNG',
     alt: 'ゲーム選択画面',
     description: 'パーティを組みたいゲームを選択'
   },
   {
-    src: '/image2.png',
+    src: '/image2.PNG',
     alt: 'パーティ一覧画面',
     description: '募集中のパーティを確認'
   },
   {
-    src: '/image3.png',
+    src: '/image3.PNG',
     alt: 'パーティ参加画面',
     description: 'ロールを選択しパーティに参加'
   },
   {
-    src: '/image4.png',
+    src: '/image4.PNG',
     alt: 'パーティ作成画面',
     description: '自分でパーティを作成'
   },
   {
-    src: '/image5.png',
+    src: '/image5.PNG',
     alt: 'ID交換画面',
     description: 'IDを交換しゲームをプレイ'
   },
   {
-    src: '/image6.png',
+    src: '/image6.PNG',
     alt: '評価機能',
     description: 'パーティメンバーを評価'
   },
   {
-    src: '/image7.png',
+    src: '/image7.PNG',
     alt: 'プロフィール画面',
     description: 'クリップで自分をアピール'
   }

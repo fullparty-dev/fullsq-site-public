@@ -121,7 +121,7 @@ export default function Home() {
         {/* 1. 補助的な画像 */}
         <div className="mb-6">
           <Image
-            src="/OG.png"
+            src="/og.png"
             alt="FullSq - FPS専用パーティ結成サービス"
             width={400}
             height={200}
