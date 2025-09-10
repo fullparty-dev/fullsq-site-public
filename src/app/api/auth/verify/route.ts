@@ -22,6 +22,18 @@ export async function POST(request: NextRequest) {
 
     if (error) {
       console.error('メール認証エラー:', error);
+      
+      // 期限切れエラーの特別な処理
+      if (error.message?.includes('expired') || error.message?.includes('invalid')) {
+        return NextResponse.json(
+          { 
+            error: '認証リンクの有効期限が切れています。新しい確認メールを送信してください。',
+            code: 'otp_expired'
+          },
+          { status: 400 }
+        );
+      }
+      
       return NextResponse.json(
         { error: error.message || 'メール認証に失敗しました' },
         { status: 400 }

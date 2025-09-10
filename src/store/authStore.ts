@@ -364,6 +364,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         redirectUrl = 'https://fullsq.gg/auth/verify';
       }
       
+      // デバッグ用ログ
+      console.log('Email redirect URL:', redirectUrl);
+      
 
       
       const { data, error } = await supabase.auth.signUp({

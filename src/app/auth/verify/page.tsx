@@ -37,6 +37,9 @@ function VerifyPageContent() {
     setIsLoading(true);
     setVerificationStatus('idle');
     
+    // デバッグ用ログ
+    console.log('Verifying token:', verificationToken.substring(0, 20) + '...');
+    
     try {
       const response = await fetch('/api/auth/verify', {
         method: 'POST',
@@ -50,6 +53,9 @@ function VerifyPageContent() {
       });
 
       const data = await response.json();
+      
+      // デバッグ用ログ
+      console.log('Verification response:', { status: response.status, data });
 
       if (response.ok) {
         setVerificationStatus('success');
@@ -85,6 +91,28 @@ function VerifyPageContent() {
       const supabaseToken = url.searchParams.get('token');
       const supabaseType = url.searchParams.get('type');
       const emailParam = url.searchParams.get('email');
+      
+      // エラーパラメータのチェック
+      const error = url.searchParams.get('error');
+      const errorCode = url.searchParams.get('error_code');
+      const errorDescription = url.searchParams.get('error_description');
+      
+      // 期限切れエラーの処理
+      if (error === 'access_denied' && errorCode === 'otp_expired') {
+        setVerificationStatus('error');
+        setErrorMessage('認証リンクの有効期限が切れています。新しい確認メールを送信してください。');
+        toast.error('認証期限切れ', '認証リンクの有効期限が切れています。新しい確認メールを送信してください。');
+        return;
+      }
+      
+      // その他のエラーの処理
+      if (error) {
+        setVerificationStatus('error');
+        const errorMsg = errorDescription || error || '認証に失敗しました';
+        setErrorMessage(errorMsg);
+        toast.error('認証エラー', errorMsg);
+        return;
+      }
       
       // メール変更確認の場合
       if (supabaseToken && supabaseType === 'email_change') {
@@ -211,12 +239,35 @@ function VerifyPageContent() {
               <XCircle className="h-12 w-12 text-destructive mx-auto" />
               <p className="text-foreground">認証に失敗しました</p>
               <p className="text-muted-foreground">{errorMessage}</p>
-              <Button
-                onClick={() => router.push('/auth/login')}
-                className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
-              >
-                ログインページへ
-              </Button>
+              <div className="space-y-2">
+                {errorMessage.includes('有効期限が切れています') && email && (
+                  <Button
+                    onClick={handleResendEmail}
+                    className="bg-primary text-primary-foreground hover:bg-primary/90"
+                    disabled={isLoading || rateLimitCooldown > 0}
+                  >
+                    {isLoading ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        送信中...
+                      </>
+                    ) : rateLimitCooldown > 0 ? (
+                      <>
+                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+                        {rateLimitCooldown}秒後に再試行可能
+                      </>
+                    ) : (
+                      '新しい確認メールを送信'
+                    )}
+                  </Button>
+                )}
+                <Button
+                  onClick={() => router.push('/auth/login')}
+                  className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
+                >
+                  ログインページへ
+                </Button>
+              </div>
             </>
           ) : null}
         </div>
