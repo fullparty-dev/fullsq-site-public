@@ -22,16 +22,18 @@ function VerifyPageContent() {
 
   // URLパラメータからトークンとメールアドレスを取得
   const token = searchParams.get('token');
+  const code = searchParams.get('code'); // Supabaseがcodeパラメータでリダイレクトする場合
   const emailParam = searchParams.get('email');
 
   
   // URL全体を取得してトークンを抽出（Supabase認証リンク対応）
   const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
   const urlToken = currentUrl.match(/[?&]token=([^&]+)/)?.[1];
+  const urlCode = currentUrl.match(/[?&]code=([^&]+)/)?.[1];
   const supabaseType = searchParams.get('type');
   
-  // Supabase認証リンクからの場合は即座にトークンを設定
-  const finalToken = (token || urlToken) && supabaseType === 'signup' ? (token || urlToken) : null;
+  // Supabase認証リンクからの場合は即座にトークンを設定（tokenまたはcodeパラメータに対応）
+  const finalToken = (token || urlToken || code || urlCode) && supabaseType === 'signup' ? (token || urlToken || code || urlCode) : null;
 
   const handleTokenVerification = useCallback(async (verificationToken: string) => {
     setIsLoading(true);
@@ -89,8 +91,18 @@ function VerifyPageContent() {
     if (typeof window !== 'undefined') {
       const url = new URL(window.location.href);
       const supabaseToken = url.searchParams.get('token');
+      const supabaseCode = url.searchParams.get('code'); // codeパラメータも取得
       const supabaseType = url.searchParams.get('type');
       const emailParam = url.searchParams.get('email');
+      
+      // デバッグ用ログ
+      console.log('URL parameters:', {
+        token: supabaseToken,
+        code: supabaseCode,
+        type: supabaseType,
+        email: emailParam,
+        fullUrl: window.location.href
+      });
       
       // エラーパラメータのチェック
       const error = url.searchParams.get('error');
@@ -121,9 +133,9 @@ function VerifyPageContent() {
         return;
       }
       
-      // Supabase認証リンクからの場合
-      if (supabaseToken && supabaseType === 'signup') {
-        handleTokenVerification(supabaseToken);
+      // Supabase認証リンクからの場合（tokenまたはcodeパラメータに対応）
+      if ((supabaseToken || supabaseCode) && supabaseType === 'signup') {
+        handleTokenVerification(supabaseToken || supabaseCode);
         return; // 他の処理をスキップ
       }
       
