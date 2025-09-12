@@ -50,25 +50,40 @@ function VerifyEmailChangeContent() {
         
         console.log('Email change verified successfully:', data);
         
+        // セッションを手動で更新してUSER_UPDATEDイベントをトリガー
+        try {
+          await supabase.auth.refreshSession();
+          console.log('Session refreshed after email change verification');
+        } catch (refreshError) {
+          console.warn('Session refresh failed:', refreshError);
+        }
+        
         // 新しいメールアドレスを取得
         if (data.user?.email) {
           setNewEmail(data.user.email);
           
           // Prismaのusersテーブルも更新
           try {
-            const response = await fetch('/api/user/update-email', {
-              method: 'POST',
-              headers: {
-                'Content-Type': 'application/json',
-                'Authorization': `Bearer ${token}`,
-              },
-              body: JSON.stringify({
-                newEmail: data.user.email,
-              }),
-            });
-            
-            if (!response.ok) {
-              console.error('Failed to update email in database:', await response.text());
+            // 認証トークンを取得
+            const { data: { session } } = await supabase.auth.getSession();
+            if (!session?.access_token) {
+              console.error('Auth token not available for Prisma update.');
+              // エラーを返さずに続行、ユーザーはログイン後にデータが同期されることを期待
+            } else {
+              const response = await fetch('/api/user/update-email', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${session.access_token}`,
+                },
+                body: JSON.stringify({
+                  newEmail: data.user.email,
+                }),
+              });
+              
+              if (!response.ok) {
+                console.error('Failed to update email in database:', await response.text());
+              }
             }
           } catch (error) {
             console.error('Error updating email in database:', error);
