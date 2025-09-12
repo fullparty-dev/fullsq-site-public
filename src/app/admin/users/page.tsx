@@ -485,7 +485,7 @@ user.reputationScore < 0 ? 'text-[hsl(var(--state-error))]' : 'text-[hsl(var(--s
           
           {selectedUser && (
             <div className="bg-destructive/10 p-4 rounded-lg">
-              <h4 className="font-semibold mb-2">削除対象ユーザー（データベース）</h4>
+              <h4 className="font-semibold mb-2">削除対象ユーザー(データベース)</h4>
               <div className="space-y-1 text-sm">
                 <p><strong>名前:</strong> {selectedUser.name}</p>
                 <p><strong>表示ID:</strong> @{selectedUser.displayID}</p>
@@ -499,7 +499,7 @@ user.reputationScore < 0 ? 'text-[hsl(var(--state-error))]' : 'text-[hsl(var(--s
 
           {selectedAuthUser && (
             <div className="bg-[hsl(var(--state-warning-bg))] p-4 rounded-lg">
-              <h4 className="font-semibold mb-2">削除対象ユーザー（Supabase Auth）</h4>
+              <h4 className="font-semibold mb-2">削除対象ユーザー(Supabase Auth)</h4>
               <div className="space-y-1 text-sm">
                 <p><strong>メール:</strong> {selectedAuthUser.email}</p>
                 <p><strong>ユーザーID:</strong> {selectedAuthUser.id}</p>
