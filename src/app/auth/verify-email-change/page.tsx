@@ -50,28 +50,7 @@ function VerifyEmailChangeContent() {
           
           setNewEmail(user.email || '');
           
-          // Prismaのusersテーブルも更新
-          try {
-            const { data: { session } } = await supabase.auth.getSession();
-            if (session?.access_token) {
-              const response = await fetch('/api/user/update-email', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': `Bearer ${session.access_token}`,
-                },
-                body: JSON.stringify({
-                  newEmail: user.email,
-                }),
-              });
-              
-              if (!response.ok) {
-                console.error('Failed to update email in database:', await response.text());
-              }
-            }
-          } catch (error) {
-            console.error('Error updating email in database:', error);
-          }
+          // DBのemailフィールドを削除したため、同期処理は不要
           
           setStatus('success');
           toast.success('メール変更完了', 'メールアドレスが正常に変更されました');
@@ -138,32 +117,7 @@ function VerifyEmailChangeContent() {
         if (data.user?.email) {
           setNewEmail(data.user.email);
           
-          // Prismaのusersテーブルも更新
-          try {
-            // 認証トークンを取得
-            const { data: { session } } = await supabase.auth.getSession();
-            if (!session?.access_token) {
-              console.error('Auth token not available for Prisma update.');
-              // エラーを返さずに続行、ユーザーはログイン後にデータが同期されることを期待
-            } else {
-              const response = await fetch('/api/user/update-email', {
-                method: 'POST',
-                headers: {
-                  'Content-Type': 'application/json',
-                  'Authorization': `Bearer ${session.access_token}`,
-                },
-                body: JSON.stringify({
-                  newEmail: data.user.email,
-                }),
-              });
-              
-              if (!response.ok) {
-                console.error('Failed to update email in database:', await response.text());
-              }
-            }
-          } catch (error) {
-            console.error('Error updating email in database:', error);
-          }
+          // DBのemailフィールドを削除したため、同期処理は不要
         }
         
         setStatus('success');

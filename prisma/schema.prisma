@@ -24,7 +24,6 @@ model User {
   inviteCode           String             @unique
   usedInviteCode       String?
   deletedAt            DateTime?
-  email                String             @unique
   coinTransactions     CoinTransaction[]
   receivedMessages     DirectMessage[]    @relation("ReceivedMessages")
   sentMessages         DirectMessage[]    @relation("SentMessages")

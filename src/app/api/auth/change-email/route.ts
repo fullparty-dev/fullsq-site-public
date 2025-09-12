@@ -129,29 +129,7 @@ export async function POST(request: NextRequest) {
       // エラーが発生してもメール送信は成功しているので続行
     }
 
-    // Supabase Authの情報を参照してフロントエンドとDBを更新
-    try {
-      const { prisma } = await import('@/lib/prisma');
-      
-      // Supabase Authの最新情報を取得
-      const { data: { user: updatedUser }, error: getUserError } = await authSupabase.auth.getUser();
-      
-      if (getUserError || !updatedUser) {
-        console.error('Failed to get updated user info:', getUserError);
-        // エラーが発生してもメール送信は成功しているので続行
-      } else {
-        // Prismaのusersテーブルを更新
-        await prisma.user.update({
-          where: { id: user.id },
-          data: { email: updatedUser.email },
-        });
-        
-        console.log('Updated user email in database:', updatedUser.email);
-      }
-    } catch (dbError) {
-      console.error('Database update error:', dbError);
-      // エラーが発生してもメール送信は成功しているので続行
-    }
+    // DBのemailフィールドを削除したため、同期処理は不要
 
     return NextResponse.json({
       message: '確認メールを送信しました。新しいメールアドレスを確認してリンクをクリックしてください。',
