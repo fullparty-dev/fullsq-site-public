@@ -32,9 +32,7 @@ function VerifyPageContent() {
   const urlCode = currentUrl.match(/[?&]code=([^&]+)/)?.[1];
   const supabaseType = searchParams.get('type');
   
-  // Supabase認証リンクからの場合は即座にトークンを設定（tokenまたはcodeパラメータに対応）
-  // typeパラメータがない場合でも、codeパラメータがあれば認証処理を実行
-  const finalToken = (token || urlToken || code || urlCode) && (supabaseType === 'signup' || code || urlCode) ? (token || urlToken || code || urlCode) : null;
+  // 認証処理はuseEffectで実行されるため、finalTokenは不要
 
   const handleTokenVerification = useCallback(async (verificationToken: string) => {
     setIsLoading(true);
@@ -81,6 +79,9 @@ function VerifyPageContent() {
     }
   }, [router, toast]);
 
+  // 認証処理の実行状態を管理
+  const [hasProcessedAuth, setHasProcessedAuth] = useState(false);
+
   useEffect(() => {
     if (emailParam) {
       setEmail(emailParam);
@@ -89,7 +90,7 @@ function VerifyPageContent() {
 
   // Supabase認証リンクからのリダイレクト処理（最優先）
   useEffect(() => {
-    if (typeof window !== 'undefined') {
+    if (typeof window !== 'undefined' && !hasProcessedAuth) {
       const url = new URL(window.location.href);
       const supabaseToken = url.searchParams.get('token');
       const supabaseCode = url.searchParams.get('code'); // codeパラメータも取得
@@ -123,6 +124,7 @@ function VerifyPageContent() {
         setVerificationStatus('error');
         setErrorMessage('認証リンクの有効期限が切れています。新しい確認メールを送信してください。');
         toast.error('認証期限切れ', '認証リンクの有効期限が切れています。新しい確認メールを送信してください。');
+        setHasProcessedAuth(true);
         return;
       }
       
@@ -132,6 +134,7 @@ function VerifyPageContent() {
         const errorMsg = errorDescription || error || '認証に失敗しました';
         setErrorMessage(errorMsg);
         toast.error('認証エラー', errorMsg);
+        setHasProcessedAuth(true);
         return;
       }
       
@@ -139,6 +142,7 @@ function VerifyPageContent() {
       if (supabaseToken && supabaseType === 'email_change') {
         // メール変更確認ページにリダイレクト
         router.push(`/auth/verify-email-change?token=${supabaseToken}&type=${supabaseType}`);
+        setHasProcessedAuth(true);
         return;
       }
       
@@ -147,6 +151,7 @@ function VerifyPageContent() {
       if ((supabaseToken || supabaseCode) && (supabaseType === 'signup' || supabaseCode)) {
         const verificationToken = supabaseToken || supabaseCode;
         if (verificationToken) {
+          setHasProcessedAuth(true); // 処理済みフラグを設定
           handleTokenVerification(verificationToken);
         }
         return; // 他の処理をスキップ
@@ -155,6 +160,7 @@ function VerifyPageContent() {
       // emailパラメータのみがある場合（アカウント作成後のメール送信完了画面）
       if (emailParam && !supabaseToken && !supabaseType && verificationStatus === 'idle') {
         setEmail(emailParam);
+        setHasProcessedAuth(true);
         // メール送信完了画面として表示（認証は未完了）
         // 認証成功のトーストは表示しない
         return;
@@ -170,6 +176,7 @@ function VerifyPageContent() {
         // ただし、新規登録直後の場合は認証成功のトーストを表示しない
         if (hash.includes('access_token') || hash.includes('success') || hash.includes('verified')) {
           setVerificationStatus('success');
+          setHasProcessedAuth(true);
           // 新規登録直後の場合は認証成功のトーストを表示しない
           if (!emailParam) {
             toast.success('認証成功', 'メールアドレスが正常に認証されました。ログインページに移動します。');
@@ -180,14 +187,11 @@ function VerifyPageContent() {
           return;
         }
       }
+      
+      // 何も処理しない場合は処理済みフラグを設定
+      setHasProcessedAuth(true);
     }
-  }, [handleTokenVerification, verificationStatus, router, toast]);
-
-  useEffect(() => {
-    if (finalToken) {
-      handleTokenVerification(finalToken);
-    }
-  }, [finalToken, handleTokenVerification]);
+  }, [hasProcessedAuth, handleTokenVerification, verificationStatus, router, toast]);
 
   const handleResendEmail = async (e?: React.FormEvent) => {
     if (e) {
@@ -245,7 +249,7 @@ function VerifyPageContent() {
 
   const renderContent = () => {
     // トークンがある場合、または認証処理中/完了/エラーの場合は認証関連のUIを表示
-    if (finalToken || isLoading || verificationStatus !== 'idle') {
+    if (hasProcessedAuth || isLoading || verificationStatus !== 'idle') {
       return (
         <div className="text-center space-y-4">
           {isLoading ? (
