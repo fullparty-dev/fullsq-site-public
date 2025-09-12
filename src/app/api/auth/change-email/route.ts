@@ -133,28 +133,8 @@ export async function POST(request: NextRequest) {
       // エラーが発生してもメール送信は成功しているので続行
     }
 
-    // Prismaのユーザーテーブルも更新
-    try {
-      const { prisma } = await import('@/lib/prisma');
-      await prisma.user.update({
-        where: { id: user.id },
-        data: { email: newEmail },
-      });
-      
-      // pendingEmailChangeをクリア
-      await prisma.userAccount.update({
-        where: { userId: user.id },
-        data: { 
-          pendingEmailChange: null,
-          emailChangeToken: null,
-          emailChangeTokenExpires: null
-        },
-      });
-    } catch (dbError) {
-      console.error('Database update error:', dbError);
-      // データベース更新に失敗しても、Supabaseの更新は成功しているので
-      // エラーを返さずに成功として扱う
-    }
+    // メール変更リクエスト時はDBを更新しない
+    // 確認メールを開いた時に更新される
 
     return NextResponse.json({
       message: '確認メールを送信しました。新しいメールアドレスを確認してリンクをクリックしてください。',

@@ -1,6 +1,7 @@
 'use client';
 import Image from "next/image";
 import { useEffect, useState } from "react";
+import { useRouter } from "next/navigation";
 import { Download, ExternalLink, SquarePlus } from "lucide-react";
 // iOS Safari PWA flag typing
 declare global {
@@ -17,6 +18,7 @@ import { isNavigatorStandalone, isStringOrNull } from "@/types/schema";
 export default function Home() {
   const [os, setOs] = useState<"ios" | "android" | "other">("other");
   const [hasMounted, setHasMounted] = useState(false);
+  const router = useRouter();
 
   useEffect(() => {
     setHasMounted(true);
@@ -29,6 +31,24 @@ export default function Home() {
       }
     }
   }, []);
+
+  // メール変更の検出とリダイレクト
+  useEffect(() => {
+    if (!hasMounted) return;
+    
+    const url = new URL(window.location.href);
+    const hash = url.hash;
+    
+    // フラグメント（#）からメール変更を検出
+    if (hash.includes('type=email_change') || hash.includes('email_change')) {
+      const hashToken = hash.match(/[?&]token=([^&]+)/)?.[1];
+      if (hashToken) {
+        console.log('Email change detected in LP, redirecting to email change verification');
+        router.push(`/auth/verify-email-change?token=${hashToken}&type=email_change`);
+        return;
+      }
+    }
+  }, [hasMounted, router]);
 
   // PWAスマート起動：最後に開いたゲームの募集に遷移（モードも復元）
   useEffect(() => {
