@@ -140,6 +140,7 @@ function VerifyPageContent() {
       
       // メール変更確認の場合
       if (supabaseToken && supabaseType === 'email_change') {
+        console.log('Email change token detected, redirecting to email change verification page');
         // メール変更確認ページにリダイレクト
         router.push(`/auth/verify-email-change?token=${supabaseToken}&type=${supabaseType}`);
         setHasProcessedAuth(true);
@@ -183,6 +184,16 @@ function VerifyPageContent() {
         // フラグメントから認証成功を示す情報を確認
         const hash = window.location.hash.substring(1); // #を除去
 
+        // メール変更の場合は特別な処理
+        if (hash.includes('type=email_change') || hash.includes('email_change')) {
+          console.log('Email change detected in hash, redirecting to email change verification');
+          const hashToken = hash.match(/[?&]token=([^&]+)/)?.[1];
+          if (hashToken) {
+            router.push(`/auth/verify-email-change?token=${hashToken}&type=email_change`);
+            setHasProcessedAuth(true);
+            return;
+          }
+        }
         
         // 認証成功を示すフラグメントがある場合は認証完了として扱う
         // ただし、新規登録直後の場合は認証成功のトーストを表示しない
