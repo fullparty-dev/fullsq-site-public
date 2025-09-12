@@ -363,10 +363,9 @@ export default function AccountSettingsForm() {
     }
 
     // 現在のメールアドレスと同じ場合はエラー
-    // ただし、pendingEmailChangeがある場合は以前のメールアドレスに戻す可能性があるので許可
     if (user?.email === newEmail) {
-      // バックエンドでpendingEmailChangeをチェックするので、ここではエラーを表示しない
-      // バックエンドからのエラーレスポンスを待つ
+      toast.error('エラー', '現在のメールアドレスと同じです');
+      return;
     }
 
     setIsLoading(true);

@@ -56,22 +56,25 @@ export async function POST(request: NextRequest) {
     }
 
     // 現在のメールアドレスと同じ場合はエラー
-    // ただし、pendingEmailChangeがある場合は以前のメールアドレスに戻す可能性があるので許可
     if (user.email === newEmail) {
-      // データベースからpendingEmailChangeを確認
-      const { prisma } = await import('@/lib/prisma');
-      const userAccount = await prisma.userAccount.findUnique({
-        where: { userId: user.id },
-        select: { pendingEmailChange: true }
-      });
-      
-      // pendingEmailChangeがない場合はエラー
-      if (!userAccount?.pendingEmailChange) {
-        return NextResponse.json(
-          { error: '現在のメールアドレスと同じです。' },
-          { status: 400 }
-        );
-      }
+      return NextResponse.json(
+        { error: '現在のメールアドレスと同じです。' },
+        { status: 400 }
+      );
+    }
+
+    // 以前使っていたメールアドレスかどうかをチェック
+    // pendingEmailChangeがある場合は、以前のメールアドレスに戻す可能性があるので許可
+    const { prisma } = await import('@/lib/prisma');
+    const userAccount = await prisma.userAccount.findUnique({
+      where: { userId: user.id },
+      select: { pendingEmailChange: true }
+    });
+    
+    // pendingEmailChangeが設定されていて、それが新しいメールアドレスと同じ場合は許可
+    // これは以前のメールアドレスに戻す場合
+    if (userAccount?.pendingEmailChange === newEmail) {
+      console.log('Allowing email change back to previous address:', newEmail);
     }
 
     // パスワードで再認証（サーバー側では別のSupabaseインスタンスを使用）
