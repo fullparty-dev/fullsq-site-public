@@ -56,11 +56,22 @@ export async function POST(request: NextRequest) {
     }
 
     // 現在のメールアドレスと同じ場合はエラー
+    // ただし、pendingEmailChangeがある場合は以前のメールアドレスに戻す可能性があるので許可
     if (user.email === newEmail) {
-      return NextResponse.json(
-        { error: '現在のメールアドレスと同じです。' },
-        { status: 400 }
-      );
+      // データベースからpendingEmailChangeを確認
+      const { prisma } = await import('@/lib/prisma');
+      const userAccount = await prisma.userAccount.findUnique({
+        where: { userId: user.id },
+        select: { pendingEmailChange: true }
+      });
+      
+      // pendingEmailChangeがない場合はエラー
+      if (!userAccount?.pendingEmailChange) {
+        return NextResponse.json(
+          { error: '現在のメールアドレスと同じです。' },
+          { status: 400 }
+        );
+      }
     }
 
     // パスワードで再認証（サーバー側では別のSupabaseインスタンスを使用）
@@ -97,12 +108,44 @@ export async function POST(request: NextRequest) {
       );
     }
 
+    // pendingEmailChangeを設定（以前のメールアドレスに戻す場合のため）
+    try {
+      const { prisma } = await import('@/lib/prisma');
+      await prisma.userAccount.upsert({
+        where: { userId: user.id },
+        update: { 
+          pendingEmailChange: newEmail,
+          emailChangeToken: null,
+          emailChangeTokenExpires: null
+        },
+        create: {
+          userId: user.id,
+          accountStatus: 'active',
+          planType: 'free',
+          pendingEmailChange: newEmail,
+        }
+      });
+    } catch (dbError) {
+      console.error('Database update error for pendingEmailChange:', dbError);
+      // エラーが発生してもメール送信は成功しているので続行
+    }
+
     // Prismaのユーザーテーブルも更新
     try {
       const { prisma } = await import('@/lib/prisma');
       await prisma.user.update({
         where: { id: user.id },
         data: { email: newEmail },
+      });
+      
+      // pendingEmailChangeをクリア
+      await prisma.userAccount.update({
+        where: { userId: user.id },
+        data: { 
+          pendingEmailChange: null,
+          emailChangeToken: null,
+          emailChangeTokenExpires: null
+        },
       });
     } catch (dbError) {
       console.error('Database update error:', dbError);
