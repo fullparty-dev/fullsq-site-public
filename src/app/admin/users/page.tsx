@@ -16,7 +16,6 @@ interface AdminUser {
   id: string;
   displayID: string;
   name: string;
-  email: string;
   createdAt: string;
   accountStatus: string;
   role: string;
@@ -85,8 +84,7 @@ export default function AdminUsersPage() {
   useEffect(() => {
     const filtered = users.filter(user =>
       user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.displayID.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.email.toLowerCase().includes(searchTerm.toLowerCase())
+      user.displayID.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
     // ソート
@@ -298,7 +296,7 @@ export default function AdminUsersPage() {
         <div className="relative">
           <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
           <Input
-            placeholder={activeTab === 'database' ? "名前、表示ID、メールアドレスで検索..." : "メールアドレス、ユーザーIDで検索..."}
+            placeholder={activeTab === 'database' ? "名前、表示IDで検索..." : "メールアドレス、ユーザーIDで検索..."}
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             className="pl-10"
@@ -382,7 +380,7 @@ user.accountStatus === 'withdrawn' ? 'bg-[hsl(var(--system-gray-100))] text-[hsl
                             )}
                           </div>
                           <p className="text-sm text-muted-foreground">
-                            @{user.displayID} • {user.email}
+                            @{user.displayID}
                           </p>
                           <div className="flex items-center space-x-4 mt-2 text-xs text-muted-foreground">
                             <span>作成: {formatDate(user.createdAt)}</span>
@@ -491,7 +489,6 @@ user.reputationScore < 0 ? 'text-[hsl(var(--state-error))]' : 'text-[hsl(var(--s
               <div className="space-y-1 text-sm">
                 <p><strong>名前:</strong> {selectedUser.name}</p>
                 <p><strong>表示ID:</strong> @{selectedUser.displayID}</p>
-                <p><strong>メール:</strong> {selectedUser.email}</p>
                 <p><strong>作成日:</strong> {formatDate(selectedUser.createdAt)}</p>
                 <p><strong>ログイン回数:</strong> {selectedUser.loginCount}回</p>
                 <p><strong>パーティ主催:</strong> {selectedUser.hostedPartyCount}回</p>
