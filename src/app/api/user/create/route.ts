@@ -134,7 +134,6 @@ export async function POST(request: NextRequest) {
       const createdUser = await tx.user.create({
         data: {
           id: user.id,
-          email: user.email,
           displayID: displayID,
           name: name,
           createdBy: 'email',
@@ -220,8 +219,7 @@ export async function POST(request: NextRequest) {
       user: {
         id: newUser.id,
         displayID: newUser.displayID,
-        name: newUser.name,
-        email: newUser.email
+        name: newUser.name
       }
     });
     

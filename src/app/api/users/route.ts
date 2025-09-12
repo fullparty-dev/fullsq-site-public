@@ -42,7 +42,7 @@ export async function GET(request: NextRequest) {
           id: user.id,
           displayID: user.displayID,
           name: user.name,
-          email: user.email,
+          // emailフィールドは削除（Supabase Authから取得する必要がある場合は別途実装）
           role: user.account?.role || 'user',
           accountStatus: user.account?.accountStatus || 'active',
           createdAt: user.createdAt.toISOString()

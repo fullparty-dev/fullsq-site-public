@@ -27,10 +27,7 @@ function VerifyPageContent() {
 
   
   // URL全体を取得してトークンを抽出（Supabase認証リンク対応）
-  const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
-  const urlToken = currentUrl.match(/[?&]token=([^&]+)/)?.[1];
-  const urlCode = currentUrl.match(/[?&]code=([^&]+)/)?.[1];
-  const supabaseType = searchParams.get('type');
+  // const currentUrl = typeof window !== 'undefined' ? window.location.href : '';
   
   // 認証処理はuseEffectで実行されるため、finalTokenは不要
 

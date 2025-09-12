@@ -48,11 +48,11 @@ async function createApexParties() {
     });
     console.log('✅ 既存パーティの削除完了');
     
-    // 2. 利用可能なユーザーを取得
+    // 2. 利用可能なユーザーを取得（モックユーザーはdisplayIDで識別）
     const availableUsers = await prisma.user.findMany({
       where: {
-        email: {
-          endsWith: '@mock.com'
+        displayID: {
+          startsWith: 'mock_'
         }
       },
       include: {

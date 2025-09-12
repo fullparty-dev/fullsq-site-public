@@ -86,7 +86,7 @@ export async function GET(request: NextRequest) {
         id: user.id,
         displayID: user.displayID,
         name: user.name,
-        email: user.email, // Prismaスキーマから直接取得
+        // emailフィールドは削除（Supabase Authから取得する必要がある場合は別途実装）
         createdAt: user.createdAt.toISOString(),
         accountStatus: user.account?.accountStatus || 'unknown',
         role: user.account?.role || 'user',

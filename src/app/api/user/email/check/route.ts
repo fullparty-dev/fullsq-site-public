@@ -1,5 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+// import { prisma } from '@/lib/prisma' // DBのemailフィールドが削除されたため不要
 import { createClient } from '@supabase/supabase-js'
 import { config } from 'dotenv'
 import { logger } from '@/lib/logger'
@@ -34,21 +34,7 @@ export async function GET(request: NextRequest) {
     }
 
     try {
-      // Prisma DBでチェック
-      const existingUser = await prisma.user.findUnique({
-        where: { email: email }
-      })
-
-      if (existingUser) {
-        logger.database('SELECT', 'users', { email: email, found: true })
-        return NextResponse.json({
-          available: false,
-          reason: 'already_taken',
-          message: 'このメールアドレスは既に使用されています'
-        })
-      }
-
-      // Supabase Authでチェック
+      // Supabase Authでチェック（DBのemailフィールドは削除されたため）
       const { data: authUsers } = await supabase.auth.admin.listUsers()
       const existingAuthUser = authUsers?.users?.find(u => u.email === email)
 
@@ -61,18 +47,18 @@ export async function GET(request: NextRequest) {
         })
       }
 
-      logger.database('SELECT', 'users', { email: email, found: false })
+      logger.info('Email check completed', { email: email, found: false })
       return NextResponse.json({
         available: true,
         reason: 'available',
         message: 'このメールアドレスは利用可能です'
       })
 
-    } catch (dbError) {
-      console.error('Email check database error:', dbError)
-      logger.error('Email check database error', dbError as Error)
+    } catch (authError) {
+      console.error('Email check auth error:', authError)
+      logger.error('Email check auth error', authError as Error)
       
-      // データベースエラーの場合は、フォーマットチェックのみで許可
+      // 認証エラーの場合は、フォーマットチェックのみで許可
       return NextResponse.json({
         available: true,
         reason: 'format_check_only',

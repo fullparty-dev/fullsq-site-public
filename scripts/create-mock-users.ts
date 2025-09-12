@@ -67,12 +67,12 @@ async function createMockUsers() {
     // 1. 既存のモックユーザーを削除
     console.log('🗑️ 既存のモックユーザーを削除中...');
     
-    // Prismaから削除
+    // Prismaから削除（モックユーザーはdisplayIDで識別）
     await prisma.userGameProfile.deleteMany({
       where: {
         user: {
-          email: {
-            endsWith: '@mock.com'
+          displayID: {
+            startsWith: 'mock_'
           }
         }
       }
@@ -80,8 +80,8 @@ async function createMockUsers() {
     
     await prisma.user.deleteMany({
       where: {
-        email: {
-          endsWith: '@mock.com'
+        displayID: {
+          startsWith: 'mock_'
         }
       }
     });
@@ -104,7 +104,7 @@ async function createMockUsers() {
     for (let i = 1; i <= 40; i++) {
       const userName = userNames[i - 1] || `Player${i}`;
       const email = `${userName.toLowerCase().replace(/[^a-z0-9]/g, '_')}_${i}@mock.com`;
-      const displayID = `${userName.toLowerCase().replace(/[^a-z0-9]/g, '_')}_${i}`;
+      const displayID = `mock_${userName.toLowerCase().replace(/[^a-z0-9]/g, '_')}_${i}`;
       
       // Supabase Authユーザー作成
       const { data: authUser, error: authError } = await supabase.auth.admin.createUser({
@@ -140,7 +140,6 @@ async function createMockUsers() {
           termsAcceptedAt: new Date(),
           isFirstLoginComplete: true,
           inviteCode: `invite_${i.toString().padStart(3, '0')}`,
-          email,
           account: {
             create: {
               accountStatus: 'active',

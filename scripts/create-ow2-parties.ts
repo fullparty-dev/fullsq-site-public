@@ -59,8 +59,8 @@ async function createOW2Parties() {
     // 2. 利用可能なユーザーを取得
     const availableUsers = await prisma.user.findMany({
       where: {
-        email: {
-          endsWith: '@mock.com'
+        displayID: {
+          startsWith: 'mock_'
         }
       },
       include: {
