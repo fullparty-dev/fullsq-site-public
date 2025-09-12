@@ -135,7 +135,10 @@ function VerifyPageContent() {
       
       // Supabase認証リンクからの場合（tokenまたはcodeパラメータに対応）
       if ((supabaseToken || supabaseCode) && supabaseType === 'signup') {
-        handleTokenVerification(supabaseToken || supabaseCode);
+        const verificationToken = supabaseToken || supabaseCode;
+        if (verificationToken) {
+          handleTokenVerification(verificationToken);
+        }
         return; // 他の処理をスキップ
       }
       
