@@ -60,7 +60,14 @@ export default function Home() {
     }
     
     // フラグメント（#）からメール変更を検出
-    if (hash.includes('type=email_change') || hash.includes('email_change')) {
+    if (hash.includes('type=email_change') || hash.includes('email_change') || hash.includes('access_token')) {
+      // access_tokenがある場合は、メール変更完了として処理
+      if (hash.includes('access_token')) {
+        console.log('Email change completed detected in LP hash, redirecting to email change verification');
+        router.push('/auth/verify-email-change?completed=true');
+        return;
+      }
+      
       const hashToken = hash.match(/[?&]token=([^&]+)/)?.[1];
       if (hashToken) {
         console.log('Email change detected in LP hash, redirecting to email change verification');

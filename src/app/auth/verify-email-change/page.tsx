@@ -22,8 +22,69 @@ function VerifyEmailChangeContent() {
     const verifyEmailChange = async () => {
       const token = searchParams.get('token');
       const type = searchParams.get('type');
+      const completed = searchParams.get('completed');
       
-      console.log('Email change verification params:', { token, type });
+      console.log('Email change verification params:', { token, type, completed });
+      
+      // メール変更完了の場合（LPからリダイレクトされた場合）
+      if (completed === 'true') {
+        console.log('Email change completed, updating database and frontend');
+        setStatus('loading');
+        
+        try {
+          // セッションを手動で更新してUSER_UPDATEDイベントをトリガー
+          await supabase.auth.refreshSession();
+          console.log('Session refreshed after email change completion');
+          
+          // 現在のユーザー情報を取得
+          const { data: { user }, error: userError } = await supabase.auth.getUser();
+          if (userError || !user) {
+            setStatus('error');
+            setErrorMessage('ユーザー情報の取得に失敗しました');
+            return;
+          }
+          
+          setNewEmail(user.email || '');
+          
+          // Prismaのusersテーブルも更新
+          try {
+            const { data: { session } } = await supabase.auth.getSession();
+            if (session?.access_token) {
+              const response = await fetch('/api/user/update-email', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${session.access_token}`,
+                },
+                body: JSON.stringify({
+                  newEmail: user.email,
+                }),
+              });
+              
+              if (!response.ok) {
+                console.error('Failed to update email in database:', await response.text());
+              }
+            }
+          } catch (error) {
+            console.error('Error updating email in database:', error);
+          }
+          
+          setStatus('success');
+          toast.success('メール変更完了', 'メールアドレスが正常に変更されました');
+          
+          // 3秒後にアカウントページにリダイレクト
+          setTimeout(() => {
+            router.push('/account');
+          }, 3000);
+          
+        } catch (error) {
+          console.error('Email change completion failed:', error);
+          setStatus('error');
+          setErrorMessage('メール変更の完了処理に失敗しました');
+          toast.error('エラー', 'メール変更の完了処理に失敗しました');
+        }
+        return;
+      }
       
       if (!token || type !== 'email_change') {
         setStatus('error');

@@ -51,7 +51,7 @@ export default function AccountSettingsForm() {
           <div className="flex items-center justify-between">
             <div>
               <p className="font-medium">メールアドレス</p>
-              <p className="text-sm text-muted-foreground">{userData?.email || '読み込み中...'}</p>
+              <p className="text-sm text-muted-foreground">{user?.email || userData?.email || '読み込み中...'}</p>
             </div>
             <Button
               variant="default"
