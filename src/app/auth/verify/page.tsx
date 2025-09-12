@@ -33,7 +33,8 @@ function VerifyPageContent() {
   const supabaseType = searchParams.get('type');
   
   // Supabase認証リンクからの場合は即座にトークンを設定（tokenまたはcodeパラメータに対応）
-  const finalToken = (token || urlToken || code || urlCode) && supabaseType === 'signup' ? (token || urlToken || code || urlCode) : null;
+  // typeパラメータがない場合でも、codeパラメータがあれば認証処理を実行
+  const finalToken = (token || urlToken || code || urlCode) && (supabaseType === 'signup' || code || urlCode) ? (token || urlToken || code || urlCode) : null;
 
   const handleTokenVerification = useCallback(async (verificationToken: string) => {
     setIsLoading(true);
@@ -104,6 +105,14 @@ function VerifyPageContent() {
         fullUrl: window.location.href
       });
       
+      // 認証処理の条件をログ出力
+      const shouldVerify = (supabaseToken || supabaseCode) && (supabaseType === 'signup' || supabaseCode);
+      console.log('Should verify:', shouldVerify, {
+        hasToken: !!(supabaseToken || supabaseCode),
+        hasType: supabaseType === 'signup',
+        hasCode: !!supabaseCode
+      });
+      
       // エラーパラメータのチェック
       const error = url.searchParams.get('error');
       const errorCode = url.searchParams.get('error_code');
@@ -134,7 +143,8 @@ function VerifyPageContent() {
       }
       
       // Supabase認証リンクからの場合（tokenまたはcodeパラメータに対応）
-      if ((supabaseToken || supabaseCode) && supabaseType === 'signup') {
+      // typeパラメータがない場合でも、codeパラメータがあれば認証処理を実行
+      if ((supabaseToken || supabaseCode) && (supabaseType === 'signup' || supabaseCode)) {
         const verificationToken = supabaseToken || supabaseCode;
         if (verificationToken) {
           handleTokenVerification(verificationToken);
