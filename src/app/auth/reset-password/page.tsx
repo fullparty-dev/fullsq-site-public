@@ -18,6 +18,7 @@ function ResetPasswordContent() {
   const [isLoading, setIsLoading] = useState(false);
   const [status, setStatus] = useState<'idle' | 'success' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
+  const [hasProcessedToken, setHasProcessedToken] = useState(false);
   
   const router = useRouter();
   const searchParams = useSearchParams();
@@ -32,21 +33,44 @@ function ResetPasswordContent() {
 
 
   useEffect(() => {
+    if (hasProcessedToken) return; // 既に処理済みの場合はスキップ
+    
     const verifyResetToken = async () => {
       // URLパラメータからリセットトークンを取得
       const urlToken = searchParams.get('token');
       const urlType = searchParams.get('type');
       
-      console.log('Reset password URL params:', { urlToken, urlType, token, type });
+      // フラグメント（#）からもトークンを取得（Supabaseのリダイレクトフロー対応）
+      const hash = typeof window !== 'undefined' ? window.location.hash : '';
+      const hashToken = hash.match(/[?&]token=([^&]+)/)?.[1];
+      const hashType = hash.match(/[?&]type=([^&]+)/)?.[1];
+      
+      // 利用可能なトークンを決定
+      const finalToken = urlToken || hashToken || token;
+      const finalType = urlType || hashType || type;
+      
+      console.log('Reset password URL params:', { 
+        urlToken, 
+        urlType, 
+        hashToken, 
+        hashType,
+        finalToken, 
+        finalType,
+        token, 
+        type,
+        hash,
+        fullUrl: typeof window !== 'undefined' ? window.location.href : ''
+      });
       
       // リセットトークンがある場合は検証を実行
-      if (urlToken && urlType === 'recovery') {
+      if (finalToken && finalType === 'recovery') {
         try {
-          console.log('Verifying reset token...');
+          console.log('Verifying reset token...', finalToken.substring(0, 20) + '...');
+          setHasProcessedToken(true); // 処理開始フラグを設定
           
           // Supabaseでリセットトークンを検証
           const { data, error } = await supabase.auth.verifyOtp({
-            token_hash: urlToken,
+            token_hash: finalToken,
             type: 'recovery'
           });
           
@@ -69,6 +93,7 @@ function ResetPasswordContent() {
         }
       } else {
         // トークンがない場合は通常のセッションチェック
+        setHasProcessedToken(true); // 処理完了フラグを設定
         const { data: { session } } = await supabase.auth.getSession();
         if (session) {
           setStatus('idle');
@@ -79,7 +104,7 @@ function ResetPasswordContent() {
     };
 
     verifyResetToken();
-  }, [token, type, searchParams, toast]);
+  }, [token, type, searchParams, toast, hasProcessedToken]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
