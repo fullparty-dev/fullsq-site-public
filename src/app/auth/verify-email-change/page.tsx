@@ -53,6 +53,26 @@ function VerifyEmailChangeContent() {
         // 新しいメールアドレスを取得
         if (data.user?.email) {
           setNewEmail(data.user.email);
+          
+          // Prismaのusersテーブルも更新
+          try {
+            const response = await fetch('/api/user/update-email', {
+              method: 'POST',
+              headers: {
+                'Content-Type': 'application/json',
+                'Authorization': `Bearer ${token}`,
+              },
+              body: JSON.stringify({
+                newEmail: data.user.email,
+              }),
+            });
+            
+            if (!response.ok) {
+              console.error('Failed to update email in database:', await response.text());
+            }
+          } catch (error) {
+            console.error('Error updating email in database:', error);
+          }
         }
         
         setStatus('success');
