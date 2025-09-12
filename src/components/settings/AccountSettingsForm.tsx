@@ -396,8 +396,17 @@ export default function AccountSettingsForm() {
         setNewEmail('');
         setCurrentPassword('');
         
-        // メール変更リクエスト時はユーザー情報を再取得しない
-        // 確認メールを開いた時に更新される
+        // Supabase Authの情報を参照してフロントエンドを更新
+        try {
+          const { data: { user: updatedUser }, error } = await supabase.auth.getUser();
+          if (updatedUser && !error) {
+            // フロントエンドの表示を更新
+            await fetchUserData();
+            console.log('Updated frontend with new email:', updatedUser.email);
+          }
+        } catch (updateError) {
+          console.warn('Failed to update frontend:', updateError);
+        }
       } else {
         toast.error('エラー', data.error || 'メールアドレス変更のリクエストに失敗しました');
       }
