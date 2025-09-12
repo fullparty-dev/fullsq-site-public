@@ -32,17 +32,54 @@ function ResetPasswordContent() {
 
 
   useEffect(() => {
-    const checkSession = async () => {
-      const { data: { session } } = await supabase.auth.getSession();
-      if (session) {
-        setStatus('idle');
+    const verifyResetToken = async () => {
+      // URLパラメータからリセットトークンを取得
+      const urlToken = searchParams.get('token');
+      const urlType = searchParams.get('type');
+      
+      console.log('Reset password URL params:', { urlToken, urlType, token, type });
+      
+      // リセットトークンがある場合は検証を実行
+      if (urlToken && urlType === 'recovery') {
+        try {
+          console.log('Verifying reset token...');
+          
+          // Supabaseでリセットトークンを検証
+          const { data, error } = await supabase.auth.verifyOtp({
+            token_hash: urlToken,
+            type: 'recovery'
+          });
+          
+          if (error) {
+            console.error('Token verification error:', error);
+            setStatus('error');
+            setErrorMessage('パスワードリセットリンクが無効または期限切れです');
+            toast.error('エラー', 'パスワードリセットリンクが無効または期限切れです');
+            return;
+          }
+          
+          console.log('Token verified successfully:', data);
+          setStatus('idle'); // 検証成功、パスワード入力画面を表示
+          
+        } catch (error) {
+          console.error('Token verification failed:', error);
+          setStatus('error');
+          setErrorMessage('パスワードリセットリンクの検証に失敗しました');
+          toast.error('エラー', 'パスワードリセットリンクの検証に失敗しました');
+        }
       } else {
-        setStatus('idle');
+        // トークンがない場合は通常のセッションチェック
+        const { data: { session } } = await supabase.auth.getSession();
+        if (session) {
+          setStatus('idle');
+        } else {
+          setStatus('idle');
+        }
       }
     };
 
-    checkSession();
-  }, [token, type]);
+    verifyResetToken();
+  }, [token, type, searchParams, toast]);
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -79,8 +116,8 @@ function ResetPasswordContent() {
       if (!session) {
         console.error('No session found');
         setStatus('error');
-        setErrorMessage('認証セッションが見つかりません');
-        toast.error('エラー', '認証セッションが見つかりません');
+        setErrorMessage('認証セッションが見つかりません。パスワードリセットリンクが無効または期限切れの可能性があります。');
+        toast.error('エラー', '認証セッションが見つかりません。パスワードリセットリンクが無効または期限切れの可能性があります。');
         return;
       }
       
@@ -126,12 +163,22 @@ function ResetPasswordContent() {
             <div className="text-center space-y-4">
               <XCircle className="h-12 w-12 text-destructive mx-auto" />
               <p className="text-foreground">{errorMessage}</p>
+              <p className="text-muted-foreground text-sm">
+                パスワードリセットリンクが無効な場合は、ログインページから再度パスワードリセットを申請してください。
+              </p>
             </div>
-            <Link href="/auth/login">
-              <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80">
-                ログインページに戻る
-              </Button>
-            </Link>
+            <div className="space-y-2">
+              <Link href="/auth/login">
+                <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80">
+                  ログインページに戻る
+                </Button>
+              </Link>
+              <Link href="/auth/forgot-password">
+                <Button variant="outline" className="w-full">
+                  パスワードリセットを再申請
+                </Button>
+              </Link>
+            </div>
           </CardContent>
         </Card>
       </div>
