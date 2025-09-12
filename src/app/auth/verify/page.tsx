@@ -170,7 +170,7 @@ function VerifyPageContent() {
       }
       
       // emailパラメータのみがある場合（アカウント作成後のメール送信完了画面）
-      if (emailParam && !supabaseToken && !supabaseType && verificationStatus === 'idle') {
+      if (emailParam && !supabaseToken && !supabaseCode && !supabaseType && verificationStatus === 'idle') {
         setEmail(emailParam);
         setHasProcessedAuth(true);
         // メール送信完了画面として表示（認証は未完了）
@@ -261,7 +261,7 @@ function VerifyPageContent() {
 
   const renderContent = () => {
     // トークンがある場合、または認証処理中/完了/エラーの場合は認証関連のUIを表示
-    if (hasProcessedAuth || isLoading || verificationStatus !== 'idle') {
+    if ((hasProcessedAuth && (token || code)) || isLoading || verificationStatus !== 'idle') {
       return (
         <div className="text-center space-y-4">
           {isLoading ? (
@@ -321,13 +321,19 @@ function VerifyPageContent() {
         <div className="text-center space-y-4">
           <Mail className="h-12 w-12 text-secondary mx-auto" />
           <div className="space-y-2">
-            <p className="text-foreground font-medium">メールを確認してください</p>
+            <p className="text-foreground font-medium">
+              {email ? 'メールを確認してください' : 'メール認証'}
+            </p>
             <p className="text-muted-foreground text-sm">
               {email ? (
                 <>
                   <span className="font-medium">{email}</span> に確認メールを送信しました。
                   <br />
                   メール内のリンクをクリックして認証を完了してください。
+                  <br />
+                  <span className="text-xs text-muted-foreground mt-2 block">
+                    メールが届かない場合は、下のボタンから再送信できます。
+                  </span>
                 </>
               ) : (
                 <>
@@ -397,7 +403,7 @@ function VerifyPageContent() {
             メール認証
           </CardTitle>
           <CardDescription className="text-center text-muted-foreground">
-            {token ? 'メールアドレスの認証を行います' : '確認メールを再送信できます'}
+            {token || code ? 'メールアドレスの認証を行います' : email ? 'メール内のリンクをクリックして認証を完了してください' : '確認メールを再送信できます'}
           </CardDescription>
         </CardHeader>
         <CardContent>
