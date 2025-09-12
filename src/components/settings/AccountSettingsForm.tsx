@@ -363,10 +363,9 @@ export default function AccountSettingsForm() {
     }
 
     // 現在のメールアドレスと同じ場合はエラー
-    if (user?.email === newEmail) {
-      toast.error('エラー', '現在のメールアドレスと同じです');
-      return;
-    }
+    // ただし、pendingEmailChangeがある場合は以前のメールアドレスに戻す可能性があるので許可
+    // バックエンドでpendingEmailChangeをチェックするので、ここではエラーを表示しない
+    // バックエンドからのエラーレスポンスを待つ
 
     setIsLoading(true);
     try {
@@ -397,19 +396,8 @@ export default function AccountSettingsForm() {
         setNewEmail('');
         setCurrentPassword('');
         
-        // メールアドレス変更成功後にユーザー情報を再取得
-        await fetchUserData();
-        
-        // Supabaseのセッションを手動で更新
-        try {
-          const { data: { session }, error } = await supabase.auth.getSession();
-          if (session && !error) {
-            // セッションを手動で更新してUSER_UPDATEDイベントをトリガー
-            await supabase.auth.refreshSession();
-          }
-        } catch (refreshError) {
-          console.warn('Session refresh failed:', refreshError);
-        }
+        // メール変更リクエスト時はユーザー情報を再取得しない
+        // 確認メールを開いた時に更新される
       } else {
         toast.error('エラー', data.error || 'メールアドレス変更のリクエストに失敗しました');
       }

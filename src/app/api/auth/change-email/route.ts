@@ -55,13 +55,9 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    // 現在のメールアドレスと同じ場合はエラー
-    if (user.email === newEmail) {
-      return NextResponse.json(
-        { error: '現在のメールアドレスと同じです。' },
-        { status: 400 }
-      );
-    }
+    // 現在のメールアドレスと同じ場合でも確認メールを送信する
+    // （ユーザーが同じアドレスに変更しようとした場合でも、確認プロセスを経る）
+    // このチェックを削除して、常に確認メールを送信するようにする
 
     // 以前使っていたメールアドレスかどうかをチェック
     // pendingEmailChangeがある場合は、以前のメールアドレスに戻す可能性があるので許可
