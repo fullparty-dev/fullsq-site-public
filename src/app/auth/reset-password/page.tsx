@@ -45,6 +45,10 @@ function ResetPasswordContent() {
       const hashToken = hash.match(/[?&]token=([^&]+)/)?.[1];
       const hashType = hash.match(/[?&]type=([^&]+)/)?.[1];
       
+      // フラグメントからアクセストークンも取得（Supabaseの認証完了後のリダイレクト）
+      const accessToken = hash.match(/access_token=([^&]+)/)?.[1];
+      const refreshToken = hash.match(/refresh_token=([^&]+)/)?.[1];
+      
       // 利用可能なトークンを決定
       const finalToken = urlToken || hashToken || token;
       const finalType = urlType || hashType || type;
@@ -54,16 +58,50 @@ function ResetPasswordContent() {
         urlType, 
         hashToken, 
         hashType,
+        accessToken,
+        refreshToken,
         finalToken, 
         finalType,
         token, 
         type,
         hash,
-        fullUrl: typeof window !== 'undefined' ? window.location.href : ''
+        fullUrl: typeof window !== 'undefined' ? window.location.href : '',
+        searchParams: typeof window !== 'undefined' ? window.location.search : '',
+        pathname: typeof window !== 'undefined' ? window.location.pathname : ''
       });
       
+      // アクセストークンがある場合（Supabaseが既に認証を完了している）
+      if (accessToken && refreshToken) {
+        console.log('Access token found - Supabase already authenticated, setting session...');
+        setHasProcessedToken(true);
+        
+        try {
+          // セッションを設定
+          const { data, error } = await supabase.auth.setSession({
+            access_token: accessToken,
+            refresh_token: refreshToken
+          });
+          
+          if (error) {
+            console.error('Session setting error:', error);
+            setStatus('error');
+            setErrorMessage('セッションの設定に失敗しました');
+            toast.error('エラー', 'セッションの設定に失敗しました');
+            return;
+          }
+          
+          console.log('Session set successfully:', data);
+          setStatus('idle'); // セッション設定成功、パスワード入力画面を表示
+          
+        } catch (error) {
+          console.error('Session setting failed:', error);
+          setStatus('error');
+          setErrorMessage('セッションの設定に失敗しました');
+          toast.error('エラー', 'セッションの設定に失敗しました');
+        }
+      }
       // リセットトークンがある場合は検証を実行
-      if (finalToken && finalType === 'recovery') {
+      else if (finalToken && finalType === 'recovery') {
         try {
           console.log('Verifying reset token...', finalToken.substring(0, 20) + '...');
           setHasProcessedToken(true); // 処理開始フラグを設定
