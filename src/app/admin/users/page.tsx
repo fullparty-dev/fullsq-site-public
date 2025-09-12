@@ -281,11 +281,11 @@ export default function AdminUsersPage() {
           <TabsList className="grid w-full grid-cols-2">
             <TabsTrigger value="database" className="flex items-center gap-2">
               <Database className="h-4 w-4" />
-              データベース ({users.length})
+              データベース（{users.length}）
             </TabsTrigger>
             <TabsTrigger value="auth" className="flex items-center gap-2">
               <Users className="h-4 w-4" />
-              Supabase Auth ({authUsers.length})
+              Supabase Auth（{authUsers.length}）
             </TabsTrigger>
           </TabsList>
         </Tabs>
