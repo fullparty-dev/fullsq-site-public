@@ -147,9 +147,21 @@ function VerifyPageContent() {
       }
       
       // Supabase認証リンクからの場合（tokenまたはcodeパラメータに対応）
-      // typeパラメータがない場合でも、codeパラメータがあれば認証処理を実行
-      if ((supabaseToken || supabaseCode) && (supabaseType === 'signup' || supabaseCode)) {
-        const verificationToken = supabaseToken || supabaseCode;
+      // codeパラメータの場合は、Supabaseが既に認証を完了している
+      if (supabaseCode) {
+        console.log('Code parameter detected - Supabase already verified, showing success');
+        setHasProcessedAuth(true);
+        setVerificationStatus('success');
+        toast.success('認証成功', 'メールアドレスが正常に認証されました。ログインページに移動します。');
+        setTimeout(() => {
+          router.push('/auth/login');
+        }, 2000);
+        return;
+      }
+      
+      // tokenパラメータの場合は、手動で認証処理を実行
+      if (supabaseToken && supabaseType === 'signup') {
+        const verificationToken = supabaseToken;
         if (verificationToken) {
           setHasProcessedAuth(true); // 処理済みフラグを設定
           handleTokenVerification(verificationToken);
