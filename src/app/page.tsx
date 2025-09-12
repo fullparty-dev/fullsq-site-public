@@ -37,13 +37,33 @@ export default function Home() {
     if (!hasMounted) return;
     
     const url = new URL(window.location.href);
+    const searchParams = url.searchParams;
     const hash = url.hash;
+    
+    // デバッグログ
+    console.log('LP Email change detection:', {
+      search: url.search,
+      hash: hash,
+      token: searchParams.get('token'),
+      type: searchParams.get('type'),
+      fullUrl: window.location.href
+    });
+    
+    // URLパラメータからメール変更を検出
+    const urlToken = searchParams.get('token');
+    const urlType = searchParams.get('type');
+    
+    if (urlType === 'email_change' && urlToken) {
+      console.log('Email change detected in LP URL params, redirecting to email change verification');
+      router.push(`/auth/verify-email-change?token=${urlToken}&type=email_change`);
+      return;
+    }
     
     // フラグメント（#）からメール変更を検出
     if (hash.includes('type=email_change') || hash.includes('email_change')) {
       const hashToken = hash.match(/[?&]token=([^&]+)/)?.[1];
       if (hashToken) {
-        console.log('Email change detected in LP, redirecting to email change verification');
+        console.log('Email change detected in LP hash, redirecting to email change verification');
         router.push(`/auth/verify-email-change?token=${hashToken}&type=email_change`);
         return;
       }
