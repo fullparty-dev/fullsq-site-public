@@ -13,12 +13,15 @@ function VerifyEmailChangeContent() {
   const [status, setStatus] = useState<'loading' | 'success' | 'error'>('loading');
   const [errorMessage, setErrorMessage] = useState('');
   const [newEmail, setNewEmail] = useState('');
+  const [hasProcessed, setHasProcessed] = useState(false);
   
   const router = useRouter();
   const searchParams = useSearchParams();
   const toast = useToast();
 
   useEffect(() => {
+    if (hasProcessed) return;
+    
     const verifyEmailChange = async () => {
       const token = searchParams.get('token');
       const type = searchParams.get('type');
@@ -29,6 +32,7 @@ function VerifyEmailChangeContent() {
       // メール変更完了の場合（LPからリダイレクトされた場合）
       if (completed === 'true') {
         console.log('Email change completed, updating database and frontend');
+        setHasProcessed(true);
         setStatus('loading');
         
         try {
@@ -72,10 +76,19 @@ function VerifyEmailChangeContent() {
           setStatus('success');
           toast.success('メール変更完了', 'メールアドレスが正常に変更されました');
           
-          // 3秒後にアカウントページにリダイレクト
-          setTimeout(() => {
-            router.push('/account');
-          }, 3000);
+          // フロントエンドの状態を強制的に更新
+          try {
+            // ページをリロードしてフロントエンドの状態を更新
+            setTimeout(() => {
+              window.location.href = '/account';
+            }, 2000);
+          } catch (error) {
+            console.warn('Failed to reload page:', error);
+            // フォールバック: 通常のリダイレクト
+            setTimeout(() => {
+              router.push('/account');
+            }, 3000);
+          }
           
         } catch (error) {
           console.error('Email change completion failed:', error);
@@ -87,6 +100,7 @@ function VerifyEmailChangeContent() {
       }
       
       if (!token || type !== 'email_change') {
+        setHasProcessed(true);
         setStatus('error');
         setErrorMessage('無効なメール変更リンクです');
         return;
@@ -94,6 +108,7 @@ function VerifyEmailChangeContent() {
 
       try {
         console.log('Verifying email change token...');
+        setHasProcessed(true);
         
         // Supabaseでメール変更トークンを検証
         const { data, error } = await supabase.auth.verifyOtp({
@@ -154,10 +169,19 @@ function VerifyEmailChangeContent() {
         setStatus('success');
         toast.success('メール変更完了', 'メールアドレスが正常に変更されました');
         
-        // 3秒後にアカウントページにリダイレクト
-        setTimeout(() => {
-          router.push('/account');
-        }, 3000);
+        // フロントエンドの状態を強制的に更新
+        try {
+          // ページをリロードしてフロントエンドの状態を更新
+          setTimeout(() => {
+            window.location.href = '/account';
+          }, 2000);
+        } catch (error) {
+          console.warn('Failed to reload page:', error);
+          // フォールバック: 通常のリダイレクト
+          setTimeout(() => {
+            router.push('/account');
+          }, 3000);
+        }
         
       } catch (error) {
         console.error('Email change verification failed:', error);
@@ -168,7 +192,7 @@ function VerifyEmailChangeContent() {
     };
 
     verifyEmailChange();
-  }, [searchParams, router, toast]);
+  }, [hasProcessed, searchParams, router, toast]);
 
   if (status === 'loading') {
     return (
