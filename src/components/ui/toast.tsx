@@ -72,7 +72,7 @@ export function useToast() {
     success: (title: string, message?: string, duration?: number) => 
       addToast({ type: 'success', title, message, duration: duration ?? 3000 }),
     error: (title: string, message?: string, duration?: number) => 
-      addToast({ type: 'error', title, message, duration: duration ?? 3000 }),
+      addToast({ type: 'error', title, message, duration: duration ?? 0 }), // エラーは自動削除しない
     info: (title: string, message?: string, duration?: number) => 
       addToast({ type: 'info', title, message, duration: duration ?? 3000 }),
     warning: (title: string, message?: string, duration?: number) => 
@@ -176,7 +176,7 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
       
       {/* 削除ボタンと円形進行バー */}
       <div className="flex-shrink-0 relative">
-        {toast.duration && toast.duration > 0 && (
+        {toast.duration && toast.duration > 0 && toast.type !== 'error' && (
           <div className="absolute inset-0 w-6 h-6">
             <svg className="w-6 h-6 transform -rotate-90" viewBox="0 0 24 24">
               {/* 背景円（薄い色） */}

@@ -373,8 +373,8 @@ export default function UserProfilePage() {
     return '/home/history'; // 常に/home/historyに戻る
   };
 
-  // /profile/me の場合は未ログイン状態では戻るボタンを表示しない
-  const shouldShowBackButton = isMeRoute ? false : (!isSelf && isAuthenticated);
+  // 戻るボタンの表示条件を改善
+  const shouldShowBackButton = isMeRoute ? false : isAuthenticated;
 
   return (
     <div className="min-h-screen bg-background">

@@ -7,7 +7,7 @@ import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, D
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
 import { useToast } from '@/components/ui/toast'
-import { AlertTriangle, LogOut, User, Lock, Mail } from 'lucide-react'
+import { AlertTriangle, LogOut, User, Lock, Mail, Eye, EyeOff } from 'lucide-react'
 import { supabase } from '@/lib/supabase'
 import { useAuth } from '@/hooks/useAuth'
 
@@ -24,6 +24,9 @@ export default function AccountSettingsForm() {
   const [confirmPassword, setConfirmPassword] = useState('')
   const [withdrawing, setWithdrawing] = useState(false)
   const [isLoading, setIsLoading] = useState(false)
+  const [showCurrentPassword, setShowCurrentPassword] = useState(false)
+  const [showNewPassword, setShowNewPassword] = useState(false)
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false)
   
   const toast = useToast()
   const { userData, user, fetchUserData } = useAuth()
@@ -32,6 +35,29 @@ export default function AccountSettingsForm() {
   useEffect(() => {
     fetchUserData()
   }, [fetchUserData])
+
+  // デバッグ用: isLoading状態の変化を監視
+  useEffect(() => {
+    console.log('🔄 isLoading状態が変更されました:', isLoading);
+  }, [isLoading])
+
+  // デバッグ用: ユーザー情報の変化を監視
+  useEffect(() => {
+    console.log('👤 ユーザー情報が変更されました:', { 
+      userId: user?.id, 
+      email: user?.email,
+      hasUser: !!user 
+    });
+  }, [user])
+
+  // デバッグ用: Supabase認証状態の監視（一時的に無効化）
+  // useEffect(() => {
+  //   const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
+  //     console.log('🔐 Supabase認証状態変化:', { event, session: !!session, userId: session?.user?.id });
+  //   });
+
+  //   return () => subscription.unsubscribe();
+  // }, [])
 
   return (
     <div className="max-w-md mx-auto space-y-6">
@@ -186,38 +212,97 @@ export default function AccountSettingsForm() {
             <DialogDescription>
               新しいパスワードを入力してください。
             </DialogDescription>
+            <div className="text-center">
+              <p className="text-sm text-muted-foreground">
+                パスワードを忘れた方は{' '}
+                <button
+                  onClick={() => {
+                    setPasswordDialogOpen(false);
+                    window.location.href = '/auth/forgot-password';
+                  }}
+                  className="text-secondary hover:text-secondary/80 underline"
+                >
+                  こちら
+                </button>
+              </p>
+            </div>
           </DialogHeader>
           
           <div className="space-y-4">
             <div>
               <Label htmlFor="current-password">現在のパスワード</Label>
-              <Input
-                id="current-password"
-                type="password"
-                value={currentPassword}
-                onChange={(e) => setCurrentPassword(e.target.value)}
-                placeholder="現在のパスワードを入力"
-              />
+              <div className="relative">
+                <Input
+                  id="current-password"
+                  type={showCurrentPassword ? "text" : "password"}
+                  value={currentPassword}
+                  onChange={(e) => setCurrentPassword(e.target.value)}
+                  placeholder="現在のパスワードを入力"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  onClick={() => setShowCurrentPassword(!showCurrentPassword)}
+                >
+                  {showCurrentPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
             </div>
             <div>
               <Label htmlFor="new-password">新しいパスワード</Label>
-              <Input
-                id="new-password"
-                type="password"
-                value={newPassword}
-                onChange={(e) => setNewPassword(e.target.value)}
-                placeholder="新しいパスワードを入力"
-              />
+              <div className="relative">
+                <Input
+                  id="new-password"
+                  type={showNewPassword ? "text" : "password"}
+                  value={newPassword}
+                  onChange={(e) => setNewPassword(e.target.value)}
+                  placeholder="新しいパスワードを入力"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  onClick={() => setShowNewPassword(!showNewPassword)}
+                >
+                  {showNewPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
             </div>
             <div>
               <Label htmlFor="confirm-password">新しいパスワード（確認）</Label>
-              <Input
-                id="confirm-password"
-                type="password"
-                value={confirmPassword}
-                onChange={(e) => setConfirmPassword(e.target.value)}
-                placeholder="新しいパスワードを再入力"
-              />
+              <div className="relative">
+                <Input
+                  id="confirm-password"
+                  type={showConfirmPassword ? "text" : "password"}
+                  value={confirmPassword}
+                  onChange={(e) => setConfirmPassword(e.target.value)}
+                  placeholder="新しいパスワードを再入力"
+                />
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className="absolute right-0 top-0 h-full px-3 py-2 hover:bg-transparent"
+                  onClick={() => setShowConfirmPassword(!showConfirmPassword)}
+                >
+                  {showConfirmPassword ? (
+                    <EyeOff className="h-4 w-4" />
+                  ) : (
+                    <Eye className="h-4 w-4" />
+                  )}
+                </Button>
+              </div>
             </div>
           </div>
 
@@ -229,13 +314,26 @@ export default function AccountSettingsForm() {
                 setCurrentPassword('')
                 setNewPassword('')
                 setConfirmPassword('')
+                setShowCurrentPassword(false)
+                setShowNewPassword(false)
+                setShowConfirmPassword(false)
               }}
               disabled={isLoading}
             >
               キャンセル
             </Button>
             <Button
-              onClick={handlePasswordChange}
+              onClick={() => {
+                console.log('🔘 パスワード変更ボタンクリック');
+                console.log('🔘 ボタン状態:', { 
+                  isLoading, 
+                  currentPassword: !!currentPassword, 
+                  newPassword: !!newPassword, 
+                  confirmPassword: !!confirmPassword,
+                  passwordsMatch: newPassword === confirmPassword 
+                });
+                handlePasswordChange();
+              }}
               disabled={isLoading || !currentPassword || !newPassword || !confirmPassword || newPassword !== confirmPassword}
             >
               {isLoading ? '変更中...' : '変更する'}
@@ -411,52 +509,109 @@ export default function AccountSettingsForm() {
 
   // パスワード変更機能
   async function handlePasswordChange() {
+    console.log('🔐 パスワード変更開始');
+    
     if (!currentPassword || !newPassword || !confirmPassword) {
+      console.log('❌ バリデーションエラー: 入力項目が不足');
       toast.error('エラー', 'すべての項目を入力してください');
       return;
     }
 
     if (newPassword !== confirmPassword) {
+      console.log('❌ バリデーションエラー: パスワード不一致');
       toast.error('エラー', '新しいパスワードが一致しません');
       return;
     }
 
     if (newPassword.length < 6) {
+      console.log('❌ バリデーションエラー: パスワード長不足');
       toast.error('エラー', 'パスワードは6文字以上で入力してください');
       return;
     }
 
+    console.log('⏳ ローディング状態をtrueに設定');
     setIsLoading(true);
+    
     try {
+      console.log('🔑 再認証開始:', { email: user?.email });
+      
       // 現在のパスワードで再認証
       const { error: reauthError } = await supabase.auth.signInWithPassword({
         email: user?.email || '',
         password: currentPassword,
       });
 
+      console.log('🔑 再認証結果:', { reauthError });
+
       if (reauthError) {
+        console.log('❌ 再認証失敗:', reauthError.message);
         toast.error('エラー', '現在のパスワードが正しくありません');
+        console.log('⏳ ローディング状態をfalseに設定（再認証失敗）');
+        setIsLoading(false);
         return;
       }
 
-      // パスワード変更
-      const { error } = await supabase.auth.updateUser({
-        password: newPassword,
-      });
-
-      if (error) {
-        toast.error('エラー', error.message || 'パスワード変更に失敗しました');
-      } else {
+      console.log('✅ 再認証成功、パスワード変更開始');
+      
+      // パスワード変更 - 直接API呼び出しに変更
+      console.log('🔐 パスワード変更API呼び出し開始');
+      
+      try {
+        // 認証トークンを取得
+        const { data: { session } } = await supabase.auth.getSession();
+        if (!session?.access_token) {
+          throw new Error('認証トークンが取得できません');
+        }
+        
+        console.log('🔐 認証トークン取得完了');
+        
+        // 直接APIを呼び出し
+        const response = await fetch('/api/auth/change-password', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${session.access_token}`,
+          },
+          body: JSON.stringify({
+            currentPassword,
+            newPassword,
+          }),
+        });
+        
+        console.log('🔐 API呼び出し完了、レスポンス:', response.status);
+        
+        const data = await response.json();
+        console.log('🔐 APIレスポンス:', data);
+        
+        if (!response.ok) {
+          throw new Error(data.error || 'パスワード変更に失敗しました');
+        }
+        
+        console.log('✅ パスワード変更成功（API経由）');
         toast.success('パスワード変更完了', 'パスワードが正常に変更されました');
         setPasswordDialogOpen(false);
         setCurrentPassword('');
         setNewPassword('');
         setConfirmPassword('');
+        setShowCurrentPassword(false);
+        setShowNewPassword(false);
+        setShowConfirmPassword(false);
+        setIsLoading(false);
+        return;
+        
+      } catch (apiError) {
+        console.error('🔐 API呼び出しでエラー:', apiError);
+        throw apiError;
       }
+
     } catch (error) {
-      console.error('Password change error:', error);
+      console.error('💥 パスワード変更で例外発生:', error);
       toast.error('エラー', 'パスワード変更に失敗しました');
+      console.log('⏳ ローディング状態をfalseに設定（例外発生）');
+      setIsLoading(false);
     } finally {
+      console.log('🏁 finally ブロック実行');
+      // 念のため、ここでもローディング状態をfalseに設定
       setIsLoading(false);
     }
   }

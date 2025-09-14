@@ -74,7 +74,13 @@ export function CommonHeader({
               if (backTo) {
                 router.push(backTo);
               } else {
-                router.back();
+                // ブラウザの履歴を確認して、適切な戻り先を決定
+                if (window.history.length > 1) {
+                  router.back();
+                } else {
+                  // 履歴がない場合はホームに戻る
+                  router.push('/home');
+                }
               }
             }}
           >

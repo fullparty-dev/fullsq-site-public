@@ -177,7 +177,7 @@ export default function PartyEvaluationModal({
   }
 
   const getDescription = () => {
-    return 'この評価は相手に通知されず、次回以降のマッチング最適化に使用されます'
+    return '評価は任意です。評価しなくても退出できます。この評価は相手に通知されず、次回以降のマッチング最適化に使用されます'
   }
 
   return (
@@ -244,7 +244,7 @@ export default function PartyEvaluationModal({
         color: 'hsl(var(--theme-secondary-foreground))'
               }}
           >
-            {isEvaluating ? '評価中...' : '評価を完了・退出'}
+            {isEvaluating ? '処理中...' : '退出する（評価は任意）'}
           </Button>
         </DialogFooter>
 

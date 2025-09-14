@@ -28,8 +28,186 @@ export async function POST(request: NextRequest) {
     const body = await request.json()
     const { targetUserId, rating, partyId, skipEvaluation } = body
 
-    // 評価スキップの場合（マッチ履歴からの評価）
+    // 評価スキップの場合（マッチ履歴からの評価または評価なしで退出）
     if (skipEvaluation) {
+      // 評価なしで退出する場合（partyIdのみ指定）
+      if (!targetUserId && !rating && partyId) {
+        // パーティの存在確認
+        const party = await prisma.party.findUnique({
+          where: { id: partyId },
+          include: {
+            members: true
+          }
+        })
+
+        if (!party) {
+          return NextResponse.json({ error: 'パーティが見つかりません' }, { status: 404 })
+        }
+
+        // 自分の参加情報を取得
+        const currentUserMember = party.members.find(member => member.userId === currentUserId)
+        if (!currentUserMember) {
+          return NextResponse.json({ error: 'このパーティに参加していません' }, { status: 400 })
+        }
+
+        // 評価なしで退出処理を実行
+        // 自分の参加情報を取得
+        const memberRecord = party.members.find(member => member.userId === currentUserId)
+        if (!memberRecord) {
+          return NextResponse.json({ error: '参加情報が見つかりません' }, { status: 400 })
+        }
+
+        // ホストかどうかを判定
+        const isHost = party.hostId === currentUserId
+
+        if (isHost) {
+          // ホストの場合は新しいホストを選出
+          const otherMembers = party.members.filter(member => 
+            (member.leftAt === null || member.leftAt === undefined) && 
+            member.userId !== currentUserId
+          );
+
+          if (otherMembers.length > 0) {
+            // 最初のメンバーを新しいホストに
+            const newHost = otherMembers[0];
+            await prisma.party.update({
+              where: { id: partyId },
+              data: { 
+                hostId: newHost.userId,
+                updatedAt: new Date()
+              }
+            });
+
+            // 自分を退出させる
+            await prisma.partyMember.update({
+              where: { id: memberRecord.id },
+              data: { leftAt: new Date() }
+            });
+
+            // マッチ履歴を作成
+            const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
+            const matchHistoryPromises = encounteredMembers.map(() => {
+              return prisma.matchHistory.create({
+                data: {
+                  partyId: party.id,
+                  userId: currentUserId,
+                  gameTitle: party.gameTitle,
+                  startAt: party.startAt,
+                  endedAt: new Date(),
+                  createdAt: new Date()
+                }
+              });
+            });
+            await Promise.all(matchHistoryPromises);
+
+            return NextResponse.json({ 
+              success: true, 
+              message: '評価を完了し、パーティから退出しました',
+              action: 'leave'
+            });
+          } else {
+            // 最後のメンバーの場合はパーティを終了
+            await prisma.partyMember.update({
+              where: { id: memberRecord.id },
+              data: { leftAt: new Date() }
+            });
+
+            // マッチ履歴を作成
+            const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
+            const matchHistoryPromises = encounteredMembers.map(() => {
+              return prisma.matchHistory.create({
+                data: {
+                  partyId: party.id,
+                  userId: currentUserId,
+                  gameTitle: party.gameTitle,
+                  startAt: party.startAt,
+                  endedAt: new Date(),
+                  createdAt: new Date()
+                }
+              });
+            });
+            await Promise.all(matchHistoryPromises);
+
+            // パーティを終了状態に更新
+            await prisma.party.update({
+              where: { id: partyId },
+              data: {
+                status: 'ended',
+                endedAt: new Date(),
+                updatedAt: new Date()
+              }
+            });
+
+            return NextResponse.json({ 
+              success: true, 
+              message: '評価を完了し、パーティを終了しました',
+              action: 'disband'
+            });
+          }
+        } else {
+          // 通常のメンバー退出
+          await prisma.partyMember.update({
+            where: { id: memberRecord.id },
+            data: { leftAt: new Date() }
+          });
+
+          // マッチ履歴を作成
+          const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
+          const matchHistoryPromises = encounteredMembers.map(() => {
+            return prisma.matchHistory.create({
+              data: {
+                partyId: party.id,
+                userId: currentUserId,
+                gameTitle: party.gameTitle,
+                startAt: party.startAt,
+                endedAt: new Date(),
+                createdAt: new Date()
+              }
+            });
+          });
+          await Promise.all(matchHistoryPromises);
+
+          // 退出通知を送信（遭遇した人にのみ）
+          const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
+          const activeEncounteredMembers = encounteredMembers.filter(member => 
+            (member.leftAt === null || member.leftAt === undefined)
+          );
+
+          if (activeEncounteredMembers.length > 0) {
+            const userData = await prisma.user.findUnique({
+              where: { id: currentUserId },
+              select: { displayID: true, name: true }
+            });
+
+            const notificationPromises = activeEncounteredMembers.map(member => {
+              return prisma.notification.create({
+                data: {
+                  userId: member.userId,
+                  type: 'party_member_left',
+                  title: 'メンバーが退出しました',
+                  body: `@${userData?.displayID || userData?.name || 'ユーザー'} がパーティから退出しました`,
+                  linkUrl: `/home`,
+                  metadata: {
+                    partyId,
+                    leftUserId: currentUserId,
+                    leftUserDisplayId: userData?.displayID,
+                    leftUserName: userData?.name
+                  }
+                }
+              });
+            });
+
+            await Promise.all(notificationPromises);
+          }
+
+          return NextResponse.json({ 
+            success: true, 
+            message: '評価を完了し、パーティから退出しました',
+            action: 'leave'
+          });
+        }
+      }
+
       // マッチ履歴からの評価の場合は、パーティ情報なしで評価のみ処理
       if (!targetUserId || !rating) {
         return NextResponse.json({ error: '評価対象と評価値が必要です' }, { status: 400 })
@@ -323,20 +501,20 @@ export async function POST(request: NextRequest) {
             })
           ]);
 
-          // ホスト退出通知を送信
-          const otherMembers = party.members.filter(member => 
-            (member.leftAt === null || member.leftAt === undefined) && 
-            member.userId !== currentUserId  // 自分以外
+          // ホスト退出通知を送信（遭遇した人にのみ）
+          const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
+          const activeEncounteredMembers = encounteredMembers.filter(member => 
+            (member.leftAt === null || member.leftAt === undefined)
           );
 
-          if (otherMembers.length > 0) {
+          if (activeEncounteredMembers.length > 0) {
             // ユーザー情報を取得
             const userData = await prisma.user.findUnique({
               where: { id: currentUserId },
               select: { displayID: true, name: true }
             });
 
-            const notificationPromises = otherMembers.map(member => {
+            const notificationPromises = activeEncounteredMembers.map(member => {
               return prisma.notification.create({
                 data: {
                   userId: member.userId,
@@ -355,7 +533,7 @@ export async function POST(request: NextRequest) {
             });
 
             await Promise.all(notificationPromises);
-            console.log('ホスト退出通知作成完了:', otherMembers.length, '件');
+            console.log('ホスト退出通知作成完了:', activeEncounteredMembers.length, '件');
           }
 
           // 自分が遭遇した人全員のマッチ履歴を作成
@@ -437,20 +615,20 @@ export async function POST(request: NextRequest) {
 
         await Promise.all(matchHistoryPromises);
 
-        // 退出通知を送信
-        const otherMembers = party.members.filter(member => 
-          (member.leftAt === null || member.leftAt === undefined) && 
-          member.userId !== currentUserId  // 自分以外
+        // 退出通知を送信（遭遇した人にのみ）
+        const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
+        const activeEncounteredMembers = encounteredMembers.filter(member => 
+          (member.leftAt === null || member.leftAt === undefined)
         );
 
-        if (otherMembers.length > 0) {
+        if (activeEncounteredMembers.length > 0) {
           // ユーザー情報を取得
           const userData = await prisma.user.findUnique({
             where: { id: currentUserId },
             select: { displayID: true, name: true }
           });
 
-          const notificationPromises = otherMembers.map(member => {
+          const notificationPromises = activeEncounteredMembers.map(member => {
             return prisma.notification.create({
               data: {
                 userId: member.userId,
@@ -469,7 +647,7 @@ export async function POST(request: NextRequest) {
           });
 
           await Promise.all(notificationPromises);
-          console.log('評価完了後の退出通知作成完了:', otherMembers.length, '件');
+          console.log('評価完了後の退出通知作成完了:', activeEncounteredMembers.length, '件');
         }
       }
     }

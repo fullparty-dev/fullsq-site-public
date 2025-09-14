@@ -54,20 +54,34 @@ export function getEncounteredMembers(party: Party, currentUserId: string): Part
   if (!myMemberRecord) return [];
   
   const myJoinedAt = new Date(myMemberRecord.joinedAt);
+  const myLeftAt = myMemberRecord.leftAt ? new Date(myMemberRecord.leftAt) : null;
   
   return party.members.filter(member => {
     if (member.userId === currentUserId) return false; // 自分は除外
     
+    const memberJoinedAt = new Date(member.joinedAt);
+    const memberLeftAt = member.leftAt ? new Date(member.leftAt) : null;
+    
     // 自分が参加した時点で既にいた人（自分より前に参加）
-    if (new Date(member.joinedAt) <= myJoinedAt) {
-      // 遭遇した人全員（退出済みも含む）
+    if (memberJoinedAt <= myJoinedAt) {
+      // 自分が参加した時点で既にいた人 = 遭遇した
+      // ただし、自分が参加する前に退出した人は遭遇していない
+      if (memberLeftAt && memberLeftAt <= myJoinedAt) {
+        // 自分が参加する前に退出した人 = 遭遇していない
+        return false;
+      }
+      // 自分が参加した時点でまだ参加中だった人 = 遭遇した
       return true;
     }
     
     // 自分が参加中に参加した人
-    if (new Date(member.joinedAt) > myJoinedAt) {
-      // 遭遇した人全員（退出済みも含む）
-      return true;
+    if (memberJoinedAt > myJoinedAt) {
+      // 自分がまだ参加中だった時に参加した人 = 遭遇した
+      if (!myLeftAt || memberJoinedAt <= myLeftAt) {
+        return true;
+      }
+      // 自分が退出した後に参加した人 = 遭遇していない
+      return false;
     }
     
     return false;

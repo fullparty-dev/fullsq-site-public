@@ -432,15 +432,10 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           {selectedParty && (
             <div className="-mx-2">
               <PartyCard
-                party={{
-                  ...selectedParty,
-                  id: 'preview-party' // プレビューモードを有効にする
-                }}
+                party={selectedParty}
                 currentUserId={user?.id}
-                showJoinButton={true}
+                showJoinButton={false}
                 className="w-full"
-                previewRoles={selectedRoles}
-                isJoinPreview={true}
               />
             </div>
           )}

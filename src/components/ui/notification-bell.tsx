@@ -130,7 +130,6 @@ export function NotificationBell() {
 
       if (response.ok) {
         const result = await response.json();
-        toast.success('削除完了', result.message);
         setRecentNotifications([]);
         setUnreadCount(0);
         setIsDeleteDialogOpen(false);
