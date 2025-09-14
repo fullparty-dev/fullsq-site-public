@@ -129,7 +129,7 @@ export function NotificationBell() {
       });
 
       if (response.ok) {
-        const result = await response.json();
+        await response.json();
         setRecentNotifications([]);
         setUnreadCount(0);
         setIsDeleteDialogOpen(false);
