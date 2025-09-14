@@ -168,7 +168,6 @@ export async function POST(request: NextRequest) {
           await Promise.all(matchHistoryPromises);
 
           // 退出通知を送信（遭遇した人にのみ）
-          const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
           const activeEncounteredMembers = encounteredMembers.filter(member => 
             (member.leftAt === null || member.leftAt === undefined)
           );
@@ -537,8 +536,6 @@ export async function POST(request: NextRequest) {
           }
 
           // 自分が遭遇した人全員のマッチ履歴を作成
-          const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
-
           const matchHistoryPromises = encounteredMembers.map(() => {
             return prisma.matchHistory.create({
               data: {
@@ -616,7 +613,6 @@ export async function POST(request: NextRequest) {
         await Promise.all(matchHistoryPromises);
 
         // 退出通知を送信（遭遇した人にのみ）
-        const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
         const activeEncounteredMembers = encounteredMembers.filter(member => 
           (member.leftAt === null || member.leftAt === undefined)
         );
