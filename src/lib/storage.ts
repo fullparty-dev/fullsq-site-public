@@ -44,6 +44,13 @@ async function uploadFileViaAPI(
     formData.append('file', file)
     formData.append('type', type)
 
+    console.log('Uploading file:', {
+      name: file.name,
+      size: file.size,
+      type: file.type,
+      uploadType: type
+    })
+
     const response = await fetch('/api/upload/profile', {
       method: 'POST',
       headers: {
@@ -52,16 +59,27 @@ async function uploadFileViaAPI(
       body: formData,
     })
 
+    console.log('Upload response status:', response.status)
+
     if (!response.ok) {
-      const errorData = await response.json()
-      return { success: false, error: errorData.error || 'Upload failed' }
+      let errorMessage = 'Upload failed'
+      try {
+        const errorData = await response.json()
+        errorMessage = errorData.error || `Server error: ${response.status}`
+      } catch (parseError) {
+        console.error('Failed to parse error response:', parseError)
+        errorMessage = `Server error: ${response.status} ${response.statusText}`
+      }
+      return { success: false, error: errorMessage }
     }
 
     const data = await response.json()
+    console.log('Upload success:', data)
     return { success: true, url: data.url }
   } catch (error) {
     console.error('Upload error:', error)
-    return { success: false, error: 'Upload failed' }
+    const errorMessage = error instanceof Error ? error.message : 'Upload failed'
+    return { success: false, error: errorMessage }
   }
 }
 

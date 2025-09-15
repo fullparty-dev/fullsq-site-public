@@ -54,11 +54,26 @@ export async function POST(request: NextRequest) {
       )
     }
 
+    logger.info('File upload request', {
+      userId: user.id,
+      fileName: file.name,
+      fileSize: file.size,
+      fileType: file.type,
+      uploadType: type
+    })
+
     // ファイルサイズチェック
     const maxSize = type === 'avatar' ? 5 * 1024 * 1024 : 
                    type === 'banner' ? 10 * 1024 * 1024 : 
                    50 * 1024 * 1024 // clip
     if (file.size > maxSize) {
+      logger.warn('File size too large', {
+        userId: user.id,
+        fileName: file.name,
+        fileSize: file.size,
+        maxSize: maxSize,
+        uploadType: type
+      })
       return NextResponse.json(
         { error: `File size too large. Max size: ${maxSize / 1024 / 1024}MB` },
         { status: 400 }
@@ -118,7 +133,15 @@ export async function POST(request: NextRequest) {
       })
 
     if (error) {
-      logger.error('Storage upload error:', error)
+      logger.error('Storage upload error', error, {
+        userId: user.id,
+        fileName: file.name,
+        fileSize: file.size,
+        fileType: file.type,
+        uploadType: type,
+        bucketName: bucketName,
+        filePath: filePath
+      })
       return NextResponse.json(
         { error: 'Upload failed: ' + error.message },
         { status: 500 }
@@ -143,7 +166,7 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (error) {
-    logger.error('Profile upload error:', error instanceof Error ? error : new Error(String(error)))
+    logger.error('Profile upload error', error as Error)
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

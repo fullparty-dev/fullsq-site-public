@@ -21,6 +21,8 @@ export async function GET(
         avatarUrl: true,
         bannerUrl: true,
         bio: true,
+        clipUrl: true,
+        devices: true,
         createdAt: true
       }
     });
@@ -43,6 +45,8 @@ export async function GET(
         avatarUrl: userData.avatarUrl,
         bannerUrl: userData.bannerUrl,
         bio: userData.bio,
+        clipUrl: userData.clipUrl,
+        devices: userData.devices,
         createdAt: userData.createdAt
       }
     });
