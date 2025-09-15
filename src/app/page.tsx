@@ -178,10 +178,10 @@ export default function Home() {
         </div>
         
         {/* 2. メインタイトル */}
-        <h1 className="text-[hsl(var(--theme-foreground))] font-bold text-2xl sm:text-3xl">フルパを当たり前に</h1>
+        <h1 className="text-[hsl(var(--theme-foreground))] font-bold text-xl sm:text-3xl">フルパを当たり前に。FPSで最高のチームメイトを見つけよう</h1>
         <p className="text-[hsl(var(--theme-foreground))] text-sm sm:text-base max-w-2xl leading-relaxed">
-          FullSqはFPS専用パーティ結成サービスですぐにIDを交換しパーティを組むことができます<br />
-          戦略や目的で繋がり勝利を目指しましょう
+          FullSqはFPS専用のパーティ結成サービス。<br />
+          ランクやプレイスタイルが合う仲間を瞬時に見つけて、一緒に勝利を目指しましょう。
         </p>
         
         {/* 3. モバイルダウンロードCTA（大きく、目立つ） */}
@@ -206,8 +206,8 @@ export default function Home() {
           )}
         </div>
         
-        {/* 4. 「ゲームを選んでパーティを組もう」 */}
-        <h2 className="mt-8 mb-4 text-[hsl(var(--theme-foreground))] font-bold text-lg">ゲームを選んでパーティを組もう</h2>
+        {/* 4. 「あなたのゲームで理想のチームメイトを見つけよう」 */}
+        <h2 className="mt-8 mb-4 text-[hsl(var(--theme-foreground))] font-bold text-lg">あなたのゲームで理想のチームメイトを見つけよう</h2>
         <GameSelectCard onSelect={() => {}} />
         
         {/* 5. スクリーンショットカルーセル（機能説明） */}
@@ -219,8 +219,9 @@ export default function Home() {
         <div className="text-center">
           <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg mb-3">コミュニティに参加</h3>
           <p className="text-[hsl(var(--theme-foreground))] text-xs mb-4">
-            進捗やフィードバック 開発者への質問など何でもここからどうぞ<br />
-            サービスの成長を共に追いませんか
+            開発者と直接つながる<br />
+            フィードバックや質問、新機能の要望など<br />
+            コミュニティで一緒にサービスを育てませんか？
           </p>
           <a
             href="https://discord.gg/aETGfuBgFy"
