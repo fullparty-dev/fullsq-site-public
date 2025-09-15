@@ -28,9 +28,9 @@ async function getFileFromBlobUrl(blobUrl: string): Promise<File | null> {
 }
 
 /**
- * サーバーサイドAPI経由でファイルをアップロード
+ * プリサインドURL方式でファイルをアップロード
  */
-async function uploadFileViaAPI(
+async function uploadFileViaPresignedURL(
   file: File, 
   type: string
 ): Promise<UploadResult> {
@@ -40,42 +40,55 @@ async function uploadFileViaAPI(
       return { success: false, error: 'Authentication required' }
     }
 
-    const formData = new FormData()
-    formData.append('file', file)
-    formData.append('type', type)
-
-    console.log('Uploading file:', {
+    console.log('Getting presigned URL for file:', {
       name: file.name,
       size: file.size,
       type: file.type,
       uploadType: type
     })
 
-    const response = await fetch('/api/upload/profile', {
+    // プリサインドURLを取得
+    const presignedResponse = await fetch('/api/upload/presigned-url', {
       method: 'POST',
       headers: {
         'Authorization': `Bearer ${token}`,
+        'Content-Type': 'application/json',
       },
-      body: formData,
+      body: JSON.stringify({
+        fileName: file.name,
+        fileType: file.type,
+        uploadType: type
+      }),
     })
 
-    console.log('Upload response status:', response.status)
-
-    if (!response.ok) {
-      let errorMessage = 'Upload failed'
-      try {
-        const errorData = await response.json()
-        errorMessage = errorData.error || `Server error: ${response.status}`
-      } catch (parseError) {
-        console.error('Failed to parse error response:', parseError)
-        errorMessage = `Server error: ${response.status} ${response.statusText}`
-      }
-      return { success: false, error: errorMessage }
+    if (!presignedResponse.ok) {
+      const errorData = await presignedResponse.json()
+      return { success: false, error: errorData.error || 'Failed to get upload URL' }
     }
 
-    const data = await response.json()
-    console.log('Upload success:', data)
-    return { success: true, url: data.url }
+    const { uploadUrl, publicUrl } = await presignedResponse.json()
+
+    console.log('Uploading file directly to Supabase:', {
+      name: file.name,
+      size: file.size,
+      type: file.type
+    })
+
+    // 直接Supabaseにアップロード
+    const uploadResponse = await fetch(uploadUrl, {
+      method: 'PUT',
+      body: file,
+      headers: {
+        'Content-Type': file.type,
+      },
+    })
+
+    if (!uploadResponse.ok) {
+      return { success: false, error: 'Failed to upload file to storage' }
+    }
+
+    console.log('Upload success:', { publicUrl })
+    return { success: true, url: publicUrl }
   } catch (error) {
     console.error('Upload error:', error)
     const errorMessage = error instanceof Error ? error.message : 'Upload failed'
@@ -95,10 +108,11 @@ export async function uploadProfileImage(
     return { success: false, error: 'Failed to get file from blob URL' }
   }
 
-  // ファイルサイズチェック
-  const maxSize = type === 'avatar' ? 5 * 1024 * 1024 : 10 * 1024 * 1024 // 5MB for avatar, 10MB for banner
+  // ファイルサイズチェック（Supabaseの制限を考慮）
+  const maxSize = 5 * 1024 * 1024 // 5MB for both avatar and banner
   if (file.size > maxSize) {
-    return { success: false, error: `File size too large. Max size: ${maxSize / 1024 / 1024}MB` }
+    const typeName = type === 'avatar' ? 'アバター' : 'バナー'
+    return { success: false, error: `${typeName}は${maxSize / 1024 / 1024}MB以下でアップロードしてください` }
   }
 
   // ファイル形式チェック
@@ -107,7 +121,7 @@ export async function uploadProfileImage(
     return { success: false, error: 'Invalid file type. Only JPEG, PNG, and WebP are allowed' }
   }
 
-  return await uploadFileViaAPI(file, type)
+  return await uploadFileViaPresignedURL(file, type)
 }
 
 /**
@@ -119,10 +133,10 @@ export async function uploadProfileVideo(blobUrl: string): Promise<UploadResult>
     return { success: false, error: 'Failed to get file from blob URL' }
   }
 
-  // ファイルサイズチェック
-  const maxSize = 50 * 1024 * 1024 // 50MB
+  // ファイルサイズチェック（Supabaseの制限を考慮）
+  const maxSize = 50 * 1024 * 1024 // 50MB (Supabase制限)
   if (file.size > maxSize) {
-    return { success: false, error: `File size too large. Max size: ${maxSize / 1024 / 1024}MB` }
+    return { success: false, error: `クリップは${maxSize / 1024 / 1024}MB以下でアップロードしてください` }
   }
 
   // ファイル形式チェック
@@ -144,7 +158,7 @@ export async function uploadProfileVideo(blobUrl: string): Promise<UploadResult>
     return { success: false, error: 'Invalid file type. Supported formats: MP4, WebM, OGG, MOV, AVI, MKV, M4V, 3GP, FLV, WMV, HEVC' }
   }
 
-  return await uploadFileViaAPI(file, 'clip')
+  return await uploadFileViaPresignedURL(file, 'clip')
 }
 
 /**

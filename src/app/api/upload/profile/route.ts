@@ -2,6 +2,10 @@ import { NextRequest, NextResponse } from 'next/server'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { logger } from '@/lib/logger'
 
+// App Routerでのファイルサイズ制限設定
+export const runtime = 'nodejs'
+export const maxDuration = 30
+
 export async function POST(request: NextRequest) {
   try {
     // 認証チェック
@@ -62,10 +66,10 @@ export async function POST(request: NextRequest) {
       uploadType: type
     })
 
-    // ファイルサイズチェック
+    // ファイルサイズチェック（Supabaseの制限を考慮）
     const maxSize = type === 'avatar' ? 5 * 1024 * 1024 : 
-                   type === 'banner' ? 10 * 1024 * 1024 : 
-                   50 * 1024 * 1024 // clip
+                   type === 'banner' ? 5 * 1024 * 1024 : 
+                   50 * 1024 * 1024 // clip (Supabase制限: 50MB)
     if (file.size > maxSize) {
       logger.warn('File size too large', {
         userId: user.id,
@@ -74,8 +78,9 @@ export async function POST(request: NextRequest) {
         maxSize: maxSize,
         uploadType: type
       })
+      const typeName = type === 'avatar' ? 'アバター' : type === 'banner' ? 'バナー' : 'クリップ'
       return NextResponse.json(
-        { error: `File size too large. Max size: ${maxSize / 1024 / 1024}MB` },
+        { error: `${typeName}は${maxSize / 1024 / 1024}MB以下でアップロードしてください` },
         { status: 400 }
       )
     }
