@@ -385,15 +385,15 @@ export default function AccountSettingsForm() {
                 setNewDisplayId('')
                 setCurrentPassword('')
               }}
-              disabled={false}
+              disabled={isLoading}
             >
               キャンセル
             </Button>
             <Button
               onClick={handleDisplayIdChange}
-              disabled={false}
+              disabled={isLoading || !newDisplayId.trim() || !currentPassword}
             >
-              変更する
+              {isLoading ? '変更中...' : '変更する'}
             </Button>
           </DialogFooter>
         </DialogContent>
@@ -616,9 +616,57 @@ export default function AccountSettingsForm() {
     }
   }
 
-  // サービスID変更機能は現在開発中
+  // サービスID変更機能
   async function handleDisplayIdChange() {
-    toast.error('開発中', 'サービスID変更機能は現在開発中です');
+    if (!newDisplayId.trim()) {
+      toast.error('エラー', '新しいサービスIDを入力してください');
+      return;
+    }
+
+    if (!currentPassword) {
+      toast.error('エラー', '現在のパスワードを入力してください');
+      return;
+    }
+
+    setIsLoading(true);
+
+    try {
+      const { data: { session } } = await supabase.auth.getSession();
+      if (!session?.access_token) {
+        toast.error('エラー', '認証トークンが取得できません');
+        return;
+      }
+
+      const response = await fetch('/api/user/display-id', {
+        method: 'PUT',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify({
+          newDisplayId: newDisplayId.trim(),
+          password: currentPassword
+        })
+      });
+
+      const result = await response.json();
+
+      if (response.ok) {
+        toast.success('変更完了', 'サービスIDが変更されました');
+        setDisplayIdDialogOpen(false);
+        setNewDisplayId('');
+        setCurrentPassword('');
+        // ユーザー情報を再取得
+        await fetchUserData();
+      } else {
+        toast.error('変更失敗', result.error || 'サービスIDの変更に失敗しました');
+      }
+    } catch (error) {
+      console.error('サービスID変更エラー:', error);
+      toast.error('エラー', 'サービスIDの変更中にエラーが発生しました');
+    } finally {
+      setIsLoading(false);
+    }
   }
 
   async function handleWithdraw() {
