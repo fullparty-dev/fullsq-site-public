@@ -163,11 +163,6 @@ body {
       /* ホバー効果は各コンポーネントで個別に定義 */
     }
     
-    /* Badgeのfilter variant用のデスクトップ専用ホバー */
-    .badge-filter-hover:hover {
-      background-color: hsl(var(--theme-card-highlight));
-      color: hsl(var(--theme-foreground));
-    }
     
     /* シートの閉じるボタン用のデスクトップ専用ホバー */
     .sheet-close-hover:hover {
@@ -181,9 +176,6 @@ body {
       /* ホバー効果を無効化 */
     }
     
-    .badge-filter-hover:hover {
-      /* ホバー効果を無効化 */
-    }
     
     .sheet-close-hover:hover {
       /* ホバー効果を無効化 */

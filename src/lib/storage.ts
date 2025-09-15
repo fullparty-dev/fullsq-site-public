@@ -118,10 +118,12 @@ export async function uploadProfileVideo(blobUrl: string): Promise<UploadResult>
     'video/mp2t',          // M4V
     'video/3gpp',          // 3GP
     'video/x-flv',         // FLV
-    'video/x-ms-wmv'       // WMV
+    'video/x-ms-wmv',      // WMV
+    'video/hevc',          // HEVC (H.265)
+    'video/x-hevc'         // HEVC (H.265) alternative
   ]
   if (!allowedTypes.includes(file.type)) {
-    return { success: false, error: 'Invalid file type. Supported formats: MP4, WebM, OGG, MOV, AVI, MKV, M4V, 3GP, FLV, WMV' }
+    return { success: false, error: 'Invalid file type. Supported formats: MP4, WebM, OGG, MOV, AVI, MKV, M4V, 3GP, FLV, WMV, HEVC' }
   }
 
   return await uploadFileViaAPI(file, 'clip')

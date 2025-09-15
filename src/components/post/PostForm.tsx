@@ -110,7 +110,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     maxMembers: defaultMaxMembers,
     requireFull: false,
     vcTool: '',
-    acceptedDevices: ['PC', 'PS', 'XBOX', 'SWITCH'],
+    acceptedDevices: [] as string[], // 初期状態を空配列に変更
     styleTags: [] as string[],
     ageGroup: '',
     message: '',
@@ -160,6 +160,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   const [showErrorToast, setShowErrorToast] = useState(false);
   const [errorToastMessage, setErrorToastMessage] = useState('');
   const [isMobile, setIsMobile] = useState(false);
+  const [hasValidationError, setHasValidationError] = useState(false); // バリデーションエラーが発生したかどうか
+  
 
 
 
@@ -295,6 +297,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     if (validationErrors.length > 0) {
       setErrorToastMessage(validationErrors.join('\n'));
       setShowErrorToast(true);
+      setHasValidationError(true); // バリデーションエラーが発生したことを記録
       // 3秒後に自動で非表示
       setTimeout(() => setShowErrorToast(false), 3000);
       return;
@@ -437,6 +440,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       if (validationErrors.length > 0) {
         setErrorToastMessage(validationErrors.join('\n'));
         setShowErrorToast(true);
+        setHasValidationError(true); // バリデーションエラーが発生したことを記録
         // 3秒後に自動で非表示
         setTimeout(() => setShowErrorToast(false), 3000);
         return;
@@ -506,7 +510,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                   希望ロール
                   <span className="text-[hsl(var(--state-error))] ml-1">*</span>
                 </Label>
-                <div className={`grid gap-2 ${gameRoles.length <= 3 ? `grid-cols-${gameRoles.length}` : 'grid-cols-2'}`}>
+                <div className={`grid gap-2 ${gameRoles.length <= 3 ? `grid-cols-${gameRoles.length}` : 'grid-cols-2'} ${formData.roles.length === 0 && hasValidationError ? 'border border-[hsl(var(--state-error-border))] rounded-lg p-2 bg-[hsl(var(--state-error-bg))]' : ''}`}>
                   {gameRoles
                     .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
                     .map(role => {
@@ -515,7 +519,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                       <Badge
                         key={role.id}
                         variant={isSelected ? "filterSelected" : "filter"}
-                        className={`cursor-pointer badge-filter-hover ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'} flex items-center justify-center`}
+                        className={`cursor-pointer ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'} flex items-center justify-center`}
                         onClick={() => toggleRole(role.id)}
                       >
                         {role.iconType === 'material' || role.iconType === 'svg' ? (
@@ -546,6 +550,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                     );
                   })}
                 </div>
+                {formData.roles.length === 0 && hasValidationError && (
+                  <p className="text-[hsl(var(--state-error))] text-xs">
+                    希望ロールを最低1つ選択してください
+                  </p>
+                )}
               </div>
             )}
 
@@ -600,9 +609,9 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                 value={formData.vcTool} 
                 onValueChange={(value) => setFormData(prev => ({ ...prev, vcTool: value }))}
               >
-                                 <SelectTrigger>
-                   <SelectValue placeholder="ツールを選択" />
-                 </SelectTrigger>
+                <SelectTrigger className={!formData.vcTool && hasValidationError ? 'border-[hsl(var(--state-error-border))]' : ''}>
+                  <SelectValue placeholder="ツールを選択" />
+                </SelectTrigger>
                 <SelectContent>
                   {ALL_VC_TOOLS.map(tool => (
                     <SelectItem key={tool.id} value={tool.id}>
@@ -611,6 +620,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                   ))}
                 </SelectContent>
               </Select>
+              {!formData.vcTool && hasValidationError && (
+                <p className="text-[hsl(var(--state-error))] text-xs">
+                  VCツールを選択してください
+                </p>
+              )}
             </div>
 
                          {/* 募集デバイス */}
@@ -618,15 +632,16 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
                  <Gamepad2 className="h-4 w-4" />
                  募集デバイス
+                 <span className="text-[hsl(var(--state-error))] ml-1">*</span>
                </Label>
-              <div className="flex flex-wrap gap-2 justify-center">
+              <div className={`flex flex-wrap gap-2 justify-center ${formData.acceptedDevices.length === 0 && hasValidationError ? 'border border-[hsl(var(--state-error-border))] rounded-lg p-2 bg-[hsl(var(--state-error-bg))]' : ''}`}>
                 {ALL_DEVICES.map(device => {
                   const isSelected = formData.acceptedDevices.includes(device.id);
                   return (
                     <Badge
                       key={device.id}
                       variant={isSelected ? "filterSelected" : "filter"}
-                      className={`cursor-pointer badge-filter-hover ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'}`}
+                      className={`cursor-pointer ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'}`}
                       onClick={() => toggleDevice(device.id)}
                     >
                       <Image 
@@ -641,6 +656,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                   );
                 })}
               </div>
+              {formData.acceptedDevices.length === 0 && hasValidationError && (
+                <p className="text-[hsl(var(--state-error))] text-xs text-center mt-1">
+                  最低1つのデバイスを選択してください
+                </p>
+              )}
             </div>
 
             {/* プレイスタイル・年齢スタンス */}
@@ -659,7 +679,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                     styleTags: value ? [value] : [] 
                   }))}
                 >
-                  <SelectTrigger className={isMobile ? "text-xs" : "text-sm"}>
+                  <SelectTrigger className={`${isMobile ? "text-xs" : "text-sm"} ${formData.styleTags.length === 0 && hasValidationError ? 'border-[hsl(var(--state-error-border))]' : ''}`}>
                     <SelectValue placeholder={isMobile ? "スタイル選択" : "プレイスタイルを選択"} />
                   </SelectTrigger>
                   <SelectContent>
@@ -670,6 +690,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                     ))}
                   </SelectContent>
                 </Select>
+                {formData.styleTags.length === 0 && hasValidationError && (
+                  <p className="text-[hsl(var(--state-error))] text-xs">
+                    プレイスタイルを選択してください
+                  </p>
+                )}
               </div>
 
               {/* 年齢スタンス */}
@@ -683,7 +708,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                   value={formData.ageGroup} 
                   onValueChange={(value) => setFormData(prev => ({ ...prev, ageGroup: value }))}
                 >
-                  <SelectTrigger className={isMobile ? "text-xs" : "text-sm"}>
+                  <SelectTrigger className={`${isMobile ? "text-xs" : "text-sm"} ${!formData.ageGroup && hasValidationError ? 'border-[hsl(var(--state-error-border))]' : ''}`}>
                     <SelectValue placeholder={isMobile ? "年齢選択" : "年齢スタンスを選択"} />
                   </SelectTrigger>
                   <SelectContent>
@@ -694,6 +719,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                     ))}
                   </SelectContent>
                 </Select>
+                {!formData.ageGroup && hasValidationError && (
+                  <p className="text-[hsl(var(--state-error))] text-xs">
+                    年齢スタンスを選択してください
+                  </p>
+                )}
               </div>
             </div>
 

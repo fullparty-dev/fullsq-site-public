@@ -465,7 +465,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                         <Badge
                           key={role.id}
                           variant={isSelected ? "filterSelected" : "filter"}
-                          className="cursor-pointer badge-filter-hover px-3 py-2 flex items-center justify-center"
+                          className="cursor-pointer px-3 py-2 flex items-center justify-center"
                           onClick={() => {
                             setSelectedRoles(prev => 
                               prev.includes(role.id) 

@@ -77,6 +77,8 @@ export default function ProfileForm() {
           finalAvatarUrl = result.url;
         } else {
           toast.error('アバターのアップロードに失敗しました', result.error);
+          setSaving(false);
+          return; // アップロード失敗時は処理を中断
         }
       }
       
@@ -86,6 +88,8 @@ export default function ProfileForm() {
           finalBannerUrl = result.url;
         } else {
           toast.error('バナーのアップロードに失敗しました', result.error);
+          setSaving(false);
+          return; // アップロード失敗時は処理を中断
         }
       }
       
@@ -95,6 +99,8 @@ export default function ProfileForm() {
           finalClipUrl = result.url;
         } else {
           toast.error('クリップのアップロードに失敗しました', result.error);
+          setSaving(false);
+          return; // アップロード失敗時は処理を中断
         }
       }
 
@@ -306,7 +312,7 @@ export default function ProfileForm() {
             </video>
             <input
               type="file"
-              accept="video/mp4,video/webm,video/ogg,video/quicktime,video/x-msvideo,video/x-matroska,video/mp2t,video/3gpp,video/x-flv,video/x-ms-wmv"
+              accept="video/mp4,video/webm,video/ogg,video/quicktime,video/x-msvideo,video/x-matroska,video/mp2t,video/3gpp,video/x-flv,video/x-ms-wmv,video/hevc,video/x-hevc"
               ref={clipInputRef}
               className="hidden"
               onChange={(e) => {

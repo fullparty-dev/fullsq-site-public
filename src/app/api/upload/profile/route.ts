@@ -77,7 +77,9 @@ export async function POST(request: NextRequest) {
       'video/mp2t',          // M4V
       'video/3gpp',          // 3GP
       'video/x-flv',         // FLV
-      'video/x-ms-wmv'       // WMV
+      'video/x-ms-wmv',      // WMV
+      'video/hevc',          // HEVC (H.265)
+      'video/x-hevc'         // HEVC (H.265) alternative
     ]
     
     if (type === 'avatar' || type === 'banner') {
@@ -90,7 +92,7 @@ export async function POST(request: NextRequest) {
     } else if (type === 'clip') {
       if (!allowedVideoTypes.includes(file.type)) {
         return NextResponse.json(
-          { error: 'Invalid file type. Supported formats: MP4, WebM, OGG, MOV, AVI, MKV, M4V, 3GP, FLV, WMV' },
+          { error: 'Invalid file type. Supported formats: MP4, WebM, OGG, MOV, AVI, MKV, M4V, 3GP, FLV, WMV, HEVC' },
           { status: 400 }
         )
       }

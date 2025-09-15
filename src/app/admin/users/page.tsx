@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
-import { Search, Trash2, User, AlertTriangle, Shield, Database, Users } from 'lucide-react';
+import { Search, Trash2, User, AlertTriangle, Shield, Database, Users, CheckCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 
@@ -50,6 +50,7 @@ export default function AdminUsersPage() {
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [selectedAuthUser, setSelectedAuthUser] = useState<AuthUser | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [completingVerification, setCompletingVerification] = useState(false);
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
@@ -169,6 +170,49 @@ export default function AdminUsersPage() {
     setSelectedAuthUser(user);
     setSelectedUser(null);
     setDeleteDialogOpen(true);
+  };
+
+  const handleCompleteVerification = async (user: AuthUser) => {
+    if (!user.isIncomplete) {
+      toast.error('エラー', 'このユーザーは既に登録完了しています');
+      return;
+    }
+
+    setCompletingVerification(true);
+    
+    try {
+      const token = await getAuthToken();
+      if (!token) {
+        toast.error('エラー', '認証トークンが取得できません');
+        return;
+      }
+
+      const response = await fetch('/api/admin/complete-verification', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          targetUserId: user.id,
+        }),
+      });
+
+      if (response.ok) {
+        await response.json();
+        toast.success('完了', `${user.email}の認証&ユーザー作成が完了しました`);
+        fetchUsers();
+        fetchAuthUsers();
+      } else {
+        const error = await response.json();
+        toast.error('失敗', error.error || '認証&ユーザー作成に失敗しました');
+      }
+    } catch (error) {
+      console.error('Complete verification error:', error);
+      toast.error('エラー', '認証&ユーザー作成中にエラーが発生しました');
+    } finally {
+      setCompletingVerification(false);
+    }
   };
 
   const confirmDelete = async () => {
@@ -451,15 +495,27 @@ user.reputationScore < 0 ? 'text-[hsl(var(--state-error))]' : 'text-[hsl(var(--s
                         </div>
                       </div>
                       {user.isIncomplete && (
-                        <Button
-                          variant="outline"
-                          size="sm"
-                          className="text-[hsl(var(--state-warning))] border-[hsl(var(--state-warning-border))] hover:bg-[hsl(var(--state-warning-bg))]"
-                          onClick={() => handleDeleteAuthUser(user)}
-                        >
-                          <Trash2 className="h-4 w-4 mr-1" />
-                          <span>削除</span>
-                        </Button>
+                        <div className="flex space-x-2">
+                          <Button
+                            variant="default"
+                            size="sm"
+                            className="bg-[hsl(var(--state-success))] text-white hover:bg-[hsl(var(--state-success))]/90"
+                            onClick={() => handleCompleteVerification(user)}
+                            disabled={completingVerification}
+                          >
+                            <CheckCircle className="h-4 w-4 mr-1" />
+                            <span>{completingVerification ? '処理中...' : '認証&ユーザー作成'}</span>
+                          </Button>
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            className="text-[hsl(var(--state-warning))] border-[hsl(var(--state-warning-border))] hover:bg-[hsl(var(--state-warning-bg))]"
+                            onClick={() => handleDeleteAuthUser(user)}
+                          >
+                            <Trash2 className="h-4 w-4 mr-1" />
+                            <span>削除</span>
+                          </Button>
+                        </div>
                       )}
                     </div>
                   </CardContent>
