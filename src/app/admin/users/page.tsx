@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
-import { Search, Trash2, User, AlertTriangle, Shield, Database, Users, CheckCircle } from 'lucide-react';
+import { Search, Trash2, User, AlertTriangle, Shield, Database, Users, CheckCircle, RefreshCw, BarChart3 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 
@@ -51,6 +51,14 @@ export default function AdminUsersPage() {
   const [selectedAuthUser, setSelectedAuthUser] = useState<AuthUser | null>(null);
   const [deleting, setDeleting] = useState(false);
   const [completingVerification, setCompletingVerification] = useState(false);
+  const [syncChecking, setSyncChecking] = useState(false);
+  const [syncStatus, setSyncStatus] = useState<{
+    authTotal: number;
+    dbTotal: number;
+    incomplete: number;
+    dbOnlyUsers: AdminUser[];
+    authOnlyUsers: AuthUser[];
+  } | null>(null);
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
@@ -265,6 +273,66 @@ export default function AdminUsersPage() {
     return session?.access_token;
   };
 
+  const checkUserSync = async () => {
+    try {
+      setSyncChecking(true);
+      const token = await getAuthToken();
+      if (!token) {
+        toast.error('エラー', '認証トークンが取得できません');
+        return;
+      }
+
+      // 両方のAPIを並行で呼び出し
+      const [authResponse, dbResponse] = await Promise.all([
+        fetch('/api/admin/auth-users', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        }),
+        fetch('/api/admin/users', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        })
+      ]);
+
+      if (!authResponse.ok || !dbResponse.ok) {
+        toast.error('エラー', 'API呼び出しに失敗しました');
+        return;
+      }
+
+      const authData = await authResponse.json();
+      const dbData = await dbResponse.json();
+
+      // 不一致ユーザーを特定
+      const authIds = new Set(authData.users.map((u: AuthUser) => u.id));
+      const dbIds = new Set(dbData.users.map((u: AdminUser) => u.id));
+
+      const dbOnlyUsers = dbData.users.filter((u: AdminUser) => !authIds.has(u.id));
+      const authOnlyUsers = authData.users.filter((u: AuthUser) => !dbIds.has(u.id));
+
+      const status = {
+        authTotal: authData.total,
+        dbTotal: dbData.total,
+        incomplete: authData.incomplete,
+        dbOnlyUsers,
+        authOnlyUsers
+      };
+
+      setSyncStatus(status);
+
+      // 結果をトーストで表示
+      const diff = Math.abs(authData.total - dbData.total);
+      if (diff === 0) {
+        toast.success('同期チェック完了', 'ユーザー同期は正常です！');
+      } else {
+        toast.warning('同期チェック完了', `差分が${diff}人見つかりました。詳細を確認してください。`);
+      }
+
+    } catch (error) {
+      console.error('Sync check error:', error);
+      toast.error('エラー', '同期チェック中にエラーが発生しました');
+    } finally {
+      setSyncChecking(false);
+    }
+  };
+
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('ja-JP', {
       year: 'numeric',
@@ -334,6 +402,106 @@ export default function AdminUsersPage() {
           </TabsList>
         </Tabs>
       </div>
+
+      {/* 同期チェックボタン */}
+      <div className="mb-6">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-4">
+            <Button
+              onClick={checkUserSync}
+              disabled={syncChecking}
+              variant="outline"
+              className="flex items-center gap-2"
+            >
+              <BarChart3 className="h-4 w-4" />
+              {syncChecking ? '同期チェック中...' : 'ユーザー同期チェック'}
+              {syncChecking && <RefreshCw className="h-4 w-4 animate-spin" />}
+            </Button>
+            
+            {syncStatus && (
+              <div className="flex items-center gap-2 text-sm">
+                <span className="text-muted-foreground">同期状況:</span>
+                <Badge variant={syncStatus.authTotal === syncStatus.dbTotal ? 'default' : 'destructive'}>
+                  {syncStatus.authTotal === syncStatus.dbTotal ? '正常' : `差分${Math.abs(syncStatus.authTotal - syncStatus.dbTotal)}人`}
+                </Badge>
+              </div>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* 同期チェック結果 */}
+      {syncStatus && (
+        <div className="mb-6 p-4 border rounded-lg bg-muted/50">
+          <h3 className="font-semibold mb-3 flex items-center gap-2">
+            <BarChart3 className="h-4 w-4" />
+            同期チェック結果
+          </h3>
+          
+          <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
+            <div className="text-center">
+              <div className="text-2xl font-bold text-blue-600">{syncStatus.authTotal}</div>
+              <div className="text-sm text-muted-foreground">Supabase Auth</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-green-600">{syncStatus.dbTotal}</div>
+              <div className="text-sm text-muted-foreground">データベース</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-orange-600">{syncStatus.incomplete}</div>
+              <div className="text-sm text-muted-foreground">不完全</div>
+            </div>
+            <div className="text-center">
+              <div className="text-2xl font-bold text-red-600">{Math.abs(syncStatus.authTotal - syncStatus.dbTotal)}</div>
+              <div className="text-sm text-muted-foreground">差分</div>
+            </div>
+          </div>
+
+          {syncStatus.dbOnlyUsers.length > 0 && (
+            <div className="mb-4">
+              <h4 className="font-medium text-red-600 mb-2">
+                ⚠️ DBにあってSupabase Authにないユーザー ({syncStatus.dbOnlyUsers.length}人)
+              </h4>
+              <div className="space-y-1">
+                {syncStatus.dbOnlyUsers.map((user, i) => (
+                  <div key={user.id} className="text-sm bg-red-50 p-2 rounded border-l-4 border-red-400">
+                    <span className="font-medium">{user.displayID}</span> ({user.name}) - 
+                    <span className="text-muted-foreground ml-1">
+                      {user.deletedAt ? '削除済み' : 'アクティブ'} | 
+                      作成: {formatDate(user.createdAt)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {syncStatus.authOnlyUsers.length > 0 && (
+            <div className="mb-4">
+              <h4 className="font-medium text-orange-600 mb-2">
+                ⚠️ Supabase AuthにあってDBにないユーザー ({syncStatus.authOnlyUsers.length}人)
+              </h4>
+              <div className="space-y-1">
+                {syncStatus.authOnlyUsers.map((user, i) => (
+                  <div key={user.id} className="text-sm bg-orange-50 p-2 rounded border-l-4 border-orange-400">
+                    <span className="font-medium">{user.email}</span> - 
+                    <span className="text-muted-foreground ml-1">
+                      {user.emailConfirmedAt ? '認証済み' : '未認証'} | 
+                      作成: {formatDate(user.createdAt)}
+                    </span>
+                  </div>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {syncStatus.dbOnlyUsers.length === 0 && syncStatus.authOnlyUsers.length === 0 && (
+            <div className="text-center text-green-600 font-medium">
+              ✅ ユーザー同期は正常です！
+            </div>
+          )}
+        </div>
+      )}
 
       {/* 検索バーとソート */}
       <div className="mb-6 space-y-4">

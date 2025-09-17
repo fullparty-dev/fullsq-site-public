@@ -58,16 +58,40 @@ export async function GET(request: NextRequest) {
       queryParams: {}
     }, true);
 
-    // Supabase Authから全ユーザーを取得
-    const { data: authUsers, error: authError } = await supabase.auth.admin.listUsers();
+    // Supabase Authから全ユーザーを取得（ページネーション対応）
+    let allAuthUsers: any[] = [];
+    let page = 1;
+    const perPage = 1000; // 最大1000件ずつ取得
     
-    if (authError) {
-      console.error('Supabase Auth users fetch error:', authError);
-      return NextResponse.json(
-        { error: 'Failed to fetch auth users' },
-        { status: 500 }
-      );
+    while (true) {
+      const { data: authUsers, error: authError } = await supabase.auth.admin.listUsers({
+        page,
+        perPage
+      });
+      
+      if (authError) {
+        console.error('Supabase Auth users fetch error:', authError);
+        return NextResponse.json(
+          { error: 'Failed to fetch auth users' },
+          { status: 500 }
+        );
+      }
+      
+      if (!authUsers || authUsers.users.length === 0) {
+        break; // これ以上ユーザーがない
+      }
+      
+      allAuthUsers = allAuthUsers.concat(authUsers.users);
+      
+      // 取得したユーザー数がperPageより少ない場合は最後のページ
+      if (authUsers.users.length < perPage) {
+        break;
+      }
+      
+      page++;
     }
+    
+    console.log(`Total auth users fetched: ${allAuthUsers.length}`);
 
     // データベースに存在するユーザーIDのリストを取得
     const dbUsers = await prisma.user.findMany({
@@ -76,7 +100,7 @@ export async function GET(request: NextRequest) {
     const dbUserIds = new Set(dbUsers.map(u => u.id));
 
     // レスポンス用のデータを整形
-    const formattedUsers = authUsers.users.map(authUser => {
+    const formattedUsers = allAuthUsers.map(authUser => {
       const isIncomplete = !dbUserIds.has(authUser.id);
       
       return {
