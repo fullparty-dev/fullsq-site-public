@@ -47,7 +47,7 @@ async function investigateUserSync() {
     
     if (dbOnlyUsers.length > 0) {
       console.log(`\n⚠️  DBにあってSupabase Authにないユーザー (${dbOnlyUsers.length}人):`)
-      console.log('=' * 60)
+      console.log('='.repeat(60))
       dbOnlyUsers.forEach((user, index) => {
         console.log(`${index + 1}. ID: ${user.id}`)
         console.log(`   DisplayID: ${user.displayID}`)
@@ -60,7 +60,7 @@ async function investigateUserSync() {
 
     if (authOnlyUsers.length > 0) {
       console.log(`\n⚠️  Supabase AuthにあってDBにないユーザー (${authOnlyUsers.length}人):`)
-      console.log('=' * 60)
+      console.log('='.repeat(60))
       authOnlyUsers.forEach((user, index) => {
         console.log(`${index + 1}. ID: ${user.id}`)
         console.log(`   Email: ${user.email || 'No email'}`)
@@ -75,7 +75,7 @@ async function investigateUserSync() {
     const deletedUsers = dbUsers.filter(u => u.deletedAt)
     if (deletedUsers.length > 0) {
       console.log(`\n🗑️  削除済みユーザーの分析 (${deletedUsers.length}人):`)
-      console.log('=' * 60)
+      console.log('='.repeat(60))
       
       // 削除済みユーザーのうち、Supabase Authにまだ存在するもの
       const deletedButStillInAuth = deletedUsers.filter(user => authUserIds.has(user.id))
@@ -92,7 +92,7 @@ async function investigateUserSync() {
 
     // メール認証状況の分析
     console.log(`\n📧 メール認証状況の分析:`)
-    console.log('=' * 60)
+    console.log('='.repeat(60))
     
     const emailConfirmed = authUsers.users.filter(u => u.email_confirmed_at).length
     const emailNotConfirmed = authUsers.users.length - emailConfirmed
@@ -111,7 +111,7 @@ async function investigateUserSync() {
 
     // 最終的な推奨アクション
     console.log(`\n🎯 推奨アクション:`)
-    console.log('=' * 60)
+    console.log('='.repeat(60))
     
     if (dbOnlyUsers.length > 0) {
       console.log(`1. DBにあってSupabase Authにないユーザー (${dbOnlyUsers.length}人) について:`)

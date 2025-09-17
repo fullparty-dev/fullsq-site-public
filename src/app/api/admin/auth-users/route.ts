@@ -59,7 +59,7 @@ export async function GET(request: NextRequest) {
     }, true);
 
     // Supabase Authから全ユーザーを取得（ページネーション対応）
-    let allAuthUsers: any[] = [];
+    let allAuthUsers: any[] = []; // eslint-disable-line @typescript-eslint/no-explicit-any
     let page = 1;
     const perPage = 1000; // 最大1000件ずつ取得
     

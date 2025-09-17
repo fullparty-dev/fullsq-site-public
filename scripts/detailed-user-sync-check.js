@@ -44,7 +44,7 @@ async function detailedUserSyncCheck() {
 
     // 3. 基本統計を表示
     console.log('\n📈 基本統計:');
-    console.log('=' * 50);
+    console.log('='.repeat(50));
     console.log(`Supabase Auth ユーザー数: ${authData.total}`);
     console.log(`DB ユーザー数: ${dbData.total}`);
     console.log(`不完全なユーザー数: ${authData.incomplete}`);
@@ -52,7 +52,7 @@ async function detailedUserSyncCheck() {
 
     // 4. 不一致の詳細分析
     console.log('\n🔍 不一致の詳細分析:');
-    console.log('=' * 50);
+    console.log('='.repeat(50));
 
     // Supabase AuthのユーザーIDセット
     const authUserIds = new Set(authData.users.map(u => u.id));
@@ -69,7 +69,7 @@ async function detailedUserSyncCheck() {
     // 5. DBにあってSupabase Authにないユーザー（Supabase Authの方が少ない場合）
     if (dbOnlyUsers.length > 0) {
       console.log(`\n⚠️  DBにあってSupabase Authにないユーザー (${dbOnlyUsers.length}人):`);
-      console.log('=' * 60);
+      console.log('='.repeat(60));
       
       dbOnlyUsers.forEach((user, index) => {
         console.log(`\n${index + 1}. ユーザー詳細:`);
@@ -97,7 +97,7 @@ async function detailedUserSyncCheck() {
     // 6. Supabase AuthにあってDBにないユーザー（DBの方が少ない場合）
     if (authOnlyUsers.length > 0) {
       console.log(`\n⚠️  Supabase AuthにあってDBにないユーザー (${authOnlyUsers.length}人):`);
-      console.log('=' * 60);
+      console.log('='.repeat(60));
       
       authOnlyUsers.forEach((user, index) => {
         console.log(`\n${index + 1}. ユーザー詳細:`);
@@ -119,7 +119,7 @@ async function detailedUserSyncCheck() {
     const deletedUsers = dbData.users.filter(u => u.deletedAt);
     if (deletedUsers.length > 0) {
       console.log(`\n🗑️  削除済みユーザーの分析 (${deletedUsers.length}人):`);
-      console.log('=' * 50);
+      console.log('='.repeat(50));
       
       const deletedButStillInAuth = deletedUsers.filter(user => authUserIds.has(user.id));
       
@@ -135,7 +135,7 @@ async function detailedUserSyncCheck() {
 
     // 8. 推奨アクション
     console.log(`\n🎯 推奨アクション:`);
-    console.log('=' * 50);
+    console.log('='.repeat(50));
     
     if (dbOnlyUsers.length > 0) {
       console.log(`1. DBにあってSupabase Authにないユーザー (${dbOnlyUsers.length}人) の対処:`);
@@ -152,7 +152,7 @@ async function detailedUserSyncCheck() {
 
     // 9. 結果の要約
     console.log(`\n📊 結果要約:`);
-    console.log('=' * 50);
+    console.log('='.repeat(50));
     console.log(`総ユーザー数 (Supabase Auth): ${authData.total}`);
     console.log(`総ユーザー数 (DB): ${dbData.total}`);
     console.log(`差分: ${Math.abs(authData.total - dbData.total)}`);

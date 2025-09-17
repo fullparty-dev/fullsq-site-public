@@ -71,7 +71,7 @@
 
     // 基本統計
     console.log('\n📊 基本統計:');
-    console.log('=' * 50);
+    console.log('='.repeat(50));
     console.log(`Supabase Auth: ${authData.total}人`);
     console.log(`DB: ${dbData.total}人`);
     console.log(`不完全: ${authData.incomplete}人`);
@@ -87,7 +87,7 @@
     // 結果表示
     if (dbOnly.length > 0) {
       console.log(`\n⚠️  DBにあってSupabase Authにないユーザー (${dbOnly.length}人):`);
-      console.log('=' * 60);
+      console.log('='.repeat(60));
       dbOnly.forEach((user, i) => {
         console.log(`${i+1}. ${user.displayID} (${user.name})`);
         console.log(`   ID: ${user.id}`);
@@ -101,7 +101,7 @@
 
     if (authOnly.length > 0) {
       console.log(`\n⚠️  Supabase AuthにあってDBにないユーザー (${authOnly.length}人):`);
-      console.log('=' * 60);
+      console.log('='.repeat(60));
       authOnly.forEach((user, i) => {
         console.log(`${i+1}. ${user.email}`);
         console.log(`   ID: ${user.id}`);
@@ -118,7 +118,7 @@
 
     // 結果の要約
     console.log('\n📋 結果要約:');
-    console.log('=' * 50);
+    console.log('='.repeat(50));
     if (authData.total > dbData.total) {
       console.log('→ DBの方が少ない（メール認証済みだがDBにユーザー情報がない）');
     } else if (authData.total < dbData.total) {

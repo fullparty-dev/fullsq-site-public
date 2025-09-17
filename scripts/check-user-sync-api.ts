@@ -38,7 +38,7 @@ async function checkUserSyncViaAPI() {
     console.log('});')
     
     console.log('\n📊 期待される結果の分析:')
-    console.log('=' * 50)
+    console.log('='.repeat(50))
     console.log('1. Supabase Authの方が少ない場合:')
     console.log('   - DBにあってSupabase Authにないユーザーが存在')
     console.log('   - 原因: 手動でDBに作成されたユーザー、またはSupabase Authから削除されたユーザー')
@@ -52,14 +52,14 @@ async function checkUserSyncViaAPI() {
     console.log('   - ただし、削除済みユーザーの扱いを確認する必要がある')
     
     console.log('\n🔍 具体的な調査手順:')
-    console.log('=' * 50)
+    console.log('='.repeat(50))
     console.log('1. ブラウザで管理者ページにログイン')
     console.log('2. 開発者ツールのコンソールを開く')
     console.log('3. 上記のJavaScriptコードを実行')
     console.log('4. 結果を分析して具体的な差分を確認')
     
     console.log('\n📋 分析すべきポイント:')
-    console.log('=' * 50)
+    console.log('='.repeat(50))
     console.log('- 不完全なユーザーのメールアドレス')
     console.log('- 不完全なユーザーの作成日時')
     console.log('- 不完全なユーザーのメール認証状況')

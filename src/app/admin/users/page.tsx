@@ -463,7 +463,7 @@ export default function AdminUsersPage() {
                 ⚠️ DBにあってSupabase Authにないユーザー ({syncStatus.dbOnlyUsers.length}人)
               </h4>
               <div className="space-y-1">
-                {syncStatus.dbOnlyUsers.map((user, i) => (
+                {syncStatus.dbOnlyUsers.map((user) => (
                   <div key={user.id} className="text-sm bg-red-50 p-2 rounded border-l-4 border-red-400">
                     <span className="font-medium">{user.displayID}</span> ({user.name}) - 
                     <span className="text-muted-foreground ml-1">
@@ -482,7 +482,7 @@ export default function AdminUsersPage() {
                 ⚠️ Supabase AuthにあってDBにないユーザー ({syncStatus.authOnlyUsers.length}人)
               </h4>
               <div className="space-y-1">
-                {syncStatus.authOnlyUsers.map((user, i) => (
+                {syncStatus.authOnlyUsers.map((user) => (
                   <div key={user.id} className="text-sm bg-orange-50 p-2 rounded border-l-4 border-orange-400">
                     <span className="font-medium">{user.email}</span> - 
                     <span className="text-muted-foreground ml-1">
