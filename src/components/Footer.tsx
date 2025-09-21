@@ -104,7 +104,7 @@ export default function Footer() {
               variant="ghost"
               size="sm"
               className={`flex flex-col items-center justify-start gap-1 px-3 py-1 min-w-0 hover:bg-transparent ${
-                isActive ? '!text-secondary' : '!text-muted-foreground'
+                isActive ? '!text-[hsl(var(--theme-foreground))]' : '!text-muted-foreground'
               }`}
               onClick={() => {
                 router.push(tab.path)

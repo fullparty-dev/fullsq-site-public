@@ -10,6 +10,7 @@ datasource db {
 model User {
   id                   String             @id @default(cuid())
   displayID            String             @unique
+  email                String             @unique
   name                 String
   avatarUrl            String?
   bannerUrl            String?

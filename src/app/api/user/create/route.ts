@@ -135,6 +135,7 @@ export async function POST(request: NextRequest) {
         data: {
           id: user.id,
           displayID: displayID,
+          email: user.email,
           name: name,
           createdBy: 'email',
           termsAcceptedAt: new Date(),

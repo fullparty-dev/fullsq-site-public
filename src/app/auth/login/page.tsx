@@ -11,7 +11,7 @@ import { useAuthStore } from '@/store/authStore';
 import { Eye, EyeOff, Mail, Lock, Loader2 } from 'lucide-react';
 
 export default function LoginPage() {
-  const [email, setEmail] = useState('');
+  const [emailOrId, setEmailOrId] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
@@ -23,15 +23,15 @@ export default function LoginPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     
-    if (!email || !password) {
-      toast.error('エラー', 'メールアドレスとパスワードを入力してください');
+    if (!emailOrId || !password) {
+      toast.error('エラー', 'メールアドレスまたはIDとパスワードを入力してください');
       return;
     }
 
     setIsLoading(true);
     
     try {
-      const error = await login(email, password);
+      const error = await login(emailOrId, password);
       
       if (!error) {
         toast.success('ログイン成功', 'ホームページにリダイレクトします');
@@ -61,17 +61,17 @@ export default function LoginPage() {
         <CardContent>
           <form onSubmit={handleSubmit} className="space-y-4">
             <div className="space-y-2">
-              <label htmlFor="email" className="text-sm font-medium text-foreground">
-                メールアドレス
+              <label htmlFor="emailOrId" className="text-sm font-medium text-foreground">
+                メールアドレスまたはID
               </label>
               <div className="relative">
                 <Mail className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-muted-foreground" />
                 <Input
-                  id="email"
-                  type="email"
-                  placeholder="example@email.com"
-                  value={email}
-                  onChange={(e) => setEmail(e.target.value)}
+                  id="emailOrId"
+                  type="text"
+                  placeholder="メールアドレスまたはIDを入力"
+                  value={emailOrId}
+                  onChange={(e) => setEmailOrId(e.target.value)}
                   className="pl-10 bg-card border-border text-foreground placeholder:text-muted-foreground"
                   required
                 />

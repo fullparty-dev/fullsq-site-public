@@ -189,9 +189,46 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  login: async (email: string, password: string) => {
+  login: async (emailOrId: string, password: string) => {
     set({ isLoading: true, error: null })
     try {
+      // メール形式かどうかを判定
+      const isEmail = emailOrId.includes('@') && emailOrId.includes('.')
+      let email = emailOrId
+      
+      // IDの場合は、displayIDでユーザーを検索してメールアドレスを取得
+      if (!isEmail) {
+        console.log('Searching for user with displayId:', emailOrId);
+        try {
+          const response = await fetch('/api/auth/get-email-by-id', {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ displayId: emailOrId }),
+          })
+          
+          console.log('API response status:', response.status);
+          
+          if (response.ok) {
+            const data = await response.json()
+            console.log('Found email:', data.email);
+            email = data.email
+          } else {
+            const errorData = await response.json()
+            console.log('API error:', errorData);
+            const authError = { message: '指定されたIDが見つかりません' }
+            set({ isLoading: false, error: authError })
+            return authError
+          }
+        } catch (error) {
+          console.error('Error fetching user by displayId:', error);
+          const authError = { message: 'IDの検索中にエラーが発生しました' }
+          set({ isLoading: false, error: authError })
+          return authError
+        }
+      }
+      
       const { data, error } = await supabase.auth.signInWithPassword({
         email,
         password,
