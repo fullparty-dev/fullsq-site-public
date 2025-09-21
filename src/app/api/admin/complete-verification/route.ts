@@ -123,6 +123,7 @@ export async function POST(request: NextRequest) {
         data: {
           id: targetUserId,
           displayID: displayID,
+          email: targetAuthUser.user.email!,
           name: name,
           createdBy: 'email',
           termsAcceptedAt: new Date(),

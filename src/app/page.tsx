@@ -10,7 +10,6 @@ declare global {
   }
 }
 
-import GameSelectCard from "@/components/GameSelectCard";
 import LPFooter from "@/components/LPFooter";
 import ScreenshotCarousel from "@/components/ScreenshotCarousel";
 import { isNavigatorStandalone, isStringOrNull } from "@/types/schema";

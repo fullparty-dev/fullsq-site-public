@@ -4,8 +4,9 @@
 
 import { CommonHeader } from '@/components/home/HomeHeader';
 import { useSearchParams } from 'next/navigation';
+import { Suspense } from 'react';
 
-export default function TermsPage() {
+function TermsContent() {
   const searchParams = useSearchParams();
   const fromRegister = searchParams.get('from') === 'register';
   
@@ -72,5 +73,13 @@ export default function TermsPage() {
         <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年8月17日</p>
       </main>
     </div>
+  );
+}
+
+export default function TermsPage() {
+  return (
+    <Suspense fallback={<div>Loading...</div>}>
+      <TermsContent />
+    </Suspense>
   );
 }

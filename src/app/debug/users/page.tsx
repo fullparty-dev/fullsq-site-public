@@ -7,7 +7,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 
 export default function DebugUsersPage() {
   const [displayId, setDisplayId] = useState('');
-  const [result, setResult] = useState<any>(null);
+  const [result, setResult] = useState<{ status?: number; data?: unknown; error?: string } | null>(null);
   const [loading, setLoading] = useState(false);
 
   const searchUser = async () => {
@@ -26,7 +26,7 @@ export default function DebugUsersPage() {
       const data = await response.json();
       setResult({ status: response.status, data });
     } catch (error) {
-      setResult({ error: error.message });
+      setResult({ error: error instanceof Error ? error.message : 'Unknown error' });
     } finally {
       setLoading(false);
     }

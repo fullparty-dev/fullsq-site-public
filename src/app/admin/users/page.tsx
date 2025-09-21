@@ -12,7 +12,6 @@ import { Search, Trash2, User, AlertTriangle, Shield, Database, Users, CheckCirc
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { CommonHeader } from '@/components/home/HomeHeader';
-import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
 
 interface AdminUser {
   id: string;

@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
-import Footer from "@/components/Footer";
 import AuthProvider from "@/components/AuthProvider";
 import { GlobalError } from "@/components/ui/global-error";
 import { ToastProvider } from "@/components/ui/toast";

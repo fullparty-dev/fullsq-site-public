@@ -8,7 +8,6 @@ import Image from 'next/image';
 import { useGameStore } from '@/store/useGameStore';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthToken } from '@/lib/auth';
-import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
 import { usePartyStatus } from '@/hooks/usePartyStatus';
 import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO, GAME_PLAY_STYLES, ALL_ROLE_DEFINITIONS } from '@/lib/constants/masterData';
 import { Shapes } from 'lucide-react';
@@ -19,6 +18,8 @@ import { FilterState } from '@/components/game/Filter';
 import { CreatePartyButton } from '@/components/ui/create-party-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+// import { AuthRequiredDialog } from '@/components/ui/auth-required-dialog';
+// import { PartyLimitDialog } from '@/components/ui/party-limit-dialog';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/toast';
 import PartyCard from '@/components/game/PartyCard';
@@ -38,6 +39,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const { refetch: refetchPartyStatus } = usePartyStatus();
   const [isJoinConfirmDialogOpen, setIsJoinConfirmDialogOpen] = useState(false);
   const [isPartyLimitDialogOpen, setIsPartyLimitDialogOpen] = useState(false);
+  const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
   const [startTimeFilter, setStartTimeFilter] = useState(urlStartTime);
   const [parties, setParties] = useState<Party[]>([]);
@@ -123,8 +125,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   // パーティ参加確認ハンドラー
   const handleJoinPartyClick = async (party: Party) => {
     if (!isAuthenticated) {
-      // 認証が必要な場合はログインページにリダイレクト
-      router.push('/auth/login');
+      // 認証が必要な場合は認証ダイアログを表示
+      setIsAuthDialogOpen(true);
       return;
     }
 
@@ -203,11 +205,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
   };
 
-  const handleGoToParty = () => {
-    // /homeの参加中タブに遷移
-    router.push('/home/participating');
-    setIsPartyLimitDialogOpen(false);
-  };
+
 
   const handleGameChange = (newGameId: string) => {
     // 新しいゲームIDの検索ページにリダイレクト
@@ -378,22 +376,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
   });
 
-  const fallback = (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="text-center">
-        <h2 className="text-xl font-semibold mb-2">ログインが必要です</h2>
-        <p className="text-muted-foreground mb-4">
-          パーティを検索・参加するにはアカウントが必要です。
-        </p>
-        <Button asChild>
-          <a href="/auth/login">ログイン</a>
-        </Button>
-      </div>
-    </div>
-  );
-
   return (
-    <ProtectedAuthGuard fallback={fallback}>
       <div
         onTouchStart={pullToRefresh.onTouchStart}
         onTouchMove={pullToRefresh.onTouchMove}
@@ -565,6 +548,39 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         </DialogContent>
       </Dialog>
 
+      {/* 認証ダイアログ */}
+      <Dialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen}>
+        <DialogContent className="max-w-md p-6">
+          <DialogTitle className="text-lg font-semibold text-center">
+            アカウントが必要です
+          </DialogTitle>
+          <DialogDescription className="text-center text-muted-foreground mb-6">
+            パーティに参加するには、アカウントにログインする必要があります。
+          </DialogDescription>
+          <div className="flex flex-col gap-3">
+            <Button 
+              onClick={() => {
+                setIsAuthDialogOpen(false);
+                router.push('/auth/login');
+              }}
+              className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
+            >
+              ログイン
+            </Button>
+            <Button 
+              onClick={() => {
+                setIsAuthDialogOpen(false);
+                router.push('/auth/register');
+              }}
+              variant="outline"
+              className="w-full"
+            >
+              新規登録
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+
       {/* パーティ参加制限ダイアログ */}
       <Dialog open={isPartyLimitDialogOpen} onOpenChange={setIsPartyLimitDialogOpen}>
         <DialogContent className="max-w-md p-6">
@@ -576,7 +592,10 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           </DialogDescription>
           <div className="flex flex-col gap-3">
             <Button 
-              onClick={handleGoToParty}
+              onClick={() => {
+                router.push('/home/participating');
+                setIsPartyLimitDialogOpen(false);
+              }}
               className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
             >
               現在のパーティを確認
@@ -592,6 +611,5 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         </DialogContent>
       </Dialog>
       </div>
-    </ProtectedAuthGuard>
   );
 }

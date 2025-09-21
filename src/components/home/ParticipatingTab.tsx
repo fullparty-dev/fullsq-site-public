@@ -12,7 +12,6 @@ import PartyEvaluationModal from '@/components/party/PartyEvaluationModal';
 import { useToast } from '@/components/ui/toast';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
 import type { Party, PartyMember } from '@/types/schema';
 
 export default function ParticipatingTab() {
@@ -112,19 +111,6 @@ export default function ParticipatingTab() {
 
 
 
-  const fallback = (
-    <div className="flex items-center justify-center py-12">
-      <div className="text-center">
-        <h3 className="text-lg font-semibold mb-2">ログインが必要です</h3>
-        <p className="text-muted-foreground mb-4">
-          参加中のパーティを確認するにはアカウントが必要です。
-        </p>
-        <Button asChild>
-          <a href="/auth/login">ログイン</a>
-        </Button>
-      </div>
-    </div>
-  );
 
   // 未ログインの場合は専用の表示
   if (!user) {

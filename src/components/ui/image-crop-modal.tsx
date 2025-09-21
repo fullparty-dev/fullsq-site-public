@@ -4,6 +4,7 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from 'react-image-crop';
+import Image from 'next/image';
 import 'react-image-crop/dist/ReactCrop.css';
 
 interface ImageCropModalProps {
@@ -85,8 +86,7 @@ export function ImageCropModal({
   // クロップされた画像を生成
   const getCroppedImg = useCallback((
     image: HTMLImageElement,
-    crop: PixelCrop,
-    fileName: string
+    crop: PixelCrop
   ): Promise<Blob> => {
     const canvas = document.createElement('canvas');
     const ctx = canvas.getContext('2d');
@@ -139,8 +139,7 @@ export function ImageCropModal({
     try {
       const croppedImageBlob = await getCroppedImg(
         imgRef.current,
-        completedCrop,
-        'cropped-image.jpg'
+        completedCrop
       );
       
       const croppedImageUrl = URL.createObjectURL(croppedImageBlob);
@@ -177,13 +176,16 @@ export function ImageCropModal({
                 aspect={aspectRatio}
                 className="max-w-full max-h-[400px]"
               >
-                <img
-                  ref={imgRef}
-                  alt="Crop me"
-                  src={imgSrc}
-                  onLoad={onImageLoad}
-                  className="max-w-full max-h-[400px] object-contain"
-                />
+                        <Image
+                          ref={imgRef}
+                          alt="Crop me"
+                          src={imgSrc}
+                          onLoad={onImageLoad}
+                          className="max-w-full max-h-[400px] object-contain"
+                          width={400}
+                          height={400}
+                          unoptimized
+                        />
               </ReactCrop>
             </div>
           ) : (

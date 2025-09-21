@@ -131,6 +131,7 @@ async function createMockUsers() {
           data: {
           id: authUser.user.id,
           displayID,
+          email: authUser.user.email!,
           name: userName,
           avatarUrl: '/assets/defaults/default-avatar.svg',
           bannerUrl: '/assets/defaults/default-banner.svg',

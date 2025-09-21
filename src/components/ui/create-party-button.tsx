@@ -6,9 +6,11 @@ import { Plus } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useGameStore } from '@/store/useGameStore';
 import { usePartyStatus } from '@/hooks/usePartyStatus';
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from './dialog';
 import { Button } from './button';
 import { cn } from '@/lib/utils';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from './dialog';
+// import { AuthRequiredDialog } from './auth-required-dialog';
+// import { PartyLimitDialog } from './party-limit-dialog';
 
 interface CreatePartyButtonProps {
   gameId?: string; // 特定のゲームIDが指定されている場合（検索ページなど）
@@ -53,21 +55,6 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
     }
   }, [isAuthenticated, router, selectedGame?.id, gameId, refetchPartyStatus]);
 
-  const handleLoginClick = () => {
-    setIsAuthDialogOpen(false);
-    router.push('/auth/login');
-  };
-
-  const handleSignupClick = () => {
-    setIsAuthDialogOpen(false);
-    router.push('/auth/register');
-  };
-
-  const handleGoToParty = () => {
-    // /homeの参加中タブに遷移
-    router.push('/home/participating');
-    setIsPartyLimitDialogOpen(false);
-  };
 
   return (
     <>
@@ -96,13 +83,19 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
           </DialogDescription>
           <div className="flex flex-col gap-3">
             <Button 
-              onClick={handleLoginClick}
+              onClick={() => {
+                setIsAuthDialogOpen(false);
+                router.push('/auth/login');
+              }}
               className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
             >
               ログイン
             </Button>
             <Button 
-              onClick={handleSignupClick}
+              onClick={() => {
+                setIsAuthDialogOpen(false);
+                router.push('/auth/register');
+              }}
               variant="outline"
               className="w-full"
             >
@@ -123,7 +116,10 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
           </DialogDescription>
           <div className="flex flex-col gap-3">
             <Button 
-              onClick={handleGoToParty}
+              onClick={() => {
+                router.push('/home/participating');
+                setIsPartyLimitDialogOpen(false);
+              }}
               className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
             >
               現在のパーティを確認
