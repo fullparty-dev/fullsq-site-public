@@ -11,6 +11,8 @@ import { useToast } from '@/components/ui/toast';
 import { Search, Trash2, User, AlertTriangle, Shield, Database, Users, CheckCircle, RefreshCw, BarChart3 } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
+import { CommonHeader } from '@/components/home/HomeHeader';
+import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
 
 interface AdminUser {
   id: string;
@@ -322,7 +324,7 @@ export default function AdminUsersPage() {
       if (diff === 0) {
         toast.success('同期チェック完了', 'ユーザー同期は正常です！');
       } else {
-        toast.warning('同期チェック完了', `差分が${diff}人見つかりました。詳細を確認してください。`);
+        toast.error('同期チェック完了', `差分が${diff}人見つかりました。詳細を確認してください。`);
       }
 
     } catch (error) {
@@ -381,7 +383,11 @@ export default function AdminUsersPage() {
   }
 
   return (
-    <div className="container mx-auto py-8 px-4 bg-background">
+    <div className="min-h-screen bg-background">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+        <CommonHeader showBackButton={true} backTo="/home/participating" showBorder={true} />
+      </header>
+      <div className="pt-16 container mx-auto py-8 px-4">
       <div className="mb-8">
         <h1 className="text-3xl font-bold mb-2 text-foreground">ユーザー管理</h1>
         <p className="text-muted-foreground">アカウントの管理と削除を行います</p>
@@ -769,6 +775,7 @@ user.reputationScore < 0 ? 'text-[hsl(var(--state-error))]' : 'text-[hsl(var(--s
           </DialogFooter>
         </DialogContent>
       </Dialog>
+      </div>
     </div>
   );
 }

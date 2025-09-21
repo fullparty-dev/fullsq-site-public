@@ -8,6 +8,8 @@ import Image from 'next/image';
 import { useGameStore } from '@/store/useGameStore';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthToken } from '@/lib/auth';
+import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
+import { usePartyStatus } from '@/hooks/usePartyStatus';
 import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO, GAME_PLAY_STYLES, ALL_ROLE_DEFINITIONS } from '@/lib/constants/masterData';
 import { Shapes } from 'lucide-react';
 import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
@@ -33,7 +35,9 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const urlMode = searchParams.get('mode');
   const urlStartTime = searchParams.get('start') || 'now';
   const { isAuthenticated, user } = useAuth();
+  const { refetch: refetchPartyStatus } = usePartyStatus();
   const [isJoinConfirmDialogOpen, setIsJoinConfirmDialogOpen] = useState(false);
+  const [isPartyLimitDialogOpen, setIsPartyLimitDialogOpen] = useState(false);
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
   const [startTimeFilter, setStartTimeFilter] = useState(urlStartTime);
   const [parties, setParties] = useState<Party[]>([]);
@@ -117,10 +121,20 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   });
 
   // パーティ参加確認ハンドラー
-  const handleJoinPartyClick = (party: Party) => {
+  const handleJoinPartyClick = async (party: Party) => {
     if (!isAuthenticated) {
       // 認証が必要な場合はログインページにリダイレクト
       router.push('/auth/login');
+      return;
+    }
+
+    // パーティ状況を最新に更新
+    const latestPartyStatus = await refetchPartyStatus();
+    
+    // 最新の状態を直接チェック
+    const currentIsParticipating = latestPartyStatus?.isParticipating && latestPartyStatus.party;
+    if (currentIsParticipating) {
+      setIsPartyLimitDialogOpen(true);
       return;
     }
     
@@ -189,7 +203,11 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
   };
 
-
+  const handleGoToParty = () => {
+    // /homeの参加中タブに遷移
+    router.push('/home/participating');
+    setIsPartyLimitDialogOpen(false);
+  };
 
   const handleGameChange = (newGameId: string) => {
     // 新しいゲームIDの検索ページにリダイレクト
@@ -360,17 +378,32 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
   });
 
+  const fallback = (
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="text-center">
+        <h2 className="text-xl font-semibold mb-2">ログインが必要です</h2>
+        <p className="text-muted-foreground mb-4">
+          パーティを検索・参加するにはアカウントが必要です。
+        </p>
+        <Button asChild>
+          <a href="/auth/login">ログイン</a>
+        </Button>
+      </div>
+    </div>
+  );
+
   return (
-    <div
-      onTouchStart={pullToRefresh.onTouchStart}
-      onTouchMove={pullToRefresh.onTouchMove}
-      onTouchEnd={pullToRefresh.onTouchEnd}
-      className="min-h-screen bg-background"
-      style={{ 
-        touchAction: 'pan-y',
-        overscrollBehavior: 'contain'
-      }}
-    >
+    <ProtectedAuthGuard fallback={fallback}>
+      <div
+        onTouchStart={pullToRefresh.onTouchStart}
+        onTouchMove={pullToRefresh.onTouchMove}
+        onTouchEnd={pullToRefresh.onTouchEnd}
+        className="min-h-screen bg-background"
+        style={{ 
+          touchAction: 'pan-y',
+          overscrollBehavior: 'contain'
+        }}
+      >
 
       
       <SearchHeader 
@@ -531,6 +564,34 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           </div>
         </DialogContent>
       </Dialog>
-    </div>
+
+      {/* パーティ参加制限ダイアログ */}
+      <Dialog open={isPartyLimitDialogOpen} onOpenChange={setIsPartyLimitDialogOpen}>
+        <DialogContent className="max-w-md p-6">
+          <DialogTitle className="text-lg font-semibold text-center">
+            パーティ参加制限
+          </DialogTitle>
+          <DialogDescription className="text-center text-muted-foreground mb-6">
+            既に他のパーティに参加しているため、新しいパーティに参加できません。
+          </DialogDescription>
+          <div className="flex flex-col gap-3">
+            <Button 
+              onClick={handleGoToParty}
+              className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
+            >
+              現在のパーティを確認
+            </Button>
+            <Button 
+              onClick={() => setIsPartyLimitDialogOpen(false)}
+              variant="outline"
+              className="w-full"
+            >
+              キャンセル
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+      </div>
+    </ProtectedAuthGuard>
   );
 }

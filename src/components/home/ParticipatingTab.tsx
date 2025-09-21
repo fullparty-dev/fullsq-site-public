@@ -12,10 +12,11 @@ import PartyEvaluationModal from '@/components/party/PartyEvaluationModal';
 import { useToast } from '@/components/ui/toast';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
+import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
 import type { Party, PartyMember } from '@/types/schema';
 
 export default function ParticipatingTab() {
-  const { user, isInitialized, isLoggingOut } = useAuth();
+  const { user, isLoggingOut } = useAuth();
   const toast = useToast();
   const { refetch: refetchPartyStatus } = usePartyStatus();
   const [isLeaveConfirmDialogOpen, setIsLeaveConfirmDialogOpen] = useState(false);
@@ -67,7 +68,7 @@ export default function ParticipatingTab() {
     onMemberLeft: (partyId, memberId) => {
       // 手動退出処理中はリアルタイム更新のメッセージを抑制
       if (memberId === user?.id && !isEvaluating) {
-        toast.info('パーティから退出しました');
+        toast.success('パーティから退出しました');
       }
       refetch();
     }
@@ -111,17 +112,19 @@ export default function ParticipatingTab() {
 
 
 
-  // 認証状態の確認を最小限に（サーチページと同様）
-  if (!isInitialized) {
-    return (
-      <div className="flex items-center justify-center py-12">
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" />
-          <span>認証状態を確認中...</span>
-        </div>
+  const fallback = (
+    <div className="flex items-center justify-center py-12">
+      <div className="text-center">
+        <h3 className="text-lg font-semibold mb-2">ログインが必要です</h3>
+        <p className="text-muted-foreground mb-4">
+          参加中のパーティを確認するにはアカウントが必要です。
+        </p>
+        <Button asChild>
+          <a href="/auth/login">ログイン</a>
+        </Button>
       </div>
-    );
-  }
+    </div>
+  );
 
   // 未ログインの場合は専用の表示
   if (!user) {

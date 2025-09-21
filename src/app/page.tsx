@@ -184,31 +184,34 @@ export default function Home() {
           ランクやプレイスタイルが合う仲間を瞬時に見つけて、一緒に勝利を目指しましょう。
         </p>
         
-        {/* 3. モバイルダウンロードCTA（大きく、目立つ） */}
-        <div className="flex flex-col sm:flex-row gap-3">
+        {/* 3. ゲーム選択とWeb版CTA */}
+        <div className="mt-8 flex flex-col sm:flex-row gap-3 items-center justify-center">
           {os === "ios" && (
             <a
               href="/how-to-ios"
-              className="btn-cta no-underline font-bold py-3 px-6 text-sm rounded-full text-center shadow-lg min-w-[200px] flex items-center justify-center gap-2"
+              className="btn-cta no-underline font-bold py-3 px-6 text-sm rounded-full text-center shadow-lg w-[250px] flex items-center gap-2"
             >
-              <SquarePlus className="w-5 h-5" />
-              iOS版をホームに追加
+              <SquarePlus className="w-5 h-5 flex-shrink-0" />
+              <span className="flex-1 text-center">iOS版をホームに追加</span>
             </a>
           )}
           {os === "android" && (
             <a
               href="/how-to-android"
-              className="btn-cta no-underline font-bold py-3 px-6 text-sm rounded-full text-center shadow-lg min-w-[200px] flex items-center justify-center gap-2"
+              className="btn-cta no-underline font-bold py-3 px-6 text-sm rounded-full text-center shadow-lg w-[250px] flex items-center gap-2"
             >
-              <Download className="w-5 h-5" />
-              Android版をホームに追加
+              <Download className="w-5 h-5 flex-shrink-0" />
+              <span className="flex-1 text-center">Android版をホームに追加</span>
             </a>
           )}
+          <button
+            onClick={() => router.push('/search')}
+            className="btn-cta no-underline font-bold py-3 px-6 text-sm rounded-full text-center shadow-lg w-[250px] flex items-center gap-2"
+          >
+            <ExternalLink className="w-5 h-5 flex-shrink-0" />
+            <span className="flex-1 text-center">Web版を開く</span>
+          </button>
         </div>
-        
-        {/* 4. 「あなたのゲームで理想のチームメイトを見つけよう」 */}
-        <h2 className="mt-8 mb-4 text-[hsl(var(--theme-foreground))] font-bold text-lg">あなたのゲームで理想のチームメイトを見つけよう</h2>
-        <GameSelectCard onSelect={() => {}} />
         
         {/* 5. スクリーンショットカルーセル（機能説明） */}
         <div className="mt-12 w-full">
@@ -216,7 +219,7 @@ export default function Home() {
         </div>
         
         {/* 6. Discord CTA（小さめ、補完的） */}
-        <div className="text-center">
+        <div className="text-center mb-16">
           <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg mb-3">コミュニティに参加</h3>
           <p className="text-[hsl(var(--theme-foreground))] text-xs mb-4">
             開発者と直接つながる<br />

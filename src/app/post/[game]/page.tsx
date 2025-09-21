@@ -4,11 +4,12 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { use } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useGameStore } from '@/store/useGameStore';
-import { useRequireAuth } from '@/hooks/useRequireAuth';
 import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
 import PostHeader from '@/components/post/PostHeader';
 import PostForm, { PostFormRef } from '@/components/post/PostForm';
 import { useToast } from '@/components/ui/toast';
+import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
+import { Button } from '@/components/ui/button';
 
 
 export default function PostGamePage({ params }: { params: Promise<{ game: string }> }) {
@@ -21,7 +22,6 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
   const postFormRef = useRef<PostFormRef>(null);
   const toast = useToast();
   const [isSubmitting, setIsSubmitting] = useState(false); // 投稿処理中の状態を追加
-  useRequireAuth({ redirectTo: '/auth/login' });
   
   // URLパラメータを安全に取得
   const urlMode = searchParams?.get('mode') || null;
@@ -104,30 +104,46 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     }
   };
 
-  return (
-    <div className="min-h-screen bg-background">
-      <PostHeader 
-        onSubmitHost={handleSubmitHost}
-        game={game}
-        modes={modes}
-        modeId={modeId}
-        onModeChange={handleModeChange}
-        onGameChange={handleGameChange}
-        onStartTimeChange={handleStartTimeChange}
-        defaultStart={urlStartTime}
-        isSubmitting={isSubmitting}
-      />
-      
-      <main className="pb-18" style={{ paddingTop: '94px' }}>
-        <PostForm 
-          ref={postFormRef}
-          onSubmit={handleFormSubmit}
-          gameId={game?.id}
-          modeId={modeId || undefined}
-          startTime={urlStartTime}
-          onSubmittingChange={setIsSubmitting}
-        />
-      </main>
+  const fallback = (
+    <div className="min-h-screen bg-background flex items-center justify-center p-4">
+      <div className="text-center">
+        <h2 className="text-xl font-semibold mb-2">ログインが必要です</h2>
+        <p className="text-muted-foreground mb-4">
+          パーティを投稿するにはアカウントが必要です。
+        </p>
+        <Button asChild>
+          <a href="/auth/login">ログイン</a>
+        </Button>
+      </div>
     </div>
+  );
+
+  return (
+    <ProtectedAuthGuard fallback={fallback}>
+      <div className="min-h-screen bg-background">
+        <PostHeader 
+          onSubmitHost={handleSubmitHost}
+          game={game}
+          modes={modes}
+          modeId={modeId}
+          onModeChange={handleModeChange}
+          onGameChange={handleGameChange}
+          onStartTimeChange={handleStartTimeChange}
+          defaultStart={urlStartTime}
+          isSubmitting={isSubmitting}
+        />
+        
+        <main className="pb-18" style={{ paddingTop: '94px' }}>
+          <PostForm 
+            ref={postFormRef}
+            onSubmit={handleFormSubmit}
+            gameId={game?.id}
+            modeId={modeId || undefined}
+            startTime={urlStartTime}
+            onSubmittingChange={setIsSubmitting}
+          />
+        </main>
+      </div>
+    </ProtectedAuthGuard>
   );
 }

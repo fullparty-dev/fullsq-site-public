@@ -1,7 +1,22 @@
+'use client';
+
+import { CommonHeader } from '@/components/home/HomeHeader';
+import { useSearchParams } from 'next/navigation';
+
 export default function CookiesPage() {
+  const searchParams = useSearchParams();
+  const fromRegister = searchParams.get('from') === 'register';
+  
   return (
     <div className="min-h-screen bg-background">
-      <main className="max-w-screen-md mx-auto px-4 py-12 text-foreground">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+        <CommonHeader 
+          showBackButton={fromRegister} 
+          backTo={fromRegister ? '/auth/register' : null}
+          showBorder={true}
+        />
+      </header>
+      <main className="max-w-screen-md mx-auto px-4 py-12 text-foreground pt-20">
         <h1 className="text-2xl font-bold mb-6 text-foreground">Cookieポリシー</h1>
       <p className="mb-4">
         本Cookieポリシーは、FullSq（以下、「本サービス」といいます。）におけるCookie（クッキー）の使用について定めるものです。

@@ -1,11 +1,11 @@
 'use client';
 
 import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
-import { X, CheckCircle, AlertCircle, Info, AlertTriangle } from 'lucide-react';
+import { X, CheckCircle, AlertCircle } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 // トーストの種類
-export type ToastType = 'success' | 'error' | 'info' | 'warning';
+export type ToastType = 'success' | 'error';
 
 // トーストのアイテム
 export interface ToastItem {
@@ -72,11 +72,7 @@ export function useToast() {
     success: (title: string, message?: string, duration?: number) => 
       addToast({ type: 'success', title, message, duration: duration ?? 3000 }),
     error: (title: string, message?: string, duration?: number) => 
-      addToast({ type: 'error', title, message, duration: duration ?? 0 }), // エラーは自動削除しない
-    info: (title: string, message?: string, duration?: number) => 
-      addToast({ type: 'info', title, message, duration: duration ?? 3000 }),
-    warning: (title: string, message?: string, duration?: number) => 
-      addToast({ type: 'warning', title, message, duration: duration ?? 3000 }),
+      addToast({ type: 'error', title, message, duration: duration ?? undefined }), // エラーは自動削除しない
   };
 }
 
@@ -88,13 +84,9 @@ function ToastIcon({ type }: { type: ToastType }) {
     case 'success':
       return <CheckCircle className={cn(iconClasses, "text-[hsl(var(--state-success))]")} />;
     case 'error':
-      return <AlertCircle className={cn(iconClasses, "text-destructive")} />;
-    case 'warning':
-      return <AlertTriangle className={cn(iconClasses, "text-[hsl(var(--state-warning))]")} />;
-    case 'info':
-      return <Info className={cn(iconClasses, "text-secondary")} />;
+      return <AlertCircle className={cn(iconClasses, "text-[hsl(var(--state-error))]")} />;
     default:
-      return <Info className={cn(iconClasses, "text-secondary")} />;
+      return <AlertCircle className={cn(iconClasses, "text-[hsl(var(--state-error))]")} />;
   }
 }
 
@@ -110,7 +102,7 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
     const updateProgress = () => {
       const now = Date.now();
       const elapsed = now - (toast.startTime!);
-      const acceleratedDuration = (toast.duration!) - 100; // 100ms短い時間で進行
+      const acceleratedDuration = Math.max(100, (toast.duration!) - 100); // 最低100msは確保
       const remaining = Math.max(0, acceleratedDuration - elapsed);
       const newProgress = (remaining / acceleratedDuration) * 100;
       
@@ -131,23 +123,17 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
 
   const bgColor = {
     success: 'bg-[hsl(var(--state-success-bg))] border-[hsl(var(--state-success-border))]',
-    error: 'bg-destructive/10 border-destructive/20',
-    warning: 'bg-[hsl(var(--state-warning-bg))] border-[hsl(var(--state-warning-border))]',
-    info: 'bg-secondary/10 border-secondary/20',
+    error: 'bg-[hsl(var(--state-error-bg))] border-[hsl(var(--state-error-border))]',
   }[toast.type];
 
       const textColor = {
       success: 'text-[hsl(var(--state-success))]',
-      error: 'text-destructive',
-      warning: 'text-[hsl(var(--state-warning))]',
-      info: 'text-secondary',
+      error: 'text-[hsl(var(--state-error))]',
     }[toast.type];
 
       const progressColor = {
       success: 'text-[hsl(var(--state-success))]',
-      error: 'text-destructive',
-      warning: 'text-[hsl(var(--state-warning))]',
-      info: 'text-secondary',
+      error: 'text-[hsl(var(--state-error))]',
     }[toast.type];
 
   if (!isVisible) return null;
@@ -176,7 +162,7 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
       
       {/* 削除ボタンと円形進行バー */}
       <div className="flex-shrink-0 relative">
-        {toast.duration && toast.duration > 0 && toast.type !== 'error' && (
+        {toast.duration && toast.duration > 0 && (
           <div className="absolute inset-0 w-6 h-6">
             <svg className="w-6 h-6 transform -rotate-90" viewBox="0 0 24 24">
               {/* 背景円（薄い色） */}
@@ -230,7 +216,7 @@ function ToastContainer() {
   if (toasts.length === 0) return null;
 
   return (
-    <div className="fixed top-4 right-4 z-50 space-y-2 bg-background/80 backdrop-blur-sm rounded-lg p-2">
+    <div className="fixed top-4 right-4 z-50 space-y-2">
       {toasts.map(toast => (
         <ToastItem
           key={toast.id}

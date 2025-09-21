@@ -18,6 +18,7 @@ import { SmartAvatar } from '@/components/ui/avatar';
 
 
 import { useToast } from '@/components/ui/toast';
+import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
 import type { MatchHistoryItem, MatchHistoryResponse } from '@/types/schema';
 
 export default function HistoryTab() {
@@ -221,27 +222,26 @@ export default function HistoryTab() {
 
 
 
-  if (!isAuthenticated || !user) {
-    return (
-      <div className="flex items-center justify-center p-4">
-        <Card className="w-full max-w-md">
-          <CardContent className="p-6 text-center">
-            <History className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-            <h3 className="text-lg font-semibold mb-2">マッチ履歴</h3>
-            <p className="text-muted-foreground mb-4">
-              マッチ履歴を利用するにはアカウントが必要です。パーティ参加履歴を確認するには、アカウントを作成してログインしてください。
-            </p>
-            <Button asChild>
-              <a href="/auth/login">ログイン</a>
-            </Button>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
+  const fallback = (
+    <div className="flex items-center justify-center p-4">
+      <Card className="w-full max-w-md">
+        <CardContent className="p-6 text-center">
+          <History className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
+          <h3 className="text-lg font-semibold mb-2">マッチ履歴</h3>
+          <p className="text-muted-foreground mb-4">
+            マッチ履歴を利用するにはアカウントが必要です。パーティ参加履歴を確認するには、アカウントを作成してログインしてください。
+          </p>
+          <Button asChild>
+            <a href="/auth/login">ログイン</a>
+          </Button>
+        </CardContent>
+      </Card>
+    </div>
+  );
 
   return (
-    <div className="p-4 space-y-4">
+    <ProtectedAuthGuard fallback={fallback}>
+      <div className="p-4 space-y-4">
 
 
       {/* フラットなユーザーリスト */}
@@ -336,6 +336,7 @@ export default function HistoryTab() {
       )}
 
 
-    </div>
+      </div>
+    </ProtectedAuthGuard>
   );
 }

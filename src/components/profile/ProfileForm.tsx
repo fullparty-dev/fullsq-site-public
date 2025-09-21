@@ -12,6 +12,7 @@ import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/components/ui/toast";
 import { getImageUrl } from "@/lib/constants/defaultImages";
 import { uploadProfileImage, uploadProfileVideo } from "@/lib/storage";
+import { ImageCropModal } from "@/components/ui/image-crop-modal";
 
 
 
@@ -31,6 +32,11 @@ export default function ProfileForm() {
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
+  
+  // 画像クロップ用の状態
+  const [cropModalOpen, setCropModalOpen] = useState(false);
+  const [selectedImageFile, setSelectedImageFile] = useState<File | null>(null);
+  const [cropType, setCropType] = useState<'avatar' | 'banner'>('avatar');
 
   const avatarInputRef = useRef<HTMLInputElement>(null);
   const bannerInputRef = useRef<HTMLInputElement>(null);
@@ -53,6 +59,24 @@ export default function ProfileForm() {
     setDevices((prev) =>
       prev.includes(device) ? prev.filter((d) => d !== device) : [...prev, device]
     );
+  };
+
+  // 画像選択時の処理
+  const handleImageSelect = (file: File, type: 'avatar' | 'banner') => {
+    setSelectedImageFile(file);
+    setCropType(type);
+    setCropModalOpen(true);
+  };
+
+  // クロップ完了時の処理
+  const handleCropComplete = (croppedImageUrl: string) => {
+    if (cropType === 'avatar') {
+      setAvatarUrl(croppedImageUrl);
+    } else {
+      setBannerUrl(croppedImageUrl);
+    }
+    setCropModalOpen(false);
+    setSelectedImageFile(null);
   };
 
 
@@ -198,8 +222,7 @@ export default function ProfileForm() {
                   onChange={(e) => {
                     const file = e.target.files?.[0];
                     if (file) {
-                      const url = URL.createObjectURL(file);
-                      setAvatarUrl(url);
+                      handleImageSelect(file, 'avatar');
                     }
                   }}
                 />
@@ -237,8 +260,7 @@ export default function ProfileForm() {
                 onChange={(e) => {
                   const file = e.target.files?.[0];
                   if (file) {
-                    const url = URL.createObjectURL(file);
-                    setBannerUrl(url);
+                    handleImageSelect(file, 'banner');
                   }
                 }}
               />
@@ -327,6 +349,15 @@ export default function ProfileForm() {
         </div>
         {/* 削除: 末尾の保存ボタン。ヘッダーの保存を使う */}
       </form>
+      
+      {/* 画像クロップモーダル */}
+      <ImageCropModal
+        isOpen={cropModalOpen}
+        onClose={() => setCropModalOpen(false)}
+        onCrop={handleCropComplete}
+        imageFile={selectedImageFile}
+        aspectRatio={cropType === 'avatar' ? 1 : 16/9}
+      />
     </div>
   );
 }

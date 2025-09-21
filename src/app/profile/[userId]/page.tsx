@@ -34,6 +34,7 @@ import { useAuth } from "@/hooks/useAuth";
 
 
 import { getAuthHeaders } from "@/lib/auth";
+import { PublicAuthGuard } from "@/components/ui/auth-guard";
 import MyProfileView from "@/components/profile/MyProfileView";
 import UserProfileView from "@/components/profile/UserProfileView";
 
@@ -370,30 +371,39 @@ export default function UserProfilePage() {
 
   // 戻り先のパスを決定
   const getBackToPath = () => {
-    return '/home/history'; // 常に/home/historyに戻る
+    // ブラウザの履歴を確認して、適切な戻り先を決定
+    if (typeof window !== 'undefined' && window.history.length > 1) {
+      // 履歴がある場合は、前のページに戻る
+      return null; // nullを返すとrouter.back()が実行される
+    } else {
+      // 履歴がない場合は、参加中タブに戻る
+      return '/home/participating';
+    }
   };
 
   // 戻るボタンの表示条件を改善
   const shouldShowBackButton = isMeRoute ? false : isAuthenticated;
 
   return (
-    <div className="min-h-screen bg-background">
-      <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-        <CommonHeader 
-          showBackButton={shouldShowBackButton} 
-          backTo={getBackToPath()} 
-          showBorder={true} 
-        />
-      </header>
-      <main className="pt-16">
-        <div className="max-w-2xl mx-auto px-4 p-4 bg-background">
-          {isSelf ? (
-            <MyProfileView user={user} gameProfile={gameProfile} isSelf />
-          ) : (
-            <UserProfileView user={user} gameProfile={gameProfile} />
-          )}
-        </div>
-      </main>
-    </div>
+    <PublicAuthGuard>
+      <div className="min-h-screen bg-background">
+        <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+          <CommonHeader 
+            showBackButton={shouldShowBackButton} 
+            backTo={getBackToPath()} 
+            showBorder={true} 
+          />
+        </header>
+        <main className="pt-16">
+          <div className="max-w-2xl mx-auto px-4 p-4 bg-background">
+            {isSelf ? (
+              <MyProfileView user={user} gameProfile={gameProfile} isSelf />
+            ) : (
+              <UserProfileView user={user} gameProfile={gameProfile} />
+            )}
+          </div>
+        </main>
+      </div>
+    </PublicAuthGuard>
   );
 }

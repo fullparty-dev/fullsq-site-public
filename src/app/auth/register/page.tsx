@@ -399,15 +399,15 @@ displayIDStatus === 'checking' ? 'text-[hsl(var(--state-warning))]' :
                   className="mt-1"
                 />
                 <label htmlFor="terms" className="text-xs text-muted-foreground leading-relaxed">
-                  <Link href="/terms" className="text-secondary hover:text-secondary/80 underline">
+                  <Link href="/terms?from=register" className="text-secondary hover:text-secondary/80 underline">
                     利用規約
                   </Link>
                   、
-                  <Link href="/privacy-policy" className="text-secondary hover:text-secondary/80 underline">
+                  <Link href="/privacy-policy?from=register" className="text-secondary hover:text-secondary/80 underline">
                     プライバシーポリシー
                   </Link>
                   、
-                  <Link href="/cookies" className="text-secondary hover:text-secondary/80 underline">
+                  <Link href="/cookies?from=register" className="text-secondary hover:text-secondary/80 underline">
                     クッキーポリシー
                   </Link>
                   を読んで同意します

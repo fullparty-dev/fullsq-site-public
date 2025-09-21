@@ -179,9 +179,9 @@ export default function AccountSettingsForm() {
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button
-              variant="default"
+              variant="outline"
               onClick={() => {
                 setEmailDialogOpen(false)
                 setNewEmail('')
@@ -306,9 +306,9 @@ export default function AccountSettingsForm() {
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button
-              variant="default"
+              variant="outline"
               onClick={() => {
                 setPasswordDialogOpen(false)
                 setCurrentPassword('')
@@ -377,9 +377,9 @@ export default function AccountSettingsForm() {
             </div>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button
-              variant="default"
+              variant="outline"
               onClick={() => {
                 setDisplayIdDialogOpen(false)
                 setNewDisplayId('')
@@ -423,9 +423,9 @@ export default function AccountSettingsForm() {
             </ul>
           </div>
 
-          <DialogFooter>
+          <DialogFooter className="gap-2">
             <Button
-              variant="default"
+              variant="outline"
               onClick={() => setWithdrawDialogOpen(false)}
               disabled={withdrawing}
             >

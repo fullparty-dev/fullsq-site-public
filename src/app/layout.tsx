@@ -8,6 +8,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { ConfirmModalProvider } from "@/components/ui/confirm-modal";
 // ColorProviderは削除されました
 import { Suspense } from "react";
+import { ConditionalFooter } from "@/components/ConditionalFooter";
 // colors.tsは削除され、globals.cssで一元管理
 
 
@@ -64,7 +65,7 @@ export default function RootLayout({
                   {children}
                 </div>
                 <Suspense fallback={null}>
-                  <Footer />
+                  <ConditionalFooter />
                 </Suspense>
               </ConfirmModalProvider>
             </ToastProvider>
