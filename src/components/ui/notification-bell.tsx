@@ -260,16 +260,8 @@ export function NotificationBell() {
     }
   });
 
-  // 定期的に未読数を更新（リアルタイム更新のフォールバック）
-  useEffect(() => {
-    if (!isAuthenticated) return;
-
-    const interval = setInterval(() => {
-      fetchUnreadCount();
-    }, 5000); // 5秒ごとに更新
-
-    return () => clearInterval(interval);
-  }, [isAuthenticated, fetchUnreadCount]);
+  // 🚀 ポーリング削除: リアルタイム更新のみを使用
+  // 定期的なポーリングは削除し、リアルタイム通知のみで未読数を管理
 
   useEffect(() => {
     if (isAuthenticated) {

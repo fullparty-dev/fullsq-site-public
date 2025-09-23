@@ -8,6 +8,7 @@ import type { Party } from '@/types/schema'
 
 export async function POST(request: NextRequest) {
   try {
+    console.log('🔍 評価API開始');
     // 認証ヘッダーからトークンを取得
     const authHeader = request.headers.get('authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -656,7 +657,14 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (error) {
-    console.error('評価保存エラー:', error)
-    return NextResponse.json({ error: '評価の保存に失敗しました' }, { status: 500 })
+    console.error('🚨 評価API エラー詳細:', {
+      error: error instanceof Error ? error.message : String(error),
+      stack: error instanceof Error ? error.stack : null,
+      name: error instanceof Error ? error.name : 'Unknown'
+    });
+    return NextResponse.json({ 
+      error: '評価の保存に失敗しました',
+      details: error instanceof Error ? error.message : String(error)
+    }, { status: 500 })
   }
 }
