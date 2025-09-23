@@ -26,13 +26,19 @@ export default function ParticipatingTab() {
   const { 
     parties, 
     loading, 
-    error
+    error,
+    refetch: refetchParties
   } = useRealtimeParties();
 
   // 元の統一退出フック（評価・確認ダイアログに対応）
   const { leaveParty, isLeaving } = usePartyLeave({
     onSuccess: async () => {
-      await refetchPartyStatus();
+      console.log('🎉 退出成功 - UI更新開始');
+      await Promise.all([
+        refetchPartyStatus(),
+        refetchParties()
+      ]);
+      console.log('✅ UI更新完了');
     },
     onError: (error) => {
       console.error('退出エラー:', error);
@@ -46,40 +52,37 @@ export default function ParticipatingTab() {
       setIsLeaveConfirmDialogOpen(false);
     },
     onStateSync: async () => {
-      // 状態の不整合を防ぐため、パーティ情報を再取得
-      // ここではリアルタイム更新 + 参加中一覧のrefetchを想定
-      // refetchPartyStatusのみ実行
-      await refetchPartyStatus();
+      console.log('🔄 状態同期 - UI更新開始');
+      await Promise.all([
+        refetchPartyStatus(),
+        refetchParties()
+      ]);
+      console.log('✅ 状態同期完了');
     }
   });
 
   const evaluationModalRef = useRef(false);
 
-  // 退出確認後の処理（useCallbackを削除してシンプルに）
-  const handleLeavePartyConfirm = async () => {
-    if (!selectedParty) return;
-    
-    try {
-      setIsEvaluating(true);
-      await leaveParty(selectedParty);
-      setIsLeaveConfirmDialogOpen(false);
-      setSelectedParty(null);
-    } catch {
-      // エラーは usePartyLeave内で処理済み
-    } finally {
-      setIsEvaluating(false);
-    }
-  };
 
-  // パーティ退出確認ハンドラー（useCallbackを削除してシンプルに）
-  const handleLeavePartyClick = (party: Party, skipConfirmation = false) => {
+  // パーティ退出確認ハンドラー（状態更新の問題を解決）
+  const handleLeavePartyClick = async (party: Party, skipConfirmation = false) => {
     console.log('🔍 退出クリック:', { partyId: party.id, skipConfirmation, hasBeenEstablished: party.hasBeenEstablished });
     setSelectedParty(party);
     
     // プレイ終了ボタンから呼ばれた場合（成立済みパーティ）
     if (skipConfirmation || party.hasBeenEstablished) {
       console.log('🎯 直接退出処理実行');
-      handleLeavePartyConfirm();
+      // 直接partyを渡して状態更新の問題を回避
+      try {
+        setIsEvaluating(true);
+        await leaveParty(party);
+        setIsLeaveConfirmDialogOpen(false);
+        setSelectedParty(null);
+      } catch {
+        // エラーは usePartyLeave内で処理済み
+      } finally {
+        setIsEvaluating(false);
+      }
     } else {
       console.log('🎯 確認ダイアログ表示');
       setIsLeaveConfirmDialogOpen(true);
@@ -91,9 +94,13 @@ export default function ParticipatingTab() {
     if (!selectedParty) return;
     
     try {
-      // 評価完了APIで評価と退出が同時に処理されるため、追加の処理は不要
-      // 🚀 NEW: Optimistic Updatesなので refetch() 不要
-      await refetchPartyStatus();
+      // 評価完了後にUI更新
+      console.log('🎉 評価完了 - UI更新開始');
+      await Promise.all([
+        refetchPartyStatus(),
+        refetchParties()
+      ]);
+      console.log('✅ 評価完了後UI更新完了');
 
     } catch (error) {
       console.error('評価完了エラー:', error);
