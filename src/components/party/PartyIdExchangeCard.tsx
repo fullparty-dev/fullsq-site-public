@@ -1,6 +1,6 @@
 'use client'
 
-
+import { useCallback } from 'react'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Button } from '@/components/ui/button'
 import { Badge } from '@/components/ui/badge'
@@ -53,11 +53,17 @@ interface PartyIdExchangeCardProps {
 
 export default function PartyIdExchangeCard({ 
   party, 
-  currentUserId,
-  onLeaveParty,
+  currentUserId, 
+  onLeaveParty, 
   partyCard,
   isEvaluating = false
 }: PartyIdExchangeCardProps) {
+  
+  // プレイ終了ボタンのクリックハンドラーを安定化
+  const handleLeaveClick = useCallback(() => {
+    console.log('🟢 PartyIdExchangeCard: プレイ終了ボタンクリック');
+    onLeaveParty(true);
+  }, [onLeaveParty]);
   const toast = useToast()
 
 
@@ -345,7 +351,7 @@ export default function PartyIdExchangeCard({
         {/* 退出ボタン */}
         <div className="text-center pt-4 border-t border-border">
           <Button 
-            onClick={() => onLeaveParty(true)}
+            onClick={handleLeaveClick}
             disabled={isEvaluating}
             className="w-full"
                           style={{ 

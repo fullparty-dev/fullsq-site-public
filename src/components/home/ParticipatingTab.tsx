@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef } from 'react';
+import { useState, useRef, useCallback } from 'react';
 import { Users, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtimeParties } from '@/hooks/useRealtimeParties';
@@ -64,8 +64,8 @@ export default function ParticipatingTab() {
   const evaluationModalRef = useRef(false);
 
 
-  // パーティ退出確認ハンドラー（状態更新の問題を解決）
-  const handleLeavePartyClick = async (party: Party, skipConfirmation = false) => {
+  // パーティ退出確認ハンドラー（useCallbackで安定化）
+  const handleLeavePartyClick = useCallback(async (party: Party, skipConfirmation = false) => {
     console.log('🔍 退出クリック:', { partyId: party.id, skipConfirmation, hasBeenEstablished: party.hasBeenEstablished });
     setSelectedParty(party);
     
@@ -87,7 +87,7 @@ export default function ParticipatingTab() {
       console.log('🎯 確認ダイアログ表示');
       setIsLeaveConfirmDialogOpen(true);
     }
-  };
+  }, [leaveParty]);
 
   // 評価完了後の処理
   const handleEvaluationComplete = async () => {
