@@ -18,8 +18,8 @@ import { FilterState } from '@/components/game/Filter';
 import { CreatePartyButton } from '@/components/ui/create-party-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-// import { AuthRequiredDialog } from '@/components/ui/auth-required-dialog';
-// import { PartyLimitDialog } from '@/components/ui/party-limit-dialog';
+import { AuthRequiredDialog } from '@/components/ui/auth-required-dialog';
+import { PartyLimitDialog } from '@/components/ui/party-limit-dialog';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/toast';
 import PartyCard from '@/components/game/PartyCard';
@@ -549,67 +549,18 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       </Dialog>
 
       {/* 認証ダイアログ */}
-      <Dialog open={isAuthDialogOpen} onOpenChange={setIsAuthDialogOpen}>
-        <DialogContent className="max-w-md p-6">
-          <DialogTitle className="text-lg font-semibold text-center">
-            アカウントが必要です
-          </DialogTitle>
-          <DialogDescription className="text-center text-muted-foreground mb-6">
-            パーティに参加するには、アカウントにログインする必要があります。
-          </DialogDescription>
-          <div className="flex flex-col gap-3">
-            <Button 
-              onClick={() => {
-                setIsAuthDialogOpen(false);
-                router.push('/auth/login');
-              }}
-              className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
-            >
-              ログイン
-            </Button>
-            <Button 
-              onClick={() => {
-                setIsAuthDialogOpen(false);
-                router.push('/auth/register');
-              }}
-              variant="outline"
-              className="w-full"
-            >
-              新規登録
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <AuthRequiredDialog
+        isOpen={isAuthDialogOpen}
+        onClose={() => setIsAuthDialogOpen(false)}
+        action="join"
+      />
 
       {/* パーティ参加制限ダイアログ */}
-      <Dialog open={isPartyLimitDialogOpen} onOpenChange={setIsPartyLimitDialogOpen}>
-        <DialogContent className="max-w-md p-6">
-          <DialogTitle className="text-lg font-semibold text-center">
-            パーティ参加制限
-          </DialogTitle>
-          <DialogDescription className="text-center text-muted-foreground mb-6">
-            既に他のパーティに参加しているため、新しいパーティに参加できません。
-          </DialogDescription>
-          <div className="flex flex-col gap-3">
-            <Button 
-              onClick={() => {
-                router.push('/home/participating');
-                setIsPartyLimitDialogOpen(false);
-              }}
-              className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
-            >
-              現在のパーティを確認
-            </Button>
-            <Button 
-              onClick={() => setIsPartyLimitDialogOpen(false)}
-              variant="outline"
-              className="w-full"
-            >
-              キャンセル
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      <PartyLimitDialog
+        isOpen={isPartyLimitDialogOpen}
+        onClose={() => setIsPartyLimitDialogOpen(false)}
+        action="join"
+      />
       </div>
   );
 }
