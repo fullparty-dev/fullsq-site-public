@@ -64,7 +64,10 @@ export default function ParticipatingTab() {
   const evaluationModalRef = useRef(false);
 
 
-  // パーティ退出確認ハンドラー（useCallbackで安定化）
+  // パーティ退出確認ハンドラー（useRefで安定化）
+  const leavePartyRef = useRef(leaveParty);
+  leavePartyRef.current = leaveParty;
+
   const handleLeavePartyClick = useCallback(async (party: Party, skipConfirmation = false) => {
     console.log('🔍 退出クリック:', { partyId: party.id, skipConfirmation, hasBeenEstablished: party.hasBeenEstablished });
     setSelectedParty(party);
@@ -75,7 +78,7 @@ export default function ParticipatingTab() {
       // 直接partyを渡して状態更新の問題を回避
       try {
         setIsEvaluating(true);
-        await leaveParty(party);
+        await leavePartyRef.current(party);
         setIsLeaveConfirmDialogOpen(false);
         setSelectedParty(null);
       } catch {
@@ -87,7 +90,7 @@ export default function ParticipatingTab() {
       console.log('🎯 確認ダイアログ表示');
       setIsLeaveConfirmDialogOpen(true);
     }
-  }, [leaveParty]);
+  }, []);
 
   // 評価完了後の処理
   const handleEvaluationComplete = async () => {
