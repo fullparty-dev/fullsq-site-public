@@ -27,9 +27,12 @@ export async function GET(request: NextRequest) {
       whereClause.gameTitle = gameTitle;
     }
     
-    // モードでフィルタリング
+    // モードでフィルタリング（大文字小文字を無視）
     if (mode) {
-      whereClause.type = mode;
+      whereClause.type = {
+        equals: mode,
+        mode: 'insensitive'
+      };
     }
     
 

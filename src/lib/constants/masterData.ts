@@ -163,12 +163,12 @@ export const ALL_ROLE_DEFINITIONS: RoleDefinition[] = [
   },
 ];
 export const ALL_VC_TOOLS: VcTool[] = [
-  { id: "DISCORD", name: "Discord", iconUrl: "/assets/icons/vc/discord.png" },
-  { id: "IN_GAME", name: "ゲーム内", iconUrl: "/assets/icons/vc/ingame.png" },
-  { id: "PS_PARTY", name: "PS Party", iconUrl: "/assets/icons/vc/psparty.png" },
-  { id: "SWITCH", name: "Switch", iconUrl: "/assets/icons/vc/switch.png" },
-  { id: "XBOX_PARTY", name: "Xbox Party", iconUrl: "/assets/icons/vc/xbox.png" },
-  { id: "NONE", name: "なし", iconUrl: "/assets/icons/vc/other.png" }
+  { id: "discord", name: "Discord", iconUrl: "/assets/icons/vc/discord.png" },
+  { id: "in_game", name: "ゲーム内", iconUrl: "/assets/icons/vc/ingame.png" },
+  { id: "ps_party", name: "PS Party", iconUrl: "/assets/icons/vc/psparty.png" },
+  { id: "switch", name: "Switch", iconUrl: "/assets/icons/vc/switch.png" },
+  { id: "xbox_party", name: "Xbox Party", iconUrl: "/assets/icons/vc/xbox.png" },
+  { id: "none", name: "なし", iconUrl: "/assets/icons/vc/other.png" }
 ];
 
 // プロフィール編集用（ID表示用、ゲーム内VCとNONEを除外）
@@ -257,10 +257,10 @@ export const GAME_MAX_MEMBERS: GameMaxMembers[] = [
 
 // デバイスの選択肢
 export const ALL_DEVICES: Device[] = [
-  { id: "PC", name: "PC", iconUrl: "/assets/icons/devices/PC.png" },
-  { id: "PS", name: "PS", iconUrl: "/assets/icons/devices/PS.png" },
-  { id: "XBOX", name: "Xbox", iconUrl: "/assets/icons/devices/Xbox.png" },
-  { id: "SWITCH", name: "Switch", iconUrl: "/assets/icons/devices/Switch.png" }
+  { id: "pc", name: "PC", iconUrl: "/assets/icons/devices/PC.png" },
+  { id: "ps", name: "PS", iconUrl: "/assets/icons/devices/PS.png" },
+  { id: "xbox", name: "Xbox", iconUrl: "/assets/icons/devices/Xbox.png" },
+  { id: "switch", name: "Switch", iconUrl: "/assets/icons/devices/Switch.png" }
 ];
 
 // ゲームごとのスタイルタグ定義

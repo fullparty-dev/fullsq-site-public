@@ -4,7 +4,6 @@ import { useState, useRef, useCallback } from 'react';
 import { Users, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtimeParties } from '@/hooks/useRealtimeParties';
-import { usePartyLeave } from '@/hooks/usePartyLeave';
 import { usePartyStatus } from '@/hooks/usePartyStatus';
 import PartyStatusManager from '@/components/party/PartyStatusManager';
 import PartyEvaluationModal from '@/components/party/PartyEvaluationModal';
@@ -20,99 +19,66 @@ export default function ParticipatingTab() {
   const [isLeaveConfirmDialogOpen, setIsLeaveConfirmDialogOpen] = useState(false);
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
   const [isEvaluationModalOpen, setIsEvaluationModalOpen] = useState(false);
-  const [isEvaluating, setIsEvaluating] = useState(false);
 
   // 🎯 リアルタイム専用のパーティ管理（成功後反映）
   const { 
     parties, 
     loading, 
     error,
-    refetch: refetchParties
+    refetch: refetchParties,
+    realtimeStatus
   } = useRealtimeParties();
 
-  // 元の統一退出フック（評価・確認ダイアログに対応）
-  const { leaveParty, isLeaving } = usePartyLeave({
-    onSuccess: async () => {
-      console.log('🎉 退出成功 - UI更新開始');
-      await Promise.all([
-        refetchPartyStatus(),
-        refetchParties()
-      ]);
-      console.log('✅ UI更新完了');
-    },
-    onError: (error) => {
-      console.error('退出エラー:', error);
-    },
-    onRequiresEvaluation: (party, partyMembers) => {
-      setSelectedParty({
-        ...party,
-        members: partyMembers as PartyMember[],
-      });
+  // 🔄 完全統一: 全パーティで確認ダイアログなし
+  const handleLeavePartyClick = async (party: Party, skipConfirmation = false) => {
+    if (party.hasBeenEstablished) {
+      // 成立済みパーティ: 直接評価モーダル表示
+      setSelectedParty(party);
       setIsEvaluationModalOpen(true);
-      setIsLeaveConfirmDialogOpen(false);
-    },
-    onStateSync: async () => {
-      console.log('🔄 状態同期 - UI更新開始');
-      await Promise.all([
-        refetchPartyStatus(),
-        refetchParties()
-      ]);
-      console.log('✅ 状態同期完了');
-    }
-  });
-
-  const evaluationModalRef = useRef(false);
-
-
-  // パーティ退出確認ハンドラー（useRefで安定化）
-  const leavePartyRef = useRef(leaveParty);
-  leavePartyRef.current = leaveParty;
-
-  const handleLeavePartyClick = useCallback(async (party: Party, skipConfirmation = false) => {
-    console.log('🔍 退出クリック:', { partyId: party.id, skipConfirmation, hasBeenEstablished: party.hasBeenEstablished });
-    setSelectedParty(party);
-    
-    // プレイ終了ボタンから呼ばれた場合（成立済みパーティ）
-    if (skipConfirmation || party.hasBeenEstablished) {
-      console.log('🎯 直接退出処理実行');
-      // 直接partyを渡して状態更新の問題を回避
-      try {
-        setIsEvaluating(true);
-        await leavePartyRef.current(party);
-        setIsLeaveConfirmDialogOpen(false);
-        setSelectedParty(null);
-      } catch {
-        // エラーは usePartyLeave内で処理済み
-      } finally {
-        setIsEvaluating(false);
-      }
     } else {
-      console.log('🎯 確認ダイアログ表示');
-      setIsLeaveConfirmDialogOpen(true);
+      // 未成立パーティ: 直接退出実行
+      try {
+        const token = await import('@/lib/auth').then(m => m.getAuthToken());
+        const response = await fetch(`/api/party/${party.id}/leave`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error || '退出に失敗しました');
+
+        // 成功時のUI更新
+        await Promise.all([
+          refetchPartyStatus(),
+          refetchParties()
+        ]);
+
+        toast.success('パーティから退出しました');
+
+      } catch (error) {
+        console.error('パーティ退出エラー:', error);
+        toast.error('退出に失敗しました', error instanceof Error ? error.message : undefined);
+      }
     }
-  }, []);
+  };
 
   // 評価完了後の処理
   const handleEvaluationComplete = async () => {
-    if (!selectedParty) return;
-    
     try {
-      // 評価完了後にUI更新
-      console.log('🎉 評価完了 - UI更新開始');
       await Promise.all([
         refetchPartyStatus(),
         refetchParties()
       ]);
-      console.log('✅ 評価完了後UI更新完了');
-
     } catch (error) {
       console.error('評価完了エラー:', error);
       toast.error('評価の完了に失敗しました', error instanceof Error ? error.message : undefined);
     } finally {
       setIsEvaluationModalOpen(false);
-      evaluationModalRef.current = false;
       setSelectedParty(null);
-      setIsEvaluating(false);
     }
   };
 
@@ -201,7 +167,7 @@ export default function ParticipatingTab() {
             onLeaveParty={(skipConfirmation) => {
               handleLeavePartyClick(party, skipConfirmation);
             }}
-            isEvaluating={isEvaluating}
+            isEvaluating={false}
           />
         ))}
 
@@ -214,7 +180,6 @@ export default function ParticipatingTab() {
           isOpen={isEvaluationModalOpen}
           onClose={() => {
             setIsEvaluationModalOpen(false);
-            evaluationModalRef.current = false;
             setSelectedParty(null);
           }}
           party={selectedParty}
@@ -243,11 +208,53 @@ export default function ParticipatingTab() {
           
           <div className="flex flex-col gap-3">
             <Button 
-              onClick={() => selectedParty && leaveParty(selectedParty)}
-              disabled={isEvaluating || isLeaving}
+              onClick={async () => {
+                console.log('🚀 確認ダイアログから退出実行');
+                if (selectedParty) {
+                  // 成立済みパーティなら評価モーダルを直接表示
+                  if (selectedParty.hasBeenEstablished) {
+                    setIsLeaveConfirmDialogOpen(false);
+                    setIsEvaluationModalOpen(true);
+                  } else {
+                    // 未成立パーティの直接退出処理
+                    console.log('🎯 未成立パーティ - 直接退出実行');
+                    try {
+                      const token = await import('@/lib/auth').then(m => m.getAuthToken());
+                      const response = await fetch(`/api/party/${selectedParty.id}/leave`, {
+                        method: 'POST',
+                        headers: {
+                          'Authorization': `Bearer ${token}`,
+                          'Content-Type': 'application/json'
+                        }
+                      });
+                      
+                      const data = await response.json();
+                      console.log('📡 未成立パーティ退出APIレスポンス:', data);
+                      
+                      if (!response.ok) throw new Error(data.error || '退出に失敗しました');
+                      
+                      // 成功時のUI更新
+                      await Promise.all([
+                        refetchPartyStatus(),
+                        refetchParties()
+                      ]);
+                      
+                      setIsLeaveConfirmDialogOpen(false);
+                      setSelectedParty(null);
+                      
+                      toast.success('パーティから退出しました');
+                      console.log('✅ 未成立パーティ退出完了');
+                      
+                    } catch (error) {
+                      console.error('❌ 未成立パーティ退出エラー:', error);
+                      toast.error('退出に失敗しました', error instanceof Error ? error.message : undefined);
+                    }
+                  }
+                }
+              }}
               className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/80"
             >
-              {isEvaluating || isLeaving ? '処理中...' : '退出する'}
+              退出する
             </Button>
             <Button 
               onClick={() => {

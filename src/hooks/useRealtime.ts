@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import type { Party, PartyMember, Notification } from '@/types/schema';
@@ -18,6 +18,7 @@ interface UseRealtimeOptions {
 export function useRealtime(options: UseRealtimeOptions = {}) {
   const { isAuthenticated, user } = useAuth();
   const subscriptionRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
+  const [status, setStatus] = useState<string>('CONNECTING');
 
   // オプションをrefで保持して依存配列の問題を回避
   const optionsRef = useRef(options);
@@ -42,8 +43,9 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
     };
 
     // パーティテーブルの変更を監視
+    const channelName = `parties-changes-${user.id}-${Date.now()}`;
     const partiesSubscription = supabase
-      .channel(`parties-changes-${user.id}`)
+      .channel(channelName)
       .on(
         'postgres_changes',
         {
@@ -135,7 +137,12 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
           }
         }
       )
-      .subscribe();
+      .subscribe((status, err) => {
+        setStatus(status);
+        if (err && status === 'CHANNEL_ERROR') {
+          console.error('リアルタイム接続エラー:', err);
+        }
+      });
 
     subscriptionRef.current = partiesSubscription;
 
@@ -155,6 +162,7 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
   };
 
   return {
-    unsubscribe
+    unsubscribe,
+    status
   };
 }

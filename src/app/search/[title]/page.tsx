@@ -251,8 +251,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     
     // モードでフィルタリング（URLパラメータがある場合）
     if (urlMode) {
-      // モードIDとパーティタイプは直接一致（小文字統一）
-      if (party.type !== urlMode) return false;
+      // モードIDとパーティタイプは大文字小文字を無視して比較
+      if (party.type.toLowerCase() !== urlMode.toLowerCase()) return false;
     }
     
     // フィルター適用
@@ -266,7 +266,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       if (!hasMatchingRank) return false;
     }
     
-    // デバイスフィルター
+    // デバイスフィルター（大文字小文字無視）
     if (filters.devices.length > 0 && party.acceptedDevices) {
       const hasMatchingDevice = filters.devices.some((device: string) => 
         party.acceptedDevices!.some((partyDevice: string) => 
@@ -276,9 +276,12 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       if (!hasMatchingDevice) return false;
     }
     
-    // VCツールフィルター
-    if (filters.vcTool.length > 0 && party.vcTool && !filters.vcTool.includes(party.vcTool)) {
-      return false;
+    // VCツールフィルター（大文字小文字無視）
+    if (filters.vcTool.length > 0 && party.vcTool) {
+      const hasMatchingVcTool = filters.vcTool.some((vcTool: string) => 
+        vcTool.toLowerCase() === party.vcTool.toLowerCase()
+      );
+      if (!hasMatchingVcTool) return false;
     }
     
     // プレイスタイルフィルター
@@ -317,7 +320,10 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
     
     return true;
-  }).sort((a, b) => {
+  });
+
+  // ソート処理
+  const sortedParties = filteredParties.sort((a, b) => {
     // 開始時刻に基づくソート処理
     const now = new Date();
     const aTime = new Date(a.startAt);
@@ -421,7 +427,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
             )}
             {!loading && !error && (
               <PartyList
-                parties={filteredParties}
+                parties={sortedParties}
                 users={[]}
                 currentUserId={user?.id}
                 gameId={title}

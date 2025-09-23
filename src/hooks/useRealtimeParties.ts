@@ -57,32 +57,35 @@ export function useRealtimeParties() {
   // 🎯 楽観的更新は削除：リアルタイム通知のみで状態管理
 
   // リアルタイム更新で正確な状態に同期（確実なrefetch）
-  useRealtime({
+  // CHANNEL_ERROR の場合は代替案として手動更新を促す
+  const { status: realtimeStatus } = useRealtime({
     onPartyCreated: async () => {
-      console.log('🔄 リアルタイム: パーティ作成 - データ再取得');
       await fetchInitialParties();
     },
     
     onPartyUpdated: async () => {
-      console.log('🔄 リアルタイム: パーティ更新 - データ再取得');
       await fetchInitialParties();
     },
     
     onPartyDeleted: async () => {
-      console.log('🔄 リアルタイム: パーティ削除 - データ再取得');
       await fetchInitialParties();
     },
     
-    onMemberJoined: async (partyId, member) => {
-      console.log('🔄 リアルタイム: メンバー参加 - データ再取得', { partyId, member });
+    onMemberJoined: async () => {
       await fetchInitialParties();
     },
     
-    onMemberLeft: async (partyId, memberId) => {
-      console.log('🔄 リアルタイム: メンバー退出 - データ再取得', { partyId, memberId });
+    onMemberLeft: async () => {
       await fetchInitialParties();
     }
   });
+
+  // 🚨 リアルタイムが失敗した場合のフォールバック: 手動更新を促す
+  useEffect(() => {
+    if (realtimeStatus === 'CHANNEL_ERROR' || realtimeStatus === 'CLOSED') {
+      console.warn('リアルタイム機能が無効です。手動でページを更新してください。');
+    }
+  }, [realtimeStatus]);
 
   // 初回データ取得
   useEffect(() => {
@@ -99,6 +102,7 @@ export function useRealtimeParties() {
     parties,
     loading,
     error,
-    refetch: fetchInitialParties
+    refetch: fetchInitialParties,
+    realtimeStatus // リアルタイム状態も返す
   };
 }

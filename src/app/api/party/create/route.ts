@@ -9,11 +9,11 @@ import { PARTY_STATUS_OPEN } from '@/lib/constants/masterData';
 // パーティ作成リクエストの型定義
 const createPartySchema = z.object({
   gameId: z.string().min(1, 'ゲームIDは必須です'),
-  modeId: z.string().min(1, 'モードIDは必須です'),
+  modeId: z.string().min(1, 'モードIDは必須です').transform(val => val.toLowerCase()),
   maxMembers: z.number().min(2).max(20),
   requireFull: z.boolean(),
-  vcTool: z.string().min(1, 'VCツールは必須です'),
-  acceptedDevices: z.array(z.string()).min(1, '対応デバイスを最低1つ選択してください'),
+  vcTool: z.string().min(1, 'VCツールは必須です').transform(val => val.toLowerCase()),
+  acceptedDevices: z.array(z.string()).min(1, '対応デバイスを最低1つ選択してください').transform(devices => devices.map(d => d.toLowerCase())),
   styleTags: z.array(z.string()).optional(),
   ageGroup: z.string().optional(),
   message: z.string().max(500, 'メッセージは500文字以内で入力してください'),
@@ -208,7 +208,7 @@ export async function POST(request: NextRequest) {
       id: partyId,
       hostId: user.id,
       gameTitle: gameId,
-      type: modeId.toUpperCase(),
+      type: modeId, // 既にスキーマで正規化済み
       startAt: startAtDate,
       requireFull,
       maxMembers,
@@ -224,7 +224,7 @@ export async function POST(request: NextRequest) {
         id: partyId,
         hostId: user.id,
         gameTitle: gameId,
-        type: modeId.toUpperCase(),
+        type: modeId, // 既にスキーマで正規化済み
         startAt: startAtDate,
         requireFull,
         maxMembers,
