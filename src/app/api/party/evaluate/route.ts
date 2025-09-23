@@ -162,11 +162,19 @@ export async function POST(request: NextRequest) {
             data: { leftAt: new Date() }
           });
 
-          // マッチ履歴を作成
-          const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
-          const matchHistoryPromises = encounteredMembers.map(() => {
-            return prisma.matchHistory.create({
-              data: {
+          // マッチ履歴を作成（1ユーザー1パーティにつき1つ）
+          if (getEncounteredMembers(party as unknown as Party, currentUserId).length > 0) {
+            await prisma.matchHistory.upsert({
+              where: {
+                partyId_userId: {
+                  partyId: party.id,
+                  userId: currentUserId
+                }
+              },
+              update: {
+                endedAt: new Date()
+              },
+              create: {
                 partyId: party.id,
                 userId: currentUserId,
                 gameTitle: party.gameTitle,
@@ -175,10 +183,10 @@ export async function POST(request: NextRequest) {
                 createdAt: new Date()
               }
             });
-          });
-          await Promise.all(matchHistoryPromises);
+          }
 
           // 退出通知を送信（遭遇した人にのみ）
+          const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
           const activeEncounteredMembers = encounteredMembers.filter(member => 
             (member.leftAt === null || member.leftAt === undefined)
           );
@@ -438,12 +446,19 @@ export async function POST(request: NextRequest) {
 
       // 最後のメンバーが退出する場合はパーティを終了
       if (activeMemberCount === 1) {
-        // 自分が遭遇した人全員のマッチ履歴を作成
-        const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
-
-        const matchHistoryPromises = encounteredMembers.map(() => {
-          return prisma.matchHistory.create({
-            data: {
+        // 自分のマッチ履歴を作成（1ユーザー1パーティにつき1つ）
+        if (getEncounteredMembers(party as unknown as Party, currentUserId).length > 0) {
+          await prisma.matchHistory.upsert({
+            where: {
+              partyId_userId: {
+                partyId: party.id,
+                userId: currentUserId
+              }
+            },
+            update: {
+              endedAt: new Date()
+            },
+            create: {
               partyId: party.id,
               userId: currentUserId, // 自分のマッチ履歴として作成
               gameTitle: party.gameTitle,
@@ -452,9 +467,7 @@ export async function POST(request: NextRequest) {
               createdAt: new Date()
             }
           });
-        });
-
-        await Promise.all(matchHistoryPromises);
+        }
 
         // パーティを終了状態に更新（削除しない）
         await prisma.party.update({
@@ -546,10 +559,19 @@ export async function POST(request: NextRequest) {
             console.log('ホスト退出通知作成完了:', activeEncounteredMembers.length, '件');
           }
 
-          // 自分が遭遇した人全員のマッチ履歴を作成
-          const matchHistoryPromises = encounteredMembers.map(() => {
-            return prisma.matchHistory.create({
-              data: {
+          // 自分のマッチ履歴を作成（1ユーザー1パーティにつき1つ）
+          if (getEncounteredMembers(party as unknown as Party, currentUserId).length > 0) {
+            await prisma.matchHistory.upsert({
+              where: {
+                partyId_userId: {
+                  partyId: party.id,
+                  userId: currentUserId
+                }
+              },
+              update: {
+                endedAt: new Date()
+              },
+              create: {
                 partyId: party.id,
                 userId: currentUserId, // 自分のマッチ履歴として作成
                 gameTitle: party.gameTitle,
@@ -558,17 +580,22 @@ export async function POST(request: NextRequest) {
                 createdAt: new Date()
               }
             });
-          });
-
-          await Promise.all(matchHistoryPromises);
+          }
         } else {
           // 新しいホストが存在しない場合（最後のメンバー）はパーティを終了
-          // 自分が遭遇した人全員のマッチ履歴を作成
-          const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
-
-          const matchHistoryPromises = encounteredMembers.map(() => {
-            return prisma.matchHistory.create({
-              data: {
+          // 自分のマッチ履歴を作成（1ユーザー1パーティにつき1つ）
+          if (getEncounteredMembers(party as unknown as Party, currentUserId).length > 0) {
+            await prisma.matchHistory.upsert({
+              where: {
+                partyId_userId: {
+                  partyId: party.id,
+                  userId: currentUserId
+                }
+              },
+              update: {
+                endedAt: new Date()
+              },
+              create: {
                 partyId: party.id,
                 userId: currentUserId, // 自分のマッチ履歴として作成
                 gameTitle: party.gameTitle,
@@ -577,9 +604,7 @@ export async function POST(request: NextRequest) {
                 createdAt: new Date()
               }
             });
-          });
-
-          await Promise.all(matchHistoryPromises);
+          }
 
           // パーティを終了状態に更新（削除しない）
           await prisma.party.update({
@@ -605,12 +630,19 @@ export async function POST(request: NextRequest) {
           data: { leftAt: new Date() }
         });
 
-        // 自分が遭遇した人全員のマッチ履歴を作成
-        const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
-
-        const matchHistoryPromises = encounteredMembers.map(() => {
-          return prisma.matchHistory.create({
-            data: {
+        // 自分のマッチ履歴を作成（1ユーザー1パーティにつき1つ）
+        if (getEncounteredMembers(party as unknown as Party, currentUserId).length > 0) {
+          await prisma.matchHistory.upsert({
+            where: {
+              partyId_userId: {
+                partyId: party.id,
+                userId: currentUserId
+              }
+            },
+            update: {
+              endedAt: new Date()
+            },
+            create: {
               partyId: party.id,
               userId: currentUserId, // 自分のマッチ履歴として作成
               gameTitle: party.gameTitle,
@@ -619,11 +651,10 @@ export async function POST(request: NextRequest) {
               createdAt: new Date()
             }
           });
-        });
-
-        await Promise.all(matchHistoryPromises);
+        }
 
         // 退出通知を送信（遭遇した人にのみ）
+        const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
         const activeEncounteredMembers = encounteredMembers.filter(member => 
           (member.leftAt === null || member.leftAt === undefined)
         );
