@@ -19,6 +19,10 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
   const { isAuthenticated, user } = useAuth();
   const subscriptionRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
 
+  // オプションをrefで保持して依存配列の問題を回避
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
+
   useEffect(() => {
     if (!isAuthenticated || !user?.id) {
       return;
@@ -26,15 +30,15 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
 
     // コールバック関数を参照で保持
     const callbacks = {
-      onPartyCreated: options.onPartyCreated,
-      onPartyUpdated: options.onPartyUpdated,
-      onPartyDeleted: options.onPartyDeleted,
-      onMemberJoined: options.onMemberJoined,
-      onMemberLeft: options.onMemberLeft,
-      onPartyStatusChanged: options.onPartyStatusChanged,
-      onNotificationCreated: options.onNotificationCreated,
-      onNotificationUpdated: options.onNotificationUpdated,
-      onNotificationDeleted: options.onNotificationDeleted
+      onPartyCreated: optionsRef.current.onPartyCreated,
+      onPartyUpdated: optionsRef.current.onPartyUpdated,
+      onPartyDeleted: optionsRef.current.onPartyDeleted,
+      onMemberJoined: optionsRef.current.onMemberJoined,
+      onMemberLeft: optionsRef.current.onMemberLeft,
+      onPartyStatusChanged: optionsRef.current.onPartyStatusChanged,
+      onNotificationCreated: optionsRef.current.onNotificationCreated,
+      onNotificationUpdated: optionsRef.current.onNotificationUpdated,
+      onNotificationDeleted: optionsRef.current.onNotificationDeleted
     };
 
     // パーティテーブルの変更を監視
@@ -140,19 +144,7 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
         supabase.removeChannel(subscriptionRef.current);
       }
     };
-  }, [
-    isAuthenticated, 
-    user?.id, 
-    options.onPartyCreated, 
-    options.onPartyUpdated, 
-    options.onPartyDeleted, 
-    options.onMemberJoined, 
-    options.onMemberLeft, 
-    options.onPartyStatusChanged,
-    options.onNotificationCreated,
-    options.onNotificationUpdated,
-    options.onNotificationDeleted
-  ]);
+  }, [isAuthenticated, user?.id]); // options関連の依存配列を削除して無限ループを防ぐ
 
   // 手動でリアルタイム接続を解除する関数
   const unsubscribe = () => {
