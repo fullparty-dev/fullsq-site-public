@@ -3,15 +3,15 @@
 import { useState, useRef } from 'react';
 import { Users, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
-import { useOptimisticParties } from '@/hooks/useOptimisticParties';
-import { useOptimisticPartyActions } from '@/hooks/useOptimisticPartyActions';
+import { useRealtimeParties } from '@/hooks/useRealtimeParties';
+import { usePartyLeave } from '@/hooks/usePartyLeave';
 import { usePartyStatus } from '@/hooks/usePartyStatus';
 import PartyStatusManager from '@/components/party/PartyStatusManager';
 import PartyEvaluationModal from '@/components/party/PartyEvaluationModal';
 import { useToast } from '@/components/ui/toast';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import type { Party } from '@/types/schema';
+import type { Party, PartyMember } from '@/types/schema';
 
 export default function ParticipatingTab() {
   const { user, isLoggingOut } = useAuth();
@@ -22,30 +22,34 @@ export default function ParticipatingTab() {
   const [isEvaluationModalOpen, setIsEvaluationModalOpen] = useState(false);
   const [isEvaluating, setIsEvaluating] = useState(false);
 
-  // 🚀 NEW: Optimistic Updates対応のパーティ管理（ポーリングなし）
+  // 🎯 リアルタイム専用のパーティ管理（成功後反映）
   const { 
     parties, 
     loading, 
-    error,
-    optimisticJoin,
-    optimisticLeave,
-    rollbackJoin,
-    rollbackLeave
-  } = useOptimisticParties();
+    error
+  } = useRealtimeParties();
 
-  // 🚀 NEW: 楽観的更新対応のパーティ操作
-  const { leaveParty } = useOptimisticPartyActions({
-    optimisticJoin,
-    optimisticLeave,
-    rollbackJoin,
-    rollbackLeave,
+  // 元の統一退出フック（評価・確認ダイアログに対応）
+  const { leaveParty, isLeaving } = usePartyLeave({
     onSuccess: async () => {
       await refetchPartyStatus();
-      // UI即座更新なのでrefetch不要
     },
     onError: (error) => {
-      console.error('パーティ操作エラー:', error);
-      toast.error(error);
+      console.error('退出エラー:', error);
+    },
+    onRequiresEvaluation: (party, partyMembers) => {
+      setSelectedParty({
+        ...party,
+        members: partyMembers as PartyMember[],
+      });
+      setIsEvaluationModalOpen(true);
+      setIsLeaveConfirmDialogOpen(false);
+    },
+    onStateSync: async () => {
+      // 状態の不整合を防ぐため、パーティ情報を再取得
+      // ここではリアルタイム更新 + 参加中一覧のrefetchを想定
+      // refetchPartyStatusのみ実行
+      await refetchPartyStatus();
     }
   });
 
@@ -69,7 +73,7 @@ export default function ParticipatingTab() {
     
     try {
       setIsEvaluating(true);
-      await leaveParty(selectedParty.id);
+      await leaveParty(selectedParty);
       setIsLeaveConfirmDialogOpen(false);
       setSelectedParty(null);
     } catch {
@@ -226,11 +230,11 @@ export default function ParticipatingTab() {
           
           <div className="flex flex-col gap-3">
             <Button 
-              onClick={() => selectedParty && leaveParty(selectedParty.id)}
-              disabled={isEvaluating}
+              onClick={() => selectedParty && leaveParty(selectedParty)}
+              disabled={isEvaluating || isLeaving}
               className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/80"
             >
-              {isEvaluating ? '処理中...' : '退出する'}
+              {isEvaluating || isLeaving ? '処理中...' : '退出する'}
             </Button>
             <Button 
               onClick={() => {

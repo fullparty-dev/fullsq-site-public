@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useRef } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthToken } from '@/lib/auth';
 import { useToast } from '@/components/ui/toast';
@@ -17,6 +17,10 @@ export function usePartyLeave(options: UsePartyLeaveOptions = {}) {
   const { user } = useAuth();
   const toast = useToast();
   const [isLeaving, setIsLeaving] = useState(false);
+  
+  // optionsをrefで管理して依存配列の問題を回避
+  const optionsRef = useRef(options);
+  optionsRef.current = options;
 
   const leaveParty = useCallback(async (party: Party, skipConfirmation = false) => {
     if (!user?.id) {
@@ -46,14 +50,14 @@ export function usePartyLeave(options: UsePartyLeaveOptions = {}) {
       // 評価が必要な場合
       if (data.requiresEvaluation && data.partyMembers) {
         console.log('評価が必要です - 評価モーダルを表示');
-        options.onRequiresEvaluation?.(party, data.partyMembers);
+        optionsRef.current.onRequiresEvaluation?.(party, data.partyMembers);
         // 評価完了後に退出処理が実行されるため、ここでは早期リターン
         return;
       }
 
       // 成功時の処理
       toast.success('パーティから退出しました');
-      options.onSuccess?.();
+      optionsRef.current.onSuccess?.();
 
     } catch (error) {
       console.error('統一退出処理エラー:', error);
@@ -61,13 +65,13 @@ export function usePartyLeave(options: UsePartyLeaveOptions = {}) {
       toast.error(errorMessage);
       
       // 状態の不整合を防ぐため、状態同期を実行
-      options.onStateSync?.();
+      optionsRef.current.onStateSync?.();
       
-      options.onError?.(error instanceof Error ? error : new Error(errorMessage));
+      optionsRef.current.onError?.(error instanceof Error ? error : new Error(errorMessage));
     } finally {
       setIsLeaving(false);
     }
-  }, [user?.id, toast, options]);
+  }, [user?.id, toast]); // optionsを依存配列から削除して無限再作成を防ぐ
 
   return {
     leaveParty,

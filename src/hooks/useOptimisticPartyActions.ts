@@ -1,70 +1,32 @@
 import { useCallback } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthToken } from '@/lib/auth';
-import type { PartyMember } from '@/types/schema';
+// PartyMember 型は現時点で未使用
 
-interface UseOptimisticPartyActionsProps {
-  optimisticJoin: (partyId: string, tempMember: PartyMember) => void;
-  optimisticLeave: (partyId: string, userId: string) => void;
-  rollbackJoin: (partyId: string, userId: string) => void;
-  rollbackLeave: (partyId: string, userId: string) => void;
+interface UsePartyActionsProps {
   onSuccess?: () => void;
   onError?: (error: string) => void;
 }
 
 /**
- * Optimistic Updates対応のパーティ参加・退出操作
+ * 成功後反映のパーティ参加・退出操作
+ * リアルタイム通知による即座更新を活用
  */
-export function useOptimisticPartyActions({
-  optimisticJoin,
-  optimisticLeave,
-  rollbackJoin,
-  rollbackLeave,
+export function usePartyActions({
   onSuccess,
   onError
-}: UseOptimisticPartyActionsProps) {
+}: UsePartyActionsProps) {
   const { user } = useAuth();
 
-  // 楽観的参加処理
+  // 🎯 成功後反映の参加処理（楽観的更新なし）
   const joinParty = useCallback(async (partyId: string, roles: string[] = []) => {
     if (!user?.id) {
       onError?.('ユーザー情報が取得できません');
       return;
     }
 
-    // 1. 即座にUIを更新（楽観的更新）
-    const tempMember: PartyMember = {
-      id: `temp_${Date.now()}`,
-      partyId,
-      userId: user.id,
-      joinedAt: new Date().toISOString(),
-      leftAt: undefined,
-      roles,
-      user: {
-        id: user.id,
-        email: user.email || '',
-        displayID: user.user_metadata?.display_id || '',
-        name: user.user_metadata?.name || '',
-        avatarUrl: user.user_metadata?.avatar_url || undefined,
-        bannerUrl: undefined,
-        bio: undefined,
-        clipUrl: undefined,
-        devices: [],
-        createdAt: new Date().toISOString(),
-        updatedAt: new Date().toISOString(),
-        createdBy: 'optimistic',
-        termsAcceptedAt: new Date().toISOString(),
-        isFirstLoginComplete: true,
-        inviteCode: '',
-        usedInviteCode: undefined,
-        deletedAt: undefined
-      }
-    };
-
-    optimisticJoin(partyId, tempMember);
-
     try {
-      // 2. API呼び出し
+      // 1. API呼び出し（楽観的更新なし）
       const token = await getAuthToken();
       const response = await fetch(`/api/party/${partyId}/join`, {
         method: 'POST',
@@ -80,30 +42,25 @@ export function useOptimisticPartyActions({
         throw new Error(errorData.error || 'パーティへの参加に失敗しました');
       }
 
-      // 3. 成功 → リアルタイム通知で正確なデータを受信するため何もしない
+      // 2. 成功 → リアルタイム通知で正確なデータを受信
       onSuccess?.();
       
     } catch (error) {
-      // 4. 失敗 → UIを元に戻す（ロールバック）
-      rollbackJoin(partyId, user.id);
       const errorMessage = error instanceof Error ? error.message : 'パーティへの参加に失敗しました';
       onError?.(errorMessage);
       throw error;
     }
-  }, [user, optimisticJoin, rollbackJoin, onSuccess, onError]);
+  }, [user, onSuccess, onError]);
 
-  // 楽観的退出処理
+  // 🎯 成功後反映の退出処理（楽観的更新なし）
   const leaveParty = useCallback(async (partyId: string) => {
     if (!user?.id) {
       onError?.('ユーザー情報が取得できません');
       return;
     }
 
-    // 1. 即座にUIを更新（楽観的更新）
-    optimisticLeave(partyId, user.id);
-
     try {
-      // 2. API呼び出し
+      // 1. API呼び出し（楽観的更新なし）
       const token = await getAuthToken();
       const response = await fetch(`/api/party/${partyId}/leave`, {
         method: 'POST',
@@ -117,17 +74,15 @@ export function useOptimisticPartyActions({
         throw new Error(errorData.error || 'パーティからの退出に失敗しました');
       }
 
-      // 3. 成功 → リアルタイム通知で正確なデータを受信するため何もしない
+      // 2. 成功 → リアルタイム通知で正確なデータを受信
       onSuccess?.();
       
     } catch (error) {
-      // 4. 失敗 → UIを元に戻す（ロールバック）
-      rollbackLeave(partyId, user.id);
       const errorMessage = error instanceof Error ? error.message : 'パーティからの退出に失敗しました';
       onError?.(errorMessage);
       throw error;
     }
-  }, [user, optimisticLeave, rollbackLeave, onSuccess, onError]);
+  }, [user, onSuccess, onError]);
 
   return {
     joinParty,
