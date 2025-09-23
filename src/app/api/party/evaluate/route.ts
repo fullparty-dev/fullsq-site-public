@@ -85,21 +85,26 @@ export async function POST(request: NextRequest) {
               data: { leftAt: new Date() }
             });
 
-            // マッチ履歴を作成
-            const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
-            const matchHistoryPromises = encounteredMembers.map(() => {
-              return prisma.matchHistory.create({
-                data: {
+            // マッチ履歴を作成（1ユーザー1パーティにつき1つ）
+            await prisma.matchHistory.upsert({
+              where: {
+                partyId_userId: {
                   partyId: party.id,
-                  userId: currentUserId,
-                  gameTitle: party.gameTitle,
-                  startAt: party.startAt,
-                  endedAt: new Date(),
-                  createdAt: new Date()
+                  userId: currentUserId
                 }
-              });
+              },
+              update: {
+                endedAt: new Date()
+              },
+              create: {
+                partyId: party.id,
+                userId: currentUserId,
+                gameTitle: party.gameTitle,
+                startAt: party.startAt,
+                endedAt: new Date(),
+                createdAt: new Date()
+              }
             });
-            await Promise.all(matchHistoryPromises);
 
             return NextResponse.json({ 
               success: true, 
@@ -113,21 +118,26 @@ export async function POST(request: NextRequest) {
               data: { leftAt: new Date() }
             });
 
-            // マッチ履歴を作成
-            const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
-            const matchHistoryPromises = encounteredMembers.map(() => {
-              return prisma.matchHistory.create({
-                data: {
+            // マッチ履歴を作成（1ユーザー1パーティにつき1つ）
+            await prisma.matchHistory.upsert({
+              where: {
+                partyId_userId: {
                   partyId: party.id,
-                  userId: currentUserId,
-                  gameTitle: party.gameTitle,
-                  startAt: party.startAt,
-                  endedAt: new Date(),
-                  createdAt: new Date()
+                  userId: currentUserId
                 }
-              });
+              },
+              update: {
+                endedAt: new Date()
+              },
+              create: {
+                partyId: party.id,
+                userId: currentUserId,
+                gameTitle: party.gameTitle,
+                startAt: party.startAt,
+                endedAt: new Date(),
+                createdAt: new Date()
+              }
             });
-            await Promise.all(matchHistoryPromises);
 
             // パーティを終了状態に更新
             await prisma.party.update({
