@@ -92,6 +92,19 @@ export async function GET(request: NextRequest) {
     console.error('❌ Profile fetch error:', error);
     console.error('❌ Error stack:', error instanceof Error ? error.stack : 'No stack trace');
     
+    // Prisma P1001エラー（データベース接続エラー）の特別処理
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'P1001') {
+      return NextResponse.json(
+        { 
+          error: 'データベースに接続できません。WiFi環境やネットワーク設定を確認してください。',
+          type: 'network_connection_error',
+          hint: 'VPN、ファイアウォール、または制限されたWiFi環境が原因の可能性があります。モバイル回線でお試しください。',
+          timestamp: new Date().toISOString()
+        },
+        { status: 503 }
+      );
+    }
+    
     const errorResponse: {
       error: string;
       details: string;

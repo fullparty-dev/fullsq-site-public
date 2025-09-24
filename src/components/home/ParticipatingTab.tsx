@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useCallback } from 'react';
+import { useState } from 'react';
 import { Users, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtimeParties } from '@/hooks/useRealtimeParties';
@@ -10,7 +10,7 @@ import PartyEvaluationModal from '@/components/party/PartyEvaluationModal';
 import { useToast } from '@/components/ui/toast';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
-import type { Party, PartyMember } from '@/types/schema';
+import type { Party } from '@/types/schema';
 
 export default function ParticipatingTab() {
   const { user, isLoggingOut } = useAuth();
@@ -21,16 +21,15 @@ export default function ParticipatingTab() {
   const [isEvaluationModalOpen, setIsEvaluationModalOpen] = useState(false);
 
   // 🎯 リアルタイム専用のパーティ管理（成功後反映）
-  const { 
-    parties, 
-    loading, 
+  const {
+    parties,
+    loading,
     error,
-    refetch: refetchParties,
-    realtimeStatus
+    refetch: refetchParties
   } = useRealtimeParties();
 
   // 🔄 完全統一: 全パーティで確認ダイアログなし
-  const handleLeavePartyClick = async (party: Party, skipConfirmation = false) => {
+  const handleLeavePartyClick = async (party: Party) => {
     if (party.hasBeenEstablished) {
       // 成立済みパーティ: 直接評価モーダル表示
       setSelectedParty(party);
@@ -164,8 +163,8 @@ export default function ParticipatingTab() {
             key={`status-${party.id}`}
             party={party}
             currentUserId={user?.id || ''}
-            onLeaveParty={(skipConfirmation) => {
-              handleLeavePartyClick(party, skipConfirmation);
+            onLeaveParty={() => {
+              handleLeavePartyClick(party);
             }}
             isEvaluating={false}
           />

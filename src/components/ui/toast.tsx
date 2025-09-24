@@ -35,9 +35,9 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
     const id = Math.random().toString(36).substr(2, 9);
     const newToast: ToastItem = {
       id,
-      duration: 3000, // デフォルト3秒
-      startTime: Date.now(), // 開始時刻を記録
       ...toast,
+      // durationが指定されている場合のみstartTimeを設定
+      startTime: toast.duration !== undefined && toast.duration > 0 ? Date.now() : undefined,
     };
 
     setToasts(prev => [...prev, newToast]);
@@ -72,7 +72,7 @@ export function useToast() {
     success: (title: string, message?: string, duration?: number) => 
       addToast({ type: 'success', title, message, duration: duration ?? 3000 }),
     error: (title: string, message?: string, duration?: number) => 
-      addToast({ type: 'error', title, message, duration: duration ?? undefined }), // エラーは自動削除しない
+      addToast({ type: 'error', title, message, duration: duration }), // durationがundefinedの場合は自動削除しない
   };
 }
 
@@ -162,7 +162,7 @@ function ToastItem({ toast, onRemove }: { toast: ToastItem; onRemove: (id: strin
       
       {/* 削除ボタンと円形進行バー */}
       <div className="flex-shrink-0 relative">
-        {toast.duration && toast.duration > 0 && (
+        {toast.duration !== undefined && toast.duration > 0 && (
           <div className="absolute inset-0 w-6 h-6">
             <svg className="w-6 h-6 transform -rotate-90" viewBox="0 0 24 24">
               {/* 背景円（薄い色） */}

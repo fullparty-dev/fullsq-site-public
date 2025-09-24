@@ -41,6 +41,19 @@ export async function POST(request: NextRequest) {
     });
   } catch (error) {
     console.error('Error fetching user by displayID:', error);
+    
+    // Prisma P1001エラー（データベース接続エラー）の特別処理
+    if (error && typeof error === 'object' && 'code' in error && error.code === 'P1001') {
+      return NextResponse.json(
+        { 
+          error: 'データベースに接続できません。WiFi環境やネットワーク設定を確認してください。',
+          type: 'network_connection_error',
+          hint: 'VPN、ファイアウォール、または制限されたWiFi環境が原因の可能性があります。モバイル回線でお試しください。'
+        },
+        { status: 503 }
+      );
+    }
+    
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

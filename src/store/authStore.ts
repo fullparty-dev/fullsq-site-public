@@ -217,6 +217,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           } else {
             const errorData = await response.json()
             console.log('API error:', errorData);
+            
+            // ネットワーク接続エラーの特別処理
+            if (errorData.type === 'network_connection_error') {
+              const authError = {
+                message: errorData.error || 'ネットワーク接続に問題があります。WiFi環境を確認するか、モバイル回線でお試しください。',
+                code: 'network_connection_error',
+                hint: errorData.hint
+              }
+              set({ isLoading: false, error: authError })
+              return authError
+            }
+            
             const authError = { message: '指定されたIDが見つかりません' }
             set({ isLoading: false, error: authError })
             return authError
@@ -521,7 +533,21 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           return authError
         }
       } else {
-        const authError = { message: 'ユーザー情報の取得に失敗しました' }
+        const errorData = await response.json().catch(() => ({}))
+        const errorMessage = 'ユーザー情報の取得に失敗しました'
+
+        // ネットワーク接続エラーの特別処理
+        if (errorData.type === 'network_connection_error') {
+          const authError = {
+            message: errorData.error || 'ネットワーク接続に問題があります。WiFi環境を確認するか、モバイル回線でお試しください。',
+            code: 'network_connection_error',
+            hint: errorData.hint
+          }
+          set({ error: authError })
+          return authError
+        }
+
+        const authError = { message: errorMessage }
         set({ error: authError })
         return authError
       }

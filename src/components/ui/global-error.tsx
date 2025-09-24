@@ -10,8 +10,15 @@ export function GlobalError() {
 
   useEffect(() => {
     if (error) {
-      // 重要なエラーは無期限で表示（手動消去のみ）
-      toast.error('認証エラー', error.message, 0);
+      let title = '認証エラー';
+
+      // ネットワーク接続エラーの場合
+      if ('code' in error && error.code === 'network_connection_error') {
+        title = 'ネットワーク接続エラー';
+      }
+
+      // すべてのエラーを手動消去（durationを渡さない）
+      toast.error(title, error.message);
       clearError();
     }
   }, [error, clearError, toast]);
