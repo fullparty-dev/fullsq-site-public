@@ -13,6 +13,8 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     persistSession: true,
     detectSessionInUrl: false,
     flowType: 'pkce'
+    // デバッグログを無効化（大量のログを防ぐ）
+    // debug: process.env.NODE_ENV === 'development'
   }
 })
 

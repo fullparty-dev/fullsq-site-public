@@ -50,6 +50,7 @@ interface AuthState {
   updateProfile: (data: { name: string; bio?: string; devices?: string[] }) => Promise<AuthError | null>
   initialize: () => Promise<void>
   clearError: () => void
+  clearAuth: () => Promise<void>
 }
 
 export const useAuthStore = create<AuthState>((set, get) => ({
@@ -94,6 +95,15 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const { data: { session }, error } = await supabase.auth.getSession()
       
       if (error) {
+        console.error('セッション取得エラー:', error)
+        
+        // リフレッシュトークンエラーの場合は認証状態をクリア
+        if (error.message?.includes('Refresh Token') || error.message?.includes('Invalid Refresh Token')) {
+          console.log('リフレッシュトークンエラーを検出、認証状態をクリアします')
+          await get().clearAuth()
+          return
+        }
+        
         set({ isLoading: false, isInitialized: true })
         return
       }
@@ -118,6 +128,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
               // 認証状態の変更を監視（重複処理を統合）
       supabase.auth.onAuthStateChange(async (event, session) => {
+        // リフレッシュトークンエラーの処理
+        if (event === 'SIGNED_OUT' && !session) {
+          console.log('認証状態が変更されました:', event)
+          set({
+            user: null,
+            userData: null,
+            isAuthenticated: false,
+            error: null
+          })
+          return
+        }
+        
         if ((event === 'SIGNED_IN' || event === 'TOKEN_REFRESHED' || event === 'USER_UPDATED') && session?.user) {
           // 既に同じユーザーでログイン済みの場合は処理をスキップ
           const currentUser = get().user;
@@ -157,8 +179,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             }
             
 
-          } catch {
-            // Error during auth state change
+          } catch (error) {
+            console.error('認証状態変更処理中にエラー:', error)
+            
+            // リフレッシュトークンエラーの場合は認証状態をクリア
+            if (error instanceof Error && (
+              error.message?.includes('Refresh Token') || 
+              error.message?.includes('Invalid Refresh Token')
+            )) {
+              console.log('認証状態変更中にリフレッシュトークンエラーを検出、認証状態をクリアします')
+              await get().clearAuth()
+              return
+            }
           } finally {
             set({ isLoading: false })
           }
@@ -552,6 +584,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         return authError
       }
     } catch (error) {
+      console.error('fetchUserData中にエラー:', error)
+      
+      // リフレッシュトークンエラーの場合は認証状態をクリア
+      if (error instanceof Error && (
+        error.message?.includes('Refresh Token') || 
+        error.message?.includes('Invalid Refresh Token')
+      )) {
+        console.log('fetchUserData中にリフレッシュトークンエラーを検出、認証状態をクリアします')
+        await get().clearAuth()
+        return null
+      }
+      
       const authError = formatAuthError(error)
       set({ error: authError })
       return authError
@@ -602,5 +646,43 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   clearError: () => {
     set({ error: null })
+  },
+
+  // 認証状態を完全にクリア（リフレッシュトークン問題の解決用）
+  clearAuth: async () => {
+    try {
+      // Supabaseセッションをサインアウト
+      await supabase.auth.signOut()
+      
+      // ローカルストレージとセッションストレージをクリア
+      if (typeof window !== 'undefined') {
+        // Supabase関連のキーをクリア
+        Object.keys(localStorage).forEach(key => {
+          if (key.startsWith('sb-')) {
+            localStorage.removeItem(key)
+          }
+        })
+        Object.keys(sessionStorage).forEach(key => {
+          if (key.startsWith('sb-')) {
+            sessionStorage.removeItem(key)
+          }
+        })
+      }
+      
+      // ストア状態をリセット
+      set({
+        user: null,
+        userData: null,
+        isAuthenticated: false,
+        isLoading: false,
+        isInitialized: false,
+        isLoggingOut: false,
+        error: null
+      })
+      
+      console.log('認証状態を完全にクリアしました')
+    } catch (error) {
+      console.error('認証クリア中にエラーが発生しました:', error)
+    }
   },
 }))

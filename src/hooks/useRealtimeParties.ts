@@ -72,10 +72,12 @@ export function useRealtimeParties() {
     },
     
     onMemberJoined: async () => {
+      console.log('🔄 入室イベントを受信、データを再取得中...');
       await fetchInitialParties();
     },
     
     onMemberLeft: async () => {
+      console.log('🔄 退出イベントを受信、データを再取得中...');
       await fetchInitialParties();
     }
   });

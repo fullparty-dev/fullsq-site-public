@@ -18,6 +18,7 @@ export const useAuth = () => {
     fetchUserData,
     updateProfile,
     clearError,
+    clearAuth,
   } = useAuthStore();
 
   const handleLogin = useCallback(async (email: string, password: string) => {
@@ -68,6 +69,7 @@ export const useAuth = () => {
     fetchUserData,
     updateProfile: handleUpdateProfile,
     clearError,
+    clearAuth,
     
     // ユーティリティ
     isLoggedIn: isAuthenticated && !!user,
