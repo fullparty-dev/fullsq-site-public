@@ -3,6 +3,7 @@ import React, { useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Game } from '@/types/schema';
 import { useMasterData } from '@/hooks/useMasterData';
+import { useGameStore } from '@/store/useGameStore';
 import { Construction } from 'lucide-react';
 
 export default function GameSelectCard({
@@ -90,7 +91,6 @@ export default function GameSelectCard({
                       
                       // ストア更新は任意（必須ではない）
                       try {
-                        const { useGameStore } = await import('@/store/useGameStore');
                         const modes = masterData?.gameModes.find((m) => m.gameId === game.id)?.modes ?? [];
                         useGameStore.getState().setGameAndModes(game, modes);
                       } catch {

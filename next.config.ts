@@ -1,5 +1,6 @@
 import type { NextConfig } from "next";
 import withPWA from "@ducanh2912/next-pwa";
+import withBundleAnalyzer from "@next/bundle-analyzer";
 
 const nextConfig: NextConfig = {
   env: {
@@ -7,6 +8,25 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     scrollRestoration: true,
+  },
+  webpack: (config, { isServer }) => {
+    // Zustandのバンドル問題を修正
+    if (!isServer) {
+      config.resolve.fallback = {
+        ...config.resolve.fallback,
+        fs: false,
+        net: false,
+        tls: false,
+      };
+    }
+    
+    // Zustandを外部ライブラリとして扱う（SSR時）
+    if (isServer) {
+      config.externals = config.externals || [];
+      config.externals.push('zustand');
+    }
+    
+    return config;
   },
   images: {
     remotePatterns: [
@@ -26,8 +46,13 @@ const nextConfig: NextConfig = {
   },
 };
 
+// バンドル分析の設定
+const bundleAnalyzer = withBundleAnalyzer({
+  enabled: process.env.ANALYZE === 'true',
+});
+
 // PWA設定を型安全に適用
-export default withPWA({
+export default bundleAnalyzer(withPWA({
   dest: "public",
   disable: process.env.NODE_ENV === "development",
   register: true,
@@ -36,4 +61,4 @@ export default withPWA({
     skipWaiting: true,
     clientsClaim: true,
   },
-})(nextConfig);
+})(nextConfig));
