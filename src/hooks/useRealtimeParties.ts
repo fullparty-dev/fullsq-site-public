@@ -1,6 +1,7 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtime } from '@/hooks/useRealtime';
+import { useApiDebounce } from '@/hooks/useDebounce';
 import { getAuthToken } from '@/lib/auth';
 import type { Party } from '@/types/schema';
 
@@ -14,8 +15,8 @@ export function useRealtimeParties() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // 初回データ取得のみ
-  const fetchInitialParties = useCallback(async () => {
+  // 初回データ取得のみ（デバウンス付き）
+  const fetchInitialPartiesInternal = useCallback(async () => {
     if (!user?.id || !isAuthenticated) {
       setParties([]);
       setLoading(false);
@@ -52,7 +53,9 @@ export function useRealtimeParties() {
     } finally {
       setLoading(false);
     }
-  }, [user?.id, isAuthenticated]); // optionsを依存配列から削除
+  }, [user?.id, isAuthenticated]);
+
+  const [fetchInitialParties, isPartiesLoading] = useApiDebounce(fetchInitialPartiesInternal, 300);
 
   // 🎯 楽観的更新は削除：リアルタイム通知のみで状態管理
 

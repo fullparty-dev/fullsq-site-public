@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { useApiDebounce } from '@/hooks/useDebounce';
 import { Bell, LogIn, LogOut, Users, MessageCircle, UserPlus, Settings, Trash } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
@@ -23,8 +24,8 @@ export function NotificationBell() {
   const router = useRouter();
   const toast = useToast();
 
-  // 未読通知数を取得
-  const fetchUnreadCount = useCallback(async () => {
+  // 未読通知数を取得（デバウンス付き）
+  const fetchUnreadCountInternal = useCallback(async () => {
     if (!isAuthenticated) return;
 
     try {
@@ -42,6 +43,8 @@ export function NotificationBell() {
       console.error('未読数取得エラー:', error);
     }
   }, [isAuthenticated]);
+
+  const [fetchUnreadCount, isUnreadCountLoading] = useApiDebounce(fetchUnreadCountInternal, 500);
 
   // 最近の通知を取得
   const fetchRecentNotifications = async () => {
@@ -84,7 +87,7 @@ export function NotificationBell() {
               : notification
           )
         );
-        fetchUnreadCount(); // 未読数を更新
+        await fetchUnreadCount(); // 未読数を更新（デバウンス付き）
       }
     } catch (error) {
       console.error('既読処理エラー:', error);

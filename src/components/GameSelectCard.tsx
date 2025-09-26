@@ -1,4 +1,5 @@
 'use client';
+import React, { useMemo, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import type { Game } from '@/types/schema';
 import { useMasterData } from '@/hooks/useMasterData';
@@ -15,7 +16,7 @@ export default function GameSelectCard({
   const { data: masterData, loading: masterDataLoading } = useMasterData();
 
   // APEX、VALORANT、OW2以外のゲームは開発中
-  const isDevelopmentGame = (gameId: string) => !['apex', 'valorant', 'ow2'].includes(gameId);
+  const isDevelopmentGame = useCallback((gameId: string) => !['apex', 'valorant', 'ow2'].includes(gameId), []);
 
   if (masterDataLoading) {
     return (
@@ -47,22 +48,28 @@ export default function GameSelectCard({
     );
   }
 
-  // 有効なゲームを先頭に、開発中ゲームを後に並べ替え
-  const sortedGames = [...masterData.games].sort((a, b) => {
-    const aIsDev = isDevelopmentGame(a.id);
-    const bIsDev = isDevelopmentGame(b.id);
+  // 有効なゲームを先頭に、開発中ゲームを後に並べ替え（メモ化）
+  const sortedGames = useMemo(() => {
+    if (!masterData?.games) return [];
     
-    // 有効なゲーム優先、開発中ゲームは後回し
-    if (aIsDev && !bIsDev) return 1;
-    if (!aIsDev && bIsDev) return -1;
-    
-    // 同じ状態の場合は名前順
-    return a.name.localeCompare(b.name, 'ja');
-  });
+    return [...masterData.games].sort((a, b) => {
+      const aIsDev = isDevelopmentGame(a.id);
+      const bIsDev = isDevelopmentGame(b.id);
+      
+      // 有効なゲーム優先、開発中ゲームは後回し
+      if (aIsDev && !bIsDev) return 1;
+      if (!aIsDev && bIsDev) return -1;
+      
+      // 同じ状態の場合は名前順
+      return a.name.localeCompare(b.name, 'ja');
+    });
+  }, [masterData?.games, isDevelopmentGame]);
 
-  // 有効ゲームと開発中ゲームを分離
-  const availableGames = sortedGames.filter(game => !isDevelopmentGame(game.id));
-  const developmentGames = sortedGames.filter(game => isDevelopmentGame(game.id));
+  // 有効ゲームと開発中ゲームを分離（メモ化）
+  const { availableGames, developmentGames } = useMemo(() => ({
+    availableGames: sortedGames.filter(game => !isDevelopmentGame(game.id)),
+    developmentGames: sortedGames.filter(game => isDevelopmentGame(game.id))
+  }), [sortedGames, isDevelopmentGame]);
 
   return (
     <div className="space-y-6">
