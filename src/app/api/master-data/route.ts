@@ -1,30 +1,90 @@
 import { NextResponse } from 'next/server';
-import { PrismaClient } from '@prisma/client';
+import { prisma } from '@/lib/prisma';
 
-const prisma = new PrismaClient();
+// サーバーサイドキャッシュ
+const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24時間
+interface CachedData {
+  data: {
+    games: unknown[];
+    plans: unknown[];
+    badges: unknown[];
+    vcTools: unknown[];
+    devices: unknown[];
+    ageGroups: unknown[];
+    partyStatuses: unknown[];
+    partyTypes: unknown[];
+    userRoles: unknown[];
+    relationTypes: unknown[];
+    userStatuses: unknown[];
+    gameModes: unknown[];
+    gameMaxMembers: unknown[];
+    gameStyleTags: unknown[];
+    gameRankInfos: unknown[];
+    roleDefinitions: unknown[];
+  };
+  timestamp: number;
+}
+
+const masterDataCache = new Map<string, CachedData>();
 
 /**
- * マスターデータ取得API
- * 全てのマスターデータを一括で取得
+ * マスターデータ取得API（キャッシュ最適化版）
+ * 全てのマスターデータを一括で取得し、24時間キャッシュ
  */
 export async function GET() {
   try {
-    const games = await prisma.game.findMany({ orderBy: { name: 'asc' } });
-    const plans = await prisma.plan.findMany({ orderBy: { price: 'asc' } });
-    const badges = await prisma.badge.findMany({ orderBy: { name: 'asc' } });
-    const vcTools = await prisma.vcTool.findMany({ orderBy: { name: 'asc' } });
-    const devices = await prisma.device.findMany({ orderBy: { name: 'asc' } });
-    const ageGroups = await prisma.ageGroup.findMany({ orderBy: { id: 'asc' } });
-    const partyStatuses = await prisma.partyStatus.findMany({ orderBy: { id: 'asc' } });
-    const partyTypes = await prisma.partyType.findMany({ orderBy: { id: 'asc' } });
-    const userRoles = await prisma.userRole.findMany({ orderBy: { id: 'asc' } });
-    const relationTypes = await prisma.relationType.findMany({ orderBy: { id: 'asc' } });
-    const userStatuses = await prisma.userStatus.findMany({ orderBy: { id: 'asc' } });
-    const gameModes = await prisma.gameMode.findMany({ orderBy: { gameId: 'asc' } });
-    const gameMaxMembers = await prisma.gameMaxMembers.findMany({ orderBy: { gameId: 'asc' } });
-    const gameStyleTags = await prisma.gameStyleTags.findMany({ orderBy: { gameId: 'asc' } });
-    const gameRankInfos = await prisma.gameRankInfo.findMany({ orderBy: { gameId: 'asc' } });
-    const roleDefinitions = await prisma.roleDefinition.findMany({ orderBy: { gameId: 'asc' } });
+    const cacheKey = 'master-data';
+    const cached = masterDataCache.get(cacheKey);
+    
+    // キャッシュが有効な場合はキャッシュから返す
+    if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
+      console.log('🚀 マスターデータをキャッシュから取得');
+      return NextResponse.json({
+        success: true,
+        data: cached.data,
+        cached: true,
+        lastUpdated: new Date(cached.timestamp).toISOString()
+      });
+    }
+
+    console.log('🔄 マスターデータをデータベースから取得中...');
+    
+    // 並列でデータを取得（パフォーマンス向上）
+    const [
+      games,
+      plans,
+      badges,
+      vcTools,
+      devices,
+      ageGroups,
+      partyStatuses,
+      partyTypes,
+      userRoles,
+      relationTypes,
+      userStatuses,
+      gameModes,
+      gameMaxMembers,
+      gameStyleTags,
+      gameRankInfos,
+      roleDefinitions
+    ] = await Promise.all([
+      prisma.game.findMany({ orderBy: { name: 'asc' } }),
+      prisma.plan.findMany({ orderBy: { price: 'asc' } }),
+      prisma.badge.findMany({ orderBy: { name: 'asc' } }),
+      prisma.vcTool.findMany({ orderBy: { name: 'asc' } }),
+      prisma.device.findMany({ orderBy: { name: 'asc' } }),
+      prisma.ageGroup.findMany({ orderBy: { id: 'asc' } }),
+      prisma.partyStatus.findMany({ orderBy: { id: 'asc' } }),
+      prisma.partyType.findMany({ orderBy: { id: 'asc' } }),
+      prisma.userRole.findMany({ orderBy: { id: 'asc' } }),
+      prisma.relationType.findMany({ orderBy: { id: 'asc' } }),
+      prisma.userStatus.findMany({ orderBy: { id: 'asc' } }),
+      prisma.gameMode.findMany({ orderBy: { gameId: 'asc' } }),
+      prisma.gameMaxMembers.findMany({ orderBy: { gameId: 'asc' } }),
+      prisma.gameStyleTags.findMany({ orderBy: { gameId: 'asc' } }),
+      prisma.gameRankInfo.findMany({ orderBy: { gameId: 'asc' } }),
+      prisma.roleDefinition.findMany({ orderBy: { gameId: 'asc' } })
+    ]);
 
     // レスポンス用にデータを整形
     const masterData = {
@@ -33,7 +93,7 @@ export async function GET() {
       badges,
       vcTools,
       devices,
-      ageGroups, // フィールド名を統一
+      ageGroups,
       partyStatuses,
       partyTypes,
       userRoles,
@@ -44,15 +104,25 @@ export async function GET() {
       gameStyleTags,
       gameRankInfos,
       roleDefinitions,
-      lastUpdated: new Date().toISOString(),
     };
+
+    // キャッシュに保存
+    masterDataCache.set(cacheKey, {
+      data: masterData,
+      timestamp: Date.now()
+    });
+
+    console.log('✅ マスターデータをキャッシュに保存完了');
 
     return NextResponse.json({
       success: true,
       data: masterData,
+      cached: false,
+      lastUpdated: new Date().toISOString()
     });
 
-  } catch {
+  } catch (error) {
+    console.error('❌ マスターデータ取得エラー:', error);
     return NextResponse.json(
       {
         success: false,

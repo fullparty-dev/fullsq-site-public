@@ -5,7 +5,19 @@
  */
 
 /* ----------------------------- 定数定義 ----------------------------- */
-// 全ての定数定義はmasterData.tsに移動しました
+// 全ての定数定義はマスターデータAPIに移行しました（masterData.tsは削除済み）
+
+// 標準的なデバイスID（小文字統一）
+export const STANDARD_DEVICE_IDS = ['pc', 'ps', 'xbox', 'switch'] as const;
+
+// 標準的なVCツールID（小文字統一）
+export const STANDARD_VC_TOOL_IDS = ['discord', 'in_game', 'ps_party', 'xbox_party', 'switch', 'none'] as const;
+
+// アカウントステータス
+export const ACCOUNT_STATUS = ['active', 'suspended', 'banned', 'pending'] as const;
+
+// パーティステータス
+export const PARTY_STATUS = ['open', 'full', 'started', 'ended', 'cancelled'] as const;
 
 /* ----------------------------- ユーザー基本情報 ----------------------------- */
 export type User = {
@@ -31,18 +43,21 @@ export type User = {
 /* ----------------------------- ユーザーアカウント情報 ----------------------------- */
 export type UserAccount = {
   userId: string; // ユーザーID（User.idと対応）
-  accountStatus: string; // アカウント状態（active等）
+  accountStatus: string; // アカウント状態（active, suspended, banned, pending）
   loginCount: number; // ログイン回数
-  lastLoginAt: string; // 最終ログイン日時（ISO文字列）
-  firstLoginAt: string; // 初回ログイン日時（ISO文字列）
-  planType: string; // 利用プランタイプ
+  lastLoginAt?: string; // 最終ログイン日時（任意、ISO文字列）
+  firstLoginAt?: string; // 初回ログイン日時（任意、ISO文字列）
+  planType: string; // 利用プランタイプ（free, premium, pro）
   premiumStartAt?: string; // プレミアム開始日時（任意、ISO文字列）
   premiumEndAt?: string; // プレミアム終了日時（任意、ISO文字列）
   coinBalance: number; // 保持コイン残高
-  role: string; // ユーザーロール（権限レベル）
+  role: string; // ユーザーロール（user, admin, moderator）
   accountRestrictionLevel: 'none' | 'suspended' | 'banned' | 'shadowBanned'; // アカウント制限レベル
   specialFlags: string[]; // 特殊フラグのリスト（例：'developer', 'earlyAccess'）
   promoCodeHistory: string[]; // 使用したプロモコード履歴
+  emailChangeToken?: string; // メール変更トークン（任意）
+  emailChangeTokenExpires?: string; // メール変更トークン有効期限（任意、ISO文字列）
+  pendingEmailChange?: string; // 変更予定メールアドレス（任意）
   updatedAt: string; // 最終更新日時（ISO文字列）
 };
 
@@ -455,6 +470,56 @@ export type UserStatus = {
   name: string; // 表示名
 };
 
+/* ----------------------------- マスターデータAPIレスポンス ----------------------------- */
+export type MasterDataResponse = {
+  success: boolean;
+  data: {
+    games: Game[];
+    plans: Plan[];
+    badges: Badge[];
+    vcTools: VcTool[];
+    devices: Device[];
+    ageGroups: AgeGroup[];
+    partyStatuses: PartyStatus[];
+    partyTypes: PartyType[];
+    userRoles: UserRole[];
+    relationTypes: RelationType[];
+    userStatuses: UserStatus[];
+    gameModes: GameMode[];
+    gameMaxMembers: GameMaxMembers[];
+    gameStyleTags: GameStyleTags[];
+    gameRankInfos: GameRankInfo[];
+    roleDefinitions: RoleDefinition[];
+  };
+  cached: boolean;
+  lastUpdated: string;
+  error?: string;
+  details?: string;
+};
+
+export type MasterDataHookReturn = {
+  data: MasterDataResponse['data'] | null;
+  loading: boolean;
+  error: string | null;
+};
+
+/* ----------------------------- フィルター状態型 ----------------------------- */
+export type FilterState = {
+  rankRange: [number, number]; // ランク範囲（インデックス）
+  devices: string[]; // 選択されたデバイス（小文字統一）
+  vcTool: string[]; // 選択されたVCツール（小文字統一）
+  styleTags: string[]; // 選択されたスタイルタグ
+  ageGroup: string[]; // 選択された年齢グループ
+  requireFull: string[]; // フルメンバー必須フラグ
+};
+
+export type SearchFilterProps = {
+  gameId: string;
+  filters: FilterState;
+  onFiltersChange: (filters: FilterState) => void;
+  loading?: boolean;
+};
+
 /* ----------------------------- コンポーネントProps型 ----------------------------- */
 export type UserCardProps = {
   member: {
@@ -609,4 +674,28 @@ export function isStringArray(value: unknown): value is string[] {
 
 export function isNumber(value: unknown): value is number {
   return typeof value === 'number' && !isNaN(value);
+}
+
+export function isValidDeviceId(deviceId: string): boolean {
+  return STANDARD_DEVICE_IDS.includes(deviceId as typeof STANDARD_DEVICE_IDS[number]);
+}
+
+export function isValidVcToolId(vcToolId: string): boolean {
+  return STANDARD_VC_TOOL_IDS.includes(vcToolId as typeof STANDARD_VC_TOOL_IDS[number]);
+}
+
+
+export function isValidFilterState(filters: unknown): filters is FilterState {
+  if (typeof filters !== 'object' || filters === null) return false;
+  const f = filters as Record<string, unknown>;
+  
+  return (
+    Array.isArray(f.rankRange) && f.rankRange.length === 2 &&
+    typeof f.rankRange[0] === 'number' && typeof f.rankRange[1] === 'number' &&
+    Array.isArray(f.devices) && f.devices.every(d => typeof d === 'string') &&
+    Array.isArray(f.vcTool) && f.vcTool.every(v => typeof v === 'string') &&
+    Array.isArray(f.styleTags) && f.styleTags.every(s => typeof s === 'string') &&
+    Array.isArray(f.ageGroup) && f.ageGroup.every(a => typeof a === 'string') &&
+    Array.isArray(f.requireFull) && f.requireFull.every(r => typeof r === 'string')
+  );
 }

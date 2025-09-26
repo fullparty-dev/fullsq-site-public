@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { GAME_RANK_INFO } from '@/lib/constants/masterData';
+import { useMasterData } from '@/hooks/useMasterData';
 // colors.tsは削除され、globals.cssで一元管理
 
 interface RankRangeSliderProps {
@@ -14,20 +14,12 @@ interface RankRangeSliderProps {
 export default function RankRangeSlider({ gameId, value, onChange, className = '' }: RankRangeSliderProps) {
   const [isDragging, setIsDragging] = useState<'min' | 'max' | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
+  const { data: masterData, loading: masterDataLoading } = useMasterData();
   
   // 指定されたゲームのランク情報を取得
-  const GAME_RANKS = GAME_RANK_INFO.find(game => game.gameId === gameId)?.ranks || [];
+  const GAME_RANKS = masterData?.gameRankInfos.find(game => game.gameId === gameId)?.ranks || [];
 
-  const handleMouseDown = (e: React.MouseEvent, handle: 'min' | 'max') => {
-    e.preventDefault();
-    setIsDragging(handle);
-  };
-
-  const handleTouchStart = (e: React.TouchEvent, handle: 'min' | 'max') => {
-    // タッチイベントではpreventDefaultを呼ばない
-    setIsDragging(handle);
-  };
-
+  // 全てのフックを最初に定義（条件付きリターンの前）
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (!isDragging || !sliderRef.current) return;
 
@@ -80,9 +72,9 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
     }
   }, [isDragging, value, onChange, GAME_RANKS.length]);
 
-  const handleMouseUp = () => {
+  const handleMouseUp = useCallback(() => {
     setIsDragging(null);
-  };
+  }, []);
 
   useEffect(() => {
     if (isDragging) {
@@ -97,7 +89,35 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
         document.removeEventListener('touchend', handleMouseUp);
       };
     }
-  }, [isDragging, value, handleMouseMove, handleTouchMove]);
+  }, [isDragging, handleMouseMove, handleTouchMove, handleMouseUp]);
+
+  // 条件付きリターンをHooksの後に配置
+  if (masterDataLoading) {
+    return (
+      <div className={`w-full h-12 bg-muted animate-pulse rounded ${className}`}>
+        <div className="text-xs text-muted-foreground p-2">読み込み中...</div>
+      </div>
+    );
+  }
+
+  if (!masterData || GAME_RANKS.length === 0) {
+    return (
+      <div className={`w-full h-12 bg-muted rounded ${className}`}>
+        <div className="text-xs text-destructive p-2">ランク情報が見つかりません</div>
+      </div>
+    );
+  }
+
+  // イベントハンドラー関数
+  const handleMouseDown = (e: React.MouseEvent, handle: 'min' | 'max') => {
+    e.preventDefault();
+    setIsDragging(handle);
+  };
+
+  const handleTouchStart = (e: React.TouchEvent, handle: 'min' | 'max') => {
+    // タッチイベントではpreventDefaultを呼ばない
+    setIsDragging(handle);
+  };
 
   const getPosition = (index: number) => {
     // 両端の余白をなくし、正確にランクマーカーに合わせる

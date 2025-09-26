@@ -8,7 +8,7 @@ import { Card } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
-import { ALL_GAMES, PROFILE_VC_TOOLS } from "@/lib/constants/masterData";
+import { useMasterData } from "@/hooks/useMasterData";
 
 type MyProfileViewProps = {
   user: User;
@@ -19,6 +19,7 @@ type MyProfileViewProps = {
 export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileViewProps) {
   const router = useRouter();
   const [currentGameProfile, setCurrentGameProfile] = useState(gameProfile);
+  const { data: masterData, loading: masterDataLoading } = useMasterData();
 
   // 型安全なデフォルトのゲームプロフィール（表示用の空値）
   const fallbackGameProfile: UserGameProfile = {
@@ -41,8 +42,25 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
     setCurrentGameProfile(gameProfile);
   }, [gameProfile]);
 
+  // ローディング状態
+  if (masterDataLoading) {
+    return (
+      <div className="p-4">
+        <p className="text-sm text-muted-foreground">読み込み中...</p>
+      </div>
+    );
+  }
+
+  if (!masterData) {
+    return (
+      <div className="p-4">
+        <p className="text-sm text-destructive">マスターデータの読み込みに失敗しました</p>
+      </div>
+    );
+  }
+
   // 構造化データからIDを取得
-  const ingameEntries = ALL_GAMES
+  const ingameEntries = masterData.games
     .map((g) => {
       const value = currentGameProfile?.gameIds?.find(item => item.gameId === g.id)?.value;
       
@@ -54,7 +72,8 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
     })
     .filter((e) => !!e.value);
 
-  const vcEntries = PROFILE_VC_TOOLS
+  const vcEntries = masterData.vcTools
+    .filter(t => !['in_game', 'none'].includes(t.id)) // プロフィール用にフィルター
     .map((t) => {
       const value = currentGameProfile?.vcIds?.find(item => item.vcToolId === t.id)?.value;
       

@@ -9,7 +9,7 @@ import { useGameStore } from '@/store/useGameStore';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthToken } from '@/lib/auth';
 import { usePartyStatus } from '@/hooks/usePartyStatus';
-import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO, GAME_PLAY_STYLES, ALL_ROLE_DEFINITIONS } from '@/lib/constants/masterData';
+import { useMasterData } from '@/hooks/useMasterData';
 import { Shapes } from 'lucide-react';
 import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
 import SearchHeader from '@/components/search/SearchHeader';
@@ -36,6 +36,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const urlMode = searchParams.get('mode');
   const urlStartTime = searchParams.get('start') || 'now';
   const { isAuthenticated, user } = useAuth();
+  const { data: masterData, loading: masterDataLoading } = useMasterData();
   const { refetch: refetchPartyStatus } = usePartyStatus();
   const [isJoinConfirmDialogOpen, setIsJoinConfirmDialogOpen] = useState(false);
   const [isPartyLimitDialogOpen, setIsPartyLimitDialogOpen] = useState(false);
@@ -100,24 +101,24 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   }, [urlStartTime]);
   
   // ゲームに応じたランク範囲を取得する関数
-  const getDefaultRankRange = (gameId: string): [number, number] => {
-    const gameRanks = GAME_RANK_INFO.find(game => game.gameId === gameId)?.ranks || [];
+  const getDefaultRankRange = useCallback((gameId: string): [number, number] => {
+    const gameRanks = masterData?.gameRankInfos.find(game => game.gameId === gameId)?.ranks || [];
     const maxRankIndex = gameRanks.length - 1;
     return [0, maxRankIndex];
-  };
+  }, [masterData]);
 
   // ゲームに応じたプレイスタイルを取得する関数
-  const getDefaultStyleTags = (gameId: string): string[] => {
-    const gameStyles = GAME_PLAY_STYLES.find(game => game.gameId === gameId)?.styleTags || [];
+  const getDefaultStyleTags = useCallback((gameId: string): string[] => {
+    const gameStyles = masterData?.gameStyleTags.find(game => game.gameId === gameId)?.styleTags || [];
     return gameStyles.map(style => style.id);
-  };
+  }, [masterData]);
 
   // フィルター状態管理
   const [filters, setFilters] = useState<FilterState>({
     rankRange: [0, 7], // 初期値（後で動的に更新）
-    devices: ['PC', 'PS', 'XBOX', 'SWITCH'],
-    vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
-    styleTags: ['killmove', 'antimove', 'hide', 'enjoy'], // 初期値（後で動的に更新）
+    devices: ['pc', 'ps', 'xbox', 'switch'],
+    vcTool: ['discord', 'in_game', 'ps_party', 'xbox_party', 'switch', 'none'],
+    styleTags: [], // 初期値（後で動的に更新）
     ageGroup: ['10s', '20s', '30s', 'any'],
     requireFull: []
   });
@@ -150,7 +151,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     if (!selectedParty) return;
 
     // ロールが必須のゲームでロールが選択されていない場合はエラー
-    const gameRoles = ALL_ROLE_DEFINITIONS.find(def => def.gameId === title)?.roles || [];
+    const gameRoles = masterData?.roleDefinitions.find(def => def.gameId === title)?.roles || [];
     if (gameRoles.length > 0 && selectedRoles.length === 0) {
       toast.error('希望ロールを最低1つ選択してください');
       return;
@@ -213,9 +214,11 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   };
 
   useEffect(() => {
-    const found = ALL_GAMES.find((g) => g.id === title);
+    if (!masterData) return;
+    
+    const found = masterData.games.find((g) => g.id === title);
     if (found) {
-      const modes = ALL_GAME_MODES.find((m) => m.gameId === title)?.modes ?? [];
+      const modes = masterData.gameModes.find((m) => m.gameId === title)?.modes ?? [];
       const state = useGameStore.getState();
       if (state.selectedGame?.id !== found.id || JSON.stringify(state.selectedModes) !== JSON.stringify(modes)) {
         state.setGameAndModes(found, modes);
@@ -230,19 +233,48 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         styleTags: newStyleTags
       }));
     }
-  }, [title]);
+  }, [title, masterData, getDefaultRankRange, getDefaultStyleTags]);
 
   useEffect(() => {
-    if (urlMode) {
+    if (urlMode && masterData) {
       // setModeIdはストア側で存在確認と補正が走る
       useGameStore.getState().setModeId(urlMode);
     }
-  }, [urlMode]);
+  }, [urlMode, masterData]);
 
   // パーティデータを取得
   useEffect(() => {
-    refetchParties();
-  }, [refetchParties]);
+    if (masterData) {
+      refetchParties();
+    }
+  }, [refetchParties, masterData]);
+
+  // マスターデータが読み込み中の場合はローディング表示
+  if (masterDataLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+          <p className="text-gray-600">マスターデータを読み込み中...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // マスターデータが取得できない場合はエラー表示
+  if (!masterData) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">エラーが発生しました</h1>
+          <p className="text-gray-600 mb-6">マスターデータの取得に失敗しました。</p>
+          <Button onClick={() => router.push('/')} variant="outline">
+            ホームに戻る
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   // 現在のゲームとモードに応じてパーティをフィルタリング
   const filteredParties = parties.filter(party => {
@@ -259,7 +291,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     // ランク範囲フィルター
     if (party.rankRange && party.rankRange.length > 0) {
       const hasMatchingRank = party.rankRange.some(rank => {
-        const gameRanks = GAME_RANK_INFO.find(game => game.gameId === title)?.ranks.map(rank => rank.id) || [];
+        const gameRanks = masterData?.gameRankInfos.find(game => game.gameId === title)?.ranks.map(rank => rank.id) || [];
         const rankIndex = gameRanks.indexOf(rank);
         return rankIndex >= filters.rankRange[0] && rankIndex <= filters.rankRange[1];
       });
@@ -268,20 +300,34 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     
     // デバイスフィルター（大文字小文字無視）
     if (filters.devices.length > 0 && party.acceptedDevices) {
-      const hasMatchingDevice = filters.devices.some((device: string) => 
-        party.acceptedDevices!.some((partyDevice: string) => 
-          partyDevice.toLowerCase() === device.toLowerCase()
-        )
-      );
-      if (!hasMatchingDevice) return false;
+      // 全選択状態の場合はフィルタリングをスキップ
+      const allDevices = ['pc', 'ps', 'xbox', 'switch'];
+      const isAllSelected = allDevices.every(device => filters.devices.includes(device));
+      
+      if (!isAllSelected) {
+        const hasMatchingDevice = filters.devices.some((device: string) => 
+          party.acceptedDevices!.includes(device)
+        );
+        if (!hasMatchingDevice) return false;
+      }
+    } else if (filters.devices.length === 0) {
+      // デバイスが未選択の場合は何も表示しない
+      return false;
     }
     
     // VCツールフィルター（大文字小文字無視）
     if (filters.vcTool.length > 0 && party.vcTool) {
-      const hasMatchingVcTool = filters.vcTool.some((vcTool: string) => 
-        vcTool.toLowerCase() === party.vcTool.toLowerCase()
-      );
-      if (!hasMatchingVcTool) return false;
+      // 全選択状態の場合はフィルタリングをスキップ
+      const allVcTools = ['discord', 'in_game', 'ps_party', 'xbox_party', 'switch', 'none'];
+      const isAllSelected = allVcTools.every(vcTool => filters.vcTool.includes(vcTool));
+      
+      if (!isAllSelected) {
+        const hasMatchingVcTool = filters.vcTool.includes(party.vcTool);
+        if (!hasMatchingVcTool) return false;
+      }
+    } else if (filters.vcTool.length === 0) {
+      // VCツールが未選択の場合は何も表示しない
+      return false;
     }
     
     // プレイスタイルフィルター
@@ -464,7 +510,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           
           {/* 希望ロール選択 - ロールがあるゲームのみ表示 */}
           {(() => {
-            const gameRoles = ALL_ROLE_DEFINITIONS.find(def => def.gameId === title)?.roles || [];
+            const gameRoles = masterData?.roleDefinitions.find(def => def.gameId === title)?.roles || [];
             if (gameRoles.length === 0) return null;
             
             return (

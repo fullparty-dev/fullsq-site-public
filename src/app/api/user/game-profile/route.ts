@@ -5,6 +5,78 @@ import { gameProfileSchema } from '@/lib/validation/auth'
 import { logger } from '@/lib/logger'
 import { z } from 'zod'
 
+export async function GET(request: NextRequest) {
+  try {
+    // 認証ヘッダーからトークンを取得
+    const authHeader = request.headers.get('authorization')
+    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      )
+    }
+
+    const token = authHeader.substring(7)
+    
+    // Supabaseでトークンを検証
+    const supabase = createServerSupabaseClient()
+    const { data: { user }, error } = await supabase.auth.getUser(token)
+    
+    if (error || !user) {
+      return NextResponse.json(
+        { error: 'Invalid token' },
+        { status: 401 }
+      )
+    }
+
+    // UserGameProfileを取得または作成
+    let gameProfile = await prisma.userGameProfile.findUnique({
+      where: { userId: user.id },
+      include: {
+        gameIds: true,
+        vcIds: true
+      }
+    });
+
+    if (!gameProfile) {
+      // UserGameProfileが存在しない場合は作成
+      gameProfile = await prisma.userGameProfile.create({
+        data: {
+          userId: user.id,
+          ownedGames: [],
+          ownedVcTools: [],
+          isDiscordLinked: false,
+          lastMatchedUserIds: [],
+          hostedPartyCount: 0,
+          joinedPartyCount: 0,
+          reputationScore: 0,
+          joinedPartyIds: []
+        },
+        include: {
+          gameIds: true,
+          vcIds: true
+        }
+      });
+    }
+
+    return NextResponse.json({
+      success: true,
+      data: gameProfile
+    });
+    
+  } catch (error) {
+    console.error('Game profile fetch error:', error)
+    logger.error('Game profile fetch failed', error as Error)
+    return NextResponse.json(
+      { 
+        error: 'Internal server error',
+        details: error instanceof Error ? error.message : 'Unknown error'
+      },
+      { status: 500 }
+    )
+  }
+}
+
 export async function PUT(request: NextRequest) {
   try {
     // 認証ヘッダーからトークンを取得
@@ -70,6 +142,27 @@ export async function PUT(request: NextRequest) {
     
     // トランザクションで構造化データを更新
     const updatedProfile = await prisma.$transaction(async (tx) => {
+      // UserGameProfileが存在するか確認し、なければ作成
+      let existingProfile = await tx.userGameProfile.findUnique({
+        where: { userId: user.id }
+      });
+
+      if (!existingProfile) {
+        existingProfile = await tx.userGameProfile.create({
+          data: {
+            userId: user.id,
+            ownedGames: [],
+            ownedVcTools: [],
+            isDiscordLinked: false,
+            lastMatchedUserIds: [],
+            hostedPartyCount: 0,
+            joinedPartyCount: 0,
+            reputationScore: 0,
+            joinedPartyIds: []
+          }
+        });
+      }
+
       // 既存のゲームIDとVC IDを削除
       await tx.userGameId.deleteMany({
         where: { userId: user.id }

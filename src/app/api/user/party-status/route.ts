@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { PARTY_STATUS_OPEN } from '@/lib/constants/masterData';
+const PARTY_STATUS_OPEN = 'open' as const;
 
 export async function GET(request: NextRequest) {
   try {

@@ -27,7 +27,8 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
   const subscriptionRef = useRef<ReturnType<typeof supabase.channel> | null>(null);
   const [status, setStatus] = useState<string>('CONNECTING');
   const retryCountRef = useRef(0);
-  const maxRetries = 3;
+  const maxRetries = 5; // リトライ回数を増加
+  const [isRealtimeDisabled] = useState(false);
 
   // オプションをrefで保持して依存配列の問題を回避
   const optionsRef = useRef(options);
@@ -44,6 +45,13 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
     if (!isAuthenticated || !user?.id) {
       console.log('🔌 認証されていないため、リアルタイム接続を停止');
       setStatus('DISCONNECTED');
+      return;
+    }
+
+    // リアルタイムが無効化されている場合はスキップ
+    if (isRealtimeDisabled) {
+      console.log('⚠️ リアルタイム機能は無効化されています（ネットワーク制限）');
+      setStatus('DISABLED');
       return;
     }
 
@@ -76,15 +84,15 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
     };
 
            // パーティテーブルの変更を監視
-           const channelName = `parties-changes-${user.id}-${Date.now()}`;
-           console.log(`🔌 チャンネル名: ${channelName}`);
-           const partiesSubscription = supabase
-             .channel(channelName, {
-               config: {
-                 broadcast: { self: false },
-                 presence: { key: user.id }
-               }
-             })
+      const channelName = `parties-${user.id}`;
+      console.log(`🔌 チャンネル名: ${channelName}`);
+      const partiesSubscription = supabase
+        .channel(channelName, {
+          config: {
+            broadcast: { self: false },
+            presence: { key: user.id }
+          }
+        })
       .on(
         'postgres_changes',
         {
@@ -254,7 +262,7 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
         supabase.removeChannel(subscriptionRef.current);
       }
     };
-  }, [isAuthenticated, user?.id, isInitialized]); // 認証状態の初期化も依存配列に追加
+  }, [isAuthenticated, user?.id, isInitialized, isRealtimeDisabled]); // 認証状態の初期化も依存配列に追加
 
   // 手動でリアルタイム接続を完全に解除する関数
   const unsubscribe = () => {

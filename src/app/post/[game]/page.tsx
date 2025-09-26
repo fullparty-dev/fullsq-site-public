@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { use } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { useGameStore } from '@/store/useGameStore';
-import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
+import { useMasterData } from '@/hooks/useMasterData';
 import PostHeader from '@/components/post/PostHeader';
 import PostForm, { PostFormRef } from '@/components/post/PostForm';
 import { useToast } from '@/components/ui/toast';
@@ -36,11 +36,14 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     }
   }, [searchParams, router]);
   
+  // マスターデータを取得
+  const { data: masterData, loading: masterDataLoading } = useMasterData();
+  
   // URLパラメータから直接ゲーム情報を取得（ハイドレーション不要）
-  const game = ALL_GAMES.find((g) => g.id === gameId) || null;
+  const game = masterData?.games.find((g) => g.id === gameId) || null;
   const modes = useMemo(() => 
-    game ? (ALL_GAME_MODES.find((m) => m.gameId === gameId)?.modes ?? []) : [], 
-    [game, gameId]
+    game ? (masterData?.gameModes.find((m) => m.gameId === gameId)?.modes ?? []) : [], 
+    [game, gameId, masterData]
   );
   
   // ストアからモードIDを取得（URLパラメータより優先）
@@ -97,8 +100,8 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     router.push(`/post/${newGameId}${queryString ? `?${queryString}` : ''}`);
     
     // ストアも更新（新しいゲームページで読み込まれる）
-    const newGame = ALL_GAMES.find((g) => g.id === newGameId);
-    const newModes = newGame ? (ALL_GAME_MODES.find((m) => m.gameId === newGameId)?.modes ?? []) : [];
+    const newGame = masterData?.games.find((g) => g.id === newGameId);
+    const newModes = newGame ? (masterData?.gameModes.find((m) => m.gameId === newGameId)?.modes ?? []) : [];
     if (newGame) {
       useGameStore.getState().setGameAndModes(newGame, newModes);
     }
@@ -117,6 +120,31 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
       </div>
     </div>
   );
+
+  if (masterDataLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+          <p className="text-gray-600">マスターデータを読み込み中...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!game) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <h1 className="text-2xl font-bold text-gray-900 mb-4">ゲームが見つかりません</h1>
+          <p className="text-gray-600 mb-6">指定されたゲームが存在しません。</p>
+          <Button onClick={() => router.push('/')} variant="outline">
+            ホームに戻る
+          </Button>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <ProtectedAuthGuard fallback={fallback}>

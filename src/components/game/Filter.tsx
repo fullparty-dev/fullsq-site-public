@@ -5,7 +5,7 @@ import { Label } from '@/components/ui/label';
 import { Badge } from '@/components/ui/badge';
 import { Switch } from '@/components/ui/switch';
 import { Separator } from '@/components/ui/separator';
-import { ALL_DEVICES, ALL_VC_TOOLS, GAME_PLAY_STYLES, ALL_AGE_STANCES } from '@/lib/constants/masterData';
+import { useMasterData } from '@/hooks/useMasterData';
 import RankRangeSlider from './RankRangeSlider';
 import Image from 'next/image';
 import { 
@@ -40,6 +40,7 @@ export default function Filter({
   onFiltersChange,
   currentMode
 }: FilterProps) {
+  const { data: masterData, loading: masterDataLoading } = useMasterData();
   const [localFilters, setLocalFilters] = useState<FilterState>(filters);
   
   // 外部フィルターが変更された時にローカルフィルターを同期
@@ -77,6 +78,29 @@ export default function Filter({
   const shouldShowRankRange = () => {
     return currentMode === 'rank';
   };
+
+  // マスターデータが読み込み中の場合はローディング表示
+  if (masterDataLoading) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+          <p className="text-gray-600">フィルタを読み込み中...</p>
+        </div>
+      </div>
+    );
+  }
+
+  // マスターデータが取得できない場合はエラー表示
+  if (!masterData) {
+    return (
+      <div className="flex items-center justify-center p-8">
+        <div className="text-center">
+          <p className="text-red-600">フィルタの読み込みに失敗しました</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="space-y-6 text-foreground">
@@ -131,7 +155,7 @@ export default function Filter({
           募集デバイス
         </Label>
         <div className="flex flex-wrap gap-2">
-          {ALL_DEVICES.map((device) => {
+          {masterData.devices.map((device) => {
             const selected = localFilters.devices.includes(device.id);
             return (
               <Badge
@@ -163,7 +187,7 @@ export default function Filter({
           VCツール
         </Label>
         <div className="flex flex-wrap gap-2">
-          {ALL_VC_TOOLS.map((tool) => {
+          {masterData.vcTools.map((tool) => {
             const selected = isSelected('vcTool', tool.id);
             return (
               <Badge
@@ -193,7 +217,7 @@ export default function Filter({
           プレイスタイル
         </Label>
         <div className="flex flex-wrap gap-2">
-          {(GAME_PLAY_STYLES.find(game => game.gameId === gameId)?.styleTags || []).map((style) => {
+          {(masterData.gameStyleTags.find(game => game.gameId === gameId)?.styleTags || []).map((style) => {
             const selected = isSelected('styleTags', style.id);
             return (
               <Badge
@@ -223,7 +247,7 @@ export default function Filter({
           年齢スタンス
         </Label>
         <div className="flex flex-wrap gap-2">
-          {ALL_AGE_STANCES.map((stance) => {
+          {masterData.ageGroups.map((stance) => {
             const selected = isSelected('ageGroup', stance.id);
             return (
               <Badge

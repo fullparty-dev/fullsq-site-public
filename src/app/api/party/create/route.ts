@@ -4,7 +4,7 @@ import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import SecurityRequestLogger from '@/lib/security/requestLogger';
 import { z } from 'zod';
-import { PARTY_STATUS_OPEN } from '@/lib/constants/masterData';
+const PARTY_STATUS_OPEN = 'open' as const;
 
 // パーティ作成リクエストの型定義
 const createPartySchema = z.object({

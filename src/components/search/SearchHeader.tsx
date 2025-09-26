@@ -25,7 +25,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/compone
 import GameSelectCard from '@/components/GameSelectCard';
 import Filter, { FilterState } from '@/components/game/Filter';
 import { SlidersHorizontal } from "lucide-react";
-import { ALL_GAMES, ALL_GAME_MODES, GAME_RANK_INFO, GAME_PLAY_STYLES } from '@/lib/constants/masterData';
+import { useMasterData } from '@/hooks/useMasterData';
 import { TabHeader } from '@/components/ui/tab-header';
 import { useGameStore } from '@/store/useGameStore';
 
@@ -50,9 +50,11 @@ export default function SearchHeader({
   modeId: propModeId,
   onGameChange,
 }: SearchHeaderProps) {
+  const { data: masterData } = useMasterData();
+  
   // URLパラメータから直接取得（ストア依存を削除）
-  const game = gameId ? ALL_GAMES.find((g) => g.id === gameId) || null : null;
-  const modes = game ? (ALL_GAME_MODES.find((m) => m.gameId === gameId)?.modes ?? []) : [];
+  const game = gameId ? (masterData?.games.find((g) => g.id === gameId) || null) : null;
+  const modes = game ? (masterData?.gameModes.find((m) => m.gameId === gameId)?.modes ?? []) : [];
   const modeId = propModeId || (modes[0]?.id ?? null);
 
   const router = useRouter();
@@ -70,17 +72,17 @@ export default function SearchHeader({
   const [isGameSelectOpen, setIsGameSelectOpen] = useState(false);
 
   // ゲームに応じたランク範囲を取得する関数
-  const getDefaultRankRange = (gameId?: string): [number, number] => {
-    const gameRanks = GAME_RANK_INFO.find(game => game.gameId === gameId)?.ranks || [];
+  const getDefaultRankRange = useCallback((gameId?: string): [number, number] => {
+    const gameRanks = masterData?.gameRankInfos.find(game => game.gameId === gameId)?.ranks || [];
     const maxRankIndex = gameRanks.length - 1;
     return [0, maxRankIndex];
-  };
+  }, [masterData]);
 
   // ゲームに応じたプレイスタイルを取得する関数
-  const getDefaultStyleTags = (gameId?: string): string[] => {
-    const gameStyles = GAME_PLAY_STYLES.find(game => game.gameId === gameId)?.styleTags || [];
+  const getDefaultStyleTags = useCallback((gameId?: string): string[] => {
+    const gameStyles = masterData?.gameStyleTags.find(game => game.gameId === gameId)?.styleTags || [];
     return gameStyles.map(style => style.id);
-  };
+  }, [masterData]);
 
   // URLクエリを書き換えるユーティリティ（メモ化）
   const replaceQuery = useCallback(
@@ -113,10 +115,10 @@ export default function SearchHeader({
 
   // フィルター状態管理
   const [internalFilters, setInternalFilters] = useState<FilterState>({
-    rankRange: getDefaultRankRange(gameId), // 動的な全ランク選択
-    devices: ['PC', 'PS', 'XBOX', 'SWITCH'],
-    vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
-    styleTags: getDefaultStyleTags(gameId), // 動的なプレイスタイル選択
+    rankRange: [0, 7], // 初期値（後で動的に更新）
+    devices: ['pc', 'ps', 'xbox', 'switch'],
+    vcTool: ['discord', 'in_game', 'ps_party', 'xbox_party', 'switch', 'none'],
+    styleTags: [], // 初期値（後で動的に更新）
     ageGroup: ['10s', '20s', '30s', 'any'],
     requireFull: []
   });
@@ -128,6 +130,20 @@ export default function SearchHeader({
       setInternalFilters(externalFilters);
     }
   }, [externalFilters]);
+
+  // masterDataが読み込まれた後にフィルタを更新
+  useEffect(() => {
+    if (masterData && gameId) {
+      const newRankRange = getDefaultRankRange(gameId);
+      const newStyleTags = getDefaultStyleTags(gameId);
+      
+      setInternalFilters(prev => ({
+        ...prev,
+        rankRange: newRankRange,
+        styleTags: newStyleTags
+      }));
+    }
+  }, [masterData, gameId, getDefaultRankRange, getDefaultStyleTags]);
   
   const handleFiltersChange = (newFilters: FilterState) => {
     if (onFiltersChange) {

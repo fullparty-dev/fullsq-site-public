@@ -1,7 +1,7 @@
 'use client';
 import { useRouter } from 'next/navigation';
 import type { Game } from '@/types/schema';
-import { ALL_GAMES, ALL_GAME_MODES } from '@/lib/constants/masterData';
+import { useMasterData } from '@/hooks/useMasterData';
 import { Construction } from 'lucide-react';
 
 export default function GameSelectCard({
@@ -12,13 +12,33 @@ export default function GameSelectCard({
   disableNavigation?: boolean;
 }) {
   const router = useRouter();
+  const { data: masterData, loading: masterDataLoading } = useMasterData();
 
   // APEX、VALORANT、OW2以外のゲームは開発中
   const isDevelopmentGame = (gameId: string) => !['apex', 'valorant', 'ow2'].includes(gameId);
 
+  if (masterDataLoading) {
+    return (
+      <div className="grid grid-cols-2 gap-4">
+        <div className="animate-pulse bg-muted rounded-lg h-24"></div>
+        <div className="animate-pulse bg-muted rounded-lg h-24"></div>
+        <div className="animate-pulse bg-muted rounded-lg h-24"></div>
+        <div className="animate-pulse bg-muted rounded-lg h-24"></div>
+      </div>
+    );
+  }
+
+  if (!masterData) {
+    return (
+      <div className="p-4">
+        <p className="text-sm text-destructive">ゲームデータの読み込みに失敗しました</p>
+      </div>
+    );
+  }
+
   return (
     <div className="grid grid-cols-2 gap-4">
-      {ALL_GAMES.map((game: Game) => {
+      {masterData.games.map((game: Game) => {
         const isDev = isDevelopmentGame(game.id);
         
         return (
@@ -36,7 +56,7 @@ export default function GameSelectCard({
                 // ストア更新は任意（必須ではない）
                 try {
                   const { useGameStore } = await import('@/store/useGameStore');
-                  const modes = ALL_GAME_MODES.find((m) => m.gameId === game.id)?.modes ?? [];
+                  const modes = masterData?.gameModes.find((m) => m.gameId === game.id)?.modes ?? [];
                   useGameStore.getState().setGameAndModes(game, modes);
                 } catch {
                   // ストア更新エラーは無視

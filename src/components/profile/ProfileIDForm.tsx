@@ -5,7 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { ChevronLeft, X, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { ALL_GAMES, PROFILE_VC_TOOLS } from "@/lib/constants/masterData";
+import { useMasterData } from "@/hooks/useMasterData";
 import { useAuth } from "@/hooks/useAuth";
 import { useToast } from "@/components/ui/toast";
 import { getAuthHeaders } from "@/lib/auth";
@@ -36,6 +36,7 @@ export function ProfileIDForm() {
   const router = useRouter();
   const { user, userData, fetchUserData } = useAuth();
   const toast = useToast();
+  const { data: masterData, loading: masterDataLoading } = useMasterData();
 
   const [ingameId, setIngameId] = useState<Record<string, string>>({});
   const [vcId, setVcId] = useState<Record<string, string>>({});
@@ -44,8 +45,9 @@ export function ProfileIDForm() {
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
-  const gameNames = ALL_GAMES.map((g) => ({ id: g.id, name: g.name }));
-  const vcToolNames = PROFILE_VC_TOOLS.map((v) => ({ id: v.id, name: v.name }));
+  // マスターデータからゲームとVCツールを取得（プロフィール用にフィルター）
+  const gameNames = masterData?.games.map((g) => ({ id: g.id, name: g.name })) || [];
+  const vcToolNames = masterData?.vcTools.filter(v => !['in_game', 'none'].includes(v.id)).map((v) => ({ id: v.id, name: v.name })) || [];
 
   // IDから名前へのマッピング
   const gameIdToName = Object.fromEntries(gameNames.map(g => [g.id, g.name]));
@@ -173,22 +175,46 @@ export function ProfileIDForm() {
         }, 500);
   
       } else {
-        const errorData = await response.json();
+        let errorData;
+        try {
+          errorData = await response.json();
+        } catch {
+          errorData = { error: `Server error (${response.status})` };
+        }
         console.error('🎮 Error response:', errorData);
-        throw new Error(errorData.error || "保存に失敗しました");
+        
+        // エラーメッセージの詳細化
+        if (response.status === 500) {
+          throw new Error(errorData.details || errorData.error || "サーバーエラーが発生しました");
+        } else if (response.status === 401) {
+          throw new Error("認証が無効です。再ログインしてください");
+        } else if (response.status === 400) {
+          throw new Error(errorData.details?.join(', ') || errorData.error || "入力データが無効です");
+        } else {
+          throw new Error(errorData.error || "保存に失敗しました");
+        }
       }
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "保存に失敗しました";
+      console.error('🎮 Save error:', e);
       toast.error("保存に失敗しました", msg);
     } finally {
       setSaving(false);
     }
   };
 
-  if (loading) {
+  if (loading || masterDataLoading) {
     return (
       <div className="p-4">
         <p className="text-sm text-muted-foreground">読み込み中...</p>
+      </div>
+    );
+  }
+
+  if (!masterData) {
+    return (
+      <div className="p-4">
+        <p className="text-sm text-destructive">マスターデータの読み込みに失敗しました</p>
       </div>
     );
   }

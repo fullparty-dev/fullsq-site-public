@@ -17,7 +17,7 @@ import {
   ShieldUser
 } from 'lucide-react';
 import type { PartyCardProps } from '@/types/schema';
-import { GAME_PLAY_STYLES, ALL_VC_TOOLS, ALL_AGE_STANCES, GAME_RANK_INFO, ALL_ROLE_DEFINITIONS } from '@/lib/constants/masterData';
+import { useMasterData } from '@/hooks/useMasterData';
 // colors.tsは削除され、globals.cssで一元管理
 import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
 
@@ -41,6 +41,29 @@ export default function PartyCard({
   previewRoles = [],
   isJoinPreview = false
 }: PartyCardUIProps) {
+  const { data: masterData, loading: masterDataLoading } = useMasterData();
+
+  if (masterDataLoading) {
+    return (
+      <div className={`bg-card rounded-lg shadow-sm border border-border animate-pulse ${className}`}>
+        <div className="p-4">
+          <div className="h-4 bg-muted rounded w-1/2 mb-2"></div>
+          <div className="h-3 bg-muted rounded w-3/4"></div>
+        </div>
+      </div>
+    );
+  }
+
+  if (!masterData) {
+    return (
+      <div className={`bg-card rounded-lg shadow-sm border border-border ${className}`}>
+        <div className="p-4">
+          <p className="text-destructive text-sm">データの読み込みに失敗しました</p>
+        </div>
+      </div>
+    );
+  }
+  
   // 参加者データの取得（party.members > users > 空配列の順で優先）
   const isPreview = party.id === 'preview-party';
   const allMembers = party.members || users || [];
@@ -156,7 +179,7 @@ export default function PartyCard({
       switch: '/assets/icons/devices/Switch.png',
       xbox: '/assets/icons/devices/Xbox.png',
     };
-    return mapping[device.toLowerCase()] || null;
+    return mapping[device] || null;
   };
 
   // ランク色の取得
@@ -167,7 +190,8 @@ export default function PartyCard({
 
   // ランク情報の取得
   const getRankInfo = (rankId: string) => {
-    const rankInfo = GAME_RANK_INFO
+    if (!masterData) return null;
+    const rankInfo = masterData.gameRankInfos
       .flatMap(game => game.ranks)
       .find(rank => rank.id === rankId);
     return rankInfo;
@@ -175,19 +199,22 @@ export default function PartyCard({
 
   // VCツール情報の取得
   const getVcToolInfo = (vcToolId: string) => {
-    const vcTool = ALL_VC_TOOLS.find(vc => vc.id === vcToolId);
+    if (!masterData) return null;
+    const vcTool = masterData.vcTools.find(vc => vc.id === vcToolId);
     return vcTool;
   };
 
   // 年齢スタンス情報の取得
   const getAgeStanceInfo = (ageGroup: string) => {
-    const stance = ALL_AGE_STANCES.find(age => age.id === ageGroup);
+    if (!masterData) return null;
+    const stance = masterData.ageGroups.find(age => age.id === ageGroup);
     return stance;
   };
 
   // プレイスタイル情報の取得
   const getStyleInfo = (styleId: string) => {
-    const styleInfo = GAME_PLAY_STYLES
+    if (!masterData) return null;
+    const styleInfo = masterData.gameStyleTags
       .flatMap(game => game.styleTags)
       .find(style => style.id === styleId);
     return styleInfo;
@@ -231,7 +258,8 @@ export default function PartyCard({
 
   // ロール情報を取得
   const getRoleInfo = (roleId: string) => {
-    const roleInfo = ALL_ROLE_DEFINITIONS
+    if (!masterData) return null;
+    const roleInfo = masterData.roleDefinitions
       .flatMap(game => game.roles)
       .find(role => role.id === roleId);
     return roleInfo;
@@ -252,7 +280,7 @@ export default function PartyCard({
   const renderRoleIcon = (userRole: string) => {
     const roleInfo = getRoleInfo(userRole);
     if (roleInfo?.iconType === 'material' || roleInfo?.iconType === 'svg') {
-      const gameId = ALL_ROLE_DEFINITIONS.find(def => 
+      const gameId = masterData?.roleDefinitions.find(def => 
         def.roles.some(role => role.id === userRole)
       )?.gameId;
       

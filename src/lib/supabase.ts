@@ -15,6 +15,16 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     flowType: 'pkce'
     // デバッグログを無効化（大量のログを防ぐ）
     // debug: process.env.NODE_ENV === 'development'
+  },
+  realtime: {
+    params: {
+      eventsPerSecond: 10
+    },
+    heartbeatIntervalMs: 30000,
+    timeout: 10000,
+    reconnectAfterMs: function(tries: number) {
+      return Math.min(tries * 1000, 10000);
+    },
   }
 })
 
