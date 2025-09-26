@@ -19,11 +19,22 @@ export default function GameSelectCard({
 
   if (masterDataLoading) {
     return (
-      <div className="grid grid-cols-2 gap-4">
-        <div className="animate-pulse bg-muted rounded-lg h-24"></div>
-        <div className="animate-pulse bg-muted rounded-lg h-24"></div>
-        <div className="animate-pulse bg-muted rounded-lg h-24"></div>
-        <div className="animate-pulse bg-muted rounded-lg h-24"></div>
+      <div className="space-y-6">
+        <div>
+          <div className="h-4 bg-muted rounded w-16 mb-3 animate-pulse"></div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="animate-pulse bg-muted rounded-lg h-20"></div>
+            <div className="animate-pulse bg-muted rounded-lg h-20"></div>
+            <div className="animate-pulse bg-muted rounded-lg h-20"></div>
+          </div>
+        </div>
+        <div>
+          <div className="h-4 bg-muted rounded w-12 mb-3 animate-pulse"></div>
+          <div className="grid grid-cols-2 gap-4">
+            <div className="animate-pulse bg-muted rounded-lg h-20"></div>
+            <div className="animate-pulse bg-muted rounded-lg h-20"></div>
+          </div>
+        </div>
       </div>
     );
   }
@@ -36,66 +47,114 @@ export default function GameSelectCard({
     );
   }
 
+  // 有効なゲームを先頭に、開発中ゲームを後に並べ替え
+  const sortedGames = [...masterData.games].sort((a, b) => {
+    const aIsDev = isDevelopmentGame(a.id);
+    const bIsDev = isDevelopmentGame(b.id);
+    
+    // 有効なゲーム優先、開発中ゲームは後回し
+    if (aIsDev && !bIsDev) return 1;
+    if (!aIsDev && bIsDev) return -1;
+    
+    // 同じ状態の場合は名前順
+    return a.name.localeCompare(b.name, 'ja');
+  });
+
+  // 有効ゲームと開発中ゲームを分離
+  const availableGames = sortedGames.filter(game => !isDevelopmentGame(game.id));
+  const developmentGames = sortedGames.filter(game => isDevelopmentGame(game.id));
+
   return (
-    <div className="grid grid-cols-2 gap-4">
-      {masterData.games.map((game: Game) => {
-        const isDev = isDevelopmentGame(game.id);
-        
-        return (
-          <div key={game.id} className="relative">
-            <button
-              onClick={async () => {
-                // 開発中のゲームはクリック無効
-                if (isDev) return;
-                
-                // まず onSelect コールバックを実行
-                if (onSelect) {
-                  onSelect(game.id);
-                }
-                
-                // ストア更新は任意（必須ではない）
-                try {
-                  const { useGameStore } = await import('@/store/useGameStore');
-                  const modes = masterData?.gameModes.find((m) => m.gameId === game.id)?.modes ?? [];
-                  useGameStore.getState().setGameAndModes(game, modes);
-                } catch {
-                  // ストア更新エラーは無視
-                }
-                
-                if (!disableNavigation) {
-                  router.push(`/search/${game.id}`);
-                }
-              }}
-              className={`flex flex-col items-center justify-center rounded-xl p-3 h-20 w-full transition-all duration-200 ${
-                isDev 
-                  ? 'bg-muted cursor-not-allowed opacity-60' 
-                  : 'bg-secondary hover:scale-105 hover:bg-accent hover:shadow-lg'
-              }`}
-              disabled={isDev}
-            >
-              {/* ゲーム名 */}
-              <span className={`text-secondary-foreground font-semibold text-center leading-tight truncate w-full ${
-                game.name.length > 12 ? 'text-xs' : 'text-sm'
-              }`}>
-                {game.name}
-              </span>
-              
-              {/* ゲーム略称 */}
-              <span className="text-secondary-foreground text-xs mt-1 opacity-70 truncate w-full">
-                {game.short}
-              </span>
-            </button>
-            
-            {/* 開発中オーバーレイ */}
-            {isDev && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-background/30 backdrop-blur-[1px]">
-                <Construction className="h-5 w-5 text-[hsl(var(--state-warning-light))] mb-1" />
-                <span className="text-[hsl(var(--state-warning-light))] text-xs font-medium">開発中</span>
-              </div>
-            )}
+    <div className="space-y-6">
+      {/* 利用可能なゲーム */}
+      {availableGames.length > 0 && (
+        <div>
+          <h3 className="text-sm font-medium text-muted-foreground mb-3">利用可能</h3>
+          <div className="grid grid-cols-2 gap-4">
+            {availableGames.map((game: Game) => {
+              return (
+                <div key={game.id} className="relative">
+                  <button
+                    onClick={async () => {
+                      // まず onSelect コールバックを実行
+                      if (onSelect) {
+                        onSelect(game.id);
+                      }
+                      
+                      // ストア更新は任意（必須ではない）
+                      try {
+                        const { useGameStore } = await import('@/store/useGameStore');
+                        const modes = masterData?.gameModes.find((m) => m.gameId === game.id)?.modes ?? [];
+                        useGameStore.getState().setGameAndModes(game, modes);
+                      } catch {
+                        // ストア更新エラーは無視
+                      }
+                      
+                      if (!disableNavigation) {
+                        router.push(`/search/${game.id}`);
+                      }
+                    }}
+                    className="flex flex-col items-center justify-center rounded-xl p-3 h-20 w-full transition-all duration-200 bg-secondary hover:scale-105 hover:bg-accent hover:shadow-lg"
+                  >
+                    {/* ゲーム名 */}
+                    <span className={`text-secondary-foreground font-semibold text-center leading-tight truncate w-full ${
+                      game.name.length > 12 ? 'text-xs' : 'text-sm'
+                    }`}>
+                      {game.name}
+                    </span>
+                    
+                    {/* ゲーム略称 */}
+                    <span className="text-secondary-foreground text-xs mt-1 opacity-70 truncate w-full">
+                      {game.short}
+                    </span>
+                  </button>
+                </div>
+              );
+            })}
           </div>
-        );
-      })}
+        </div>
+      )}
+
+      {/* 開発中のゲーム */}
+      {developmentGames.length > 0 && (
+        <div>
+          <h3 className="text-sm font-medium text-muted-foreground mb-3">開発中</h3>
+          <div className="grid grid-cols-2 gap-4">
+            {developmentGames.map((game: Game) => {
+              return (
+                <div key={game.id} className="relative">
+                  <button
+                    onClick={() => {
+                      // 開発中のゲームはクリック無効
+                      return;
+                    }}
+                    className="flex flex-col items-center justify-center rounded-xl p-3 h-20 w-full transition-all duration-200 bg-muted cursor-not-allowed opacity-60"
+                    disabled={true}
+                  >
+                    {/* ゲーム名 */}
+                    <span className={`text-secondary-foreground font-semibold text-center leading-tight truncate w-full ${
+                      game.name.length > 12 ? 'text-xs' : 'text-sm'
+                    }`}>
+                      {game.name}
+                    </span>
+                    
+                    {/* ゲーム略称 */}
+                    <span className="text-secondary-foreground text-xs mt-1 opacity-70 truncate w-full">
+                      {game.short}
+                    </span>
+                  </button>
+                  
+                  {/* 開発中オーバーレイ */}
+                  <div className="absolute inset-0 flex flex-col items-center justify-center rounded-xl bg-background/30 backdrop-blur-[1px]">
+                    <Construction className="h-5 w-5 text-[hsl(var(--state-warning-light))] mb-1" />
+                    <span className="text-[hsl(var(--state-warning-light))] text-xs font-medium">開発中</span>
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </div>
+      )}
     </div>
   );
 }
