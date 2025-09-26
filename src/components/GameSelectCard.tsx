@@ -16,8 +16,30 @@ export default function GameSelectCard({
   const router = useRouter();
   const { data: masterData, loading: masterDataLoading } = useMasterData();
 
-  // APEX、VALORANT、OW2以外のゲームは開発中
+  // APEX、VALORANT、OW2以外のゲームは開発中（条件分岐の前に定義）
   const isDevelopmentGame = useCallback((gameId: string) => !['apex', 'valorant', 'ow2'].includes(gameId), []);
+
+  // すべてのhooksを条件分岐の前に配置
+  const sortedGames = useMemo(() => {
+    if (!masterData?.games) return [];
+    
+    return [...masterData.games].sort((a, b) => {
+      const aIsDev = isDevelopmentGame(a.id);
+      const bIsDev = isDevelopmentGame(b.id);
+      
+      // 有効なゲーム優先、開発中ゲームは後回し
+      if (aIsDev && !bIsDev) return 1;
+      if (!aIsDev && bIsDev) return -1;
+      
+      // 同じ状態の場合は名前順
+      return a.name.localeCompare(b.name, 'ja');
+    });
+  }, [masterData?.games, isDevelopmentGame]);
+
+  const { availableGames, developmentGames } = useMemo(() => ({
+    availableGames: sortedGames.filter(game => !isDevelopmentGame(game.id)),
+    developmentGames: sortedGames.filter(game => isDevelopmentGame(game.id))
+  }), [sortedGames, isDevelopmentGame]);
 
   if (masterDataLoading) {
     return (
@@ -48,29 +70,6 @@ export default function GameSelectCard({
       </div>
     );
   }
-
-  // 有効なゲームを先頭に、開発中ゲームを後に並べ替え（メモ化）
-  const sortedGames = useMemo(() => {
-    if (!masterData?.games) return [];
-    
-    return [...masterData.games].sort((a, b) => {
-      const aIsDev = isDevelopmentGame(a.id);
-      const bIsDev = isDevelopmentGame(b.id);
-      
-      // 有効なゲーム優先、開発中ゲームは後回し
-      if (aIsDev && !bIsDev) return 1;
-      if (!aIsDev && bIsDev) return -1;
-      
-      // 同じ状態の場合は名前順
-      return a.name.localeCompare(b.name, 'ja');
-    });
-  }, [masterData?.games, isDevelopmentGame]);
-
-  // 有効ゲームと開発中ゲームを分離（メモ化）
-  const { availableGames, developmentGames } = useMemo(() => ({
-    availableGames: sortedGames.filter(game => !isDevelopmentGame(game.id)),
-    developmentGames: sortedGames.filter(game => isDevelopmentGame(game.id))
-  }), [sortedGames, isDevelopmentGame]);
 
   return (
     <div className="space-y-6">

@@ -44,7 +44,7 @@ export function NotificationBell() {
     }
   }, [isAuthenticated]);
 
-  const [fetchUnreadCount, isUnreadCountLoading] = useApiDebounce(fetchUnreadCountInternal, 500);
+  const [fetchUnreadCount] = useApiDebounce(fetchUnreadCountInternal, 500);
 
   // 最近の通知を取得
   const fetchRecentNotifications = async () => {

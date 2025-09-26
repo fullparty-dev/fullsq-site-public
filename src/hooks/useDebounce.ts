@@ -4,7 +4,7 @@ import { useCallback, useRef } from 'react';
  * デバウンス機能付きコールバック
  * 短時間で複数回呼ばれた場合、最後の呼び出しのみを実行
  */
-export function useDebounce<T extends (...args: any[]) => any>(
+export function useDebounce<T extends (...args: unknown[]) => unknown>(
   callback: T,
   delay: number
 ): (...args: Parameters<T>) => void {
@@ -27,7 +27,7 @@ export function useDebounce<T extends (...args: any[]) => any>(
  * 短時間の重複呼び出しを防ぐスロットリング
  * 指定時間内は最初の呼び出しのみを実行
  */
-export function useThrottle<T extends (...args: any[]) => any>(
+export function useThrottle<T extends (...args: unknown[]) => unknown>(
   callback: T,
   delay: number
 ): (...args: Parameters<T>) => void {
@@ -61,7 +61,8 @@ export function useThrottle<T extends (...args: any[]) => any>(
  * API呼び出し専用のデバウンス
  * レスポンス中は新しい呼び出しを無視
  */
-export function useApiDebounce<T extends (...args: any[]) => Promise<any>>(
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+export function useApiDebounce<T extends (...args: unknown[]) => Promise<any>>(
   apiCall: T,
   delay: number = 300
 ): [(...args: Parameters<T>) => Promise<ReturnType<T> | null>, boolean] {

@@ -34,8 +34,10 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                 src={getImageUrl(user.bannerUrl, 'BANNER')}
                 alt="Banner"
                 fill
+                sizes="(max-width: 768px) 100vw, (max-width: 1200px) 50vw, 33vw"
                 className="object-cover object-center"
-                unoptimized
+                priority={false}
+                loading="lazy"
               />
             </div>
             <Avatar className="w-16 h-16 border-2 border-white absolute left-4 -bottom-8">
@@ -43,8 +45,10 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                 src={getImageUrl(user.avatarUrl, 'AVATAR')}
                 alt="Avatar"
                 fill
+                sizes="64px"
                 className="object-cover object-center rounded-full"
-                unoptimized
+                priority={true}
+                loading="eager"
               />
             </Avatar>
           </div>

@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
     scrollRestoration: true,
   },
   webpack: (config, { isServer }) => {
-    // Zustandのバンドル問題を修正
+    // SSRでのfallback設定
     if (!isServer) {
       config.resolve.fallback = {
         ...config.resolve.fallback,
@@ -20,15 +20,14 @@ const nextConfig: NextConfig = {
       };
     }
     
-    // Zustandを外部ライブラリとして扱う（SSR時）
-    if (isServer) {
-      config.externals = config.externals || [];
-      config.externals.push('zustand');
-    }
-    
     return config;
   },
   images: {
+    // 画像最適化設定
+    formats: ['image/webp', 'image/avif'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    domains: ['ui-avatars.com', 'lh3.googleusercontent.com', 'avatars.githubusercontent.com'],
     remotePatterns: [
       {
         protocol: "https",

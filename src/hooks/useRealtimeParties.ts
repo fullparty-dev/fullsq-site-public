@@ -55,7 +55,7 @@ export function useRealtimeParties() {
     }
   }, [user?.id, isAuthenticated]);
 
-  const [fetchInitialParties, isPartiesLoading] = useApiDebounce(fetchInitialPartiesInternal, 300);
+  const [fetchInitialParties] = useApiDebounce(fetchInitialPartiesInternal, 300);
 
   // 🎯 楽観的更新は削除：リアルタイム通知のみで状態管理
 
