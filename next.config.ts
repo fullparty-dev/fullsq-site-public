@@ -20,6 +20,33 @@ const nextConfig: NextConfig = {
       };
     }
     
+    // パフォーマンス最適化
+    config.optimization = {
+      ...config.optimization,
+      splitChunks: {
+        chunks: 'all',
+        cacheGroups: {
+          default: {
+            minChunks: 2,
+            priority: -20,
+            reuseExistingChunk: true,
+          },
+          vendor: {
+            test: /[\\/]node_modules[\\/]/,
+            name: 'vendors',
+            priority: -10,
+            chunks: 'all',
+          },
+          common: {
+            name: 'common',
+            minChunks: 2,
+            priority: -30,
+            reuseExistingChunk: true,
+          },
+        },
+      },
+    };
+    
     return config;
   },
   images: {
@@ -59,5 +86,48 @@ export default bundleAnalyzer(withPWA({
   workboxOptions: {
     skipWaiting: true,
     clientsClaim: true,
+    runtimeCaching: [
+      {
+        urlPattern: /^https?.*\.(png|jpg|jpeg|svg|gif|webp|avif)$/,
+        handler: 'CacheFirst',
+        options: {
+          cacheName: 'images',
+          expiration: {
+            maxEntries: 200,
+            maxAgeSeconds: 60 * 60 * 24 * 30, // 30日
+          },
+        },
+      },
+      {
+        urlPattern: /\/api\/master-data/,
+        handler: 'StaleWhileRevalidate',
+        options: {
+          cacheName: 'master-data',
+          expiration: {
+            maxAgeSeconds: 60 * 60 * 24, // 24時間
+          },
+        },
+      },
+      {
+        urlPattern: /\/api\/parties/,
+        handler: 'NetworkFirst',
+        options: {
+          cacheName: 'parties-data',
+          expiration: {
+            maxAgeSeconds: 60 * 5, // 5分
+          },
+        },
+      },
+      {
+        urlPattern: /\/_next\/static\/.*/,
+        handler: 'CacheFirst',
+        options: {
+          cacheName: 'static-assets',
+          expiration: {
+            maxAgeSeconds: 60 * 60 * 24 * 365, // 1年
+          },
+        },
+      },
+    ],
   },
 })(nextConfig));
