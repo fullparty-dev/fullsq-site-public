@@ -3,6 +3,13 @@ import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import type { Party, PartyMember, Notification } from '@/types/schema';
 
+// Supabase Realtime payload types
+interface RealtimePayload {
+  eventType: 'INSERT' | 'UPDATE' | 'DELETE';
+  new: Record<string, unknown>;
+  old: Record<string, unknown>;
+}
+
 interface UseRealtimeOptions {
   onPartyCreated?: (party: Party) => void;
   onPartyUpdated?: (party: Party) => void;
@@ -121,7 +128,7 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
           schema: 'public',
           table: 'party_members'
         },
-        (payload) => {
+        (payload: RealtimePayload) => {
           console.log('🔔 party_members リアルタイムイベント:', {
             eventType: payload.eventType,
             partyId: payload.new?.partyId,
@@ -149,7 +156,7 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
             case 'INSERT':
               console.log('✅ 新規入室イベントを検出');
               if (callbacks.onMemberJoined) {
-                callbacks.onMemberJoined(payload.new.partyId, payload.new as PartyMember);
+                callbacks.onMemberJoined(payload.new.partyId as string, payload.new as PartyMember);
               }
               break;
               
@@ -158,14 +165,14 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
               if (payload.old.leftAt === null && payload.new.leftAt !== null) {
                 console.log('❌ 退出イベントを検出');
                 if (callbacks.onMemberLeft) {
-                  callbacks.onMemberLeft(payload.new.partyId, payload.new.userId);
+                  callbacks.onMemberLeft(payload.new.partyId as string, payload.new.userId as string);
                 }
               }
               // leftAtがnullにリセットされた場合（再入室）
               else if (payload.old.leftAt !== null && payload.new.leftAt === null) {
                 console.log('✅ 再入室イベントを検出');
                 if (callbacks.onMemberJoined) {
-                  callbacks.onMemberJoined(payload.new.partyId, payload.new as PartyMember);
+                  callbacks.onMemberJoined(payload.new.partyId as string, payload.new as PartyMember);
                 }
               }
               break;
