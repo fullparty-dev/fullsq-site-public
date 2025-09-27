@@ -6,7 +6,7 @@ import {
   sanitizedDisplayId, 
   sanitizedGameId,
   sanitizedUrl 
-} from '@/lib/security/inputSanitizer'
+} from '@/lib/sanitizer'
 
 // プロフィール用のURLバリデーション（blob URLも許可）
 const profileUrlSchema = z.string().transform((val) => {

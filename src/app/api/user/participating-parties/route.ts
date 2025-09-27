@@ -26,7 +26,7 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // ユーザーが現在参加しているパーティを取得
+    // ユーザーが現在参加しているパーティを取得（最適化済み）
     const participatingParties = await prisma.party.findMany({
       where: {
         OR: [
@@ -50,9 +50,14 @@ export async function GET(request: NextRequest) {
           },
           include: {
             user: {
-              include: {
+              select: {
+                id: true,
+                displayID: true,
+                name: true,
+                avatarUrl: true,
+                // gameProfileの詳細情報は必要最小限に
                 gameProfile: {
-                  include: {
+                  select: {
                     gameIds: true,
                     vcIds: true,
                   },
@@ -62,9 +67,13 @@ export async function GET(request: NextRequest) {
           },
         },
         host: {
-          include: {
+          select: {
+            id: true,
+            displayID: true,
+            name: true,
+            avatarUrl: true,
             gameProfile: {
-              include: {
+              select: {
                 gameIds: true,
                 vcIds: true,
               },

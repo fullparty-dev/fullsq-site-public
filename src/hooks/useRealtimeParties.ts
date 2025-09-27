@@ -59,29 +59,52 @@ export function useRealtimeParties() {
 
   // 🎯 楽観的更新は削除：リアルタイム通知のみで状態管理
 
-  // リアルタイム更新で正確な状態に同期（確実なrefetch）
-  // CHANNEL_ERROR の場合は代替案として手動更新を促す
+  // 🎯 楽観的更新でリアルタイム性を向上
   const { status: realtimeStatus } = useRealtime({
-    onPartyCreated: async () => {
-      await fetchInitialParties();
+    onPartyCreated: (newParty) => {
+      setParties(prev => [newParty, ...prev]);
     },
     
-    onPartyUpdated: async () => {
-      await fetchInitialParties();
+    onPartyUpdated: (updatedParty) => {
+      setParties(prev => 
+        prev.map(party => 
+          party.id === updatedParty.id ? updatedParty : party
+        )
+      );
     },
     
-    onPartyDeleted: async () => {
-      await fetchInitialParties();
+    onPartyDeleted: (deletedPartyId) => {
+      setParties(prev => 
+        prev.filter(party => party.id !== deletedPartyId)
+      );
     },
     
-    onMemberJoined: async () => {
-      console.log('🔄 入室イベントを受信、データを再取得中...');
-      await fetchInitialParties();
+    onMemberJoined: (partyId, member) => {
+      console.log('🔄 入室イベントを受信、楽観的更新中...');
+      setParties(prev => 
+        prev.map(party => {
+          if (party.id === partyId) {
+            const updatedMembers = [...(party.members || []), member];
+            return { ...party, members: updatedMembers };
+          }
+          return party;
+        })
+      );
     },
     
-    onMemberLeft: async () => {
-      console.log('🔄 退出イベントを受信、データを再取得中...');
-      await fetchInitialParties();
+    onMemberLeft: (partyId, memberId) => {
+      console.log('🔄 退出イベントを受信、楽観的更新中...');
+      setParties(prev => 
+        prev.map(party => {
+          if (party.id === partyId) {
+            const updatedMembers = party.members?.filter(member => 
+              (member as { userId: string }).userId !== memberId
+            ) || [];
+            return { ...party, members: updatedMembers };
+          }
+          return party;
+        })
+      );
     }
   });
 

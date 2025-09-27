@@ -1,6 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import rateLimiter, { RATE_LIMITS } from '@/lib/rateLimiter';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -9,20 +8,6 @@ const supabase = createClient(
 
 export async function POST(request: NextRequest) {
   try {
-    // レート制限チェック
-    const ip = request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown';
-    const { allowed, resetTime } = rateLimiter.check(ip, RATE_LIMITS.auth.limit, RATE_LIMITS.auth.windowMs);
-    
-    if (!allowed) {
-      return NextResponse.json(
-        {
-          error: 'リクエストが多すぎます。しばらく時間をおいてから再試行してください。',
-          code: 'rate_limit',
-          retryAfter: Math.ceil((resetTime - Date.now()) / 1000)
-        },
-        { status: 429 }
-      );
-    }
 
     const { email } = await request.json();
 

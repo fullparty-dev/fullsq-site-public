@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { SecurityRequestLogger } from '@/lib/security/requestLogger';
 
 export async function GET(request: NextRequest) {
   try {
@@ -65,7 +64,7 @@ export async function GET(request: NextRequest) {
     }, {} as Record<string, number>);
 
     // セキュリティログ
-    SecurityRequestLogger.logDataAccess('SELECT', 'notifications', user.id, 1);
+    logger.database('SELECT', 'notifications', { userId: user.id, recordCount: 1 });
     
     // ユーザーアクションログ
     logger.userAction('unread_count_fetched', user.id, 'notification', {

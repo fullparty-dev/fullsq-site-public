@@ -16,7 +16,7 @@ export default function PrivacySettingsForm() {
   const handleDmChange = async (enabled: boolean) => {
     setDmEnabled(enabled)
     try {
-      // TODO: 設定を保存するAPIを実装
+      // 設定保存機能は未実装
       toast.success('保存完了', 'DM設定が保存されました')
     } catch {
       toast.error('保存失敗', '設定の保存に失敗しました')
@@ -26,7 +26,7 @@ export default function PrivacySettingsForm() {
   const handleFriendRequestChange = async (setting: 'anyone' | 'mutualGameOnly' | 'none') => {
     setFriendRequestSetting(setting)
     try {
-      // TODO: 設定を保存するAPIを実装
+      // 設定保存機能は未実装
       toast.success('保存完了', 'フレンド申請設定が保存されました')
     } catch {
       toast.error('保存失敗', '設定の保存に失敗しました')

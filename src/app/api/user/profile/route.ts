@@ -3,7 +3,6 @@ import { createServerSupabaseClient } from '@/lib/supabase'
 import { prisma } from '@/lib/prisma'
 import { profileUpdateSchema } from '@/lib/validation/auth'
 import { logger } from '@/lib/logger'
-import SecurityRequestLogger from '@/lib/security/requestLogger'
 
 export async function GET(request: NextRequest) {
 
@@ -51,7 +50,7 @@ export async function GET(request: NextRequest) {
       headers: {},
       queryParams: {}
     }
-    SecurityRequestLogger.logAuthEvent('profile_access', user.id, requestInfo, true);
+    logger.userAction('profile_access', user.id, 'user', requestInfo);
 
     // Prismaで型安全にデータを取得
 
@@ -82,15 +81,13 @@ export async function GET(request: NextRequest) {
 
 
     // データアクセスログ
-    SecurityRequestLogger.logDataAccess('SELECT', 'users', user.id, 1);
+    logger.database('SELECT', 'users', { userId: user.id, recordCount: 1 });
 
     return NextResponse.json({
       user: userData,
     })
     
   } catch (error) {
-    console.error('❌ Profile fetch error:', error);
-    console.error('❌ Error stack:', error instanceof Error ? error.stack : 'No stack trace');
     
     // Prisma P1001エラー（データベース接続エラー）の特別処理
     if (error && typeof error === 'object' && 'code' in error && error.code === 'P1001') {
@@ -128,7 +125,6 @@ export async function GET(request: NextRequest) {
 
 export async function PUT(request: NextRequest) {
   try {
-    console.log('🛡️ Profile update with CSRF protection')
     
     // 認証ヘッダーからトークンを取得
     const authHeader = request.headers.get('authorization')

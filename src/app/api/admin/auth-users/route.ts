@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import SecurityRequestLogger from '@/lib/security/requestLogger';
 
 export async function GET(request: NextRequest) {
   try {
@@ -46,17 +45,11 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // セキュリティログ
-    SecurityRequestLogger.logAuthEvent('admin_auth_users_list', user.id, {
-      method: request.method,
-      url: request.url,
-      path: new URL(request.url).pathname,
-      userAgent: request.headers.get('user-agent') || 'unknown',
-      ip: request.headers.get('x-forwarded-for') || 'unknown',
-      timestamp: new Date().toISOString(),
-      headers: {},
-      queryParams: {}
-    }, true);
+    // 管理者アクセスログ
+    logger.info('Admin auth users list accessed', {
+      userId: user.id,
+      userAgent: request.headers.get('user-agent')
+    });
 
     // Supabase Authから全ユーザーを取得（ページネーション対応）
     let allAuthUsers: any[] = []; // eslint-disable-line @typescript-eslint/no-explicit-any
@@ -91,7 +84,6 @@ export async function GET(request: NextRequest) {
       page++;
     }
     
-    console.log(`Total auth users fetched: ${allAuthUsers.length}`);
 
     // データベースに存在するユーザーIDのリストを取得
     const dbUsers = await prisma.user.findMany({
@@ -114,7 +106,10 @@ export async function GET(request: NextRequest) {
     });
 
     // データアクセスログ
-    SecurityRequestLogger.logDataAccess('SELECT', 'auth_users', user.id, formattedUsers.length);
+    logger.info('Auth users data accessed', {
+      userId: user.id,
+      recordCount: formattedUsers.length
+    });
 
     return NextResponse.json({
       users: formattedUsers,

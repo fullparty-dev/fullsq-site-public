@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import SecurityRequestLogger from '@/lib/security/requestLogger';
 
 export async function POST(request: NextRequest) {
   try {
@@ -68,7 +67,7 @@ export async function POST(request: NextRequest) {
       queryParams: {}
     };
     
-    SecurityRequestLogger.logAuthEvent('admin_complete_verification', user.id, requestInfo, true);
+    logger.userAction('admin_complete_verification', user.id, 'admin', requestInfo);
 
     // 対象ユーザーがSupabase Authに存在するかチェック
     const { data: targetAuthUser, error: authUserError } = await supabase.auth.admin.getUserById(targetUserId);
@@ -199,10 +198,8 @@ export async function POST(request: NextRequest) {
       queryParams: {}
     };
     
-    SecurityRequestLogger.logAuthEvent('admin_verification_completed', user.id, completionRequestInfo, true);
-
-    // データアクセスログ
-    SecurityRequestLogger.logDataAccess('INSERT', 'users', targetUserId, 1);
+    logger.userAction('admin_verification_completed', user.id, 'admin', completionRequestInfo);
+    logger.database('INSERT', 'users', { userId: targetUserId, recordCount: 1 });
 
     logger.userAction('admin_verification_completed', user.id, 'admin', {
       targetUserId: targetUserId,

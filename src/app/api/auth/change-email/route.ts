@@ -1,19 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
-import rateLimiter, { RATE_LIMITS, getClientIP } from '@/lib/rateLimiter';
 
 export async function POST(request: NextRequest) {
   try {
-    // レート制限チェック
-    const identifier = getClientIP(request);
-    const { allowed } = rateLimiter.check(identifier, RATE_LIMITS.auth.limit, RATE_LIMITS.auth.windowMs);
-    
-    if (!allowed) {
-      return NextResponse.json(
-        { error: 'リクエストが多すぎます。しばらく待ってから再試行してください。' },
-        { status: 429 }
-      );
-    }
 
     const { newEmail, password } = await request.json();
 

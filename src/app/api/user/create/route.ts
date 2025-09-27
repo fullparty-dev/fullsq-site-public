@@ -4,7 +4,6 @@ import { prisma } from '@/lib/prisma'
 import { logger } from '@/lib/logger'
 import { userCreateSchema } from '@/lib/validation/auth'
 import { z } from 'zod'
-import SecurityRequestLogger from '@/lib/security/requestLogger'
 
 export async function POST(request: NextRequest) {
   try {
@@ -211,8 +210,8 @@ export async function POST(request: NextRequest) {
       headers: {},
       queryParams: {}
     }
-    SecurityRequestLogger.logAuthEvent('user_creation', user.id, requestInfo, true);
-    SecurityRequestLogger.logDataAccess('INSERT', 'users', user.id, 1);
+    logger.userAction('user_creation', user.id, 'user', requestInfo);
+    logger.database('INSERT', 'users', { userId: user.id, recordCount: 1 });
 
     return NextResponse.json({
       success: true,

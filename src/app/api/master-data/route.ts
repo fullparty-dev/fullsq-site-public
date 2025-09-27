@@ -38,7 +38,6 @@ export async function GET() {
     
     // キャッシュが有効な場合はキャッシュから返す
     if (cached && Date.now() - cached.timestamp < CACHE_DURATION) {
-      console.log('🚀 マスターデータをキャッシュから取得');
       return NextResponse.json({
         success: true,
         data: cached.data,
@@ -46,8 +45,6 @@ export async function GET() {
         lastUpdated: new Date(cached.timestamp).toISOString()
       });
     }
-
-    console.log('🔄 マスターデータをデータベースから取得中...');
     
     // 並列でデータを取得（パフォーマンス向上）
     const [
@@ -112,7 +109,6 @@ export async function GET() {
       timestamp: Date.now()
     });
 
-    console.log('✅ マスターデータをキャッシュに保存完了');
 
     return NextResponse.json({
       success: true,
@@ -121,8 +117,7 @@ export async function GET() {
       lastUpdated: new Date().toISOString()
     });
 
-  } catch (error) {
-    console.error('❌ マスターデータ取得エラー:', error);
+  } catch {
     return NextResponse.json(
       {
         success: false,

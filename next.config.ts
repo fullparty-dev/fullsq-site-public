@@ -8,6 +8,34 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     scrollRestoration: true,
+    optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
+  },
+  images: {
+    formats: ['image/webp', 'image/avif'],
+    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
+    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
+    minimumCacheTTL: 60,
+    dangerouslyAllowSVG: true,
+    contentSecurityPolicy: "default-src 'self'; script-src 'none'; sandbox;",
+    domains: ['ui-avatars.com', 'lh3.googleusercontent.com', 'avatars.githubusercontent.com'],
+    remotePatterns: [
+      {
+        protocol: "https",
+        hostname: "ui-avatars.com",
+      },
+      {
+        protocol: "https",
+        hostname: "lh3.googleusercontent.com",
+      },
+      {
+        protocol: "https",
+        hostname: "avatars.githubusercontent.com",
+      },
+      {
+        protocol: "https",
+        hostname: "*.supabase.co",
+      },
+    ],
   },
   webpack: (config, { isServer }) => {
     // SSRでのfallback設定
@@ -49,31 +77,6 @@ const nextConfig: NextConfig = {
     
     return config;
   },
-  images: {
-    // 画像最適化設定
-    formats: ['image/webp', 'image/avif'],
-    deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
-    imageSizes: [16, 32, 48, 64, 96, 128, 256, 384],
-    domains: ['ui-avatars.com', 'lh3.googleusercontent.com', 'avatars.githubusercontent.com'],
-    remotePatterns: [
-      {
-        protocol: "https",
-        hostname: "ui-avatars.com",
-      },
-      {
-        protocol: "https",
-        hostname: "lh3.googleusercontent.com",
-      },
-      {
-        protocol: "https",
-        hostname: "avatars.githubusercontent.com",
-      },
-      {
-        protocol: "https",
-        hostname: "*.supabase.co",
-      },
-    ],
-  },
 };
 
 // バンドル分析の設定
@@ -90,6 +93,8 @@ export default bundleAnalyzer(withPWA({
   workboxOptions: {
     skipWaiting: true,
     clientsClaim: true,
+    // プリキャッシュの最大サイズを制限
+    maximumFileSizeToCacheInBytes: 2 * 1024 * 1024, // 2MB
     runtimeCaching: [
       {
         urlPattern: /^https?.*\.(png|jpg|jpeg|svg|gif|webp|avif)$/,
@@ -97,8 +102,8 @@ export default bundleAnalyzer(withPWA({
         options: {
           cacheName: 'images',
           expiration: {
-            maxEntries: 200,
-            maxAgeSeconds: 60 * 60 * 24 * 30, // 30日
+            maxEntries: 100, // 200から100に削減
+            maxAgeSeconds: 60 * 60 * 24 * 7, // 30日から7日に短縮
           },
         },
       },
@@ -108,7 +113,7 @@ export default bundleAnalyzer(withPWA({
         options: {
           cacheName: 'master-data',
           expiration: {
-            maxAgeSeconds: 60 * 60 * 24, // 24時間
+            maxAgeSeconds: 60 * 60 * 12, // 24時間から12時間に短縮
           },
         },
       },
@@ -118,7 +123,7 @@ export default bundleAnalyzer(withPWA({
         options: {
           cacheName: 'parties-data',
           expiration: {
-            maxAgeSeconds: 60 * 5, // 5分
+            maxAgeSeconds: 60 * 3, // 5分から3分に短縮
           },
         },
       },
@@ -128,7 +133,7 @@ export default bundleAnalyzer(withPWA({
         options: {
           cacheName: 'static-assets',
           expiration: {
-            maxAgeSeconds: 60 * 60 * 24 * 365, // 1年
+            maxAgeSeconds: 60 * 60 * 24 * 30, // 1年から30日に短縮
           },
         },
       },

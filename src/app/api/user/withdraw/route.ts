@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import SecurityRequestLogger from '@/lib/security/requestLogger';
 
 export async function POST(request: NextRequest) {
   try {
@@ -57,7 +56,7 @@ export async function POST(request: NextRequest) {
     }
 
     // セキュリティログ
-    SecurityRequestLogger.logAuthEvent('user_withdraw', user.id, {
+    logger.userAction('user_withdraw', user.id, 'user', {
       method: request.method,
       url: request.url,
       path: new URL(request.url).pathname,
@@ -66,7 +65,7 @@ export async function POST(request: NextRequest) {
       timestamp: new Date().toISOString(),
       headers: {},
       queryParams: {}
-    }, true);
+    });
 
     // 退会処理
     const withdrawDate = new Date();

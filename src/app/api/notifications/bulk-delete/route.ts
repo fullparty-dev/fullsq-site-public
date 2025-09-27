@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { SecurityRequestLogger } from '@/lib/security/requestLogger';
 
 export async function DELETE(request: NextRequest) {
   try {
@@ -80,7 +79,7 @@ export async function DELETE(request: NextRequest) {
     });
 
     // セキュリティログ
-    SecurityRequestLogger.logDataAccess('DELETE', 'notifications', user.id, result.count);
+    logger.database('DELETE', 'notifications', { userId: user.id, recordCount: result.count });
     
     // ユーザーアクションログ
     logger.userAction('notifications_bulk_deleted', user.id, 'notification', {

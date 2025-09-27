@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import SecurityRequestLogger from '@/lib/security/requestLogger';
 
 export async function DELETE(
   request: NextRequest,
@@ -63,16 +62,14 @@ export async function DELETE(
     }
 
     // セキュリティログ
-    SecurityRequestLogger.logAuthEvent('admin_auth_user_delete', user.id, {
+    logger.security('Admin auth user delete', {
+      userId: user.id,
+      targetUserId: userId,
       method: request.method,
       url: request.url,
-      path: new URL(request.url).pathname,
       userAgent: request.headers.get('user-agent') || 'unknown',
-      ip: request.headers.get('x-forwarded-for') || 'unknown',
-      timestamp: new Date().toISOString(),
-      headers: {},
-      queryParams: {}
-    }, true);
+      ip: request.headers.get('x-forwarded-for') || 'unknown'
+    });
 
     // Supabase Authからユーザーを削除
     const { error: deleteError } = await supabase.auth.admin.deleteUser(userId);

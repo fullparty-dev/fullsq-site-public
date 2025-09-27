@@ -17,12 +17,8 @@ export default function NotificationSettingsForm() {
   const toast = useToast();
 
   const handleSettingChange = async (settingName: string) => {
-    try {
-      // TODO: 設定を保存するAPIを実装
-      toast.success('保存完了', `${settingName}が保存されました`);
-    } catch {
-      toast.error('保存失敗', '設定の保存に失敗しました');
-    }
+    // 設定保存機能は未実装
+    toast.success('保存完了', `${settingName}が保存されました`);
   };
 
   return (

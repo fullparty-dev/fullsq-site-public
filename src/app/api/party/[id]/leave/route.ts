@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { SecurityRequestLogger } from '@/lib/security/requestLogger';
 
 
 export async function POST(
@@ -115,7 +114,7 @@ export async function POST(
         where: { id: partyId }
       });
 
-      SecurityRequestLogger.logDataAccess('DELETE', 'parties', user.id, 1);
+      logger.database('DELETE', 'parties', { userId: user.id, recordCount: 1 });
       logger.userAction('party_disbanded', user.id, 'party', {
         partyId: partyId,
         gameTitle: party.gameTitle,
@@ -191,8 +190,8 @@ export async function POST(
           })
         ]);
 
-        SecurityRequestLogger.logDataAccess('UPDATE', 'parties', user.id, 1);
-        SecurityRequestLogger.logDataAccess('UPDATE', 'party_members', user.id, 1);
+        logger.database('UPDATE', 'parties', { userId: user.id, recordCount: 1 });
+        logger.database('UPDATE', 'party_members', { userId: user.id, recordCount: 1 });
         
         logger.userAction('host_transferred', user.id, 'party', {
           partyId: partyId,
@@ -206,7 +205,7 @@ export async function POST(
           where: { id: partyId }
         });
 
-        SecurityRequestLogger.logDataAccess('DELETE', 'parties', user.id, 1);
+        logger.database('DELETE', 'parties', { userId: user.id, recordCount: 1 });
         logger.userAction('party_disbanded', user.id, 'party', {
           partyId: partyId,
           gameTitle: party.gameTitle,
@@ -291,7 +290,7 @@ export async function POST(
       console.warn('ゲームプロフィール更新エラー:', error);
     });
 
-    SecurityRequestLogger.logDataAccess('UPDATE', 'party_members', user.id, 1);
+    logger.database('UPDATE', 'party_members', { userId: user.id, recordCount: 1 });
     logger.userAction('party_left', user.id, 'party', {
       partyId: partyId,
       gameTitle: party.gameTitle,

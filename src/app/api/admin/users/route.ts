@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import SecurityRequestLogger from '@/lib/security/requestLogger';
 
 export async function GET(request: NextRequest) {
   try {
@@ -47,7 +46,7 @@ export async function GET(request: NextRequest) {
     }
 
     // セキュリティログ
-    SecurityRequestLogger.logAuthEvent('admin_users_list', user.id, {
+    logger.userAction('admin_users_list', user.id, 'admin', {
       method: request.method,
       url: request.url,
       path: new URL(request.url).pathname,
@@ -56,7 +55,7 @@ export async function GET(request: NextRequest) {
       timestamp: new Date().toISOString(),
       headers: {},
       queryParams: {}
-    }, true);
+    });
 
     // ユーザー一覧を取得
     const users = await prisma.user.findMany({
@@ -100,7 +99,7 @@ export async function GET(request: NextRequest) {
     });
 
     // データアクセスログ
-    SecurityRequestLogger.logDataAccess('SELECT', 'users', user.id, users.length);
+    logger.database('SELECT', 'users', { userId: user.id, recordCount: users.length });
 
     return NextResponse.json({
       users: formattedUsers,

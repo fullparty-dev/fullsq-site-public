@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { SecurityRequestLogger } from '@/lib/security/requestLogger';
 import { NotificationPriority } from '@/types/schema';
 
 export async function POST(request: NextRequest) {
@@ -67,7 +66,7 @@ export async function POST(request: NextRequest) {
     });
 
     // セキュリティログ
-    SecurityRequestLogger.logDataAccess('INSERT', 'notifications', user.id, 1);
+    logger.database('INSERT', 'notifications', { userId: user.id, recordCount: 1 });
     
     // ユーザーアクションログ
     logger.userAction('notification_created', user.id, 'notification', {

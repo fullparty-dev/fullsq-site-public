@@ -30,7 +30,7 @@ interface PartyCardUIProps extends PartyCardProps {
   isJoinPreview?: boolean; // 参加確認モーダル用のプレビューフラグ
 }
 
-export default function PartyCard({
+const PartyCard = React.memo(function PartyCard({
   party,
   users = [],
   currentUserId,
@@ -566,4 +566,6 @@ export default function PartyCard({
       </CardContent>
     </Card>
   );
-}
+});
+
+export default PartyCard;

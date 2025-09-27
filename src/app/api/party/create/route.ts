@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import SecurityRequestLogger from '@/lib/security/requestLogger';
 import { z } from 'zod';
 const PARTY_STATUS_OPEN = 'open' as const;
 
@@ -55,7 +54,6 @@ export async function POST(request: NextRequest) {
 
     // リクエストボディの取得と検証
     const body = await request.json();
-    console.log('Received request body:', body);
     
     const validationResult = createPartySchema.safeParse(body);
     
@@ -88,7 +86,6 @@ export async function POST(request: NextRequest) {
       startTime
     } = validationResult.data;
     
-    console.log('Parsed data:', { gameId, modeId, maxMembers, requireFull, vcTool, acceptedDevices, styleTags, ageGroup, message, roles, rankRange, startTime });
 
     // ユーザー存在確認
     const userData = await prisma.user.findUnique({
@@ -204,20 +201,6 @@ export async function POST(request: NextRequest) {
     }
 
     // データベースにパーティを保存
-    console.log('Creating party with data:', {
-      id: partyId,
-      hostId: user.id,
-      gameTitle: gameId,
-      type: modeId, // 既にスキーマで正規化済み
-      startAt: startAtDate,
-      requireFull,
-      maxMembers,
-      acceptedDevices,
-      vcTool,
-      message,
-      roles: roles && roles.length > 0 ? roles : undefined,
-      rankRange: rankRange || []
-    });
     
     const createdParty = await prisma.party.create({
       data: {
@@ -265,8 +248,11 @@ export async function POST(request: NextRequest) {
       }
     });
 
-    // セキュリティログ
-    SecurityRequestLogger.logDataAccess('INSERT', 'parties', user.id, 1);
+    // パーティ作成ログ
+    logger.info('Party created', {
+      userId: user.id,
+      partyId: createdParty.id
+    });
     
     // ユーザーアクションログ
     logger.userAction('party_created', user.id, 'party', {

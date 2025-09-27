@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { SecurityRequestLogger } from '@/lib/security/requestLogger';
 
 export async function POST(request: NextRequest) {
   try {
@@ -41,7 +40,7 @@ export async function POST(request: NextRequest) {
     });
 
     // セキュリティログ
-    SecurityRequestLogger.logDataAccess('UPDATE', 'notifications', user.id, result.count);
+    logger.database('UPDATE', 'notifications', { userId: user.id, recordCount: result.count });
     
     // ユーザーアクションログ
     logger.userAction('notifications_marked_all_read', user.id, 'notification', {

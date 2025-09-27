@@ -2,13 +2,11 @@ import { NextRequest, NextResponse } from 'next/server'
 import { prisma } from '@/lib/prisma'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { logger } from '@/lib/logger'
-import { SecurityRequestLogger } from '@/lib/security/requestLogger'
 import { getEncounteredMembers } from '@/lib/partyUtils'
 import type { Party } from '@/types/schema'
 
 export async function POST(request: NextRequest) {
   try {
-    console.log('🔍 評価API開始');
     // 認証ヘッダーからトークンを取得
     const authHeader = request.headers.get('authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
@@ -480,7 +478,7 @@ export async function POST(request: NextRequest) {
         });
 
         // セキュリティログ
-        SecurityRequestLogger.logDataAccess('UPDATE', 'parties', currentUserId, 1);
+        logger.database('UPDATE', 'parties', { userId: currentUserId, recordCount: 1 });
         logger.userAction('party_ended', currentUserId, 'party', {
           partyId: partyId,
           gameTitle: party.gameTitle,

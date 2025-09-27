@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import "./globals.css";
 import AuthProvider from "@/components/AuthProvider";
-import { GlobalError } from "@/components/ui/global-error";
+// GlobalErrorコンポーネントは削除されました
 import { ToastProvider } from "@/components/ui/toast";
 import { ConfirmModalProvider } from "@/components/ui/confirm-modal";
 // ColorProviderは削除されました
@@ -59,7 +59,7 @@ export default function RootLayout({
           <AuthProvider>
             <ToastProvider>
               <ConfirmModalProvider>
-                <GlobalError />
+                {/* GlobalErrorコンポーネントは削除されました */}
                 <div className="min-h-screen pb-20">
                   {children}
                 </div>

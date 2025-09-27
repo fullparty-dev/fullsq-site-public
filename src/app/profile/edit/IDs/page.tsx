@@ -1,6 +1,3 @@
-
-
-
 "use client";
 
 import { ProfileIDForm } from "@/components/profile/ProfileIDForm";

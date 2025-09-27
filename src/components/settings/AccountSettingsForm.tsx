@@ -36,28 +36,6 @@ export default function AccountSettingsForm() {
     fetchUserData()
   }, [fetchUserData])
 
-  // デバッグ用: isLoading状態の変化を監視
-  useEffect(() => {
-    console.log('🔄 isLoading状態が変更されました:', isLoading);
-  }, [isLoading])
-
-  // デバッグ用: ユーザー情報の変化を監視
-  useEffect(() => {
-    console.log('👤 ユーザー情報が変更されました:', { 
-      userId: user?.id, 
-      email: user?.email,
-      hasUser: !!user 
-    });
-  }, [user])
-
-  // デバッグ用: Supabase認証状態の監視（一時的に無効化）
-  // useEffect(() => {
-  //   const { data: { subscription } } = supabase.auth.onAuthStateChange((event, session) => {
-  //     console.log('🔐 Supabase認証状態変化:', { event, session: !!session, userId: session?.user?.id });
-  //   });
-
-  //   return () => subscription.unsubscribe();
-  // }, [])
 
   return (
     <div className="max-w-md mx-auto space-y-6">
@@ -323,17 +301,7 @@ export default function AccountSettingsForm() {
               キャンセル
             </Button>
             <Button
-              onClick={() => {
-                console.log('🔘 パスワード変更ボタンクリック');
-                console.log('🔘 ボタン状態:', { 
-                  isLoading, 
-                  currentPassword: !!currentPassword, 
-                  newPassword: !!newPassword, 
-                  confirmPassword: !!confirmPassword,
-                  passwordsMatch: newPassword === confirmPassword 
-                });
-                handlePasswordChange();
-              }}
+              onClick={handlePasswordChange}
               disabled={isLoading || !currentPassword || !newPassword || !confirmPassword || newPassword !== confirmPassword}
             >
               {isLoading ? '変更中...' : '変更する'}
@@ -499,8 +467,7 @@ export default function AccountSettingsForm() {
       } else {
         toast.error('エラー', data.error || 'メールアドレス変更のリクエストに失敗しました');
       }
-    } catch (error) {
-      console.error('Email change error:', error);
+    } catch {
       toast.error('エラー', 'メールアドレス変更のリクエストに失敗しました');
     } finally {
       setIsLoading(false);
@@ -509,52 +476,35 @@ export default function AccountSettingsForm() {
 
   // パスワード変更機能
   async function handlePasswordChange() {
-    console.log('🔐 パスワード変更開始');
-    
     if (!currentPassword || !newPassword || !confirmPassword) {
-      console.log('❌ バリデーションエラー: 入力項目が不足');
       toast.error('エラー', 'すべての項目を入力してください');
       return;
     }
 
     if (newPassword !== confirmPassword) {
-      console.log('❌ バリデーションエラー: パスワード不一致');
       toast.error('エラー', '新しいパスワードが一致しません');
       return;
     }
 
     if (newPassword.length < 6) {
-      console.log('❌ バリデーションエラー: パスワード長不足');
       toast.error('エラー', 'パスワードは6文字以上で入力してください');
       return;
     }
 
-    console.log('⏳ ローディング状態をtrueに設定');
     setIsLoading(true);
     
     try {
-      console.log('🔑 再認証開始:', { email: user?.email });
-      
       // 現在のパスワードで再認証
       const { error: reauthError } = await supabase.auth.signInWithPassword({
         email: user?.email || '',
         password: currentPassword,
       });
 
-      console.log('🔑 再認証結果:', { reauthError });
-
       if (reauthError) {
-        console.log('❌ 再認証失敗:', reauthError.message);
         toast.error('エラー', '現在のパスワードが正しくありません');
-        console.log('⏳ ローディング状態をfalseに設定（再認証失敗）');
         setIsLoading(false);
         return;
       }
-
-      console.log('✅ 再認証成功、パスワード変更開始');
-      
-      // パスワード変更 - 直接API呼び出しに変更
-      console.log('🔐 パスワード変更API呼び出し開始');
       
       try {
         // 認証トークンを取得
@@ -562,8 +512,6 @@ export default function AccountSettingsForm() {
         if (!session?.access_token) {
           throw new Error('認証トークンが取得できません');
         }
-        
-        console.log('🔐 認証トークン取得完了');
         
         // 直接APIを呼び出し
         const response = await fetch('/api/auth/change-password', {
@@ -578,16 +526,12 @@ export default function AccountSettingsForm() {
           }),
         });
         
-        console.log('🔐 API呼び出し完了、レスポンス:', response.status);
-        
         const data = await response.json();
-        console.log('🔐 APIレスポンス:', data);
         
         if (!response.ok) {
           throw new Error(data.error || 'パスワード変更に失敗しました');
         }
         
-        console.log('✅ パスワード変更成功（API経由）');
         toast.success('パスワード変更完了', 'パスワードが正常に変更されました');
         setPasswordDialogOpen(false);
         setCurrentPassword('');
@@ -600,18 +544,13 @@ export default function AccountSettingsForm() {
         return;
         
       } catch (apiError) {
-        console.error('🔐 API呼び出しでエラー:', apiError);
         throw apiError;
       }
 
-    } catch (error) {
-      console.error('💥 パスワード変更で例外発生:', error);
+    } catch {
       toast.error('エラー', 'パスワード変更に失敗しました');
-      console.log('⏳ ローディング状態をfalseに設定（例外発生）');
       setIsLoading(false);
     } finally {
-      console.log('🏁 finally ブロック実行');
-      // 念のため、ここでもローディング状態をfalseに設定
       setIsLoading(false);
     }
   }
@@ -661,8 +600,7 @@ export default function AccountSettingsForm() {
       } else {
         toast.error('変更失敗', result.error || 'サービスIDの変更に失敗しました');
       }
-    } catch (error) {
-      console.error('サービスID変更エラー:', error);
+    } catch {
       toast.error('エラー', 'サービスIDの変更中にエラーが発生しました');
     } finally {
       setIsLoading(false);

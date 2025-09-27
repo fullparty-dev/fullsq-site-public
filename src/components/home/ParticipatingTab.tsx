@@ -1,6 +1,6 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useCallback } from 'react';
 import { Users, Loader2, AlertCircle } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtimeParties } from '@/hooks/useRealtimeParties';
@@ -28,8 +28,8 @@ export default function ParticipatingTab() {
     refetch: refetchParties
   } = useRealtimeParties();
 
-  // 🔄 完全統一: 全パーティで確認ダイアログなし
-  const handleLeavePartyClick = async (party: Party) => {
+  // 🔄 完全統一: 全パーティで確認ダイアログなし（メモ化）
+  const handleLeavePartyClick = useCallback(async (party: Party) => {
     if (party.hasBeenEstablished) {
       // 成立済みパーティ: 直接評価モーダル表示
       setSelectedParty(party);
@@ -63,10 +63,10 @@ export default function ParticipatingTab() {
         toast.error('退出に失敗しました', error instanceof Error ? error.message : undefined);
       }
     }
-  };
+  }, [refetchPartyStatus, refetchParties, toast]);
 
-  // 評価完了後の処理
-  const handleEvaluationComplete = async () => {
+  // 評価完了後の処理（メモ化）
+  const handleEvaluationComplete = useCallback(async () => {
     try {
       await Promise.all([
         refetchPartyStatus(),
@@ -79,7 +79,7 @@ export default function ParticipatingTab() {
       setIsEvaluationModalOpen(false);
       setSelectedParty(null);
     }
-  };
+  }, [refetchPartyStatus, refetchParties, toast]);
 
 
 

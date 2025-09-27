@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { supabase } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import { SecurityRequestLogger } from '@/lib/security/requestLogger';
 import { isPartyEstablished, convertPrismaPartyToParty } from '@/lib/partyUtils';
 
 export async function POST(
@@ -316,7 +315,7 @@ export async function POST(
     }
 
     // セキュリティログ
-    SecurityRequestLogger.logDataAccess('INSERT', 'party_members', user.id, 1);
+    logger.database('INSERT', 'party_members', { userId: user.id, recordCount: 1 });
     
     // ユーザーアクションログ
     logger.userAction('party_joined', user.id, 'party', {

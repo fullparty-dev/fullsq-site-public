@@ -97,7 +97,6 @@ export async function GET(request: NextRequest) {
       })
 
     } catch (dbError) {
-      console.error('DisplayID check database error:', dbError);
       logger.error('DisplayID check database error', dbError as Error);
       
       // データベースエラーの場合は、フォーマットチェックのみで許可
@@ -109,7 +108,6 @@ export async function GET(request: NextRequest) {
     }
 
   } catch (error) {
-    console.error('DisplayID check error:', error);
     logger.error('DisplayID check error', error as Error);
     return NextResponse.json(
       { error: 'Internal server error' },

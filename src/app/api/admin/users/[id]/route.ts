@@ -2,7 +2,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { createServerSupabaseClient } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
-import SecurityRequestLogger from '@/lib/security/requestLogger';
 
 export async function DELETE(
   request: NextRequest,
@@ -77,32 +76,26 @@ export async function DELETE(
     }
 
     // セキュリティログ - 削除開始
-    SecurityRequestLogger.logAuthEvent('admin_user_delete_start', user.id, {
+    logger.security('Admin user delete started', {
+      userId: user.id,
+      targetUserId,
       method: request.method,
       url: request.url,
-      path: new URL(request.url).pathname,
       userAgent: request.headers.get('user-agent') || 'unknown',
-      ip: request.headers.get('x-forwarded-for') || 'unknown',
-      timestamp: new Date().toISOString(),
-      headers: {},
-      queryParams: {}
-    }, true);
+      ip: request.headers.get('x-forwarded-for') || 'unknown'
+    });
 
     // 1. ストレージファイルを削除
-    console.log(`🗑️ ストレージファイルを削除中: ${targetUserId}`);
     await deleteUserStorageFiles(supabase, targetUserId, targetUser.displayID);
 
     // 2. データベースからユーザーを削除（Cascadeで関連データも削除）
-    console.log(`🗑️ データベースからユーザーを削除中: ${targetUserId}`);
     await prisma.user.delete({
       where: { id: targetUserId }
     });
 
     // 3. Supabase Authからユーザーを削除
-    console.log(`🗑️ Supabase Authからユーザーを削除中: ${targetUserId}`);
     const { error: authDeleteError } = await supabase.auth.admin.deleteUser(targetUserId);
     if (authDeleteError) {
-      console.error('❌ Supabase Auth削除エラー:', authDeleteError);
       // Auth削除に失敗しても、データベースは削除済みなので警告のみ
       logger.security('Supabase Auth deletion failed', {
         targetUserId,
@@ -111,16 +104,14 @@ export async function DELETE(
     }
 
     // セキュリティログ - 削除完了
-    SecurityRequestLogger.logAuthEvent('admin_user_delete_complete', user.id, {
+    logger.security('Admin user delete completed', {
+      userId: user.id,
+      targetUserId,
       method: request.method,
       url: request.url,
-      path: new URL(request.url).pathname,
       userAgent: request.headers.get('user-agent') || 'unknown',
-      ip: request.headers.get('x-forwarded-for') || 'unknown',
-      timestamp: new Date().toISOString(),
-      headers: {},
-      queryParams: {}
-    }, true);
+      ip: request.headers.get('x-forwarded-for') || 'unknown'
+    });
 
     // 管理者アクションログ
     logger.userAction('admin_user_delete', user.id, 'user', {
@@ -187,7 +178,6 @@ async function deleteUserStorageFiles(supabase: ReturnType<typeof createServerSu
           .list('', { limit: 1000 });
 
         if (listError) {
-          console.log(`  ⚠️ ${bucketName}バケットの確認に失敗: ${listError.message}`);
           continue;
         }
 
@@ -200,25 +190,17 @@ async function deleteUserStorageFiles(supabase: ReturnType<typeof createServerSu
           });
 
           if (userFiles.length > 0) {
-            console.log(`  📁 ${bucketName}バケットから${userFiles.length}個のファイルを削除中...`);
-            
             // ファイルを削除
-            const { error: deleteError } = await supabase.storage
+            await supabase.storage
               .from(bucketName)
               .remove(userFiles.map(f => f.name));
-
-            if (deleteError) {
-              console.log(`  ❌ ${bucketName}バケットのファイル削除に失敗: ${deleteError.message}`);
-            } else {
-              console.log(`  ✅ ${bucketName}バケットのファイル削除完了`);
-            }
           }
         }
-      } catch (bucketError) {
-        console.log(`  ⚠️ ${bucketName}バケットの処理中にエラー: ${bucketError instanceof Error ? bucketError.message : 'Unknown error'}`);
+      } catch {
+        // バケット処理エラーは無視
       }
     }
-  } catch (error) {
-    console.log(`  ⚠️ ストレージ削除処理中にエラー: ${error instanceof Error ? error.message : 'Unknown error'}`);
+  } catch {
+    // ストレージ削除エラーは無視
   }
 }
