@@ -5,7 +5,7 @@ import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
 
 import { useAuth } from '@/hooks/useAuth';
-import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, RectangleEllipsis, Shield, ChevronLeft, MessageCircle } from 'lucide-react';
+import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, RectangleEllipsis, Shield, ChevronLeft, MessageCircle, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
@@ -63,7 +63,7 @@ export function CommonHeader({
 
   return (
     <div className="relative flex items-center justify-between px-4 py-2">
-      {/* 左側: 戻るボタンまたは設定/ログイン */}
+      {/* 左側: 戻るボタンまたは設定 */}
       <div className="flex items-center">
         {showBackButton ? (
           <Button 
@@ -158,11 +158,50 @@ export function CommonHeader({
             </SheetContent>
           </Sheet>
         ) : (
-          <Button variant="default" size="sm" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground" asChild>
-            <Link href="/auth/login">
-              ログイン
-            </Link>
-          </Button>
+          // 未ログイン時もメニューを表示
+          <Sheet open={isSettingsOpen} onOpenChange={setIsSettingsOpen}>
+            <SheetTrigger asChild>
+              <Button variant="ghost" size="icon" className="text-foreground hover:bg-muted">
+                <Menu className="h-5 w-5" />
+                <span className="sr-only">メニュー</span>
+              </Button>
+            </SheetTrigger>
+            <SheetContent side="left" className="bg-card [&>button]:text-muted-foreground [&>button]:hover:text-foreground">
+              <SheetHeader>
+                <SheetTitle className="text-foreground">メニュー</SheetTitle>
+              </SheetHeader>
+              <div className="mt-6 space-y-4">
+                <div className="text-sm text-muted-foreground">
+                  ゲストユーザー
+                </div>
+                <Separator />
+                <div className="space-y-2">
+                  <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
+                    <Link href="/auth/login">
+                      <CircleUserRound className="h-5 w-5 mr-2" />
+                      ログイン
+                    </Link>
+                  </Button>
+
+                  <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
+                    <Link href="/auth/signup">
+                      <UserPlus className="h-5 w-5 mr-2" />
+                      アカウント作成
+                    </Link>
+                  </Button>
+
+                  <Separator />
+
+                  <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
+                    <a href="https://discord.gg/aETGfuBgFy" target="_blank" rel="noopener noreferrer">
+                      <MessageCircle className="h-5 w-5 mr-2" />
+                      Discordコミュニティ
+                    </a>
+                  </Button>
+                </div>
+              </div>
+            </SheetContent>
+          </Sheet>
         )}
       </div>
 
@@ -184,9 +223,20 @@ export function CommonHeader({
         />
       </div>
 
-      {/* 右側: 通知 */}
+      {/* 右側: 通知またはログイン */}
       <div className="flex items-center">
-        <NotificationBell />
+        {!isInitialized ? (
+          // 初期化中は何も表示しない（フラッシュ防止）
+          <div className="w-10 h-10"></div>
+        ) : isAuthenticated ? (
+          <NotificationBell />
+        ) : (
+          <Button variant="default" size="sm" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground" asChild>
+            <Link href="/auth/login">
+              ログイン
+            </Link>
+          </Button>
+        )}
       </div>
       
       {/* 区切り線（オプション） */}

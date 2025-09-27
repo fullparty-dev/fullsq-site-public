@@ -29,7 +29,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
         <div className="flex-1 overflow-y-auto max-h-full text-sm text-foreground">
           {/* アイコンとバナー */}
           <div className="relative mb-4">
-            <div className="w-full h-[100px] overflow-hidden rounded-t-md relative">
+            <div className="w-full aspect-[3/1] overflow-hidden rounded-t-md relative">
               <Image
                 src={getImageUrl(user.bannerUrl, 'BANNER')}
                 alt="Banner"

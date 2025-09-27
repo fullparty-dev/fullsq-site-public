@@ -204,15 +204,14 @@ export default function ProfileForm() {
                 </Button>
               <div className="relative w-16 h-16 mt-2">
                 <Avatar className="w-16 h-16 border-2 border-white">
-                  <div className="relative w-16 h-16">
-                    <Image 
-                      src={getImageUrl(avatarUrl, 'AVATAR')} 
-                      alt="Avatar" 
-                      fill 
-                      className="object-cover"
-                      unoptimized
-                    />
-                  </div>
+                  <Image 
+                    src={getImageUrl(avatarUrl, 'AVATAR')} 
+                    alt="Avatar" 
+                    fill 
+                    sizes="64px"
+                    className="object-cover object-center rounded-full"
+                    unoptimized
+                  />
                 </Avatar>
                 <input
                   type="file"
@@ -242,8 +241,8 @@ export default function ProfileForm() {
                   変更
                 </Button>
             </div>
-            <div className="relative flex-1 h-[100px] rounded overflow-hidden">
-              <div className="relative w-full h-full min-h-[100px]">
+            <div className="relative flex-1 aspect-[3/1] rounded overflow-hidden">
+              <div className="relative w-full h-full">
                 <Image
                   src={getImageUrl(bannerUrl, 'BANNER')}
                   alt="Banner"

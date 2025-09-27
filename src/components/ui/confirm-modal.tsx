@@ -25,7 +25,7 @@ const ConfirmModalContext = createContext<ConfirmModalContextType | undefined>(u
 export function ConfirmModalProvider({ children }: { children: React.ReactNode }) {
   const [isOpen, setIsOpen] = useState(false);
   const [options, setOptions] = useState<ConfirmOptions | null>(null);
-  const [resolve, setResolve] = useState<(value: boolean) => void>(() => {});
+  const [resolve, setResolve] = useState<((value: boolean) => void) | null>(null);
 
   const showConfirm = useCallback((confirmOptions: ConfirmOptions): Promise<boolean> => {
     return new Promise((resolvePromise) => {
@@ -37,12 +37,18 @@ export function ConfirmModalProvider({ children }: { children: React.ReactNode }
 
   const handleConfirm = useCallback(() => {
     setIsOpen(false);
-    resolve(true);
+    if (resolve) {
+      resolve(true);
+    }
+    setResolve(null);
   }, [resolve]);
 
   const handleCancel = useCallback(() => {
     setIsOpen(false);
-    resolve(false);
+    if (resolve) {
+      resolve(false);
+    }
+    setResolve(null);
   }, [resolve]);
 
   return (

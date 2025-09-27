@@ -33,20 +33,43 @@ export function ImageCropModal({
   // 画像ファイルが変更された時の処理
   const onImageLoad = useCallback((e: React.SyntheticEvent<HTMLImageElement>) => {
     const { width, height } = e.currentTarget;
-    const crop = centerCrop(
-      makeAspectCrop(
-        {
-          unit: '%',
-          width: 90,
-        },
-        aspectRatio,
+    
+    // バナーの場合は3:1のアスペクト比でクロップ
+    const isBanner = aspectRatio === 16/9;
+    
+    if (isBanner) {
+      // バナーは3:1でクロップ（モバイル表示に合わせる）
+      const crop = centerCrop(
+        makeAspectCrop(
+          {
+            unit: '%',
+            width: 90,
+          },
+          3, // 3:1のアスペクト比
+          width,
+          height
+        ),
         width,
         height
-      ),
-      width,
-      height
-    );
-    setCrop(crop);
+      );
+      setCrop(crop);
+    } else {
+      // アバターは1:1でクロップ
+      const crop = centerCrop(
+        makeAspectCrop(
+          {
+            unit: '%',
+            width: 90,
+          },
+          aspectRatio,
+          width,
+          height
+        ),
+        width,
+        height
+      );
+      setCrop(crop);
+    }
   }, [aspectRatio]);
 
   // 画像ファイルを読み込み
@@ -95,26 +118,33 @@ export function ImageCropModal({
       throw new Error('No 2d context');
     }
 
+    // 画像の表示サイズと実際のサイズの比率を計算
     const scaleX = image.naturalWidth / image.width;
     const scaleY = image.naturalHeight / image.height;
-    const pixelRatio = window.devicePixelRatio;
 
-    canvas.width = crop.width * pixelRatio;
-    canvas.height = crop.height * pixelRatio;
+    // クロップ領域の実際のピクセル座標を計算
+    const cropX = crop.x * scaleX;
+    const cropY = crop.y * scaleY;
+    const cropWidth = crop.width * scaleX;
+    const cropHeight = crop.height * scaleY;
 
-    ctx.setTransform(pixelRatio, 0, 0, pixelRatio, 0, 0);
+    // キャンバスサイズをクロップ領域のサイズに設定
+    canvas.width = cropWidth;
+    canvas.height = cropHeight;
+
     ctx.imageSmoothingQuality = 'high';
 
+    // クロップ領域をそのままキャンバスに描画
     ctx.drawImage(
       image,
-      crop.x * scaleX,
-      crop.y * scaleY,
-      crop.width * scaleX,
-      crop.height * scaleY,
+      cropX,
+      cropY,
+      cropWidth,
+      cropHeight,
       0,
       0,
-      crop.width,
-      crop.height
+      cropWidth,
+      cropHeight
     );
 
     return new Promise((resolve) => {
@@ -173,18 +203,27 @@ export function ImageCropModal({
                 crop={crop}
                 onChange={(_, percentCrop) => setCrop(percentCrop)}
                 onComplete={(c) => setCompletedCrop(c)}
-                aspect={aspectRatio}
-                className="max-w-full max-h-[400px]"
+                aspect={aspectRatio === 16/9 ? 3 : aspectRatio} // バナーは3:1のアスペクト比
+                className={`max-w-full ${
+                  aspectRatio === 16/9 
+                    ? 'max-h-[300px]' // バナーは300pxで表示（大きく表示）
+                    : 'max-h-[500px]' // アバターは500pxで表示（大きく表示）
+                }`}
               >
-                        <Image
+                        <img
                           ref={imgRef}
                           alt="Crop me"
                           src={imgSrc}
                           onLoad={onImageLoad}
-                          className="max-w-full max-h-[400px] object-contain"
-                          width={400}
-                          height={400}
-                          unoptimized
+                          className={`max-w-full object-contain ${
+                            aspectRatio === 16/9 
+                              ? 'max-h-[300px]' // バナーは300pxで表示（大きく表示）
+                              : 'max-h-[500px]' // アバターは500pxで表示（大きく表示）
+                          }`}
+                          style={{ 
+                            maxWidth: '100%', 
+                            maxHeight: aspectRatio === 16/9 ? '300px' : '500px'
+                          }}
                         />
               </ReactCrop>
             </div>
