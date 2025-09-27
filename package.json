@@ -12,7 +12,9 @@
     "check:types": "tsc --noEmit",
     "check:all": "npm run lint && npm run check:types && npm run check:security",
     "seed:master": "ts-node --project tsconfig.scripts.json scripts/seed-master-data.ts",
-    "normalize:case": "ts-node --project tsconfig.scripts.json scripts/normalize-case.ts"
+    "normalize:case": "ts-node --project tsconfig.scripts.json scripts/normalize-case.ts",
+    "backup:db": "ts-node --project tsconfig.scripts.json scripts/backup-database.ts",
+    "validate:backup": "ts-node --project tsconfig.scripts.json scripts/validate-backup.ts"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",
