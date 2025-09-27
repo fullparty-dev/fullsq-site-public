@@ -1,0 +1,828 @@
+'use client';
+
+import React, { useState, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+
+import { Switch } from '@/components/ui/switch';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogHeader, DialogFooter } from '@/components/ui/dialog';
+import { Button } from '@/components/ui/button';
+import { 
+  Users, 
+  Headset, 
+  Gamepad2, 
+  MessageSquareText,
+  Crown,
+  ShieldUser,
+  Swords,
+  Handshake,
+  Settings2,
+  Shapes
+} from 'lucide-react';
+import Image from 'next/image';
+import { useMasterData } from '@/hooks/useMasterData';
+import { Badge } from '@/components/ui/badge';
+import { supabase } from '@/lib/supabase';
+import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
+
+import PartyCard from '@/components/game/PartyCard';
+import RankRangeSlider from '@/components/game/RankRangeSlider';
+import type { Party, User, PartyMember } from '@/types/schema';
+import { useAuth } from '@/hooks/useAuth';
+
+interface PostFormProps {
+  onSubmit: () => void;
+  gameId?: string;
+  modeId?: string;
+  startTime?: string;
+  onSubmittingChange?: (submitting: boolean) => void;
+}
+
+export interface PostFormRef {
+  triggerPreview: () => void;
+}
+
+const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, modeId, startTime, onSubmittingChange }, ref) => {
+  const { user, userData } = useAuth();
+  const { data: masterData, loading: masterDataLoading } = useMasterData();
+  // ゲーム・モードごとの最大メンバー数を取得
+  const getMaxMembersForGameMode = useCallback((gameId?: string, modeId?: string): number => {
+    if (!gameId || !modeId || !masterData) return 6; // デフォルト値
+
+    const gameData = masterData.gameMaxMembers.find(game => game.gameId === gameId);
+    if (!gameData) return 6;
+
+    const modeData = gameData.modes.find(mode => mode.modeId === modeId);
+    return modeData?.maxMembers || 6;
+  }, [masterData]);
+
+  // 最大メンバー数の選択肢を生成
+  const getMaxMembersOptions = (gameId?: string, modeId?: string) => {
+    const maxForGameMode = getMaxMembersForGameMode(gameId, modeId);
+    const options = [];
+    for (let i = 2; i <= maxForGameMode; i++) {
+      options.push({ value: i, label: `${i}人` });
+    }
+    return options;
+  };
+
+  const maxMembersOptions = getMaxMembersOptions(gameId, modeId);
+  
+  // ゲームに応じた初期メンバー数を取得
+  const getDefaultMaxMembers = useCallback((gameId?: string, modeId?: string): number => {
+    const maxForGameMode = getMaxMembersForGameMode(gameId, modeId);
+    
+    // VALORANTとOW2は5人、その他は3人を初期値とする
+    if (gameId === 'valorant' || gameId === 'ow2') {
+      return Math.min(5, maxForGameMode);
+    }
+    
+    return Math.min(3, maxForGameMode);
+  }, [getMaxMembersForGameMode]);
+  
+  const defaultMaxMembers = getDefaultMaxMembers(gameId, modeId);
+
+  // ゲームごとのプレイスタイルを取得
+  const getPlayStylesForGame = (gameId?: string) => {
+    if (!gameId || !masterData) return [];
+    const gameData = masterData.gameStyleTags.find(game => game.gameId === gameId);
+    return gameData?.styleTags || [];
+  };
+
+  const playStyleOptions = getPlayStylesForGame(gameId);
+
+  // ランク情報があるゲームかチェック
+  const hasRankInfo = gameId && masterData && masterData.gameRankInfos.some(game => game.gameId === gameId);
+  
+  // ランクモードかチェック
+  const isRankMode = modeId === 'rank';
+
+  // ゲームに応じたランク範囲を取得する関数
+  const getDefaultRankRange = useCallback((gameId?: string): [number, number] => {
+    if (!gameId || !masterData) return [0, 7];
+    const gameRanks = masterData.gameRankInfos.find(game => game.gameId === gameId)?.ranks || [];
+    const maxRankIndex = gameRanks.length - 1;
+    return [0, maxRankIndex];
+  }, [masterData]);
+
+  const [formData, setFormData] = useState({
+    maxMembers: defaultMaxMembers,
+    requireFull: false,
+    vcTool: '',
+    acceptedDevices: [] as string[], // 初期状態を空配列に変更
+    styleTags: [] as string[],
+    ageGroup: '',
+    message: '',
+    roles: [] as string[],
+    rankRange: getDefaultRankRange(gameId) // 動的な全ランク選択
+  });
+
+  // gameIdやmodeIdが変更された時にmaxMembersとrankRangeを適切な値にリセット
+  useEffect(() => {
+    const newDefaultMaxMembers = getDefaultMaxMembers(gameId, modeId);
+    const newDefaultRankRange = getDefaultRankRange(gameId);
+    setFormData(prev => ({
+      ...prev,
+      maxMembers: newDefaultMaxMembers,
+      rankRange: newDefaultRankRange
+    }));
+  }, [gameId, modeId, getDefaultMaxMembers, getDefaultRankRange]);
+
+
+
+  // デバイスの追加/削除
+  const toggleDevice = (device: string) => {
+    setFormData(prev => ({
+      ...prev,
+      acceptedDevices: prev.acceptedDevices.includes(device)
+        ? prev.acceptedDevices.filter(d => d !== device)
+        : [...prev.acceptedDevices, device]
+    }));
+  };
+
+  // ゲーム別の役割定義を取得
+  const gameRoles = gameId && masterData ? 
+    masterData.roleDefinitions.find(def => def.gameId === gameId)?.roles ?? [] : [];
+
+  // 役割の追加/削除
+  const toggleRole = (role: string) => {
+    setFormData(prev => ({
+      ...prev,
+      roles: prev.roles.includes(role)
+        ? prev.roles.filter(r => r !== role)
+        : [...prev.roles, role]
+    }));
+  };
+
+  const [showPreviewModal, setShowPreviewModal] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [submitStatus, setSubmitStatus] = useState<{ type: 'success'; message: string } | null>(null);
+  const [showErrorToast, setShowErrorToast] = useState(false);
+  const [errorToastMessage, setErrorToastMessage] = useState('');
+  const [isMobile, setIsMobile] = useState(false);
+  const [hasValidationError, setHasValidationError] = useState(false); // バリデーションエラーが発生したかどうか
+  
+
+
+
+  // プレビュー用のパーティデータを生成
+  const generatePreviewParty = (): Party => {
+    
+    // 開始時刻を計算
+    const getStartTime = () => {
+      if (!startTime || startTime === 'now') {
+        return new Date().toISOString();
+      }
+      
+      // "HH:MM"形式の時間を現在の日付に適用
+      const [hours, minutes] = startTime.split(':').map(Number);
+      const startDate = new Date();
+      startDate.setHours(hours, minutes, 0, 0);
+      
+      // 過去の時間の場合は翌日に設定
+      if (startDate <= new Date()) {
+        startDate.setDate(startDate.getDate() + 1);
+      }
+      
+      return startDate.toISOString();
+    };
+    
+    // ランクIDを取得（実際のカードと同じ形式）
+    const getRankIds = (): string[] => {
+      if (!hasRankInfo || !isRankMode || !masterData) return [];
+      const gameRanks = masterData.gameRankInfos.find(g => g.gameId === gameId)?.ranks;
+      if (!gameRanks) return [];
+      return formData.rankRange.map(index => gameRanks[index]?.id || '').filter(Boolean);
+    };
+    
+    // ゲームタイプを適切に設定
+    const getGameType = () => {
+      return modeId || 'casual';
+    };
+    
+    return {
+      id: 'preview-party',
+      hostId: user?.id || 'current-user',
+      gameTitle: gameId || 'apex',
+      type: getGameType(),
+      startAt: getStartTime(),
+      requireFull: formData.requireFull,
+      maxMembers: formData.maxMembers,
+      acceptedDevices: formData.acceptedDevices || [],
+      rankRange: getRankIds(),
+      vcTool: formData.vcTool || '',
+      message: formData.message,
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      isFullConfirmed: false,
+              status: 'open' as const,
+      endedAt: undefined,
+      isRated: false,
+      hasBeenEstablished: false,
+      deletedAt: undefined,
+      styleTags: formData.styleTags,
+      ageGroup: formData.ageGroup || undefined,
+      roles: formData.roles.length > 0 ? formData.roles : undefined,
+      members: [generatePreviewPartyMember()] // プレビュー時は自分を参加者として追加
+    };
+  };
+
+  // プレビュー用のパーティメンバーデータを生成
+  const generatePreviewPartyMember = (): PartyMember => {
+    const previewUser: User = {
+      id: user?.id || 'current-user',
+      email: user?.email || 'preview@example.com',
+      displayID: userData?.displayID || 'あなた',
+      name: userData?.name || 'あなたの名前',
+      avatarUrl: userData?.avatarUrl,
+      bannerUrl: userData?.bannerUrl,
+      bio: userData?.bio,
+      clipUrl: userData?.clipUrl,
+      devices: userData?.devices || ['PC'],
+      createdAt: new Date().toISOString(),
+      updatedAt: new Date().toISOString(),
+      createdBy: 'email',
+      termsAcceptedAt: new Date().toISOString(),
+      isFirstLoginComplete: true,
+      inviteCode: 'INVITE123',
+      usedInviteCode: undefined,
+      deletedAt: undefined
+    };
+
+    return {
+      id: 'preview-member',
+      partyId: 'preview-party',
+      userId: user?.id || 'current-user',
+      joinedAt: new Date().toISOString(),
+      leftAt: undefined,
+      roles: formData.roles,
+      user: previewUser
+    };
+  };
+
+  const handleSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    
+    // バリデーションチェック
+    const validationErrors = [];
+    
+    if (!formData.vcTool) {
+      validationErrors.push('VCツールが選択されていません');
+    }
+    
+    if (formData.styleTags.length === 0) {
+      validationErrors.push('プレイスタイルが選択されていません');
+    }
+    
+    if (!formData.ageGroup) {
+      validationErrors.push('年齢スタンスが選択されていません');
+    }
+
+    if (formData.acceptedDevices.length === 0) {
+      validationErrors.push('対応デバイスを最低1つ選択してください');
+    }
+
+    // VALORANTとOW2の場合は希望ロールが必須
+    if ((gameId === 'valorant' || gameId === 'ow2') && formData.roles.length === 0) {
+      validationErrors.push('希望ロールを最低1つ選択してください');
+    }
+
+    // Apexのランクモード時はランクレンジも必須
+    if (gameId === 'apex' && modeId === 'rank') {
+      if (!formData.rankRange || formData.rankRange[0] === undefined || formData.rankRange[1] === undefined) {
+        validationErrors.push('募集ランク帯が選択されていません');
+      }
+    }
+    
+    if (validationErrors.length > 0) {
+      setErrorToastMessage(validationErrors.join('\n'));
+      setShowErrorToast(true);
+      setHasValidationError(true); // バリデーションエラーが発生したことを記録
+      // 3秒後に自動で非表示
+      setTimeout(() => setShowErrorToast(false), 3000);
+      return;
+    }
+
+    // バリデーション成功時はエラートーストを非表示
+    setShowErrorToast(false);
+    // プレビューモーダルを表示
+    setShowPreviewModal(true);
+  };
+
+  const handleConfirmPost = async () => {
+    setIsSubmitting(true);
+    setSubmitStatus(null);
+    onSubmittingChange?.(true); // 投稿処理開始を通知
+    
+    try {
+      // Supabaseから認証トークンを取得
+      const { data: { session }, error: sessionError } = await supabase.auth.getSession();
+      if (sessionError || !session?.access_token) {
+        setErrorToastMessage('ログインが必要です');
+        setShowErrorToast(true);
+        setTimeout(() => setShowErrorToast(false), 3000);
+        return;
+      }
+
+      // API呼び出し用のデータを準備
+      const postData = {
+        gameId,
+        modeId,
+        maxMembers: formData.maxMembers,
+        requireFull: formData.requireFull,
+        vcTool: formData.vcTool,
+        acceptedDevices: formData.acceptedDevices,
+        styleTags: formData.styleTags,
+        ageGroup: formData.ageGroup || undefined,
+        message: formData.message,
+        roles: formData.roles.length > 0 ? formData.roles : undefined,
+        rankRange: hasRankInfo && isRankMode && masterData ? formData.rankRange.map(index => masterData.gameRankInfos.find(g => g.gameId === gameId)?.ranks[index]?.id || '').filter(Boolean) : undefined,
+        startTime: startTime // 開始時間を追加
+      };
+
+      // パーティ作成APIを呼び出し
+      const response = await fetch('/api/party/create', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': `Bearer ${session.access_token}`
+        },
+        body: JSON.stringify(postData)
+      });
+
+      const result = await response.json();
+
+      if (!response.ok) {
+        throw new Error(result.error || `パーティの作成に失敗しました (${response.status})`);
+      }
+
+      // 成功時の処理
+      setSubmitStatus({ type: 'success', message: 'パーティを作成しました！募集が開始されました。' });
+      
+      // 1.5秒後にモーダルを閉じてリダイレクト
+      setTimeout(() => {
+        setShowPreviewModal(false);
+        onSubmit();
+      }, 1500);
+
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'パーティの作成に失敗しました';
+      setErrorToastMessage(errorMessage);
+      setShowErrorToast(true);
+      setTimeout(() => setShowErrorToast(false), 3000);
+      
+      // エラー時はモーダルを閉じて状態をリセット
+      setShowPreviewModal(false);
+      setSubmitStatus(null);
+    } finally {
+      setIsSubmitting(false);
+      onSubmittingChange?.(false); // 投稿処理終了を通知
+    }
+  };
+
+  const handleCancelPost = () => {
+    setShowPreviewModal(false);
+  };
+
+  // ゲームが変更された時に役割をリセット
+  React.useEffect(() => {
+    setFormData(prev => ({
+      ...prev,
+      roles: [] // ゲームが変わったら役割をリセット
+    }));
+  }, [gameId]);
+
+  // 画面サイズの監視
+  useEffect(() => {
+    const checkScreenSize = () => {
+      setIsMobile(window.innerWidth < 768);
+    };
+
+    checkScreenSize();
+    window.addEventListener('resize', checkScreenSize);
+    return () => window.removeEventListener('resize', checkScreenSize);
+  }, []);
+
+  // ヘッダーからの投稿ボタンクリック用
+  useImperativeHandle(ref, () => ({
+    triggerPreview: () => {
+      // バリデーションチェック
+      const validationErrors = [];
+      
+      if (!formData.vcTool) {
+        validationErrors.push('VCツールが選択されていません');
+      }
+      
+      if (formData.styleTags.length === 0) {
+        validationErrors.push('プレイスタイルが選択されていません');
+      }
+      
+      if (!formData.ageGroup) {
+        validationErrors.push('年齢スタンスが選択されていません');
+      }
+
+      if (formData.acceptedDevices.length === 0) {
+        validationErrors.push('対応デバイスを最低1つ選択してください');
+      }
+
+      // VALORANTとOW2の場合は希望ロールが必須
+      if ((gameId === 'valorant' || gameId === 'ow2') && formData.roles.length === 0) {
+        validationErrors.push('希望ロールを最低1つ選択してください');
+      }
+
+      // Apexのランクモード時はランクレンジも必須
+      if (gameId === 'apex' && modeId === 'rank') {
+        if (!formData.rankRange || formData.rankRange[0] === undefined || formData.rankRange[1] === undefined) {
+          validationErrors.push('募集ランク帯が選択されていません');
+        }
+      }
+      
+      if (validationErrors.length > 0) {
+        setErrorToastMessage(validationErrors.join('\n'));
+        setShowErrorToast(true);
+        setHasValidationError(true); // バリデーションエラーが発生したことを記録
+        // 3秒後に自動で非表示
+        setTimeout(() => setShowErrorToast(false), 3000);
+        return;
+      }
+
+      // バリデーション成功時はエラートーストを非表示
+      setShowErrorToast(false);
+      setShowPreviewModal(true);
+    }
+  }), [formData, gameId, modeId]);
+
+  // 条件付きリターンをHooksの後に配置
+  if (masterDataLoading) {
+    return (
+      <div className="p-4">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
+          <p className="text-gray-600">マスターデータを読み込み中...</p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!masterData) {
+    return (
+      <div className="p-4">
+        <p className="text-destructive">マスターデータの読み込みに失敗しました</p>
+      </div>
+    );
+  }
+
+  return (
+    <div className="max-w-2xl mx-auto p-2">
+      {/* エラートーストポップアップ */}
+      {showErrorToast && (
+        <div className="fixed top-4 right-4 z-50 bg-destructive text-destructive-foreground px-4 py-3 rounded-lg shadow-lg max-w-sm transform transition-all duration-300 ease-in-out translate-x-0">
+          <div className="flex items-start gap-2">
+            <div className="flex-1">
+              {errorToastMessage.split('\n').map((line, index) => (
+                <div key={index} className="text-sm">{line}</div>
+              ))}
+            </div>
+            <button 
+              onClick={() => setShowErrorToast(false)}
+              className="text-destructive-foreground hover:opacity-70 ml-2"
+            >
+              ✕
+            </button>
+          </div>
+        </div>
+      )}
+      
+      <Card>
+        <CardHeader>
+          <CardTitle className="flex items-center gap-2 text-foreground">
+            <Crown className="h-5 w-5 text-secondary" />
+            パーティ設定
+          </CardTitle>
+        </CardHeader>
+        <CardContent className="space-y-6">
+          <form onSubmit={handleSubmit} className="space-y-6">
+            {/* 募集ランク帯 - ランク情報があるゲームのランクモード時のみ表示 */}
+            {hasRankInfo && isRankMode && (
+              <div className="space-y-2">
+                <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
+                  <Settings2 className="h-4 w-4" />
+                  募集ランク帯
+                  <span className="text-[hsl(var(--state-error))] ml-1">*</span>
+                </Label>
+                <div className="flex justify-center">
+                  <div className="w-full max-w-md">
+                    <RankRangeSlider
+                      gameId={gameId || 'apex'}
+                      value={formData.rankRange}
+                      onChange={(value) => setFormData(prev => ({ ...prev, rankRange: value }))}
+                    />
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* 希望ロール - ロールがあるゲームのみ表示 */}
+            {gameRoles.length > 0 && (
+              <div className="space-y-2">
+                <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
+                  <Shapes className="h-4 w-4" />
+                  希望ロール
+                  <span className="text-[hsl(var(--state-error))] ml-1">*</span>
+                </Label>
+                <div className={`grid gap-2 ${gameRoles.length <= 3 ? `grid-cols-${gameRoles.length}` : 'grid-cols-2'} ${formData.roles.length === 0 && hasValidationError ? 'border border-[hsl(var(--state-error-border))] rounded-lg p-2 bg-[hsl(var(--state-error-bg))]' : ''}`}>
+                  {gameRoles
+                    .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
+                    .map(role => {
+                    const isSelected = formData.roles.includes(role.id);
+                    return (
+                      <Badge
+                        key={role.id}
+                        variant={isSelected ? "filterSelected" : "filter"}
+                        className={`cursor-pointer ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'} flex items-center justify-center`}
+                        onClick={() => toggleRole(role.id)}
+                      >
+                        {role.iconType === 'material' || role.iconType === 'svg' ? (
+                          gameId === 'valorant' ? (
+                            <ValorantRoleIcon 
+                              roleId={role.id} 
+                              size={16}
+                              className="mr-1" 
+                            />
+                          ) : (
+                            <RoleIcon 
+                              roleId={role.id} 
+                              size={16}
+                              className="mr-1" 
+                            />
+                          )
+                        ) : (
+                          <Image 
+                            src={role.iconUrl || ''} 
+                            alt={role.name} 
+                            width={16} 
+                            height={16} 
+                            className={`${isMobile ? "h-3 w-3" : "h-4 w-4"} mr-1`} 
+                          />
+                        )}
+                        <span className={isMobile ? "text-xs" : "text-sm"}>{role.name}</span>
+                      </Badge>
+                    );
+                  })}
+                </div>
+                {formData.roles.length === 0 && hasValidationError && (
+                  <p className="text-[hsl(var(--state-error))] text-xs">
+                    希望ロールを最低1つ選択してください
+                  </p>
+                )}
+              </div>
+            )}
+
+            {/* 最大メンバー数・成立条件 */}
+            <div className="grid grid-cols-2 gap-4">
+              {/* 最大メンバー数 */}
+              <div className="space-y-2">
+                <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
+                  <Users className="h-4 w-4" />
+                  最大メンバー数
+                </Label>
+                <Select 
+                  value={formData.maxMembers.toString()} 
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, maxMembers: parseInt(value) }))}
+                >
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {maxMembersOptions.map(option => (
+                      <SelectItem key={option.value} value={option.value.toString()}>
+                        {option.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+              </div>
+
+              {/* 成立条件 */}
+              <div className="space-y-2">
+                <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
+                  <ShieldUser className="h-4 w-4" />
+                  フルパーティで成立
+                </Label>
+                <div className="flex justify-center h-10">
+                  <Switch
+                    checked={formData.requireFull}
+                    onCheckedChange={(checked) => setFormData(prev => ({ ...prev, requireFull: checked }))}
+                  />
+                </div>
+              </div>
+            </div>
+
+            {/* VCツール */}
+            <div className="space-y-2">
+              <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
+                <Headset className="h-4 w-4" />
+                VCツール
+                                  <span className="text-[hsl(var(--state-error))]">*</span>
+              </Label>
+              <Select 
+                value={formData.vcTool} 
+                onValueChange={(value) => setFormData(prev => ({ ...prev, vcTool: value }))}
+              >
+                <SelectTrigger className={!formData.vcTool && hasValidationError ? 'border-[hsl(var(--state-error-border))]' : ''}>
+                  <SelectValue placeholder="ツールを選択" />
+                </SelectTrigger>
+                <SelectContent>
+                  {masterData.vcTools.map(tool => (
+                    <SelectItem key={tool.id} value={tool.id}>
+                      {tool.name}
+                    </SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+              {!formData.vcTool && hasValidationError && (
+                <p className="text-[hsl(var(--state-error))] text-xs">
+                  VCツールを選択してください
+                </p>
+              )}
+            </div>
+
+                         {/* 募集デバイス */}
+             <div className="space-y-2">
+               <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
+                 <Gamepad2 className="h-4 w-4" />
+                 募集デバイス
+                 <span className="text-[hsl(var(--state-error))] ml-1">*</span>
+               </Label>
+                <div className={`flex flex-wrap gap-2 justify-center ${formData.acceptedDevices.length === 0 && hasValidationError ? 'border border-[hsl(var(--state-error-border))] rounded-lg p-2 bg-[hsl(var(--state-error-bg))]' : ''}`}>
+                {masterData.devices.map(device => {
+                  const isSelected = formData.acceptedDevices.includes(device.id);
+                  return (
+                    <Badge
+                      key={device.id}
+                      variant={isSelected ? "filterSelected" : "filter"}
+                      className={`cursor-pointer ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'}`}
+                      onClick={() => toggleDevice(device.id)}
+                    >
+                      <Image 
+                        src={device.iconUrl} 
+                        alt={device.name} 
+                        width={16} 
+                        height={16} 
+                        className={`${isMobile ? "h-3 w-3" : "h-4 w-4"} mr-1`} 
+                      />
+                      <span className={isMobile ? "text-xs" : "text-sm"}>{device.name}</span>
+                    </Badge>
+                  );
+                })}
+              </div>
+              {formData.acceptedDevices.length === 0 && hasValidationError && (
+                <p className="text-[hsl(var(--state-error))] text-xs text-center mt-1">
+                  最低1つのデバイスを選択してください
+                </p>
+              )}
+            </div>
+
+            {/* プレイスタイル・年齢スタンス */}
+            <div className="grid grid-cols-2 gap-4">
+              {/* プレイスタイル */}
+              <div className="space-y-2">
+                <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
+                  <Swords className="h-4 w-4" />
+                  プレイスタイル
+                  <span className="text-[hsl(var(--state-error))] ml-1">*</span>
+                </Label>
+                <Select 
+                  value={formData.styleTags[0] || ''} 
+                  onValueChange={(value) => setFormData(prev => ({ 
+                    ...prev, 
+                    styleTags: value ? [value] : [] 
+                  }))}
+                >
+                  <SelectTrigger className={`${isMobile ? "text-xs" : "text-sm"} ${formData.styleTags.length === 0 && hasValidationError ? 'border-[hsl(var(--state-error-border))]' : ''}`}>
+                    <SelectValue placeholder={isMobile ? "スタイル選択" : "プレイスタイルを選択"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {playStyleOptions.map(style => (
+                      <SelectItem key={style.id} value={style.id}>
+                        {style.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {formData.styleTags.length === 0 && hasValidationError && (
+                  <p className="text-[hsl(var(--state-error))] text-xs">
+                    プレイスタイルを選択してください
+                  </p>
+                )}
+              </div>
+
+              {/* 年齢スタンス */}
+              <div className="space-y-2">
+                <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
+                  <Handshake className="h-4 w-4" />
+                  年齢スタンス
+                  <span className="text-[hsl(var(--state-error))] ml-1">*</span>
+                </Label>
+                <Select 
+                  value={formData.ageGroup} 
+                  onValueChange={(value) => setFormData(prev => ({ ...prev, ageGroup: value }))}
+                >
+                  <SelectTrigger className={`${isMobile ? "text-xs" : "text-sm"} ${!formData.ageGroup && hasValidationError ? 'border-[hsl(var(--state-error-border))]' : ''}`}>
+                    <SelectValue placeholder={isMobile ? "年齢選択" : "年齢スタンスを選択"} />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {masterData.ageGroups.map(stance => (
+                      <SelectItem key={stance.id} value={stance.id}>
+                        {stance.name}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
+                {!formData.ageGroup && hasValidationError && (
+                  <p className="text-[hsl(var(--state-error))] text-xs">
+                    年齢スタンスを選択してください
+                  </p>
+                )}
+              </div>
+            </div>
+
+            {/* メッセージ */}
+            <div className="space-y-2">
+              <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
+                <MessageSquareText className="h-4 w-4" />
+                募集メッセージ
+              </Label>
+              <Textarea
+                placeholder="募集内容や条件を詳しく書いてください..."
+                value={formData.message}
+                onChange={(e) => setFormData(prev => ({ ...prev, message: e.target.value }))}
+                rows={4}
+                className={isMobile ? 'text-xs' : ''}
+              />
+            </div>
+
+          </form>
+        </CardContent>
+      </Card>
+
+      {/* プレビューモーダル */}
+      <Dialog open={showPreviewModal} onOpenChange={setShowPreviewModal}>
+        <DialogContent className="max-w-md p-4">
+          <DialogHeader>
+            <DialogTitle>投稿内容を確認</DialogTitle>
+            <DialogDescription>
+              この内容で投稿しますか？
+            </DialogDescription>
+          </DialogHeader>
+          
+          <div className="space-y-4">
+            {/* エラーメッセージ（モーダル内にも表示） */}
+            {showErrorToast && (
+              <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-3">
+                <div className="text-destructive text-sm">
+                  {errorToastMessage.split('\n').map((line, index) => (
+                    <div key={index}>{line}</div>
+                  ))}
+                </div>
+              </div>
+            )}
+            
+            {/* プレビュー内容 */}
+            <div className="flex justify-center">
+              <PartyCard
+                party={generatePreviewParty()}
+                users={[]} // membersフィールドを使用するため空配列
+                currentUserId={user?.id}
+                showJoinButton={true}
+              />
+            </div>
+          </div>
+
+          <DialogFooter className="flex gap-2">
+            <Button 
+              variant="outline" 
+              onClick={handleCancelPost}
+              disabled={isSubmitting}
+            >
+              キャンセル
+            </Button>
+            <Button 
+              onClick={handleConfirmPost} 
+              className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
+              disabled={isSubmitting || submitStatus?.type === 'success'}
+            >
+              {isSubmitting ? '投稿中...' : '投稿'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+    </div>
+  );
+});
+
+PostForm.displayName = 'PostForm';
+
+export default PostForm;
