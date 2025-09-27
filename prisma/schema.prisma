@@ -10,7 +10,6 @@ datasource db {
 model User {
   id                   String             @id @default(cuid())
   displayID            String             @unique
-  email                String             @unique
   name                 String
   avatarUrl            String?
   bannerUrl            String?
@@ -25,6 +24,8 @@ model User {
   inviteCode           String             @unique
   usedInviteCode       String?
   deletedAt            DateTime?
+  email                String             @unique
+  adminLogs            AdminLog[]         @relation("AdminLogs")
   coinTransactions     CoinTransaction[]
   receivedMessages     DirectMessage[]    @relation("ReceivedMessages")
   sentMessages         DirectMessage[]    @relation("SentMessages")
@@ -476,4 +477,20 @@ model UserVcId {
 
   @@unique([userId, vcToolId])
   @@map("user_vc_ids")
+}
+
+model AdminLog {
+  id         String   @id @default(cuid())
+  adminId    String
+  action     String
+  resource   String
+  resourceId String?
+  details    Json?
+  reason     String?
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+  admin      User     @relation("AdminLogs", fields: [adminId], references: [id], onDelete: Cascade)
+
+  @@map("admin_logs")
 }

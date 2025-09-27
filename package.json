@@ -12,7 +12,9 @@
     "check:types": "tsc --noEmit",
     "check:all": "npm run lint && npm run check:types && npm run check:security",
     "seed:master": "ts-node --project tsconfig.scripts.json scripts/seed-master-data.ts",
-    "normalize:case": "ts-node --project tsconfig.scripts.json scripts/normalize-case.ts"
+    "normalize:case": "ts-node --project tsconfig.scripts.json scripts/normalize-case.ts",
+    "backup:db": "ts-node --project tsconfig.scripts.json scripts/backup-database.ts",
+    "validate:backup": "ts-node --project tsconfig.scripts.json scripts/validate-backup.ts"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",
@@ -38,7 +40,7 @@
     "date-fns": "^4.1.0",
     "dotenv": "^17.2.1",
     "lucide-react": "^0.536.0",
-    "next": "15.4.5",
+    "next": "^15.5.4",
     "node-fetch": "^3.3.2",
     "postcss": "^8.4.21",
     "prisma": "^6.13.0",
