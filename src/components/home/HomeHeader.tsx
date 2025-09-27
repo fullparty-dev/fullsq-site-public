@@ -137,7 +137,7 @@ export function CommonHeader({
                   </Button>
                   {userData?.account?.role === 'admin' && (
                     <Button variant="ghost" className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10" asChild>
-                      <Link href="/admin/users">
+                      <Link href="/admin">
                         <Shield className="h-5 w-5 mr-2" />
                         管理者画面
                       </Link>
