@@ -1,0 +1,77 @@
+import { NextRequest, NextResponse } from 'next/server';
+import { prisma } from '@/lib/prisma';
+
+export async function GET(request: NextRequest) {
+  try {
+    // クエリパラメータを取得
+    const { searchParams } = new URL(request.url);
+    const query = searchParams.get('q');
+    const limit = parseInt(searchParams.get('limit') || '10');
+
+    if (!query || query.trim().length === 0) {
+      return NextResponse.json({
+        success: true,
+        data: {
+          users: [],
+          total: 0
+        }
+      });
+    }
+
+    // 検索クエリをクリーンアップ（@を除去）
+    const cleanQuery = query.trim().replace(/^@+/, '');
+
+    if (cleanQuery.length < 2) {
+      return NextResponse.json({
+        success: true,
+        data: {
+          users: [],
+          total: 0
+        }
+      });
+    }
+
+    // displayIDで部分一致検索
+    const users = await prisma.user.findMany({
+      where: {
+        displayID: {
+          contains: cleanQuery,
+          mode: 'insensitive'
+        },
+        deletedAt: null
+      },
+      select: {
+        id: true,
+        displayID: true,
+        name: true,
+        avatarUrl: true,
+        bio: true
+      },
+      take: limit,
+      orderBy: {
+        displayID: 'asc'
+      }
+    });
+
+    return NextResponse.json({
+      success: true,
+      data: {
+        users: users.map(user => ({
+          id: user.id,
+          displayID: user.displayID,
+          name: user.name,
+          avatarUrl: user.avatarUrl,
+          bio: user.bio
+        })),
+        total: users.length
+      }
+    });
+
+  } catch (error) {
+    console.error('ユーザー検索エラー:', error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}

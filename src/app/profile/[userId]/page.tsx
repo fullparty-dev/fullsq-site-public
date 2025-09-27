@@ -16,6 +16,7 @@ import { CommonHeader } from "@/components/home/HomeHeader";
 
 import { User as UserIcon } from "lucide-react";
 import type { User, UserGameProfile } from "@/types/schema";
+import { UserSearchButton } from "@/components/ui/user-search-button";
 
 
 
@@ -157,6 +158,9 @@ export default function UserProfilePage() {
             </div>
           </div>
         </main>
+        
+        {/* ユーザー検索ボタン */}
+        <UserSearchButton />
       </div>
     );
   }
@@ -255,7 +259,9 @@ export default function UserProfilePage() {
   };
 
   // 戻るボタンの表示条件を改善
-  const shouldShowBackButton = isMeRoute ? false : isAuthenticated;
+  // /profile/me の場合は戻るボタンを表示しない
+  // それ以外（他のユーザーのプロフィール）の場合は常に戻るボタンを表示
+  const shouldShowBackButton = !isMeRoute;
 
   return (
     <PublicAuthGuard>
@@ -276,6 +282,9 @@ export default function UserProfilePage() {
             )}
           </div>
         </main>
+        
+        {/* ユーザー検索ボタン */}
+        <UserSearchButton />
       </div>
     </PublicAuthGuard>
   );

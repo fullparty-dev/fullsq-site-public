@@ -4,7 +4,6 @@ import { useState, useRef, useCallback, useEffect } from 'react';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import { Button } from '@/components/ui/button';
 import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from 'react-image-crop';
-import Image from 'next/image';
 import 'react-image-crop/dist/ReactCrop.css';
 
 interface ImageCropModalProps {
@@ -210,6 +209,7 @@ export function ImageCropModal({
                     : 'max-h-[500px]' // アバターは500pxで表示（大きく表示）
                 }`}
               >
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           ref={imgRef}
                           alt="Crop me"

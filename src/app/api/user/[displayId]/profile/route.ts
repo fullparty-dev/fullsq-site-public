@@ -20,10 +20,13 @@ export async function GET(
       );
     }
 
-    // ユーザーを取得
+    // ユーザーを取得（大文字小文字を区別しない）
     const user = await prisma.user.findFirst({
       where: {
-        displayID: displayId,
+        displayID: {
+          equals: displayId,
+          mode: 'insensitive'
+        },
         deletedAt: null
       },
       include: {
