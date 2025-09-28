@@ -44,16 +44,17 @@ export default function AdminMaintenancePage() {
   const [message, setMessage] = useState('');
 
   useEffect(() => {
-    if (!isInitialized || !userData) return;
+    if (!isInitialized) return;
+    if (userData === null && isAuthenticated) return;
     
     // 管理者権限チェック
-    if (userData.account?.role !== 'admin') {
+    if (userData?.account?.role !== 'admin') {
       window.location.href = '/';
       return;
     }
     
     fetchMaintenanceInfo();
-  }, [isInitialized, userData]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isInitialized, userData, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchMaintenanceInfo = async () => {
     try {
@@ -191,7 +192,7 @@ export default function AdminMaintenancePage() {
                 <div className="space-y-2">
                   <div className="flex items-center gap-2">
                     <span className="text-sm font-medium">告知:</span>
-                    <Badge variant={maintenanceInfo.isAnnouncement ? 'default' : 'secondary'}>
+                    <Badge variant={maintenanceInfo.isAnnouncement ? 'destructive' : 'secondary'}>
                       {maintenanceInfo.isAnnouncement ? 'ON' : 'OFF'}
                     </Badge>
                   </div>
@@ -229,18 +230,32 @@ export default function AdminMaintenancePage() {
                   )}
                   {maintenanceInfo.isAnnouncement && (
                     <>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium">開始時刻:</span>
-                        <span className="text-sm text-muted-foreground">
-                          {maintenanceInfo?.startAt ? formatDateTimeForDisplay(maintenanceInfo.startAt) : '未設定'}
-                        </span>
-                      </div>
-                      <div className="flex items-center gap-2">
-                        <span className="text-sm font-medium">終了時刻:</span>
-                        <span className="text-sm text-muted-foreground">
-                          {maintenanceInfo?.endAt ? formatDateTimeForDisplay(maintenanceInfo.endAt) : '未設定'}
-                        </span>
-                      </div>
+                      {/* 緊急メンテナンス以外の場合のみ時間を表示 */}
+                      {maintenanceInfo?.status !== 'emergency' && (
+                        <>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium">開始時刻:</span>
+                            <span className="text-sm text-muted-foreground">
+                              {maintenanceInfo?.startAt ? formatDateTimeForDisplay(maintenanceInfo.startAt) : '未設定'}
+                            </span>
+                          </div>
+                          <div className="flex items-center gap-2">
+                            <span className="text-sm font-medium">終了時刻:</span>
+                            <span className="text-sm text-muted-foreground">
+                              {maintenanceInfo?.endAt ? formatDateTimeForDisplay(maintenanceInfo.endAt) : '未設定'}
+                            </span>
+                          </div>
+                        </>
+                      )}
+                      {/* メンテナンス中の場合のみ終了時刻を表示 */}
+                      {maintenanceInfo?.status === 'active' && maintenanceInfo?.endAt && (
+                        <div className="flex items-center gap-2">
+                          <span className="text-sm font-medium">終了時刻:</span>
+                          <span className="text-sm text-muted-foreground">
+                            {formatDateTimeForDisplay(maintenanceInfo.endAt)}
+                          </span>
+                        </div>
+                      )}
                       {maintenanceInfo?.message && (
                         <div className="flex items-center gap-2">
                           <span className="text-sm font-medium">メッセージ:</span>

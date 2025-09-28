@@ -3,9 +3,10 @@
 import { useEffect, useState, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { useAuth } from '@/hooks/useAuth';
+import { getAuthToken } from '@/lib/auth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Ban, MessageSquareWarning, ExternalLink, LogOut } from 'lucide-react';
+import { Ban, MessageSquareWarning, ExternalLink, RefreshCw } from 'lucide-react';
 
 function BannedPageContent() {
   const router = useRouter();
@@ -13,8 +14,9 @@ function BannedPageContent() {
   const [accountStatus, setAccountStatus] = useState<string>('');
   const [banMessage, setBanMessage] = useState<string>('');
   const [banReason, setBanReason] = useState<string>('');
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const { logout } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+  const { userData, isAuthenticated, isInitialized } = useAuth();
 
   useEffect(() => {
     // URLパラメータからBAN状態を取得
@@ -36,18 +38,72 @@ function BannedPageContent() {
     }
   }, [searchParams]);
 
-  const handleLogout = async () => {
+  // 初期ロード時の処理
+  useEffect(() => {
+    if (isInitialized) {
+      setIsLoading(false);
+    }
+  }, [isInitialized]);
+
+  const handleRefresh = async () => {
+    setIsRefreshing(true);
     try {
-      setIsLoggingOut(true);
-      await logout();
-      // ログアウト後はログインページにリダイレクト
-      router.push('/auth/login');
+      console.log('🔍 現在の認証状態:', {
+        isAuthenticated,
+        isInitialized,
+        userData: userData ? 'exists' : 'null',
+        accountStatus: userData?.account?.accountStatus
+      });
+      
+      // 認証トークンを取得
+      const token = await getAuthToken();
+      console.log('🔍 認証トークン:', token ? 'exists' : 'null');
+      
+      if (!token) {
+        console.log('🔄 認証トークンなし、ログインページにリダイレクト');
+        router.push('/auth/login');
+        return;
+      }
+      
+      // 認証状態を再確認するため、ユーザーデータを再取得
+      const response = await fetch('/api/user/profile', {
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      console.log('🔍 APIレスポンス:', {
+        status: response.status,
+        ok: response.ok,
+        statusText: response.statusText
+      });
+      
+      if (response.ok) {
+        const userDataResponse = await response.json();
+        console.log('🔍 再取得したユーザーデータ:', userDataResponse);
+        
+        // BAN状態でない場合はホームにリダイレクト
+        if (userDataResponse.data?.account?.accountStatus !== 'banned') {
+          console.log('🔄 BAN状態でない、ホームにリダイレクト');
+          router.push('/home/participating');
+          return;
+        }
+        
+        console.log('✅ BAN状態が確認されました');
+      } else {
+        // APIエラーの場合でも、BANページにいるということはBAN状態の可能性が高い
+        // そのままBANページに留まる
+        console.log('🔄 APIエラー、BANページに留まる');
+        console.log('✅ BAN状態が確認されました（APIエラー）');
+      }
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error('状態確認に失敗:', error);
+      // エラーの場合もBANページに留まる
+      console.log('✅ BAN状態が確認されました（エラー）');
     } finally {
-      setIsLoggingOut(false);
+      setIsRefreshing(false);
     }
   };
+
 
   const getStatusInfo = () => {
     return {
@@ -60,6 +116,17 @@ function BannedPageContent() {
   };
 
   const statusInfo = getStatusInfo();
+
+  if (isLoading) {
+    return (
+      <div className="min-h-screen bg-[hsl(var(--theme-background))] flex items-center justify-center p-4">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[hsl(var(--theme-primary))] mx-auto mb-4"></div>
+          <p className="text-[hsl(var(--theme-muted-foreground))]">読み込み中...</p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="min-h-screen bg-[hsl(var(--theme-background))] flex items-center justify-center p-4">
@@ -114,15 +181,15 @@ function BannedPageContent() {
               </div>
             </div>
             
-            <div className="pt-4 border-t border-[hsl(var(--theme-border))]">
+            <div className="pt-4 border-t border-[hsl(var(--theme-border))] space-y-3">
               <Button
-                variant="secondary"
-                onClick={handleLogout}
-                disabled={isLoggingOut}
+                variant="outline"
+                onClick={handleRefresh}
+                disabled={isRefreshing}
                 className="w-full"
               >
-                <LogOut className="w-4 h-4 mr-2" />
-                {isLoggingOut ? 'ログアウト中...' : 'ログアウト'}
+                <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
+                {isRefreshing ? '確認中...' : '状態を確認'}
               </Button>
             </div>
           </CardContent>

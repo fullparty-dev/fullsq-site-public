@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect } from 'react';
+import { useRouter } from 'next/navigation';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
@@ -10,6 +11,7 @@ import { CommonHeader } from '@/components/home/HomeHeader';
 
 export default function AdminPage() {
   const { userData, isInitialized, isAuthenticated } = useAuth();
+  const router = useRouter();
   const toast = useToast();
 
   // 管理者権限チェック
@@ -19,9 +21,9 @@ export default function AdminPage() {
     
     if (userData?.account?.role !== 'admin') {
       toast.error('アクセス拒否', '管理者権限が必要です');
-      window.location.href = '/home/participating';
+      router.push('/home/participating');
     }
-  }, [userData, isInitialized, isAuthenticated, toast]);
+  }, [userData, isInitialized, isAuthenticated, toast, router]);
 
   // 認証状態の初期化を待つ
   if (!isInitialized || (isAuthenticated && userData === null)) {
@@ -151,7 +153,7 @@ export default function AdminPage() {
               <Card 
                 key={index} 
                 className={`hover:shadow-md transition-shadow cursor-pointer ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
-                onClick={() => !item.disabled && (window.location.href = item.href)}
+                onClick={() => !item.disabled && router.push(item.href)}
               >
                 <CardContent className="p-6">
                   <div className="flex items-start space-x-4">

@@ -6,7 +6,7 @@ import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
 import { useToast } from '@/components/ui/toast';
-import { Search, Database } from 'lucide-react';
+import { Search, Database, Shield } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -72,10 +72,17 @@ export default function AdminUserInfoPage() {
 
   // ユーザー一覧取得
   useEffect(() => {
-    if (!isInitialized || !userData) return;
+    if (!isInitialized) return;
+    if (userData === null && isAuthenticated) return;
+    
+    // 管理者権限チェック
+    if (userData?.account?.role !== 'admin') {
+      window.location.href = '/';
+      return;
+    }
     
     fetchUsers();
-  }, [isInitialized, userData]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isInitialized, userData, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 検索フィルタリングとソート
   useEffect(() => {
@@ -178,8 +185,32 @@ export default function AdminUserInfoPage() {
     );
   };
 
-  if (!isInitialized || !userData) {
-    return <div>読み込み中...</div>;
+  if (!isInitialized || (isAuthenticated && userData === null)) {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
+          <h2 className="text-xl font-semibold mb-2 text-foreground">
+            {!isInitialized ? '認証中...' : 'ユーザー情報取得中...'}
+          </h2>
+          <p className="text-muted-foreground">
+            {!isInitialized ? '認証状態を確認しています' : 'ユーザー情報を読み込んでいます'}
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (userData?.account?.role !== 'admin') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <Shield className="mx-auto h-12 w-12 text-destructive mb-4" />
+          <h2 className="text-xl font-semibold mb-2 text-foreground">アクセス拒否</h2>
+          <p className="text-muted-foreground">管理者権限が必要です</p>
+        </div>
+      </div>
+    );
   }
 
   return (

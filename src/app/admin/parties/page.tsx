@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
-import { Search, Trash2, Users, AlertTriangle, Gamepad2, Calendar, MessageSquare, Trophy, User, Wrench } from 'lucide-react';
+import { Search, Trash2, Users, AlertTriangle, Gamepad2, Calendar, MessageSquare, Trophy, User, Wrench, Shield } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -114,10 +114,17 @@ export default function AdminPartiesPage() {
 
   // パーティ一覧取得
   useEffect(() => {
-    if (!isInitialized || !userData) return;
+    if (!isInitialized) return;
+    if (userData === null && isAuthenticated) return;
+    
+    // 管理者権限チェック
+    if (userData?.account?.role !== 'admin') {
+      window.location.href = '/';
+      return;
+    }
     
     fetchParties();
-  }, [isInitialized, userData, searchTerm, pagination.page]);
+  }, [isInitialized, userData, isAuthenticated, searchTerm, pagination.page]);
 
   const handleDeleteParty = (party: Party) => {
     setSelectedParty(party);
@@ -257,6 +264,18 @@ export default function AdminPartiesPage() {
             </div>
           </CardContent>
         </Card>
+      </div>
+    );
+  }
+
+  if (userData?.account?.role !== 'admin') {
+    return (
+      <div className="min-h-screen flex items-center justify-center bg-background">
+        <div className="text-center">
+          <Shield className="mx-auto h-12 w-12 text-destructive mb-4" />
+          <h2 className="text-xl font-semibold mb-2 text-foreground">アクセス拒否</h2>
+          <p className="text-muted-foreground">管理者権限が必要です</p>
+        </div>
       </div>
     );
   }

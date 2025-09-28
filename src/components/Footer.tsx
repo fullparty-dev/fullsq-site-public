@@ -19,6 +19,7 @@ export default function Footer() {
     return '/search';
   })
 
+
   // 検索ページの履歴を記録（クエリパラメータも含む）
   useEffect(() => {
     if (pathname.startsWith('/search/') && pathname !== '/search') {
@@ -30,6 +31,15 @@ export default function Footer() {
     }
   }, [pathname, searchParams]);
 
+  // フッターを非表示にするページ
+  if (
+    pathname === '/' || 
+    pathname === '/how-to-ios' || 
+    pathname === '/how-to-android' ||
+    pathname === '/maintenance' ||
+    pathname === '/banned' ||
+    pathname.startsWith('/auth/')
+  ) return null
 
   // 現在のURLから適切な検索パスを決定
   const getSearchPath = () => {

@@ -2,10 +2,9 @@
 
 import { useEffect, useState, Suspense } from 'react';
 import { useRouter } from 'next/navigation';
-import { useAuth } from '@/hooks/useAuth';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Wrench, Clock, MessageSquareWarning, ExternalLink, LogOut } from 'lucide-react';
+import { Wrench, Clock, MessageSquareWarning, ExternalLink, RefreshCw } from 'lucide-react';
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
 
@@ -21,40 +20,62 @@ interface MaintenanceInfo {
 function MaintenancePageContent() {
   const router = useRouter();
   const [maintenanceInfo, setMaintenanceInfo] = useState<MaintenanceInfo | null>(null);
-  const [isLoading, setIsLoading] = useState(true);
-  const [isLoggingOut, setIsLoggingOut] = useState(false);
-  const { logout } = useAuth();
+  const [isLoading, setIsLoading] = useState(false);
+  const [isRefreshing, setIsRefreshing] = useState(false);
+
+  const fetchMaintenanceInfo = async () => {
+    try {
+      const response = await fetch('/api/maintenance');
+      if (response.ok) {
+        const responseData = await response.json();
+        console.log('🔍 メンテナンス情報:', responseData);
+        setMaintenanceInfo(responseData.data);
+      }
+    } catch (error) {
+      console.error('メンテナンス情報の取得に失敗:', error);
+    } finally {
+      setIsLoading(false);
+    }
+  };
 
   useEffect(() => {
-    const fetchMaintenanceInfo = async () => {
-      try {
-        const response = await fetch('/api/maintenance');
-        if (response.ok) {
-          const responseData = await response.json();
-          setMaintenanceInfo(responseData.data);
-        }
-      } catch (error) {
-        console.error('メンテナンス情報の取得に失敗:', error);
-      } finally {
-        setIsLoading(false);
-      }
-    };
-
     fetchMaintenanceInfo();
   }, []);
 
-  const handleLogout = async () => {
+  const handleRefresh = async () => {
+    console.log('🔄 状態確認ボタンがクリックされました');
+    setIsRefreshing(true);
     try {
-      setIsLoggingOut(true);
-      await logout();
-      // ログアウト後はLPにリダイレクト
-      router.push('/');
+      console.log('📡 APIリクエストを送信中...');
+      const response = await fetch('/api/maintenance');
+      console.log('📡 APIレスポンス:', response.status, response.statusText);
+      
+      if (response.ok) {
+        const responseData = await response.json();
+        console.log('📡 APIレスポンスデータ:', responseData);
+        
+        // メンテナンスが無効な場合はホームにリダイレクト
+        if (!responseData.data || !responseData.data.isMaintenance) {
+          console.log('🔄 メンテナンスが無効、ホームにリダイレクト');
+          console.log('🔄 リダイレクト前の現在のURL:', window.location.href);
+          // ページを完全にリロードしてからリダイレクト
+          window.location.href = '/home/participating';
+          return;
+        }
+        
+        setMaintenanceInfo(responseData.data);
+        console.log('✅ メンテナンス情報を更新しました');
+      } else {
+        console.error('❌ APIレスポンスエラー:', response.status, response.statusText);
+      }
     } catch (error) {
-      console.error('Logout error:', error);
+      console.error('❌ メンテナンス情報の取得に失敗:', error);
     } finally {
-      setIsLoggingOut(false);
+      setIsRefreshing(false);
+      console.log('🔄 リフレッシュ完了');
     }
   };
+
 
   const formatDateTime = (dateString: string) => {
     try {
@@ -67,26 +88,42 @@ function MaintenancePageContent() {
   const getStatusInfo = () => {
     if (!maintenanceInfo) {
       return {
-        title: 'メンテナンス中',
-        description: 'サービスは現在メンテナンス中です。',
+        title: 'アクセス制限中',
+        subtitle: null,
+        description: 'サービスへのアクセスが一時的に制限されています。',
         color: 'text-[hsl(var(--theme-warning))]',
         bgColor: 'bg-[hsl(var(--theme-warning-bg))]',
         borderColor: 'border-[hsl(var(--theme-warning-border))]'
       };
     }
 
+    // 告知が無効の場合はシンプルなアクセス制限メッセージのみ
+    if (!maintenanceInfo.isAnnouncement) {
+      return {
+        title: 'アクセス制限中',
+        subtitle: null,
+        description: 'サービスへのアクセスが一時的に制限されています。',
+        color: 'text-[hsl(var(--theme-warning))]',
+        bgColor: 'bg-[hsl(var(--theme-warning-bg))]',
+        borderColor: 'border-[hsl(var(--theme-warning-border))]'
+      };
+    }
+
+    // 告知が有効な場合のみ詳細なメンテナンス情報を表示
     switch (maintenanceInfo.status) {
       case 'emergency':
         return {
-          title: '緊急メンテナンス中',
+          title: 'アクセス制限中',
+          subtitle: '緊急メンテナンス中',
           description: '緊急メンテナンスを実施中です。',
-          color: 'text-[hsl(var(--theme-destructive))]',
-          bgColor: 'bg-[hsl(var(--theme-destructive-bg))]',
-          borderColor: 'border-[hsl(var(--theme-destructive-border))]'
+          color: 'text-[hsl(var(--theme-warning))]',
+          bgColor: 'bg-[hsl(var(--theme-warning-bg))]',
+          borderColor: 'border-[hsl(var(--theme-warning-border))]'
         };
       case 'scheduled':
         return {
-          title: 'メンテナンス予定',
+          title: 'アクセス制限中',
+          subtitle: 'メンテナンス予定',
           description: 'メンテナンスが予定されています。',
           color: 'text-[hsl(var(--theme-warning))]',
           bgColor: 'bg-[hsl(var(--theme-warning-bg))]',
@@ -94,7 +131,8 @@ function MaintenancePageContent() {
         };
       case 'active':
         return {
-          title: 'メンテナンス中',
+          title: 'アクセス制限中',
+          subtitle: 'メンテナンス中',
           description: 'サービスは現在メンテナンス中です。',
           color: 'text-[hsl(var(--theme-warning))]',
           bgColor: 'bg-[hsl(var(--theme-warning-bg))]',
@@ -102,7 +140,8 @@ function MaintenancePageContent() {
         };
       default:
         return {
-          title: 'メンテナンス中',
+          title: 'アクセス制限中',
+          subtitle: 'メンテナンス中',
           description: 'サービスは現在メンテナンス中です。',
           color: 'text-[hsl(var(--theme-warning))]',
           bgColor: 'bg-[hsl(var(--theme-warning-bg))]',
@@ -135,42 +174,52 @@ function MaintenancePageContent() {
             <CardTitle className="text-xl font-bold" style={{ color: `hsl(var(--theme-warning))` }}>
               {statusInfo.title}
             </CardTitle>
+            {statusInfo.subtitle && (
+              <div className="text-lg font-semibold mt-1" style={{ color: `hsl(var(--theme-warning))` }}>
+                {statusInfo.subtitle}
+              </div>
+            )}
             <CardDescription className="text-[hsl(var(--theme-muted-foreground))] mt-2">
               {statusInfo.description}
             </CardDescription>
           </CardHeader>
           
           <CardContent className="space-y-6">
-            {maintenanceInfo?.startAt && maintenanceInfo?.endAt && (
-              <div className="p-4 bg-[hsl(var(--theme-card-inner))] rounded-lg border border-[hsl(var(--theme-border))]">
-                <h3 className="font-semibold text-[hsl(var(--theme-foreground))] mb-2 flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  メンテナンス時間
-                </h3>
-                <div className="space-y-1 text-sm text-[hsl(var(--theme-muted-foreground))]">
-                  <p>開始: {formatDateTime(maintenanceInfo.startAt)}</p>
-                  <p>終了: {formatDateTime(maintenanceInfo.endAt)}</p>
-                </div>
-              </div>
-            )}
+            {/* 告知が有効な場合のみ詳細なメンテナンス情報を表示 */}
+            {maintenanceInfo?.isAnnouncement && (
+              <>
+                {maintenanceInfo?.startAt && maintenanceInfo?.endAt && maintenanceInfo.status === 'scheduled' && (
+                  <div className="p-4 bg-[hsl(var(--theme-card-inner))] rounded-lg border border-[hsl(var(--theme-border))]">
+                    <h3 className="font-semibold text-[hsl(var(--theme-foreground))] mb-2 flex items-center gap-2">
+                      <Clock className="w-4 h-4" />
+                      メンテナンス時間
+                    </h3>
+                    <div className="space-y-1 text-sm text-[hsl(var(--theme-muted-foreground))]">
+                      <p>開始: {formatDateTime(maintenanceInfo.startAt)}</p>
+                      <p>終了: {formatDateTime(maintenanceInfo.endAt)}</p>
+                    </div>
+                  </div>
+                )}
 
-            {maintenanceInfo?.endAt && maintenanceInfo.status === 'active' && (
-              <div className="p-4 bg-[hsl(var(--theme-card-inner))] rounded-lg border border-[hsl(var(--theme-border))]">
-                <h3 className="font-semibold text-[hsl(var(--theme-foreground))] mb-2 flex items-center gap-2">
-                  <Clock className="w-4 h-4" />
-                  終了予定
-                </h3>
-                <p className="text-sm text-[hsl(var(--theme-muted-foreground))]">
-                  {formatDateTime(maintenanceInfo.endAt)}
-                </p>
-              </div>
-            )}
+                {maintenanceInfo?.endAt && maintenanceInfo.status === 'active' && (
+                  <div className="p-4 bg-[hsl(var(--theme-card-inner))] rounded-lg border border-[hsl(var(--theme-border))]">
+                    <h3 className="font-semibold text-[hsl(var(--theme-foreground))] mb-2 flex items-center gap-2">
+                      <Clock className="w-4 h-4" />
+                      終了予定
+                    </h3>
+                    <p className="text-sm text-[hsl(var(--theme-muted-foreground))]">
+                      {formatDateTime(maintenanceInfo.endAt)}
+                    </p>
+                  </div>
+                )}
 
-            {maintenanceInfo?.message && (
-              <div className="p-4 bg-[hsl(var(--theme-card-inner))] rounded-lg border border-[hsl(var(--theme-border))]">
-                <h3 className="font-semibold text-[hsl(var(--theme-foreground))] mb-2">メッセージ</h3>
-                <p className="text-sm text-[hsl(var(--theme-muted-foreground))]">{maintenanceInfo.message}</p>
-              </div>
+                {maintenanceInfo?.message && (
+                  <div className="p-4 bg-[hsl(var(--theme-card-inner))] rounded-lg border border-[hsl(var(--theme-border))]">
+                    <h3 className="font-semibold text-[hsl(var(--theme-foreground))] mb-2">メッセージ</h3>
+                    <p className="text-sm text-[hsl(var(--theme-muted-foreground))]">{maintenanceInfo.message}</p>
+                  </div>
+                )}
+              </>
             )}
             
             <div className="space-y-4">
@@ -198,15 +247,15 @@ function MaintenancePageContent() {
               </div>
             </div>
             
-            <div className="pt-4 border-t border-[hsl(var(--theme-border))]">
+            <div className="pt-4 border-t border-[hsl(var(--theme-border))] space-y-3">
               <Button
-                variant="secondary"
-                onClick={handleLogout}
-                disabled={isLoggingOut}
+                variant="outline"
+                onClick={handleRefresh}
+                disabled={isRefreshing}
                 className="w-full"
               >
-                <LogOut className="w-4 h-4 mr-2" />
-                {isLoggingOut ? 'ログアウト中...' : 'ログアウト'}
+                <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
+                {isRefreshing ? '確認中...' : '状態を確認'}
               </Button>
             </div>
           </CardContent>

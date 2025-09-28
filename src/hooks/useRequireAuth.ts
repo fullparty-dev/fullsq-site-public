@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { useAuth } from './useAuth';
 
@@ -8,20 +8,17 @@ interface UseRequireAuthOptions {
   skip?: boolean;
 }
 
-
 export const useRequireAuth = (options: UseRequireAuthOptions = {}) => {
   const { redirectTo = '/auth/login', requireProfileComplete = false, skip = false } = options;
   const router = useRouter();
-  const { isAuthenticated, isInitialized, isLoading, isProfileComplete, userData } = useAuth();
-
+  const { isAuthenticated, isInitialized, isLoading, isProfileComplete } = useAuth();
 
   useEffect(() => {
     console.log('🔍 useRequireAuth: アクセス制限チェック開始', {
       skip,
       isInitialized,
       isLoading,
-      isAuthenticated,
-      userData
+      isAuthenticated
     });
 
     // skipがtrueの場合は何もしない

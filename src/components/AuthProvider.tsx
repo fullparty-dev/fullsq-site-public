@@ -45,17 +45,38 @@ export default function AuthProvider({
     fetchMaintenanceInfo();
   }, []);
 
+  // BANチェック
+  useEffect(() => {
+    if (!isAuthenticated || !userData) {
+      return;
+    }
+
+    // BAN状態チェック
+    if (userData.account?.accountStatus === 'banned') {
+      console.log('🚨 AuthProvider: BANユーザーをBANページにリダイレクト');
+      router.push('/banned');
+      return;
+    }
+  }, [isAuthenticated, userData, router]);
+
   // メンテナンス制御
   useEffect(() => {
     console.log('🔍 AuthProvider: メンテナンス制御チェック', {
       isMaintenanceCheckComplete,
       isAuthenticated,
       maintenanceInfo,
-      userData
+      userData,
+      currentPath: pathname
     });
 
     if (!isMaintenanceCheckComplete || !isAuthenticated || !userData) {
       console.log('⏳ AuthProvider: 条件未満、スキップ');
+      return;
+    }
+
+    // メンテナンスページにいる場合はスキップ
+    if (pathname === '/maintenance') {
+      console.log('⏭️ AuthProvider: メンテナンスページにいるためスキップ');
       return;
     }
 
@@ -82,7 +103,7 @@ export default function AuthProvider({
     } else {
       console.log('✅ AuthProvider: 管理者/開発者、アクセス許可');
     }
-  }, [isMaintenanceCheckComplete, isAuthenticated, maintenanceInfo, userData, router]);
+  }, [isMaintenanceCheckComplete, isAuthenticated, maintenanceInfo, userData, router, pathname]);
 
   useEffect(() => {
     // initialize関数の存在チェック
