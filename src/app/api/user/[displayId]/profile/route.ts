@@ -20,14 +20,19 @@ export async function GET(
       );
     }
 
-    // ユーザーを取得（大文字小文字を区別しない）
+    // ユーザーを取得（大文字小文字を区別しない、BAN中のユーザーは除外）
     const user = await prisma.user.findFirst({
       where: {
         displayID: {
           equals: displayId,
           mode: 'insensitive'
         },
-        deletedAt: null
+        deletedAt: null,
+        account: {
+          accountStatus: {
+            not: 'banned'
+          }
+        }
       },
       include: {
         account: {

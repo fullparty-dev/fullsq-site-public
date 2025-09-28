@@ -76,8 +76,6 @@ model UserAccount {
 
 model UserGameProfile {
   userId             String       @id
-  ownedGames         String[]     @default([])
-  ownedVcTools       String[]     @default([])
   isDiscordLinked    Boolean      @default(false)
   lastMatchedUserIds String[]     @default([])
   hostedPartyCount   Int          @default(0)
@@ -493,4 +491,19 @@ model AdminLog {
   admin      User     @relation("AdminLogs", fields: [adminId], references: [id], onDelete: Cascade)
 
   @@map("admin_logs")
+}
+
+model MaintenanceInfo {
+  id                String    @id @default(cuid())
+  isAnnouncement    Boolean   @default(false)
+  isMaintenance     Boolean   @default(false)
+  status            String?   // "emergency", "scheduled", "active"
+  startAt           DateTime?
+  endAt             DateTime?
+  message           String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  createdBy         String
+
+  @@map("maintenance_info")
 }

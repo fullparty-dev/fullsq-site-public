@@ -15,6 +15,7 @@ import { NotificationBell } from '../ui/notification-bell';
 
 import Image from 'next/image';
 
+
 // 共通のヘッダー部分（メニュー、ロゴ、通知）
 export function CommonHeader({ 
   showBackButton = false, 
@@ -33,8 +34,10 @@ export function CommonHeader({
     userData, 
     isAuthenticated, 
     isInitialized,
-    logout 
+    logout,
+    isLoading
   } = useAuth();
+
 
   // 表示名を生成（displayIdまたは一時的な表示名のみ）
   const displayName = isAuthenticated && userData?.displayID 
@@ -59,6 +62,7 @@ export function CommonHeader({
       setIsLoggingOut(false);
     }
   };
+
 
 
   return (
@@ -225,8 +229,8 @@ export function CommonHeader({
 
       {/* 右側: 通知またはログイン */}
       <div className="flex items-center">
-        {!isInitialized ? (
-          // 初期化中は何も表示しない（フラッシュ防止）
+        {!isInitialized || isLoading ? (
+          // 初期化中またはローディング中は何も表示しない（フラッシュ防止）
           <div className="w-10 h-10"></div>
         ) : isAuthenticated ? (
           <NotificationBell />
@@ -274,8 +278,8 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
 
   return (
     <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-      {/* 上段: 設定、アイコン&サービスロゴ、通知 */}
-      <CommonHeader />
+        {/* 上段: 設定、アイコン&サービスロゴ、通知 */}
+        <CommonHeader />
 
       {/* 下段: 参加中、マッチ履歴 */}
       <div className="w-full overflow-x-hidden px-3">

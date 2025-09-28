@@ -106,8 +106,6 @@ export const gameProfileSchema = z.object({
   vcId: z.record(z.string(), z.string()
     .max(50, 'VC IDは50文字以下で入力してください')
     .transform(val => sanitizedGameId.parse(val))).optional(),
-  ownedGames: z.array(z.string()).max(20, '所有ゲームは20個まで設定できます').optional(),
-  ownedVcTools: z.array(z.string()).max(10, 'VCツールは10個まで設定できます').optional(),
 })
 
 export type GameProfileFormData = z.infer<typeof gameProfileSchema>

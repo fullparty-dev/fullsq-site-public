@@ -83,8 +83,6 @@ export type UserVcId = {
 /* ----------------------------- ユーザーゲーム情報 ----------------------------- */
 export type UserGameProfile = {
   userId: string; // ユーザーID（User.idと対応）
-  ownedGames: string[]; // 所持ゲームのリスト
-  ownedVcTools: string[]; // 所持ボイスチャットツールのリスト
   isDiscordLinked: boolean; // Discord連携済みかどうか
   lastMatchedUserIds: string[]; // 最近マッチングしたユーザーIDリスト
   hostedPartyCount: number; // 主催したパーティ数
@@ -635,8 +633,6 @@ export function isGameProfile(obj: unknown): obj is UserGameProfile {
   const typedObj = obj as Record<string, unknown>;
   return (
     typeof typedObj.userId === 'string' &&
-    Array.isArray(typedObj.ownedGames) &&
-    Array.isArray(typedObj.ownedVcTools) &&
     typeof typedObj.isDiscordLinked === 'boolean' &&
     Array.isArray(typedObj.lastMatchedUserIds) &&
     typeof typedObj.hostedPartyCount === 'number' &&

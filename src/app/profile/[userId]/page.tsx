@@ -90,6 +90,13 @@ export default function UserProfilePage() {
               setGameProfile(data.user?.gameProfile || null);
             } else if (response.status === 401) {
               throw new Error('認証が必要です');
+            } else if (response.status === 403) {
+              // BAN状態のユーザーの場合
+              const errorData = await response.json().catch(() => ({}));
+              if (errorData.error === 'Account is banned') {
+                throw new Error('BANNED_USER');
+              }
+              throw new Error('プロフィールの取得に失敗しました');
             } else {
               throw new Error('プロフィールの取得に失敗しました');
             }
@@ -219,6 +226,44 @@ export default function UserProfilePage() {
 
 
   if (!user) {
+    // BAN状態のユーザーの場合の特別な表示
+    if (error === 'BANNED_USER') {
+      return (
+        <div className="min-h-screen bg-background">
+          <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+            <CommonHeader showBackButton={false} showBorder={true} />
+          </header>
+          <main className="pt-16 px-4 py-8">
+            <div className="max-w-4xl mx-auto">
+              <div className="pt-6">
+                <div className="text-center py-12">
+                  <div className="mx-auto mb-6 w-16 h-16 bg-[hsl(var(--state-error-bg))] rounded-full flex items-center justify-center">
+                    <UserIcon className="h-8 w-8 text-[hsl(var(--state-error))]" />
+                  </div>
+                  <h2 className="text-xl font-semibold mb-4 text-foreground">アカウントが停止されています</h2>
+                  <p className="text-muted-foreground mb-8 max-w-md mx-auto">
+                    このアカウントは利用規約違反により停止処分を受けています。
+                  </p>
+                  <div className="space-y-3">
+                    <Button asChild>
+                      <Link href="/auth/login">ログイン</Link>
+                    </Button>
+                    <div>
+                      <Button variant="outline" asChild>
+                        <a href="https://discord.gg/aETGfuBgFy" target="_blank" rel="noopener noreferrer">
+                          異議申し立て（Discord）
+                        </a>
+                      </Button>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </main>
+        </div>
+      );
+    }
+
     return (
       <div className="min-h-screen bg-background">
         <header className="fixed top-0 left-0 right-0 z-50 bg-card">

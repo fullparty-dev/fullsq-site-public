@@ -84,8 +84,8 @@ export default function Filter({
     return (
       <div className="flex items-center justify-center p-8">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
-          <p className="text-gray-600">フィルタを読み込み中...</p>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[hsl(var(--system-gray-800))] mx-auto mb-4"></div>
+          <p className="text-[hsl(var(--system-gray-600))]">フィルタを読み込み中...</p>
         </div>
       </div>
     );
@@ -96,7 +96,7 @@ export default function Filter({
     return (
       <div className="flex items-center justify-center p-8">
         <div className="text-center">
-          <p className="text-red-600">フィルタの読み込みに失敗しました</p>
+          <p className="text-[hsl(var(--state-error))]">フィルタの読み込みに失敗しました</p>
         </div>
       </div>
     );

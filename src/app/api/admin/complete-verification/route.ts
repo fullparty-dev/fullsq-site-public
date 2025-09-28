@@ -159,8 +159,6 @@ export async function POST(request: NextRequest) {
       await tx.userGameProfile.create({
         data: {
           userId: createdUser.id,
-          ownedGames: [],
-          ownedVcTools: [],
           isDiscordLinked: false,
           lastMatchedUserIds: [],
           hostedPartyCount: 0,

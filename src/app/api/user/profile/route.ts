@@ -78,6 +78,44 @@ export async function GET(request: NextRequest) {
       )
     }
 
+    // BAN状態チェック
+    const accountStatus = userData.account?.accountStatus;
+    if (accountStatus === 'banned') {
+      // 最新のBAN理由を取得
+      const latestBanLog = await prisma.adminLog.findFirst({
+        where: {
+          action: 'admin_user_ban',
+          resource: 'user',
+          resourceId: user.id
+        },
+        orderBy: {
+          createdAt: 'desc'
+        },
+        select: {
+          reason: true,
+          createdAt: true
+        }
+      });
+
+
+      logger.security('Banned user attempted to access profile', {
+        userId: user.id,
+        displayID: userData.displayID,
+        accountStatus: accountStatus,
+        userAgent: request.headers.get('user-agent')
+      });
+
+      return NextResponse.json(
+        { 
+          error: 'Account is banned',
+          accountStatus: accountStatus,
+          message: 'アカウントが停止されています',
+          reason: latestBanLog?.reason || '理由が記録されていません'
+        },
+        { status: 403 }
+      )
+    }
+
 
 
     // データアクセスログ
@@ -153,6 +191,7 @@ export async function PUT(request: NextRequest) {
         { status: 401 }
       )
     }
+
 
     const body = await request.json()
     

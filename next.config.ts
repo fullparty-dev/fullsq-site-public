@@ -1,6 +1,4 @@
 import type { NextConfig } from "next";
-import withPWA from "@ducanh2912/next-pwa";
-import withBundleAnalyzer from "@next/bundle-analyzer";
 
 const nextConfig: NextConfig = {
   env: {
@@ -79,64 +77,4 @@ const nextConfig: NextConfig = {
   },
 };
 
-// バンドル分析の設定
-const bundleAnalyzer = withBundleAnalyzer({
-  enabled: process.env.ANALYZE === 'true',
-});
-
-// PWA設定を型安全に適用
-export default bundleAnalyzer(withPWA({
-  dest: "public",
-  disable: process.env.NODE_ENV === "development",
-  register: true,
-  sw: "/sw.js",
-  workboxOptions: {
-    skipWaiting: true,
-    clientsClaim: true,
-    // プリキャッシュの最大サイズを制限
-    maximumFileSizeToCacheInBytes: 2 * 1024 * 1024, // 2MB
-    runtimeCaching: [
-      {
-        urlPattern: /^https?.*\.(png|jpg|jpeg|svg|gif|webp|avif)$/,
-        handler: 'CacheFirst',
-        options: {
-          cacheName: 'images',
-          expiration: {
-            maxEntries: 100, // 200から100に削減
-            maxAgeSeconds: 60 * 60 * 24 * 7, // 30日から7日に短縮
-          },
-        },
-      },
-      {
-        urlPattern: /\/api\/master-data/,
-        handler: 'StaleWhileRevalidate',
-        options: {
-          cacheName: 'master-data',
-          expiration: {
-            maxAgeSeconds: 60 * 60 * 12, // 24時間から12時間に短縮
-          },
-        },
-      },
-      {
-        urlPattern: /\/api\/parties/,
-        handler: 'NetworkFirst',
-        options: {
-          cacheName: 'parties-data',
-          expiration: {
-            maxAgeSeconds: 60 * 3, // 5分から3分に短縮
-          },
-        },
-      },
-      {
-        urlPattern: /\/_next\/static\/.*/,
-        handler: 'CacheFirst',
-        options: {
-          cacheName: 'static-assets',
-          expiration: {
-            maxAgeSeconds: 60 * 60 * 24 * 30, // 1年から30日に短縮
-          },
-        },
-      },
-    ],
-  },
-})(nextConfig));
+export default nextConfig;

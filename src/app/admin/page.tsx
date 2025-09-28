@@ -4,7 +4,7 @@ import { useEffect } from 'react';
 import { Card, CardContent } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
-import { Shield, Users, Gamepad2, Settings, BarChart3, Activity } from 'lucide-react';
+import { Shield, Users, Gamepad2, Settings, BarChart3, Activity, Wrench } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { CommonHeader } from '@/components/home/HomeHeader';
 
@@ -62,40 +62,58 @@ export default function AdminPage() {
 
   const adminMenuItems = [
     {
-      title: 'ユーザー管理',
-      description: 'アカウントの管理と削除を行います',
+      title: 'ユーザー操作管理',
+      description: 'BAN・削除・承認操作を行います',
       icon: Users,
-      href: '/admin/users',
-      color: 'text-blue-600',
-      bgColor: 'bg-blue-50',
-      borderColor: 'border-blue-200'
+      href: '/admin/users/actions',
+      color: 'text-[hsl(var(--state-error))]',
+      bgColor: 'bg-[hsl(var(--state-error-bg))]',
+      borderColor: 'border-[hsl(var(--state-error-border))]'
+    },
+    {
+      title: 'ユーザー情報閲覧',
+      description: 'ユーザー情報の確認と同期状況チェック',
+      icon: Shield,
+      href: '/admin/users/info',
+      color: 'text-[hsl(var(--state-info))]',
+      bgColor: 'bg-[hsl(var(--state-info-bg))]',
+      borderColor: 'border-[hsl(var(--state-info-border))]'
     },
     {
       title: 'パーティ管理',
       description: 'パーティの検索と削除を行います',
       icon: Gamepad2,
       href: '/admin/parties',
-      color: 'text-green-600',
-      bgColor: 'bg-green-50',
-      borderColor: 'border-green-200'
+      color: 'text-[hsl(var(--state-success))]',
+      bgColor: 'bg-[hsl(var(--state-success-bg))]',
+      borderColor: 'border-[hsl(var(--state-success-border))]'
     },
     {
       title: '管理者ログ',
       description: '管理者操作の履歴を確認します',
       icon: Activity,
       href: '/admin/logs',
-      color: 'text-purple-600',
-      bgColor: 'bg-purple-50',
-      borderColor: 'border-purple-200'
+      color: 'text-[hsl(var(--theme-primary))]',
+      bgColor: 'bg-[hsl(var(--theme-card-inner))]',
+      borderColor: 'border-[hsl(var(--theme-border))]'
+    },
+    {
+      title: 'メンテナンス管理',
+      description: 'メンテナンス告知と制御を行います',
+      icon: Wrench,
+      href: '/admin/maintenance',
+      color: 'text-[hsl(var(--state-warning))]',
+      bgColor: 'bg-[hsl(var(--state-warning-bg))]',
+      borderColor: 'border-[hsl(var(--state-warning-border))]'
     },
     {
       title: 'システム設定',
       description: 'システムの設定とメンテナンス',
       icon: Settings,
       href: '/admin/settings',
-      color: 'text-gray-600',
-      bgColor: 'bg-gray-50',
-      borderColor: 'border-gray-200',
+      color: 'text-[hsl(var(--system-gray-600))]',
+      bgColor: 'bg-[hsl(var(--system-gray-100))]',
+      borderColor: 'border-[hsl(var(--system-gray-300))]',
       disabled: true
     },
     {
@@ -103,9 +121,9 @@ export default function AdminPage() {
       description: 'システムの統計情報とレポート',
       icon: BarChart3,
       href: '/admin/reports',
-      color: 'text-orange-600',
-      bgColor: 'bg-orange-50',
-      borderColor: 'border-orange-200',
+      color: 'text-[hsl(var(--state-warning))]',
+      bgColor: 'bg-[hsl(var(--state-warning-bg))]',
+      borderColor: 'border-[hsl(var(--state-warning-border))]',
       disabled: true
     }
   ];
@@ -161,54 +179,6 @@ export default function AdminPage() {
           })}
         </div>
 
-        {/* 管理者情報 */}
-        <div className="mt-12">
-          <Card>
-            <CardContent className="p-6">
-              <h3 className="font-semibold text-lg mb-4">管理者情報</h3>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                <div>
-                  <span className="text-muted-foreground">管理者ID:</span>
-                  <span className="ml-2 font-medium">@{userData?.displayID}</span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">名前:</span>
-                  <span className="ml-2 font-medium">{userData?.name}</span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">ロール:</span>
-                  <span className="ml-2 font-medium text-primary">{userData?.account?.role}</span>
-                </div>
-                <div>
-                  <span className="text-muted-foreground">最終ログイン:</span>
-                  <span className="ml-2 font-medium">
-                    {userData?.account?.lastLoginAt 
-                      ? new Date(userData.account.lastLoginAt).toLocaleDateString('ja-JP')
-                      : '未記録'
-                    }
-                  </span>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        {/* 注意事項 */}
-        <div className="mt-8">
-          <Card className="border-[hsl(var(--state-warning-border))] bg-[hsl(var(--state-warning-bg))]">
-            <CardContent className="p-6">
-              <h3 className="font-semibold text-[hsl(var(--state-warning-dark))] mb-2">
-                ⚠️ 管理者操作について
-              </h3>
-              <ul className="text-sm text-[hsl(var(--state-warning))] space-y-1">
-                <li>• すべての操作はログに記録されます</li>
-                <li>• 削除操作は取り消せません</li>
-                <li>• 操作前に必ず内容を確認してください</li>
-                <li>• 不明な点がある場合は開発チームに確認してください</li>
-              </ul>
-            </CardContent>
-          </Card>
-        </div>
       </div>
     </div>
   );

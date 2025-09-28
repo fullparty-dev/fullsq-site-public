@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
-import { Search, Trash2, User, AlertTriangle, Shield, Database, Users, CheckCircle, RefreshCw, BarChart3 } from 'lucide-react';
+import { Search, Trash2, User, AlertTriangle, Shield, Database, Users, CheckCircle, RefreshCw, BarChart3, Ban, Unlock } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -53,6 +53,10 @@ export default function AdminUsersPage() {
   const [deleting, setDeleting] = useState(false);
   const [completingVerification, setCompletingVerification] = useState(false);
   const [syncChecking, setSyncChecking] = useState(false);
+  const [banDialogOpen, setBanDialogOpen] = useState(false);
+  const [banning, setBanning] = useState(false);
+  const [banAction, setBanAction] = useState<'ban' | 'unban'>('ban');
+  const [banReason, setBanReason] = useState('');
   const [syncStatus, setSyncStatus] = useState<{
     authTotal: number;
     dbTotal: number;
@@ -63,32 +67,13 @@ export default function AdminUsersPage() {
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
-  // 管理者権限チェック
-  useEffect(() => {
-    // 認証状態の初期化を待つ
-    if (!isInitialized) return;
-    
-    // userDataがまだ取得されていない場合は待つ
-    if (userData === null && isAuthenticated) return;
-    
-    if (userData?.account?.role !== 'admin') {
-      toast.error('アクセス拒否', '管理者権限が必要です');
-      // 管理者でない場合はリダイレクト
-      window.location.href = '/home/participating';
-    }
-  }, [userData, isInitialized, isAuthenticated, toast]);
-
   // ユーザー一覧取得
   useEffect(() => {
-    // 認証状態の初期化と管理者権限の確認を待つ
-    if (!isInitialized || userData?.account?.role !== 'admin') return;
-    
-    // userDataが取得されていることを確認
-    if (!userData) return;
+    if (!isInitialized || !userData) return;
     
     fetchUsers();
     fetchAuthUsers();
-  }, [isInitialized, userData?.account?.role, userData]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isInitialized, userData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // 検索フィルタリングとソート
   useEffect(() => {
@@ -274,6 +259,49 @@ export default function AdminUsersPage() {
     return session?.access_token;
   };
 
+  const openBanDialog = (user: AdminUser, action: 'ban' | 'unban') => {
+    setSelectedUser(user);
+    setBanAction(action);
+    setBanReason('');
+    setBanDialogOpen(true);
+  };
+
+  const confirmBan = async () => {
+    if (!selectedUser) return;
+
+    try {
+      setBanning(true);
+      
+      const response = await fetch(`/api/admin/users/${selectedUser.id}/ban`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${await getAuthToken()}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          action: banAction,
+          reason: banReason
+        }),
+      });
+
+      if (response.ok) {
+        const actionText = banAction === 'ban' ? 'BAN' : '解除';
+        toast.success('完了', `${selectedUser.name}を${actionText}しました`);
+        fetchUsers();
+        setBanDialogOpen(false);
+        setSelectedUser(null);
+        setBanReason('');
+      } else {
+        const error = await response.json();
+        toast.error('失敗', error.error || 'BAN操作に失敗しました');
+      }
+    } catch {
+      toast.error('エラー', 'BAN操作中にエラーが発生しました');
+    } finally {
+      setBanning(false);
+    }
+  };
+
   const checkUserSync = async () => {
     try {
       setSyncChecking(true);
@@ -365,26 +393,10 @@ export default function AdminUsersPage() {
     );
   }
 
-  if (userData?.account?.role !== 'admin') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Card className="w-full max-w-md">
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <Shield className="mx-auto h-12 w-12 text-destructive mb-4" />
-              <h2 className="text-xl font-semibold mb-2 text-foreground">アクセス拒否</h2>
-              <p className="text-muted-foreground">管理者権限が必要です</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
-
   return (
     <div className="min-h-screen bg-background">
       <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-        <CommonHeader showBackButton={true} backTo="/home/participating" showBorder={true} />
+        <CommonHeader showBackButton={true} backTo="/admin" showBorder={true} />
       </header>
       <div className="pt-16 container mx-auto py-8 px-4">
       <div className="mb-8">
@@ -445,31 +457,31 @@ export default function AdminUsersPage() {
           
           <div className="grid grid-cols-2 md:grid-cols-4 gap-4 mb-4">
             <div className="text-center">
-              <div className="text-2xl font-bold text-blue-600">{syncStatus.authTotal}</div>
+              <div className="text-2xl font-bold text-[hsl(var(--state-info))]">{syncStatus.authTotal}</div>
               <div className="text-sm text-muted-foreground">Supabase Auth</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-green-600">{syncStatus.dbTotal}</div>
+              <div className="text-2xl font-bold text-[hsl(var(--state-success))]">{syncStatus.dbTotal}</div>
               <div className="text-sm text-muted-foreground">データベース</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-orange-600">{syncStatus.incomplete}</div>
+              <div className="text-2xl font-bold text-[hsl(var(--state-warning))]">{syncStatus.incomplete}</div>
               <div className="text-sm text-muted-foreground">不完全</div>
             </div>
             <div className="text-center">
-              <div className="text-2xl font-bold text-red-600">{Math.abs(syncStatus.authTotal - syncStatus.dbTotal)}</div>
+              <div className="text-2xl font-bold text-[hsl(var(--state-error))]">{Math.abs(syncStatus.authTotal - syncStatus.dbTotal)}</div>
               <div className="text-sm text-muted-foreground">差分</div>
             </div>
           </div>
 
           {syncStatus.dbOnlyUsers.length > 0 && (
             <div className="mb-4">
-              <h4 className="font-medium text-red-600 mb-2">
+              <h4 className="font-medium text-[hsl(var(--state-error))] mb-2">
                 ⚠️ DBにあってSupabase Authにないユーザー ({syncStatus.dbOnlyUsers.length}人)
               </h4>
               <div className="space-y-1">
                 {syncStatus.dbOnlyUsers.map((user) => (
-                  <div key={user.id} className="text-sm bg-red-50 p-2 rounded border-l-4 border-red-400">
+                  <div key={user.id} className="text-sm bg-[hsl(var(--state-error-bg))] p-2 rounded border-l-4 border-[hsl(var(--state-error-border))]">
                     <span className="font-medium">{user.displayID}</span> ({user.name}) - 
                     <span className="text-muted-foreground ml-1">
                       {user.deletedAt ? '削除済み' : 'アクティブ'} | 
@@ -483,12 +495,12 @@ export default function AdminUsersPage() {
 
           {syncStatus.authOnlyUsers.length > 0 && (
             <div className="mb-4">
-              <h4 className="font-medium text-orange-600 mb-2">
+              <h4 className="font-medium text-[hsl(var(--state-warning))] mb-2">
                 ⚠️ Supabase AuthにあってDBにないユーザー ({syncStatus.authOnlyUsers.length}人)
               </h4>
               <div className="space-y-1">
                 {syncStatus.authOnlyUsers.map((user) => (
-                  <div key={user.id} className="text-sm bg-orange-50 p-2 rounded border-l-4 border-orange-400">
+                  <div key={user.id} className="text-sm bg-[hsl(var(--state-warning-bg))] p-2 rounded border-l-4 border-[hsl(var(--state-warning-border))]">
                     <span className="font-medium">{user.email}</span> - 
                     <span className="text-muted-foreground ml-1">
                       {user.emailConfirmedAt ? '認証済み' : '未認証'} | 
@@ -501,7 +513,7 @@ export default function AdminUsersPage() {
           )}
 
           {syncStatus.dbOnlyUsers.length === 0 && syncStatus.authOnlyUsers.length === 0 && (
-            <div className="text-center text-green-600 font-medium">
+            <div className="text-center text-[hsl(var(--state-success))] font-medium">
               ✅ ユーザー同期は正常です！
             </div>
           )}
@@ -613,15 +625,39 @@ user.reputationScore < 0 ? 'text-[hsl(var(--state-error))]' : 'text-[hsl(var(--s
                           </div>
                         </div>
                       </div>
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => handleDeleteUser(user)}
-                        className="flex items-center space-x-1"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        <span>削除</span>
-                      </Button>
+                      <div className="flex space-x-2">
+                        {user.accountStatus === 'active' && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openBanDialog(user, 'ban')}
+                            className="flex items-center space-x-1 text-[hsl(var(--state-error))] border-[hsl(var(--state-error-border))] hover:bg-[hsl(var(--state-error-bg))]"
+                          >
+                            <Ban className="h-4 w-4" />
+                            <span>BAN</span>
+                          </Button>
+                        )}
+                        {user.accountStatus === 'banned' && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => openBanDialog(user, 'unban')}
+                            className="flex items-center space-x-1 text-[hsl(var(--state-success))] border-[hsl(var(--state-success-border))] hover:bg-[hsl(var(--state-success-bg))]"
+                          >
+                            <Unlock className="h-4 w-4" />
+                            <span>解除</span>
+                          </Button>
+                        )}
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => handleDeleteUser(user)}
+                          className="flex items-center space-x-1"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          <span>削除</span>
+                        </Button>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -648,7 +684,7 @@ user.reputationScore < 0 ? 'text-[hsl(var(--state-error))]' : 'text-[hsl(var(--s
                               </Badge>
                             )}
                             {user.emailConfirmedAt && (
-                              <Badge variant="outline" className="bg-blue-100 text-blue-800 border-blue-200">
+                              <Badge variant="outline" className="bg-[hsl(var(--state-info-bg))] text-[hsl(var(--state-info-dark))] border-[hsl(var(--state-info-border))]">
                                 メール確認済み
                               </Badge>
                             )}
@@ -770,6 +806,69 @@ user.reputationScore < 0 ? 'text-[hsl(var(--state-error))]' : 'text-[hsl(var(--s
               disabled={deleting}
             >
               {deleting ? '削除中...' : '削除を実行'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* BAN確認ダイアログ */}
+      <Dialog open={banDialogOpen} onOpenChange={setBanDialogOpen}>
+        <DialogContent>
+          <DialogHeader>
+            <DialogTitle className="flex items-center space-x-2">
+              <Ban className="h-5 w-5 text-[hsl(var(--state-warning))]" />
+              <span>
+                {banAction === 'ban' ? 'BAN' : '解除'}の確認
+              </span>
+            </DialogTitle>
+            <DialogDescription>
+              以下のユーザーを{banAction === 'ban' ? 'BAN' : '解除'}します。
+            </DialogDescription>
+          </DialogHeader>
+          
+          {selectedUser && (
+            <div className="bg-[hsl(var(--state-warning-bg))] p-4 rounded-lg">
+              <h4 className="font-semibold mb-2">対象ユーザー</h4>
+              <div className="space-y-1 text-sm">
+                <p><strong>名前:</strong> {selectedUser.name}</p>
+                <p><strong>表示ID:</strong> @{selectedUser.displayID}</p>
+                <p><strong>現在の状態:</strong> {selectedUser.accountStatus}</p>
+                <p><strong>新しい状態:</strong> {
+                  banAction === 'ban' ? 'banned' : 'active'
+                }</p>
+              </div>
+            </div>
+          )}
+
+          <div className="space-y-2">
+            <label htmlFor="banReason" className="text-sm font-medium">
+              {banAction === 'ban' ? 'BAN理由（必須）' : '解除理由（必須）'}
+            </label>
+            <textarea
+              id="banReason"
+              value={banReason}
+              onChange={(e) => setBanReason(e.target.value)}
+              placeholder={banAction === 'ban' ? 'BAN理由を入力してください...' : '解除理由を入力してください...'}
+              className="w-full p-3 border rounded-md resize-none"
+              rows={3}
+            />
+          </div>
+
+          <DialogFooter>
+            <Button
+              variant="outline"
+              onClick={() => setBanDialogOpen(false)}
+              disabled={banning}
+            >
+              キャンセル
+            </Button>
+            <Button
+              variant={banAction === 'unban' ? 'default' : 'destructive'}
+              onClick={confirmBan}
+              disabled={banning || !banReason.trim()}
+            >
+              {banning ? '処理中...' : 
+                banAction === 'ban' ? 'BANを実行' : '解除を実行'}
             </Button>
           </DialogFooter>
         </DialogContent>

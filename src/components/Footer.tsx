@@ -30,7 +30,6 @@ export default function Footer() {
     }
   }, [pathname, searchParams]);
 
-  if (pathname === '/' || pathname === '/how-to-ios' || pathname === '/how-to-android') return null
 
   // 現在のURLから適切な検索パスを決定
   const getSearchPath = () => {
@@ -85,6 +84,7 @@ export default function Footer() {
       path: '/dm'
     }
   ]
+
 
   return (
     <div className="fixed bottom-0 left-0 right-0 bg-card border-t border-border h-20 flex items-start">

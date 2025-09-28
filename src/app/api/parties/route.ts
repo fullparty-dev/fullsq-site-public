@@ -34,9 +34,18 @@ export async function GET(request: NextRequest) {
     
 
     
-    // パーティ一覧を取得
+    // パーティ一覧を取得（BAN中のユーザーのパーティは除外）
     const parties = await prisma.party.findMany({
-      where: whereClause,
+      where: {
+        ...whereClause,
+        host: {
+          account: {
+            accountStatus: {
+              not: 'banned'
+            }
+          }
+        }
+      },
       include: {
         members: {
           include: {

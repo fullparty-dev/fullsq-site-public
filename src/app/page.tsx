@@ -3,11 +3,28 @@ import Image from "next/image";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { Download, ExternalLink, SquarePlus } from "lucide-react";
+import { MaintenanceAnnouncement } from "@/components/MaintenanceAnnouncement";
+
+// 動的レンダリングを強制
+export const dynamic = 'force-dynamic';
 // iOS Safari PWA flag typing
 declare global {
   interface Navigator {
     standalone?: boolean;
   }
+}
+
+// メンテナンス情報の型定義
+interface MaintenanceInfo {
+  id: string;
+  isAnnouncement: boolean;
+  isMaintenance: boolean;
+  status: string; // "emergency", "scheduled", "active"
+  startAt: string | null;
+  endAt: string | null;
+  message: string | null;
+  createdAt: string;
+  updatedAt: string;
 }
 
 import LPFooter from "@/components/LPFooter";
@@ -17,6 +34,7 @@ import { isNavigatorStandalone, isStringOrNull } from "@/types/schema";
 export default function Home() {
   const [os, setOs] = useState<"ios" | "android" | "other">("other");
   const [hasMounted, setHasMounted] = useState(false);
+  const [maintenanceInfo, setMaintenanceInfo] = useState<MaintenanceInfo | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -29,6 +47,24 @@ export default function Home() {
         setOs("android");
       }
     }
+  }, []);
+
+  // メンテナンス情報を取得
+  useEffect(() => {
+    const fetchMaintenanceInfo = async () => {
+      try {
+        const response = await fetch('/api/maintenance');
+        const data = await response.json();
+        
+        if (data.success && data.data) {
+          setMaintenanceInfo(data.data);
+        }
+      } catch (error) {
+        console.error('Failed to fetch maintenance info:', error);
+      }
+    };
+
+    fetchMaintenanceInfo();
   }, []);
 
   // メール変更の検出とリダイレクト
@@ -132,38 +168,62 @@ export default function Home() {
     }
   }, [hasMounted]);
 
+  // メンテナンス告知の表示判定
+  const shouldShowMaintenanceAnnouncement = maintenanceInfo?.isAnnouncement && 
+    (maintenanceInfo.status === 'emergency' || 
+     (maintenanceInfo.startAt && maintenanceInfo.endAt));
+
+
+
+  // 日時フォーマット関数
+  const formatDateTime = (dateString: string | null) => {
+    if (!dateString) return null;
+    const date = new Date(dateString);
+    return date.toLocaleString('ja-JP', {
+      timeZone: 'Asia/Tokyo',
+      month: '2-digit',
+      day: '2-digit',
+      hour: '2-digit',
+      minute: '2-digit'
+    });
+  };
+
   return (
     <div
       className="font-sans text-[hsl(var(--theme-foreground))] bg-[var(--primary)] flex flex-col min-h-screen h-screen"
       style={{ margin: 0, padding: 0 }}
     >
-      <header className="fixed top-0 left-0 right-0 flex items-center gap-4 p-4 bg-[var(--header-color)] z-50">
-        <Image
-          src="/icon.svg"
-          alt="FullSq icon"
-          width={40}
-          height={40}
-        />
-        <Image
-          src="/fullsq-logo.svg"
-          alt="FullSq logo"
-          width={120}
-          height={48}
-          priority
-          style={{ height: "auto" }}
-        />
-        {hasMounted && (
-          <div className="flex flex-col sm:flex-row gap-2 ml-auto">
-            <a
-              href="/auth/login"
-              className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
-            >
-              ログイン
-            </a>
-          </div>
-        )}
+      <header className="fixed top-0 left-0 right-0 bg-[var(--header-color)] z-50">
+        <MaintenanceAnnouncement />
+        {/* メインヘッダー */}
+        <div className="flex items-center gap-4 p-4">
+          <Image
+            src="/icon.svg"
+            alt="FullSq icon"
+            width={40}
+            height={40}
+          />
+          <Image
+            src="/fullsq-logo.svg"
+            alt="FullSq logo"
+            width={120}
+            height={48}
+            priority
+            style={{ height: "auto" }}
+          />
+          {hasMounted && (
+            <div className="flex flex-col sm:flex-row gap-2 ml-auto">
+              <a
+                href="/auth/login"
+                className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
+              >
+                ログイン
+              </a>
+            </div>
+          )}
+        </div>
       </header>
-      <main className="flex flex-col items-center justify-center gap-6 text-center pt-24 p-8 sm:p-20 flex-1">
+      <main className="flex flex-col items-center justify-center gap-6 text-center p-8 sm:p-20 flex-1 pt-32">
         {/* 1. 補助的な画像 */}
         <div className="mb-6">
           <Image

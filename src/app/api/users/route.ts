@@ -8,10 +8,15 @@ export async function GET(request: NextRequest) {
     const page = parseInt(searchParams.get('page') || '1');
     const limit = parseInt(searchParams.get('limit') || '20');
 
-    // ユーザー一覧を取得
+    // ユーザー一覧を取得（BAN中のユーザーは除外）
     const users = await prisma.user.findMany({
       where: {
-        deletedAt: null
+        deletedAt: null,
+        account: {
+          accountStatus: {
+            not: 'banned'
+          }
+        }
       },
       include: {
         account: {
@@ -28,10 +33,15 @@ export async function GET(request: NextRequest) {
       }
     });
 
-    // 総件数を取得
+    // 総件数を取得（BAN中のユーザーは除外）
     const totalCount = await prisma.user.count({
       where: {
-        deletedAt: null
+        deletedAt: null,
+        account: {
+          accountStatus: {
+            not: 'banned'
+          }
+        }
       }
     });
 

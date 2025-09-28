@@ -43,8 +43,6 @@ export async function GET(request: NextRequest) {
       gameProfile = await prisma.userGameProfile.create({
         data: {
           userId: user.id,
-          ownedGames: [],
-          ownedVcTools: [],
           isDiscordLinked: false,
           lastMatchedUserIds: [],
           hostedPartyCount: 0,
@@ -151,8 +149,6 @@ export async function PUT(request: NextRequest) {
         existingProfile = await tx.userGameProfile.create({
           data: {
             userId: user.id,
-            ownedGames: [],
-            ownedVcTools: [],
             isDiscordLinked: false,
             lastMatchedUserIds: [],
             hostedPartyCount: 0,

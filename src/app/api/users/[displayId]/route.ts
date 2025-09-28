@@ -14,11 +14,16 @@ export async function GET(
   try {
     const { displayId } = await params;
 
-    // ユーザーを取得
+    // ユーザーを取得（BAN中のユーザーは除外）
     const user = await prisma.user.findFirst({
       where: {
         displayID: displayId,
-        deletedAt: null
+        deletedAt: null,
+        account: {
+          accountStatus: {
+            not: 'banned'
+          }
+        }
       },
       include: {
         account: {
@@ -28,8 +33,6 @@ export async function GET(
         },
         gameProfile: {
           select: {
-            ownedGames: true,
-            ownedVcTools: true,
             hostedPartyCount: true,
             joinedPartyCount: true,
             reputationScore: true

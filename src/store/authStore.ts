@@ -566,7 +566,27 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         }
       } else {
         const errorData = await response.json().catch(() => ({}))
-        const errorMessage = 'ユーザー情報の取得に失敗しました'
+        
+        // BAN状態のユーザーの場合
+        if (response.status === 403 && errorData.error === 'Account is banned') {
+          // 認証状態は維持しつつ、BAN状態のページにリダイレクト
+          set({ 
+            isLoading: false,
+            isInitialized: true,
+            error: null
+          })
+          
+          // BAN状態のページにリダイレクト
+          const banStatus = errorData.accountStatus || 'banned'
+          const banMessage = errorData.message || ''
+          const banReason = errorData.reason || ''
+          const redirectUrl = `/banned?status=${banStatus}&message=${encodeURIComponent(banMessage)}&reason=${encodeURIComponent(banReason)}`
+          
+          if (typeof window !== 'undefined') {
+            window.location.href = redirectUrl
+          }
+          return null
+        }
 
         // ネットワーク接続エラーの特別処理
         if (errorData.type === 'network_connection_error') {
@@ -579,6 +599,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           return authError
         }
 
+        const errorMessage = 'ユーザー情報の取得に失敗しました'
         const authError = { message: errorMessage }
         set({ error: authError })
         return authError

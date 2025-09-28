@@ -172,8 +172,6 @@ export async function POST(request: NextRequest) {
         data: {
           userId: createdUser.id,
                   // ingameId, vcId は構造化テーブルに移行済み
-          ownedGames: [],
-          ownedVcTools: [],
           isDiscordLinked: false,
           lastMatchedUserIds: [],
           hostedPartyCount: 0,

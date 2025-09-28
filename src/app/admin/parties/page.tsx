@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -8,7 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
-import { Search, Trash2, Users, AlertTriangle, Shield, Gamepad2, Calendar, MessageSquare, Trophy, User } from 'lucide-react';
+import { Search, Trash2, Users, AlertTriangle, Gamepad2, Calendar, MessageSquare, Trophy, User, Wrench } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -72,21 +72,11 @@ export default function AdminPartiesPage() {
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
   const [deleteReason, setDeleteReason] = useState('');
   const [deleting, setDeleting] = useState(false);
+  const [cleaningParties, setCleaningParties] = useState(false);
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
-  // 管理者権限チェック
-  useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    
-    if (userData?.account?.role !== 'admin') {
-      toast.error('アクセス拒否', '管理者権限が必要です');
-      window.location.href = '/home/participating';
-    }
-  }, [userData, isInitialized, isAuthenticated, toast]);
-
-  const fetchParties = useCallback(async () => {
+  const fetchParties = async () => {
     try {
       setLoading(true);
       const token = await getAuthToken();
@@ -120,15 +110,14 @@ export default function AdminPartiesPage() {
     } finally {
       setLoading(false);
     }
-  }, [pagination.page, pagination.limit, searchTerm, toast]);
+  };
 
   // パーティ一覧取得
   useEffect(() => {
-    if (!isInitialized || userData?.account?.role !== 'admin') return;
-    if (!userData) return;
+    if (!isInitialized || !userData) return;
     
     fetchParties();
-  }, [isInitialized, userData?.account?.role, userData, searchTerm, pagination.page, fetchParties]);
+  }, [isInitialized, userData, searchTerm, pagination.page]);
 
   const handleDeleteParty = (party: Party) => {
     setSelectedParty(party);
@@ -179,6 +168,40 @@ export default function AdminPartiesPage() {
   const getAuthToken = async () => {
     const { data: { session } } = await supabase.auth.getSession();
     return session?.access_token;
+  };
+
+  const handleCleanupParties = async () => {
+    const token = await getAuthToken();
+    if (!token) return;
+
+    if (!confirm('メンテナンスにより全パーティを解散します。よろしいですか？')) {
+      return;
+    }
+
+    setCleaningParties(true);
+    try {
+      const response = await fetch('/api/admin/maintenance/parties', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+
+      const data = await response.json();
+
+      if (data.success) {
+        toast.success('成功', `パーティクリーンアップ完了: ${data.data.deletedParties}件のパーティを解散しました`);
+        // パーティ一覧を再取得
+        await fetchParties();
+      } else {
+        throw new Error(data.error || 'パーティクリーンアップに失敗しました');
+      }
+    } catch (error) {
+      console.error('Failed to cleanup parties:', error);
+      toast.error('エラー', 'パーティクリーンアップに失敗しました');
+    } finally {
+      setCleaningParties(false);
+    }
   };
 
   const formatDate = (dateString: string) => {
@@ -238,32 +261,41 @@ export default function AdminPartiesPage() {
     );
   }
 
-  if (userData?.account?.role !== 'admin') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <Card className="w-full max-w-md">
-          <CardContent className="pt-6">
-            <div className="text-center">
-              <Shield className="mx-auto h-12 w-12 text-destructive mb-4" />
-              <h2 className="text-xl font-semibold mb-2 text-foreground">アクセス拒否</h2>
-              <p className="text-muted-foreground">管理者権限が必要です</p>
-            </div>
-          </CardContent>
-        </Card>
-      </div>
-    );
-  }
 
   return (
     <div className="min-h-screen bg-background">
       <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-        <CommonHeader showBackButton={true} backTo="/admin/users" showBorder={true} />
+        <CommonHeader showBackButton={true} backTo="/admin" showBorder={true} />
       </header>
       <div className="pt-16 container mx-auto py-8 px-4">
         <div className="mb-8">
           <h1 className="text-3xl font-bold mb-2 text-foreground">パーティ管理</h1>
           <p className="text-muted-foreground">パーティの検索と削除を行います</p>
         </div>
+
+        {/* パーティクリーンアップ */}
+        <Card className="mb-6">
+          <CardContent className="p-6">
+            <div className="flex items-center justify-between">
+              <div>
+                <h3 className="text-lg font-semibold text-foreground mb-2">パーティクリーンアップ</h3>
+                <p className="text-sm text-muted-foreground">
+                  メンテナンス発動時に、アクティブな全パーティを論理削除（解散）します。
+                  パーティメンバーも自動的に退出処理されます。
+                </p>
+              </div>
+              <Button 
+                onClick={handleCleanupParties} 
+                disabled={cleaningParties}
+                variant="destructive"
+                className="ml-4"
+              >
+                <Wrench className="h-4 w-4 mr-2" />
+                {cleaningParties ? '処理中...' : 'パーティクリーンアップ実行'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
 
         {/* 検索バー */}
         <div className="mb-6">
@@ -307,7 +339,7 @@ export default function AdminPartiesPage() {
                             {party.status}
                           </Badge>
                           {party.hasBeenEstablished && (
-                            <Badge variant="outline" className="bg-blue-100 text-blue-800 border-blue-200">
+                            <Badge variant="outline" className="bg-[hsl(var(--state-info-bg))] text-[hsl(var(--state-info-dark))] border-[hsl(var(--state-info-border))]">
                               成立済み
                             </Badge>
                           )}

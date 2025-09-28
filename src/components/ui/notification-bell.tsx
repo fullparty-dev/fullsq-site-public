@@ -188,7 +188,7 @@ export function NotificationBell() {
       return (
         <span>
           <button
-            className="text-blue-600 hover:text-blue-800 underline"
+            className="text-[hsl(var(--state-info))] hover:text-[hsl(var(--state-info-dark))] underline"
             onClick={(e) => {
               e.stopPropagation();
               router.push(`/profile/${displayId}`);
@@ -207,7 +207,7 @@ export function NotificationBell() {
       return (
         <span>
           <button
-            className="text-blue-600 hover:text-blue-800 underline"
+            className="text-[hsl(var(--state-info))] hover:text-[hsl(var(--state-info-dark))] underline"
             onClick={(e) => {
               e.stopPropagation();
               router.push(`/profile/${displayId}`);

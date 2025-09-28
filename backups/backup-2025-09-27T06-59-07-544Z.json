@@ -1,11 +1,11 @@
 {
-  "timestamp": "2025-09-27T04:48:23.453Z",
-  "description": "Complete backup v2 - All tables including UserProfile",
+  "timestamp": "2025-09-27T06:59:07.545Z",
+  "description": "Database backup created by script",
   "counts": {
     "users": 14,
     "userAccounts": 14,
     "userSettingss": 14,
-    "userGameProfiles": 0,
+    "userGameProfiles": 1,
     "userGameIds": 0,
     "userVcIds": 0,
     "userRelations": 0,
@@ -40,14 +40,13 @@
     "userRoles": 3,
     "relationTypes": 4,
     "userStatuss": 4,
-    "adminLogs": 15
+    "adminLogs": 1
   },
   "data": {
     "users": [
       {
         "id": "4cf1ab58-889b-4149-a89b-6f954e6cad02",
         "displayID": "tasu9ex_2",
-        "email": "tasu9ex@gmail.com",
         "name": "tasu9ex2",
         "avatarUrl": "https://ipiihjvyizmhbssctcny.supabase.co/storage/v1/object/public/avatars/4cf1ab58-889b-4149-a89b-6f954e6cad02/1758640225571_4cf1ab58-889b-4149-a89b-6f954e6cad02.jpeg",
         "bannerUrl": null,
@@ -61,12 +60,12 @@
         "isFirstLoginComplete": false,
         "inviteCode": "INVT82N3E",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "tasu9ex@gmail.com"
       },
       {
         "id": "8a515f23-11f3-49f1-b97e-86a994809f72",
         "displayID": "lv417",
-        "email": "lunavillage1341@outlook.jp",
         "name": "Lv417",
         "avatarUrl": null,
         "bannerUrl": null,
@@ -80,12 +79,12 @@
         "isFirstLoginComplete": false,
         "inviteCode": "INVE34E6F",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "lunavillage1341@outlook.jp"
       },
       {
         "id": "9aa15e61-25f5-4a07-83d6-230ba702bbea",
         "displayID": "kurumiyube4ex",
-        "email": "kouki1634@icloud.com",
         "name": "Kurumiyube4EX",
         "avatarUrl": "https://ipiihjvyizmhbssctcny.supabase.co/storage/v1/object/public/avatars/9aa15e61-25f5-4a07-83d6-230ba702bbea/1757925423952_9aa15e61-25f5-4a07-83d6-230ba702bbea.jpeg",
         "bannerUrl": "https://ipiihjvyizmhbssctcny.supabase.co/storage/v1/object/public/banners/9aa15e61-25f5-4a07-83d6-230ba702bbea/1757925427954_9aa15e61-25f5-4a07-83d6-230ba702bbea.jpeg",
@@ -102,12 +101,12 @@
         "isFirstLoginComplete": false,
         "inviteCode": "INVUQ1YRE",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "kouki1634@icloud.com"
       },
       {
         "id": "b5f9a442-76bc-43d9-a229-d2e9f7ae8c64",
         "displayID": "holly",
-        "email": "gyugyugyugyu41@gmail.com",
         "name": "Holly",
         "avatarUrl": null,
         "bannerUrl": null,
@@ -121,12 +120,12 @@
         "isFirstLoginComplete": false,
         "inviteCode": "INVWRJH9D",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "gyugyugyugyu41@gmail.com"
       },
       {
         "id": "04058956-71c7-47f6-a9ef-33cc780dfd3d",
         "displayID": "palm4646",
-        "email": "221205001@ccmailg.meijo-u.ac.jp",
         "name": "にく",
         "avatarUrl": "https://ipiihjvyizmhbssctcny.supabase.co/storage/v1/object/public/avatars/04058956-71c7-47f6-a9ef-33cc780dfd3d/1757918515390_04058956-71c7-47f6-a9ef-33cc780dfd3d.jpeg",
         "bannerUrl": "https://ipiihjvyizmhbssctcny.supabase.co/storage/v1/object/public/banners/04058956-71c7-47f6-a9ef-33cc780dfd3d/1757918519515_04058956-71c7-47f6-a9ef-33cc780dfd3d.jpeg",
@@ -142,12 +141,12 @@
         "isFirstLoginComplete": false,
         "inviteCode": "INVA61RV5",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "221205001@ccmailg.meijo-u.ac.jp"
       },
       {
         "id": "58babe96-c93e-4b08-941d-4b676abf49b7",
         "displayID": "wawawawawa",
-        "email": "tasuku.wt@gmail.com",
         "name": "wawawawawa",
         "avatarUrl": "https://ipiihjvyizmhbssctcny.supabase.co/storage/v1/object/public/avatars/58babe96-c93e-4b08-941d-4b676abf49b7/1757853950530_58babe96-c93e-4b08-941d-4b676abf49b7.png",
         "bannerUrl": "https://ipiihjvyizmhbssctcny.supabase.co/storage/v1/object/public/banners/58babe96-c93e-4b08-941d-4b676abf49b7/1757853034179_58babe96-c93e-4b08-941d-4b676abf49b7.png",
@@ -163,12 +162,12 @@
         "isFirstLoginComplete": false,
         "inviteCode": "INV11U2QB",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "tasuku.wt@gmail.com"
       },
       {
         "id": "7be331e6-d7c9-46d5-ae9a-5e20d62dac85",
         "displayID": "OdaNobunaga",
-        "email": "z39870089@gmail.com",
         "name": "OdaNobunaga",
         "avatarUrl": null,
         "bannerUrl": null,
@@ -184,12 +183,12 @@
         "isFirstLoginComplete": false,
         "inviteCode": "INVLFVNQ6",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "z39870089@gmail.com"
       },
       {
         "id": "2735638f-e09a-40c0-bea5-e65d25a387cd",
         "displayID": "tai",
-        "email": "dyaqwfo@gmail.com",
         "name": "tai",
         "avatarUrl": null,
         "bannerUrl": null,
@@ -203,12 +202,12 @@
         "isFirstLoginComplete": false,
         "inviteCode": "INV4ZITPF",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "dyaqwfo@gmail.com"
       },
       {
         "id": "8191a792-b18a-4fed-a1de-d8180fbd85db",
         "displayID": "katali",
-        "email": "194673tk128@gmail.com",
         "name": "katali",
         "avatarUrl": null,
         "bannerUrl": null,
@@ -222,12 +221,12 @@
         "isFirstLoginComplete": false,
         "inviteCode": "INVDUA46K",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "194673tk128@gmail.com"
       },
       {
         "id": "ad897536-4eab-4ac7-a124-9c23582a1a7f",
         "displayID": "sasya",
-        "email": "sayacl127@gmail.com",
         "name": "sasya",
         "avatarUrl": "https://ipiihjvyizmhbssctcny.supabase.co/storage/v1/object/public/avatars/ad897536-4eab-4ac7-a124-9c23582a1a7f/1757923867146_ad897536-4eab-4ac7-a124-9c23582a1a7f.jpeg",
         "bannerUrl": "https://ipiihjvyizmhbssctcny.supabase.co/storage/v1/object/public/banners/ad897536-4eab-4ac7-a124-9c23582a1a7f/1757923871415_ad897536-4eab-4ac7-a124-9c23582a1a7f.jpeg",
@@ -243,12 +242,12 @@
         "isFirstLoginComplete": false,
         "inviteCode": "INVGW4LCV",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "sayacl127@gmail.com"
       },
       {
         "id": "daedc364-b814-4175-b0b7-278020416c4f",
         "displayID": "nanatiki",
-        "email": "yuu5634@icloud.com",
         "name": "Nanatiki",
         "avatarUrl": null,
         "bannerUrl": null,
@@ -262,12 +261,12 @@
         "isFirstLoginComplete": false,
         "inviteCode": "INVKCQ8MO",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "yuu5634@icloud.com"
       },
       {
         "id": "1e1a8adc-8b69-4b7f-b0da-8d6a3fe36598",
         "displayID": "ruru0317",
-        "email": "atomu10242011@gmail.com",
         "name": "Ruru0317",
         "avatarUrl": null,
         "bannerUrl": null,
@@ -281,12 +280,12 @@
         "isFirstLoginComplete": false,
         "inviteCode": "INVDZBK86",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "atomu10242011@gmail.com"
       },
       {
         "id": "f1b6feab-5038-4a5a-8a93-d4375419a98d",
         "displayID": "kira99",
-        "email": "yu8rei@yahoo.co.jp",
         "name": "kira99",
         "avatarUrl": null,
         "bannerUrl": null,
@@ -302,12 +301,12 @@
         "isFirstLoginComplete": false,
         "inviteCode": "INVOMR821",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "yu8rei@yahoo.co.jp"
       },
       {
         "id": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
         "displayID": "tasu9ex",
-        "email": "tasu9ex@icloud.com",
         "name": "tasu9ex",
         "avatarUrl": "https://ipiihjvyizmhbssctcny.supabase.co/storage/v1/object/public/avatars/7f4ed5f2-770f-4cd9-b71b-2d8424a30814/1757940284442_7f4ed5f2-770f-4cd9-b71b-2d8424a30814.jpeg",
         "bannerUrl": null,
@@ -325,7 +324,8 @@
         "isFirstLoginComplete": false,
         "inviteCode": "admin-1757150698529",
         "usedInviteCode": null,
-        "deletedAt": null
+        "deletedAt": null,
+        "email": "tasu9ex@icloud.com"
       }
     ],
     "userAccounts": [
@@ -558,29 +558,10 @@
         "pendingEmailChange": null
       },
       {
-        "userId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "accountStatus": "active",
-        "loginCount": 2,
-        "lastLoginAt": "2025-09-27T04:41:12.913Z",
-        "firstLoginAt": "2025-09-06T09:24:58.647Z",
-        "planType": "free",
-        "premiumStartAt": null,
-        "premiumEndAt": null,
-        "coinBalance": 0,
-        "role": "admin",
-        "accountRestrictionLevel": "none",
-        "specialFlags": [],
-        "promoCodeHistory": [],
-        "updatedAt": "2025-09-27T04:41:12.914Z",
-        "emailChangeToken": null,
-        "emailChangeTokenExpires": null,
-        "pendingEmailChange": null
-      },
-      {
         "userId": "4cf1ab58-889b-4149-a89b-6f954e6cad02",
         "accountStatus": "active",
-        "loginCount": 2,
-        "lastLoginAt": "2025-09-27T04:45:47.549Z",
+        "loginCount": 3,
+        "lastLoginAt": "2025-09-27T06:06:10.175Z",
         "firstLoginAt": "2025-09-12T07:10:51.819Z",
         "planType": "free",
         "premiumStartAt": null,
@@ -590,7 +571,26 @@
         "accountRestrictionLevel": "none",
         "specialFlags": [],
         "promoCodeHistory": [],
-        "updatedAt": "2025-09-27T04:45:47.549Z",
+        "updatedAt": "2025-09-27T06:06:10.177Z",
+        "emailChangeToken": null,
+        "emailChangeTokenExpires": null,
+        "pendingEmailChange": null
+      },
+      {
+        "userId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
+        "accountStatus": "active",
+        "loginCount": 6,
+        "lastLoginAt": "2025-09-27T06:15:38.712Z",
+        "firstLoginAt": "2025-09-06T09:24:58.647Z",
+        "planType": "free",
+        "premiumStartAt": null,
+        "premiumEndAt": null,
+        "coinBalance": 0,
+        "role": "admin",
+        "accountRestrictionLevel": "none",
+        "specialFlags": [],
+        "promoCodeHistory": [],
+        "updatedAt": "2025-09-27T06:15:38.713Z",
         "emailChangeToken": null,
         "emailChangeTokenExpires": null,
         "pendingEmailChange": null
@@ -696,7 +696,22 @@
         "updatedAt": "2025-09-26T14:27:51.253Z"
       }
     ],
-    "userGameProfiles": [],
+    "userGameProfiles": [
+      {
+        "userId": "4cf1ab58-889b-4149-a89b-6f954e6cad02",
+        "ownedGames": [],
+        "ownedVcTools": [],
+        "isDiscordLinked": false,
+        "lastMatchedUserIds": [],
+        "hostedPartyCount": 1,
+        "joinedPartyCount": 0,
+        "reputationScore": 0,
+        "joinedPartyIds": [
+          "party_4cf1ab58-889b-4149-a89b-6f954e6cad02_1758954234236"
+        ],
+        "updatedAt": "2025-09-27T06:23:54.378Z"
+      }
+    ],
     "userGameIds": [],
     "userVcIds": [],
     "userRelations": [],
@@ -1729,274 +1744,33 @@
     ],
     "adminLogs": [
       {
-        "id": "cmg1scphy0001sboe471buj9q",
+        "id": "cmg1vyk4z080tsb7c0ckx10i6",
         "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
+        "action": "party_delete",
+        "resource": "party",
+        "resourceId": "party_4cf1ab58-889b-4149-a89b-6f954e6cad02_1758954234236",
         "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "",
-          "totalCount": 0,
-          "resultCount": 0
+          "partyInfo": {
+            "status": "open",
+            "hostName": "tasu9ex2",
+            "createdAt": "2025-09-27T06:23:54.238Z",
+            "gameTitle": "apex",
+            "memberCount": 1,
+            "hostDisplayID": "tasu9ex_2",
+            "chatMessageCount": 0,
+            "matchHistoryCount": 0,
+            "hasBeenEstablished": false
+          },
+          "deletedData": {
+            "members": 1,
+            "chatMessages": 0,
+            "matchHistory": 0
+          }
         },
-        "reason": null,
+        "reason": "検証用",
         "ipAddress": "::1",
         "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:35.830Z"
-      },
-      {
-        "id": "cmg1sct4w0003sboe4dprxeef",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "t",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:40.544Z"
-      },
-      {
-        "id": "cmg1sct7r0005sboe4pgx1nln",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "ta",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:40.647Z"
-      },
-      {
-        "id": "cmg1sct960007sboexd3qfrta",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "tasu",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:40.698Z"
-      },
-      {
-        "id": "cmg1sct9c0009sboeb29h11s3",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "tasu9",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:40.704Z"
-      },
-      {
-        "id": "cmg1sctbl000bsboewg47f4z1",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "tas",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:40.785Z"
-      },
-      {
-        "id": "cmg1sctg6000dsboezn9iurd2",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "tasu9e",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:40.950Z"
-      },
-      {
-        "id": "cmg1scthc000fsboe5eh9vk56",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "tasu9ex",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:40.992Z"
-      },
-      {
-        "id": "cmg1scv37000hsboegtfjqm91",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "tasu9e",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:43.075Z"
-      },
-      {
-        "id": "cmg1scv6q000jsboe33th4ugw",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "tasu9",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:43.203Z"
-      },
-      {
-        "id": "cmg1scwrx000lsboea6ae192t",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "tasu",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:45.262Z"
-      },
-      {
-        "id": "cmg1scwvb000nsboem2lox1rw",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "tas",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:45.384Z"
-      },
-      {
-        "id": "cmg1scwzx000psboeqcro6fm7",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "ta",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:45.550Z"
-      },
-      {
-        "id": "cmg1scx48000rsboemioia0pg",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "t",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:45.704Z"
-      },
-      {
-        "id": "cmg1scxt7000tsboetsihc870",
-        "adminId": "7f4ed5f2-770f-4cd9-b71b-2d8424a30814",
-        "action": "parties_list",
-        "resource": "parties",
-        "resourceId": null,
-        "details": {
-          "page": 1,
-          "limit": 20,
-          "searchTerm": "",
-          "totalCount": 0,
-          "resultCount": 0
-        },
-        "reason": null,
-        "ipAddress": "::1",
-        "userAgent": "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.6 Safari/605.1.15",
-        "createdAt": "2025-09-27T04:43:46.603Z"
+        "createdAt": "2025-09-27T06:24:34.163Z"
       }
     ]
   }

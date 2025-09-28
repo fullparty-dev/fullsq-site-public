@@ -130,23 +130,7 @@ export async function GET(request: NextRequest) {
       prisma.party.count({ where: whereClause })
     ]);
 
-    // 管理者ログを記録
-    await prisma.adminLog.create({
-      data: {
-        adminId: user.id,
-        action: 'parties_list',
-        resource: 'parties',
-        details: {
-          searchTerm,
-          page,
-          limit,
-          totalCount,
-          resultCount: parties.length
-        },
-        ipAddress: request.headers.get('x-forwarded-for') || request.headers.get('x-real-ip') || 'unknown',
-        userAgent: request.headers.get('user-agent') || 'unknown'
-      }
-    });
+    // パーティ一覧取得は実際の操作ではないため、ログを記録しない
 
     logger.userAction('admin_parties_list', user.id, 'admin', {
       searchTerm,

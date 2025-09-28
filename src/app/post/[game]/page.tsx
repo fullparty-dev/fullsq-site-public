@@ -125,8 +125,8 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-gray-900 mx-auto mb-4"></div>
-          <p className="text-gray-600">マスターデータを読み込み中...</p>
+          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[hsl(var(--system-gray-800))] mx-auto mb-4"></div>
+          <p className="text-[hsl(var(--system-gray-600))]">マスターデータを読み込み中...</p>
         </div>
       </div>
     );
@@ -136,8 +136,8 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
-          <h1 className="text-2xl font-bold text-gray-900 mb-4">ゲームが見つかりません</h1>
-          <p className="text-gray-600 mb-6">指定されたゲームが存在しません。</p>
+          <h1 className="text-2xl font-bold text-[hsl(var(--system-gray-800))] mb-4">ゲームが見つかりません</h1>
+          <p className="text-[hsl(var(--system-gray-600))] mb-6">指定されたゲームが存在しません。</p>
           <Button onClick={() => router.push('/')} variant="outline">
             ホームに戻る
           </Button>

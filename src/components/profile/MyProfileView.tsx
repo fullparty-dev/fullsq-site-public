@@ -24,8 +24,6 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
   // 型安全なデフォルトのゲームプロフィール（表示用の空値）
   const fallbackGameProfile: UserGameProfile = {
     userId: user.id,
-    ownedGames: [],
-    ownedVcTools: [],
     isDiscordLinked: false,
     lastMatchedUserIds: [],
     hostedPartyCount: 0,

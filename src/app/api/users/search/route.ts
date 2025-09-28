@@ -31,14 +31,19 @@ export async function GET(request: NextRequest) {
       });
     }
 
-    // displayIDで部分一致検索
+    // displayIDで部分一致検索（BAN中のユーザーは除外）
     const users = await prisma.user.findMany({
       where: {
         displayID: {
           contains: cleanQuery,
           mode: 'insensitive'
         },
-        deletedAt: null
+        deletedAt: null,
+        account: {
+          accountStatus: {
+            not: 'banned'
+          }
+        }
       },
       select: {
         id: true,

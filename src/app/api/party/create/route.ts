@@ -52,6 +52,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
+
     // リクエストボディの取得と検証
     const body = await request.json();
     
@@ -161,8 +162,6 @@ export async function POST(request: NextRequest) {
       userGameProfile = await prisma.userGameProfile.create({
         data: {
           userId: user.id,
-          ownedGames: [],
-          ownedVcTools: [],
           isDiscordLinked: false,
           lastMatchedUserIds: [],
           hostedPartyCount: 0,

@@ -1,0 +1,141 @@
+'use client';
+
+import { useEffect, useState, Suspense } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import { useAuth } from '@/hooks/useAuth';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Ban, MessageSquareWarning, ExternalLink, LogOut } from 'lucide-react';
+
+function BannedPageContent() {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [accountStatus, setAccountStatus] = useState<string>('');
+  const [banMessage, setBanMessage] = useState<string>('');
+  const [banReason, setBanReason] = useState<string>('');
+  const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const { logout } = useAuth();
+
+  useEffect(() => {
+    // URLパラメータからBAN状態を取得
+    const status = searchParams.get('status');
+    const message = searchParams.get('message');
+    const reason = searchParams.get('reason');
+    
+    
+    if (status) {
+      setAccountStatus(status);
+    }
+    
+    if (message) {
+      setBanMessage(decodeURIComponent(message));
+    }
+    
+    if (reason) {
+      setBanReason(decodeURIComponent(reason));
+    }
+  }, [searchParams]);
+
+  const handleLogout = async () => {
+    try {
+      setIsLoggingOut(true);
+      await logout();
+      // ログアウト後はログインページにリダイレクト
+      router.push('/auth/login');
+    } catch (error) {
+      console.error('Logout error:', error);
+    } finally {
+      setIsLoggingOut(false);
+    }
+  };
+
+  const getStatusInfo = () => {
+    return {
+      title: 'アカウントが停止されています',
+      description: 'このアカウントは利用規約違反により停止処分を受けています。',
+      color: 'text-[hsl(var(--state-error))]',
+      bgColor: 'bg-[hsl(var(--state-error-bg))]',
+      borderColor: 'border-[hsl(var(--state-error-border))]'
+    };
+  };
+
+  const statusInfo = getStatusInfo();
+
+  return (
+    <div className="min-h-screen bg-[hsl(var(--theme-background))] flex items-center justify-center p-4">
+      <div className="w-full max-w-md">
+        <Card className="bg-[hsl(var(--theme-card))] border-[hsl(var(--theme-destructive))] border-2">
+          <CardHeader className="text-center">
+            <div className="mx-auto mb-4 w-16 h-16 bg-[hsl(var(--theme-destructive))] rounded-full flex items-center justify-center shadow-lg">
+              <Ban className="w-8 h-8 text-[hsl(var(--theme-destructive-foreground))]" />
+            </div>
+            <CardTitle className="text-xl font-bold text-[hsl(var(--theme-destructive))]">
+              {statusInfo.title}
+            </CardTitle>
+            <CardDescription className="text-[hsl(var(--theme-muted-foreground))] mt-2">
+              {statusInfo.description}
+            </CardDescription>
+          </CardHeader>
+          
+          <CardContent className="space-y-6">
+            {banReason && (
+              <div className="p-4 bg-[hsl(var(--theme-card-inner))] rounded-lg border border-[hsl(var(--theme-border))]">
+                <h3 className="font-semibold text-[hsl(var(--theme-foreground))] mb-2">停止理由</h3>
+                <p className="text-sm text-[hsl(var(--theme-muted-foreground))]">{banReason}</p>
+              </div>
+            )}
+            
+            <div className="space-y-4">
+              <h3 className="font-semibold text-[hsl(var(--theme-foreground))]">異議申し立てについて</h3>
+              <p className="text-sm text-[hsl(var(--theme-muted-foreground))]">
+                この処分に異議がある場合は、以下の方法でお問い合わせください。
+              </p>
+              
+              <div className="space-y-3">
+                <a
+                  href="https://discord.com/invite/aETGfuBgFy"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="flex items-center gap-3 p-3 bg-[hsl(var(--theme-card-inner))] rounded-lg border border-[hsl(var(--theme-border))] hover:bg-[hsl(var(--theme-card-highlight))] transition-colors"
+                >
+                  <div className="w-10 h-10 flex items-center justify-center">
+                    <MessageSquareWarning className="w-5 h-5 text-[hsl(var(--theme-secondary))]" />
+                  </div>
+                  <div className="flex-1">
+                    <p className="font-medium text-[hsl(var(--theme-foreground))]">Discord サーバー</p>
+                    <p className="text-sm text-[hsl(var(--theme-muted-foreground))]">管理者に直接DM</p>
+                  </div>
+                  <ExternalLink className="w-4 h-4 text-[hsl(var(--theme-muted-foreground))]" />
+                </a>
+                
+                <p className="text-sm text-[hsl(var(--theme-muted-foreground))]">
+                  <strong>注意:</strong> 異議申し立ての際は、アカウント情報（表示ID、メールアドレス）と停止理由をお知らせください。
+                </p>
+              </div>
+            </div>
+            
+            <div className="pt-4 border-t border-[hsl(var(--theme-border))]">
+              <Button
+                variant="secondary"
+                onClick={handleLogout}
+                disabled={isLoggingOut}
+                className="w-full"
+              >
+                <LogOut className="w-4 h-4 mr-2" />
+                {isLoggingOut ? 'ログアウト中...' : 'ログアウト'}
+              </Button>
+            </div>
+          </CardContent>
+        </Card>
+      </div>
+    </div>
+  );
+}
+
+export default function BannedPage() {
+  return (
+    <Suspense fallback={<div>読み込み中...</div>}>
+      <BannedPageContent />
+    </Suspense>
+  );
+}
