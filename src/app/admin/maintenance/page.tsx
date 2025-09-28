@@ -45,7 +45,7 @@ export default function AdminMaintenancePage() {
 
   useEffect(() => {
     if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
+    if (userData === null) return;
     
     // 管理者権限チェック
     if (userData?.account?.role !== 'admin') {
@@ -54,7 +54,7 @@ export default function AdminMaintenancePage() {
     }
     
     fetchMaintenanceInfo();
-  }, [isInitialized, userData, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isInitialized, userData]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const fetchMaintenanceInfo = async () => {
     try {

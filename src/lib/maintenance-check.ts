@@ -34,7 +34,7 @@ export async function checkMaintenanceStatus(userId?: string): Promise<NextRespo
           status: maintenanceInfo.status,
           startAt: maintenanceInfo.startAt,
           endAt: maintenanceInfo.endAt,
-          message: maintenanceInfo.message
+          maintenanceMessage: maintenanceInfo.message
         },
         { status: 503 }
       );
@@ -61,7 +61,7 @@ export async function checkMaintenanceStatus(userId?: string): Promise<NextRespo
           status: maintenanceInfo.status,
           startAt: maintenanceInfo.startAt,
           endAt: maintenanceInfo.endAt,
-          message: maintenanceInfo.message
+          maintenanceMessage: maintenanceInfo.message
         },
         { status: 503 }
       );
@@ -92,7 +92,7 @@ export async function checkMaintenanceStatus(userId?: string): Promise<NextRespo
         status: maintenanceInfo.status,
         startAt: maintenanceInfo.startAt,
         endAt: maintenanceInfo.endAt,
-        message: maintenanceInfo.message
+        maintenanceMessage: maintenanceInfo.message
       },
       { status: 503 }
     );
