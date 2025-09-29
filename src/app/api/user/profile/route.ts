@@ -3,8 +3,9 @@ import { createServerSupabaseClient } from '@/lib/supabase'
 import { prisma } from '@/lib/prisma'
 import { profileUpdateSchema } from '@/lib/validation/auth'
 import { logger } from '@/lib/logger'
+import { withAutoRestrictions } from '@/lib/api-wrapper'
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
 
 
   
@@ -161,7 +162,7 @@ export async function GET(request: NextRequest) {
   }
 }
 
-export async function PUT(request: NextRequest) {
+async function handlePUT(request: NextRequest) {
   try {
     
     // 認証ヘッダーからトークンを取得
@@ -236,4 +237,8 @@ export async function PUT(request: NextRequest) {
       { status: 500 }
     )
   }
-} 
+}
+
+// 自動制限適用でエクスポート
+export const GET = withAutoRestrictions(handleGET);
+export const PUT = withAutoRestrictions(handlePUT); 
