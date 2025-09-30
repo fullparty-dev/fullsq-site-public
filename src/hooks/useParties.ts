@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useRealtime } from '@/hooks/useRealtime';
+import { useRealtimeConnection } from '@/hooks/useRealtimeConnection';
 import type { Party, PartyMember, UsePartiesOptions } from '@/types/schema';
 
 export function useParties(options: UsePartiesOptions = {}) {
@@ -53,8 +53,8 @@ export function useParties(options: UsePartiesOptions = {}) {
     fetchParties();
   }, [fetchParties]);
 
-  // リアルタイム更新の設定
-  useRealtime({
+  // リアルタイム更新の設定（シングルトンパターン）
+  useRealtimeConnection({
     onPartyCreated: (newParty) => {
       setParties(prev => {
         // 同じゲームのパーティのみ追加
