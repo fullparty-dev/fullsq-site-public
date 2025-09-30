@@ -51,6 +51,26 @@ class Logger {
     });
   }
 
+  // 統一されたログ出力（console.logの代替）
+  log(message: string, context?: LogContext): void {
+    this.info(message, context);
+  }
+
+  // エラーログの統一化
+  logError(message: string, error?: Error, context?: LogContext): void {
+    this.error(message, error, context);
+  }
+
+  // 警告ログの統一化
+  logWarning(message: string, context?: LogContext): void {
+    this.warn(message, context);
+  }
+
+  // デバッグログの統一化
+  logDebug(message: string, context?: LogContext): void {
+    this.debug(message, context);
+  }
+
   // データベース操作のログ
   database(operation: string, table: string, context?: LogContext): void {
     this.info(`DATABASE: ${operation} on ${table}`, context);
