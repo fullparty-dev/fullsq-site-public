@@ -1,6 +1,5 @@
 import { PrismaClient } from '@prisma/client';
 import fs from 'fs';
-import path from 'path';
 
 const prisma = new PrismaClient();
 
@@ -13,7 +12,7 @@ async function restoreDatabase(backupFilePath: string) {
       throw new Error(`バックアップファイルが見つかりません: ${backupFilePath}`);
     }
     
-    const backupData = JSON.parse(fs.readFileSync(backupFilePath, 'utf8'));
+    const backupData: Record<string, unknown> = JSON.parse(fs.readFileSync(backupFilePath, 'utf8'));
     console.log(`📁 バックアップファイル: ${backupFilePath}`);
     console.log(`📅 作成日時: ${backupData.timestamp}`);
     
@@ -90,11 +89,11 @@ async function restoreDatabase(backupFilePath: string) {
       
       try {
         // 既存データを削除（外部キー制約を考慮して順序を守る）
-        await (prisma as any)[modelName].deleteMany();
+        await (prisma as Record<string, unknown>)[modelName].deleteMany();
         
         // データを復元
         if (data.length > 0) {
-          await (prisma as any)[modelName].createMany({
+          await (prisma as Record<string, unknown>)[modelName].createMany({
             data: data,
             skipDuplicates: true
           });
@@ -103,8 +102,8 @@ async function restoreDatabase(backupFilePath: string) {
         console.log(`   ✅ ${tableName}: ${data.length}件を復元`);
         totalRestored += data.length;
         
-      } catch (error: any) {
-        console.log(`   ❌ ${tableName}: エラー (${error.message})`);
+      } catch (error: unknown) {
+        console.log(`   ❌ ${tableName}: エラー (${error instanceof Error ? error.message : String(error)})`);
         
         // エラーの詳細を表示
         if (error.code === 'P2002') {

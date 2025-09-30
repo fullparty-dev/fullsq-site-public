@@ -59,7 +59,7 @@ function ResetPasswordContent() {
         
         try {
           // セッションを設定
-          const { data, error } = await supabase.auth.setSession({
+          const { error } = await supabase.auth.setSession({
             access_token: accessToken,
             refresh_token: refreshToken
           });
@@ -87,7 +87,7 @@ function ResetPasswordContent() {
           setHasProcessedToken(true); // 処理開始フラグを設定
           
           // Supabaseでリセットトークンを検証
-          const { data, error } = await supabase.auth.verifyOtp({
+          const { error } = await supabase.auth.verifyOtp({
             token_hash: finalToken,
             type: 'recovery'
           });

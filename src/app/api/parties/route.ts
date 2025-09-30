@@ -46,13 +46,48 @@ export async function GET(request: NextRequest) {
           }
         }
       },
-      include: {
+      select: {
+        id: true,
+        hostId: true,
+        gameTitle: true,
+        type: true,
+        startAt: true,
+        requireFull: true,
+        maxMembers: true,
+        acceptedDevices: true,
+        rankRange: true,
+        vcTool: true,
+        message: true,
+        createdAt: true,
+        updatedAt: true,
+        isFullConfirmed: true,
+        status: true,
+        endedAt: true,
+        isRated: true,
+        hasBeenEstablished: true,
+        deletedAt: true,
+        styleTags: true,
+        ageGroup: true,
+        roles: true,
         members: {
-          include: {
+          where: {
+            leftAt: null // 退出していないメンバーのみ
+          },
+          select: {
+            id: true,
+            partyId: true,
+            userId: true,
+            joinedAt: true,
+            leftAt: true,
+            roles: true,
             user: {
-              include: {
+              select: {
+                id: true,
+                displayID: true,
+                name: true,
+                avatarUrl: true,
                 gameProfile: {
-                  include: {
+                  select: {
                     gameIds: true,
                     vcIds: true,
                   },
@@ -62,9 +97,13 @@ export async function GET(request: NextRequest) {
           },
         },
         host: {
-          include: {
+          select: {
+            id: true,
+            displayID: true,
+            name: true,
+            avatarUrl: true,
             gameProfile: {
-              include: {
+              select: {
                 gameIds: true,
                 vcIds: true,
               },

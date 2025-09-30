@@ -206,17 +206,7 @@ export function useRealtimeConnection(callbacks: RealtimeCallbacks = {}) {
   const subscriberIdRef = useRef(`subscriber-${Math.random().toString(36).slice(2)}`);
 
   // callbacksをメモ化して安定した参照を保つ
-  const stableCallbacks = useMemo(() => callbacks, [
-    callbacks.onPartyCreated,
-    callbacks.onPartyUpdated,
-    callbacks.onPartyDeleted,
-    callbacks.onMemberJoined,
-    callbacks.onMemberLeft,
-    callbacks.onPartyStatusChanged,
-    callbacks.onNotificationCreated,
-    callbacks.onNotificationUpdated,
-    callbacks.onNotificationDeleted,
-  ]);
+  const stableCallbacks = useMemo(() => callbacks, [callbacks]);
 
   useEffect(() => {
     if (!isInitialized || !isAuthenticated || !user?.id) {

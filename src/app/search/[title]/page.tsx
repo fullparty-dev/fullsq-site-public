@@ -36,7 +36,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const urlMode = searchParams.get('mode');
   const urlStartTime = searchParams.get('start') || 'now';
   const { isAuthenticated, user } = useAuth();
-  const { data: masterData, loading: masterDataLoading } = useMasterData();
+  const { data: masterData, loading: masterDataLoading, error: masterDataError } = useMasterData();
   const { refetch: refetchPartyStatus } = usePartyStatus();
   const [isJoinConfirmDialogOpen, setIsJoinConfirmDialogOpen] = useState(false);
   const [isPartyLimitDialogOpen, setIsPartyLimitDialogOpen] = useState(false);
@@ -261,13 +261,27 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     );
   }
 
+  // マスターデータのローディング中
+  if (masterDataLoading) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <div className="text-center">
+          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
+          <p className="text-[hsl(var(--system-gray-600))]">読み込み中...</p>
+        </div>
+      </div>
+    );
+  }
+
   // マスターデータが取得できない場合はエラー表示
-  if (!masterData) {
+  if (!masterData || masterDataError) {
     return (
       <div className="flex items-center justify-center min-h-screen">
         <div className="text-center">
           <h1 className="text-2xl font-bold text-[hsl(var(--system-gray-800))] mb-4">エラーが発生しました</h1>
-          <p className="text-[hsl(var(--system-gray-600))] mb-6">マスターデータの取得に失敗しました。</p>
+          <p className="text-[hsl(var(--system-gray-600))] mb-6">
+            {masterDataError || 'マスターデータの取得に失敗しました。'}
+          </p>
           <Button onClick={() => router.push('/')} variant="outline">
             ホームに戻る
           </Button>

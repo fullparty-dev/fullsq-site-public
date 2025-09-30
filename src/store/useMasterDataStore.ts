@@ -41,7 +41,7 @@ const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24時間
 
 export const useMasterDataStore = create<MasterDataState>((set, get) => ({
   data: null,
-  loading: false,
+  loading: true, // 初期状態をtrueに変更（グローバル初期化が完了するまで）
   error: null,
   lastUpdated: null,
   isCached: false,
@@ -115,11 +115,7 @@ export const useMasterDataStore = create<MasterDataState>((set, get) => ({
 
 // グローバル初期化（アプリ起動時に1回だけ実行）
 if (typeof window !== 'undefined') {
-  const initMasterData = async () => {
-    const store = useMasterDataStore.getState();
-    await store.fetchMasterData();
-  };
-  
-  // 初回ロード
-  initMasterData();
+  // 即座にloading状態を確保してから非同期処理を開始
+  const store = useMasterDataStore.getState();
+  store.fetchMasterData();
 }
