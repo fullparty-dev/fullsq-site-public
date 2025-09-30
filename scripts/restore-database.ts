@@ -12,7 +12,12 @@ async function restoreDatabase(backupFilePath: string) {
       throw new Error(`バックアップファイルが見つかりません: ${backupFilePath}`);
     }
     
-    const backupData: Record<string, unknown> = JSON.parse(fs.readFileSync(backupFilePath, 'utf8'));
+    const backupData: {
+      timestamp: string;
+      description: string;
+      counts: Record<string, number>;
+      data: Record<string, unknown>;
+    } = JSON.parse(fs.readFileSync(backupFilePath, 'utf8'));
     console.log(`📁 バックアップファイル: ${backupFilePath}`);
     console.log(`📅 作成日時: ${backupData.timestamp}`);
     
@@ -81,7 +86,7 @@ async function restoreDatabase(backupFilePath: string) {
         continue;
       }
       
-      const data = backupData.data[tableName];
+      const data = backupData.data[tableName] as unknown[];
       if (!data || data.length === 0) {
         console.log(`   ⏭️  ${tableName}: データなし`);
         continue;
@@ -89,11 +94,11 @@ async function restoreDatabase(backupFilePath: string) {
       
       try {
         // 既存データを削除（外部キー制約を考慮して順序を守る）
-        await (prisma as Record<string, unknown>)[modelName].deleteMany();
+        await (prisma as any)[modelName].deleteMany();
         
         // データを復元
         if (data.length > 0) {
-          await (prisma as Record<string, unknown>)[modelName].createMany({
+          await (prisma as any)[modelName].createMany({
             data: data,
             skipDuplicates: true
           });
@@ -106,10 +111,12 @@ async function restoreDatabase(backupFilePath: string) {
         console.log(`   ❌ ${tableName}: エラー (${error instanceof Error ? error.message : String(error)})`);
         
         // エラーの詳細を表示
-        if (error.code === 'P2002') {
-          console.log(`      → 重複キーエラー: ${error.meta?.target}`);
-        } else if (error.code === 'P2003') {
-          console.log(`      → 外部キー制約エラー: ${error.meta?.field_name}`);
+        if (error && typeof error === 'object' && 'code' in error) {
+          if (error.code === 'P2002') {
+            console.log(`      → 重複キーエラー: ${(error as any).meta?.target}`);
+          } else if (error.code === 'P2003') {
+            console.log(`      → 外部キー制約エラー: ${(error as any).meta?.field_name}`);
+          }
         }
       }
     }

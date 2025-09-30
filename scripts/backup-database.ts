@@ -17,7 +17,12 @@ async function createBackup() {
       fs.mkdirSync('backups');
     }
     
-    const backupData: Record<string, unknown> = {
+    const backupData: {
+      timestamp: string;
+      description: string;
+      counts: Record<string, number>;
+      data: Record<string, unknown>;
+    } = {
       timestamp: new Date().toISOString(),
       description: 'Database backup created by script',
       counts: {},
@@ -40,7 +45,7 @@ async function createBackup() {
     
     for (const modelName of modelNames) {
       try {
-        const data = await (prisma as Record<string, unknown>)[modelName].findMany();
+        const data = await (prisma as any)[modelName].findMany();
         backupData.data[modelName + 's'] = data;
         backupData.counts[modelName + 's'] = data.length;
         console.log(`   ✅ ${modelName}: ${data.length}件`);

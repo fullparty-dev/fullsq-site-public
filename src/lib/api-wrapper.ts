@@ -10,7 +10,7 @@ import { interceptRoute } from './route-interceptor';
  * 自動制限適用（推奨）
  * ルートパスに基づいて自動的に制限を適用
  */
-export function withAutoRestrictions<T extends (...args: unknown[]) => Promise<NextResponse>>(
+export function withAutoRestrictions<T extends (request: NextRequest) => Promise<NextResponse>>(
   handler: T
 ): T {
   return (async (request: NextRequest) => {
