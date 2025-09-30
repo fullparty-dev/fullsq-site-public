@@ -6,8 +6,22 @@ const nextConfig: NextConfig = {
   },
   experimental: {
     scrollRestoration: true,
-    optimizePackageImports: ['lucide-react', '@radix-ui/react-icons'],
+    optimizePackageImports: [
+      'lucide-react', 
+      '@radix-ui/react-icons',
+      '@radix-ui/react-dialog',
+      '@radix-ui/react-avatar',
+      '@radix-ui/react-select',
+      '@radix-ui/react-popover',
+      '@radix-ui/react-tooltip',
+      '@radix-ui/react-tabs',
+      'date-fns'
+    ],
   },
+  // 本番ビルドでのソースマップを無効化してバンドルサイズを削減
+  productionBrowserSourceMaps: false,
+  // 静的最適化の有効化
+  swcMinify: true,
   images: {
     formats: ['image/webp', 'image/avif'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],
