@@ -64,8 +64,8 @@ export default function PartyEvaluationModal({
         
         setEvaluations(pastEvaluations)
       }
-    } catch (error) {
-      console.warn('過去の評価読み込みエラー:', error)
+    } catch {
+      // エラーは無視
     } finally {
       setIsLoadingPastEvaluations(false)
     }
@@ -146,7 +146,7 @@ export default function PartyEvaluationModal({
           })
 
           if (!response.ok) {
-            console.warn('評価完了時のパーティ更新に失敗しました')
+            // エラーは無視
           } else {
             const data = await response.json();
             if (data.action === 'disband') {
@@ -155,8 +155,7 @@ export default function PartyEvaluationModal({
               toast.success('評価を完了し、パーティから退出しました');
             }
           }
-        } catch (error) {
-          console.warn('評価完了時のエラー:', error)
+        } catch {
           toast.success('評価を完了しました');
         }
       }

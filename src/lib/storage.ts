@@ -40,13 +40,6 @@ async function uploadFileViaPresignedURL(
       return { success: false, error: 'Authentication required' }
     }
 
-    console.log('Getting presigned URL for file:', {
-      name: file.name,
-      size: file.size,
-      type: file.type,
-      uploadType: type
-    })
-
     // プリサインドURLを取得
     const presignedResponse = await fetch('/api/upload/presigned-url', {
       method: 'POST',
@@ -68,12 +61,6 @@ async function uploadFileViaPresignedURL(
 
     const { uploadUrl, publicUrl } = await presignedResponse.json()
 
-    console.log('Uploading file directly to Supabase:', {
-      name: file.name,
-      size: file.size,
-      type: file.type
-    })
-
     // 直接Supabaseにアップロード
     const uploadResponse = await fetch(uploadUrl, {
       method: 'PUT',
@@ -87,7 +74,6 @@ async function uploadFileViaPresignedURL(
       return { success: false, error: 'Failed to upload file to storage' }
     }
 
-    console.log('Upload success:', { publicUrl })
     return { success: true, url: publicUrl }
   } catch (error) {
     console.error('Upload error:', error)

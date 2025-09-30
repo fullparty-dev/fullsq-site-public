@@ -61,7 +61,6 @@ export default function PartyIdExchangeCard({
   
   // プレイ終了ボタンのクリックハンドラーを安定化
   const handleLeaveClick = useCallback(() => {
-    console.log('🟢 PartyIdExchangeCard: プレイ終了ボタンクリック');
     onLeaveParty(true);
   }, [onLeaveParty]);
   const toast = useToast()

@@ -10,7 +10,6 @@ export async function POST(
 ) {
   try {
     const { id: partyId } = await params;
-    console.log('パーティ退出API開始 - partyId:', partyId);
     
     // 認証チェック
     const authHeader = request.headers.get('authorization');
@@ -74,11 +73,8 @@ export async function POST(
     ) || [];
     const activeMemberCount = activeMembers.length;
 
-    console.log('パーティ情報 - hasBeenEstablished:', party.hasBeenEstablished, 'activeMemberCount:', activeMemberCount);
-
     // 一度成立したパーティの場合は評価画面を表示
     if (party.hasBeenEstablished) {
-      console.log('成立済みパーティの退出処理開始');
       // 評価画面用に必要なメンバー情報のみ取得（パーティの全メンバー）
       const membersForEvaluation = await prisma.partyMember.findMany({
         where: { partyId: partyId },
@@ -286,8 +282,8 @@ export async function POST(
           }
         });
       }
-    }).catch(error => {
-      console.warn('ゲームプロフィール更新エラー:', error);
+    }).catch(() => {
+      // エラーは無視
     });
 
     logger.database('UPDATE', 'party_members', { userId: user.id, recordCount: 1 });

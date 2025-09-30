@@ -28,11 +28,10 @@ function MaintenancePageContent() {
       const response = await fetch('/api/maintenance');
       if (response.ok) {
         const responseData = await response.json();
-        console.log('🔍 メンテナンス情報:', responseData);
         setMaintenanceInfo(responseData.data);
       }
-    } catch (error) {
-      console.error('メンテナンス情報の取得に失敗:', error);
+    } catch {
+      // エラーは無視
     } finally {
       setIsLoading(false);
     }
@@ -43,36 +42,26 @@ function MaintenancePageContent() {
   }, []);
 
   const handleRefresh = async () => {
-    console.log('🔄 状態確認ボタンがクリックされました');
     setIsRefreshing(true);
     try {
-      console.log('📡 APIリクエストを送信中...');
       const response = await fetch('/api/maintenance');
-      console.log('📡 APIレスポンス:', response.status, response.statusText);
       
       if (response.ok) {
         const responseData = await response.json();
-        console.log('📡 APIレスポンスデータ:', responseData);
         
         // メンテナンスが無効な場合はホームにリダイレクト
         if (!responseData.data || !responseData.data.isMaintenance) {
-          console.log('🔄 メンテナンスが無効、ホームにリダイレクト');
-          console.log('🔄 リダイレクト前の現在のURL:', window.location.href);
           // ページを完全にリロードしてからリダイレクト
           window.location.href = '/home/participating';
           return;
         }
         
         setMaintenanceInfo(responseData.data);
-        console.log('✅ メンテナンス情報を更新しました');
-      } else {
-        console.error('❌ APIレスポンスエラー:', response.status, response.statusText);
       }
-    } catch (error) {
-      console.error('❌ メンテナンス情報の取得に失敗:', error);
+    } catch {
+      // エラーは無視
     } finally {
       setIsRefreshing(false);
-      console.log('🔄 リフレッシュ完了');
     }
   };
 

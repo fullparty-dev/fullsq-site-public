@@ -59,8 +59,8 @@ export default function Home() {
         if (data.success && data.data) {
           setMaintenanceInfo(data.data);
         }
-      } catch (error) {
-        console.error('Failed to fetch maintenance info:', error);
+      } catch {
+        // エラーは無視
       }
     };
 
@@ -75,21 +75,11 @@ export default function Home() {
     const searchParams = url.searchParams;
     const hash = url.hash;
     
-    // デバッグログ
-    console.log('LP Email change detection:', {
-      search: url.search,
-      hash: hash,
-      token: searchParams.get('token'),
-      type: searchParams.get('type'),
-      fullUrl: window.location.href
-    });
-    
     // URLパラメータからメール変更を検出
     const urlToken = searchParams.get('token');
     const urlType = searchParams.get('type');
     
     if (urlType === 'email_change' && urlToken) {
-      console.log('Email change detected in LP URL params, redirecting to email change verification');
       router.push(`/auth/verify-email-change?token=${urlToken}&type=email_change`);
       return;
     }
@@ -98,14 +88,12 @@ export default function Home() {
     if (hash.includes('type=email_change') || hash.includes('email_change') || hash.includes('access_token')) {
       // access_tokenがある場合は、メール変更完了として処理
       if (hash.includes('access_token')) {
-        console.log('Email change completed detected in LP hash, redirecting to email change verification');
         router.push('/auth/verify-email-change?completed=true');
         return;
       }
       
       const hashToken = hash.match(/[?&]token=([^&]+)/)?.[1];
       if (hashToken) {
-        console.log('Email change detected in LP hash, redirecting to email change verification');
         router.push(`/auth/verify-email-change?token=${hashToken}&type=email_change`);
         return;
       }

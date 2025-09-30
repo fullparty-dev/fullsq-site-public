@@ -80,7 +80,6 @@ export function useRealtimeParties() {
     },
     
     onMemberJoined: (partyId, member) => {
-      console.log('🔄 入室イベントを受信、楽観的更新中...');
       setParties(prev => 
         prev.map(party => {
           if (party.id === partyId) {
@@ -93,7 +92,6 @@ export function useRealtimeParties() {
     },
     
     onMemberLeft: (partyId, memberId) => {
-      console.log('🔄 退出イベントを受信、楽観的更新中...');
       setParties(prev => 
         prev.map(party => {
           if (party.id === partyId) {
@@ -110,9 +108,7 @@ export function useRealtimeParties() {
 
   // 🚨 リアルタイムが失敗した場合のフォールバック: 手動更新を促す
   useEffect(() => {
-    if (realtimeStatus === 'CHANNEL_ERROR' || realtimeStatus === 'CLOSED') {
-      console.warn('リアルタイム機能が無効です。手動でページを更新してください。');
-    }
+    // リアルタイムエラー時の処理
   }, [realtimeStatus]);
 
   // 初回データ取得

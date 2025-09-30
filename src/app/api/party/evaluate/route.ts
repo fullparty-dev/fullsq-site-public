@@ -554,7 +554,6 @@ export async function POST(request: NextRequest) {
             });
 
             await Promise.all(notificationPromises);
-            console.log('ホスト退出通知作成完了:', activeEncounteredMembers.length, '件');
           }
 
           // 自分のマッチ履歴を作成（1ユーザー1パーティにつき1つ）
@@ -683,7 +682,6 @@ export async function POST(request: NextRequest) {
           });
 
           await Promise.all(notificationPromises);
-          console.log('評価完了後の退出通知作成完了:', activeEncounteredMembers.length, '件');
         }
       }
     }

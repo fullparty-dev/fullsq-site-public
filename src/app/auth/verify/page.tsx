@@ -35,9 +35,6 @@ function VerifyPageContent() {
     setIsLoading(true);
     setVerificationStatus('idle');
     
-    // デバッグ用ログ
-    console.log('Verifying token:', verificationToken.substring(0, 20) + '...');
-    
     try {
       const response = await fetch('/api/auth/verify', {
         method: 'POST',
@@ -51,9 +48,6 @@ function VerifyPageContent() {
       });
 
       const data = await response.json();
-      
-      // デバッグ用ログ
-      console.log('Verification response:', { status: response.status, data });
 
       if (response.ok) {
         setVerificationStatus('success');
@@ -94,23 +88,6 @@ function VerifyPageContent() {
       const supabaseType = url.searchParams.get('type');
       const emailParam = url.searchParams.get('email');
       
-      // デバッグ用ログ
-      console.log('URL parameters:', {
-        token: supabaseToken,
-        code: supabaseCode,
-        type: supabaseType,
-        email: emailParam,
-        fullUrl: window.location.href
-      });
-      
-      // 認証処理の条件をログ出力
-      const shouldVerify = (supabaseToken || supabaseCode) && (supabaseType === 'signup' || supabaseCode);
-      console.log('Should verify:', shouldVerify, {
-        hasToken: !!(supabaseToken || supabaseCode),
-        hasType: supabaseType === 'signup',
-        hasCode: !!supabaseCode
-      });
-      
       // エラーパラメータのチェック
       const error = url.searchParams.get('error');
       const errorCode = url.searchParams.get('error_code');
@@ -137,7 +114,6 @@ function VerifyPageContent() {
       
       // メール変更確認の場合
       if (supabaseToken && supabaseType === 'email_change') {
-        console.log('Email change token detected, redirecting to email change verification page');
         // メール変更確認ページにリダイレクト
         router.push(`/auth/verify-email-change?token=${supabaseToken}&type=${supabaseType}`);
         setHasProcessedAuth(true);
@@ -147,7 +123,6 @@ function VerifyPageContent() {
       // Supabase認証リンクからの場合（tokenまたはcodeパラメータに対応）
       // codeパラメータの場合は、Supabaseが既に認証を完了している
       if (supabaseCode) {
-        console.log('Code parameter detected - Supabase already verified, showing success');
         setHasProcessedAuth(true);
         setVerificationStatus('success');
         toast.success('認証成功', 'メールアドレスが正常に認証されました。ログインページに移動します。');
@@ -183,7 +158,6 @@ function VerifyPageContent() {
 
         // メール変更の場合は特別な処理
         if (hash.includes('type=email_change') || hash.includes('email_change')) {
-          console.log('Email change detected in hash, redirecting to email change verification');
           const hashToken = hash.match(/[?&]token=([^&]+)/)?.[1];
           if (hashToken) {
             router.push(`/auth/verify-email-change?token=${hashToken}&type=email_change`);

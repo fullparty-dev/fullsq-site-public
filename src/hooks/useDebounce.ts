@@ -72,7 +72,6 @@ export function useApiDebounce<T extends (...args: unknown[]) => Promise<any>>(
   const debouncedCall = useCallback(async (...args: Parameters<T>): Promise<ReturnType<T> | null> => {
     // 既にAPI呼び出し中の場合はスキップ
     if (pendingRef.current) {
-      console.log('🚫 API呼び出し中のため新しいリクエストをスキップ');
       return null;
     }
 
@@ -86,11 +85,9 @@ export function useApiDebounce<T extends (...args: unknown[]) => Promise<any>>(
       timeoutRef.current = setTimeout(async () => {
         try {
           pendingRef.current = true;
-          console.log('🔄 デバウンスされたAPI呼び出しを実行');
           const result = await apiCall(...args);
           resolve(result);
-        } catch (error) {
-          console.error('❌ デバウンスAPI呼び出しエラー:', error);
+        } catch {
           resolve(null);
         } finally {
           pendingRef.current = false;

@@ -11,8 +11,6 @@
     "check:security": "npm audit",
     "check:types": "tsc --noEmit",
     "check:all": "npm run lint && npm run check:types && npm run check:security",
-    "seed:master": "ts-node --project tsconfig.scripts.json scripts/seed-master-data.ts",
-    "normalize:case": "ts-node --project tsconfig.scripts.json scripts/normalize-case.ts",
     "backup:db": "ts-node --project tsconfig.scripts.json scripts/backup-database.ts",
     "validate:backup": "ts-node --project tsconfig.scripts.json scripts/validate-backup.ts"
   },
@@ -55,6 +53,7 @@
     "zustand": "^5.0.7"
   },
   "devDependencies": {
+    "@eslint/compat": "^1.4.0",
     "@eslint/eslintrc": "^2.1.4",
     "@next/bundle-analyzer": "^15.0.3",
     "@tailwindcss/postcss": "^4.1.11",

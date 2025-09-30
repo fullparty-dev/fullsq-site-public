@@ -59,7 +59,7 @@ export async function POST(request: NextRequest) {
     // pendingEmailChangeが設定されていて、それが新しいメールアドレスと同じ場合は許可
     // これは以前のメールアドレスに戻す場合
     if (userAccount?.pendingEmailChange === newEmail) {
-      console.log('Allowing email change back to previous address:', newEmail);
+      // 許可
     }
 
     // パスワードで再認証（サーバー側では別のSupabaseインスタンスを使用）

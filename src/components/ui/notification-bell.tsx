@@ -39,8 +39,8 @@ export function NotificationBell() {
         const data = await response.json();
         setUnreadCount(data.unreadCount);
       }
-    } catch (error) {
-      console.error('未読数取得エラー:', error);
+    } catch {
+      // エラーは無視
     }
   }, [isAuthenticated]);
 
@@ -62,8 +62,8 @@ export function NotificationBell() {
         const data = await response.json();
         setRecentNotifications(data.notifications);
       }
-    } catch (error) {
-      console.error('通知取得エラー:', error);
+    } catch {
+      // エラーは無視
     } finally {
       setLoading(false);
     }
@@ -89,8 +89,8 @@ export function NotificationBell() {
         );
         await fetchUnreadCount(); // 未読数を更新（デバウンス付き）
       }
-    } catch (error) {
-      console.error('既読処理エラー:', error);
+    } catch {
+      // エラーは無視
     }
   };
 
@@ -112,8 +112,8 @@ export function NotificationBell() {
         // 未読数を0にリセット
         setUnreadCount(0);
       }
-    } catch (error) {
-      console.error('全既読処理エラー:', error);
+    } catch {
+      // エラーは無視
     }
   };
 
@@ -140,8 +140,7 @@ export function NotificationBell() {
         const error = await response.json();
         toast.error('削除失敗', error.error || '通知の削除に失敗しました');
       }
-    } catch (error) {
-      console.error('一括削除エラー:', error);
+    } catch {
       toast.error('削除失敗', '通知の削除に失敗しました');
     } finally {
       setIsDeleting(false);
@@ -227,10 +226,8 @@ export function NotificationBell() {
   // リアルタイム通知更新
   useRealtime({
     onNotificationCreated: (newNotification) => {
-      console.log('リアルタイム通知作成:', newNotification);
       // 自分の通知のみ処理
       if (newNotification.userId === user?.id) {
-        console.log('自分の通知が作成されました:', newNotification.title);
         setRecentNotifications(prev => {
           // 既に存在する場合は追加しない
           if (prev.some(n => n.id === newNotification.id)) {
@@ -240,14 +237,10 @@ export function NotificationBell() {
           return [newNotification, ...prev.slice(0, 9)];
         });
         // 未読数を即座に更新
-        setUnreadCount(prev => {
-          console.log('未読数を更新:', prev, '→', prev + 1);
-          return prev + 1;
-        });
+        setUnreadCount(prev => prev + 1);
       }
     },
     onNotificationUpdated: (updatedNotification) => {
-      console.log('リアルタイム通知更新:', updatedNotification);
       // 自分の通知のみ処理
       if (updatedNotification.userId === user?.id) {
         setRecentNotifications(prev => 

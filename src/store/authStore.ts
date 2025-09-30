@@ -95,11 +95,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       const { data: { session }, error } = await supabase.auth.getSession()
       
       if (error) {
-        console.error('セッション取得エラー:', error)
-        
         // リフレッシュトークンエラーの場合は認証状態をクリア
         if (error.message?.includes('Refresh Token') || error.message?.includes('Invalid Refresh Token')) {
-          console.log('リフレッシュトークンエラーを検出、認証状態をクリアします')
           await get().clearAuth()
           return
         }
@@ -130,7 +127,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       supabase.auth.onAuthStateChange(async (event, session) => {
         // リフレッシュトークンエラーの処理
         if (event === 'SIGNED_OUT' && !session) {
-          console.log('認証状態が変更されました:', event)
           set({
             user: null,
             userData: null,
@@ -180,14 +176,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             
 
           } catch (error) {
-            console.error('認証状態変更処理中にエラー:', error)
-            
             // リフレッシュトークンエラーの場合は認証状態をクリア
             if (error instanceof Error && (
               error.message?.includes('Refresh Token') || 
               error.message?.includes('Invalid Refresh Token')
             )) {
-              console.log('認証状態変更中にリフレッシュトークンエラーを検出、認証状態をクリアします')
               await get().clearAuth()
               return
             }
@@ -230,7 +223,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       
       // IDの場合は、displayIDでユーザーを検索してメールアドレスを取得
       if (!isEmail) {
-        console.log('Searching for user with displayId:', emailOrId);
         try {
           const response = await fetch('/api/auth/get-email-by-id', {
             method: 'POST',
@@ -240,15 +232,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             body: JSON.stringify({ displayId: emailOrId }),
           })
           
-          console.log('API response status:', response.status);
-          
           if (response.ok) {
             const data = await response.json()
-            console.log('Found email:', data.email);
             email = data.email
           } else {
             const errorData = await response.json()
-            console.log('API error:', errorData);
             
             // ネットワーク接続エラーの特別処理
             if (errorData.type === 'network_connection_error') {
@@ -265,8 +253,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             set({ isLoading: false, error: authError })
             return authError
           }
-        } catch (error) {
-          console.error('Error fetching user by displayId:', error);
+        } catch {
           const authError = { message: 'IDの検索中にエラーが発生しました' }
           set({ isLoading: false, error: authError })
           return authError
@@ -445,11 +432,6 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         redirectUrl = 'https://fullsq.gg/auth/verify';
       }
       
-      // デバッグ用ログ
-      console.log('Email redirect URL:', redirectUrl);
-      
-
-      
       const { data, error } = await supabase.auth.signUp({
         email,
         password,
@@ -605,14 +587,11 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         return authError
       }
     } catch (error) {
-      console.error('fetchUserData中にエラー:', error)
-      
       // リフレッシュトークンエラーの場合は認証状態をクリア
       if (error instanceof Error && (
         error.message?.includes('Refresh Token') || 
         error.message?.includes('Invalid Refresh Token')
       )) {
-        console.log('fetchUserData中にリフレッシュトークンエラーを検出、認証状態をクリアします')
         await get().clearAuth()
         return null
       }
@@ -700,10 +679,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         isLoggingOut: false,
         error: null
       })
-      
-      console.log('認証状態を完全にクリアしました')
-    } catch (error) {
-      console.error('認証クリア中にエラーが発生しました:', error)
+    } catch {
+      // エラーは無視
     }
   },
 }))

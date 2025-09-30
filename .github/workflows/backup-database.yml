@@ -1,0 +1,43 @@
+name: Database Backup
+
+on:
+  schedule:
+    # 毎日午前3時（JST）= 午後6時（UTC）に実行
+    - cron: '0 18 * * *'
+  workflow_dispatch: # 手動実行も可能
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: 'npm'
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Generate Prisma Client
+        run: npx prisma generate
+
+      - name: Run database backup
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+        run: npm run backup:db
+
+      - name: Upload backup to artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: database-backup-${{ github.run_number }}-${{ github.run_attempt }}
+          path: backups/*.json
+          retention-days: 90 # 90日間保持
+
+      - name: Backup status notification
+        if: failure()
+        run: echo "⚠️ バックアップが失敗しました。ログを確認してください。"

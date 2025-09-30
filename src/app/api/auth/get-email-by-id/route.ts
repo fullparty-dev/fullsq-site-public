@@ -4,8 +4,6 @@ import { prisma } from '@/lib/prisma';
 export async function POST(request: NextRequest) {
   try {
     const { displayId } = await request.json();
-    
-    console.log('Received displayId:', displayId);
 
     if (!displayId) {
       return NextResponse.json(
@@ -25,8 +23,6 @@ export async function POST(request: NextRequest) {
         email: true,
       },
     });
-
-    console.log('Found user in database:', user);
 
     if (!user) {
       return NextResponse.json(

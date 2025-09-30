@@ -250,8 +250,7 @@ export async function POST(
           });
         });
 
-        const establishmentNotifications = await Promise.all(establishmentNotificationPromises);
-        console.log('パーティ成立通知作成完了:', establishmentNotifications.length, '件');
+        await Promise.all(establishmentNotificationPromises);
       }
     }
 
@@ -303,16 +302,7 @@ export async function POST(
         });
       });
 
-      const createdNotifications = await Promise.all(notificationPromises);
-      console.log('通知作成完了:', createdNotifications.length, '件');
-      createdNotifications.forEach(notification => {
-        console.log('作成された通知:', {
-          id: notification.id,
-          userId: notification.userId,
-          title: notification.title,
-          type: notification.type
-        });
-      });
+      await Promise.all(notificationPromises);
     }
 
     // セキュリティログ

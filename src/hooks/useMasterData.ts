@@ -55,7 +55,6 @@ export function useMasterData(): UseMasterDataReturn {
         if (cached) {
           const { data: cachedData, timestamp } = JSON.parse(cached);
           if (Date.now() - timestamp < CACHE_DURATION) {
-            console.log('🚀 マスターデータをローカルキャッシュから取得');
             setData(cachedData);
             setIsCached(true);
             setLastUpdated(new Date(timestamp).toISOString());
@@ -64,8 +63,6 @@ export function useMasterData(): UseMasterDataReturn {
           }
         }
       }
-
-      console.log('🔄 マスターデータをAPIから取得中...');
       
       const response = await fetch('/api/master-data');
       if (!response.ok) {
@@ -87,8 +84,6 @@ export function useMasterData(): UseMasterDataReturn {
         data: result.data,
         timestamp: Date.now()
       }));
-
-      console.log('✅ マスターデータをローカルキャッシュに保存完了');
 
     } catch (err) {
       console.error('❌ マスターデータ取得エラー:', err);

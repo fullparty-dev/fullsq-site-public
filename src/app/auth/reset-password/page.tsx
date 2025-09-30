@@ -53,26 +53,8 @@ function ResetPasswordContent() {
       const finalToken = urlToken || hashToken || token;
       const finalType = urlType || hashType || type;
       
-      console.log('Reset password URL params:', { 
-        urlToken, 
-        urlType, 
-        hashToken, 
-        hashType,
-        accessToken,
-        refreshToken,
-        finalToken, 
-        finalType,
-        token, 
-        type,
-        hash,
-        fullUrl: typeof window !== 'undefined' ? window.location.href : '',
-        searchParams: typeof window !== 'undefined' ? window.location.search : '',
-        pathname: typeof window !== 'undefined' ? window.location.pathname : ''
-      });
-      
       // アクセストークンがある場合（Supabaseが既に認証を完了している）
       if (accessToken && refreshToken) {
-        console.log('Access token found - Supabase already authenticated, setting session...');
         setHasProcessedToken(true);
         
         try {
@@ -90,7 +72,6 @@ function ResetPasswordContent() {
             return;
           }
           
-          console.log('Session set successfully:', data);
           setStatus('idle'); // セッション設定成功、パスワード入力画面を表示
           
         } catch (error) {
@@ -103,7 +84,6 @@ function ResetPasswordContent() {
       // リセットトークンがある場合は検証を実行
       else if (finalToken && finalType === 'recovery') {
         try {
-          console.log('Verifying reset token...', finalToken.substring(0, 20) + '...');
           setHasProcessedToken(true); // 処理開始フラグを設定
           
           // Supabaseでリセットトークンを検証
@@ -120,7 +100,6 @@ function ResetPasswordContent() {
             return;
           }
           
-          console.log('Token verified successfully:', data);
           setStatus('idle'); // 検証成功、パスワード入力画面を表示
           
         } catch (error) {
@@ -183,8 +162,6 @@ function ResetPasswordContent() {
         toast.error('エラー', '認証セッションが見つかりません。パスワードリセットリンクが無効または期限切れの可能性があります。');
         return;
       }
-      
-      console.log('Session found, updating password...');
       
       // Supabaseクライアントサイドでパスワードを更新
       const { error } = await supabase.auth.updateUser({

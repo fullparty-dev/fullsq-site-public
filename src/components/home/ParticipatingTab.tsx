@@ -208,7 +208,6 @@ export default function ParticipatingTab() {
           <div className="flex flex-col gap-3">
             <Button 
               onClick={async () => {
-                console.log('🚀 確認ダイアログから退出実行');
                 if (selectedParty) {
                   // 成立済みパーティなら評価モーダルを直接表示
                   if (selectedParty.hasBeenEstablished) {
@@ -216,7 +215,6 @@ export default function ParticipatingTab() {
                     setIsEvaluationModalOpen(true);
                   } else {
                     // 未成立パーティの直接退出処理
-                    console.log('🎯 未成立パーティ - 直接退出実行');
                     try {
                       const token = await import('@/lib/auth').then(m => m.getAuthToken());
                       const response = await fetch(`/api/party/${selectedParty.id}/leave`, {
@@ -228,7 +226,6 @@ export default function ParticipatingTab() {
                       });
                       
                       const data = await response.json();
-                      console.log('📡 未成立パーティ退出APIレスポンス:', data);
                       
                       if (!response.ok) throw new Error(data.error || '退出に失敗しました');
                       
@@ -242,10 +239,8 @@ export default function ParticipatingTab() {
                       setSelectedParty(null);
                       
                       toast.success('パーティから退出しました');
-                      console.log('✅ 未成立パーティ退出完了');
                       
                     } catch (error) {
-                      console.error('❌ 未成立パーティ退出エラー:', error);
                       toast.error('退出に失敗しました', error instanceof Error ? error.message : undefined);
                     }
                   }

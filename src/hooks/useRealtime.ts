@@ -37,36 +37,30 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
   useEffect(() => {
     // 認証状態が初期化されていない場合は待機
     if (!isInitialized) {
-      console.log('🔌 認証状態の初期化を待機中...');
       setStatus('CONNECTING');
       return;
     }
     
     if (!isAuthenticated || !user?.id) {
-      console.log('🔌 認証されていないため、リアルタイム接続を停止');
       setStatus('DISCONNECTED');
       return;
     }
 
     // リアルタイムが無効化されている場合はスキップ
     if (isRealtimeDisabled) {
-      console.log('⚠️ リアルタイム機能は無効化されています（ネットワーク制限）');
       setStatus('DISABLED');
       return;
     }
 
     // 既存の接続を完全にクリーンアップ
     if (subscriptionRef.current) {
-      console.log('🧹 既存の接続を完全にクリーンアップ中...');
       supabase.removeChannel(subscriptionRef.current);
       subscriptionRef.current = null;
     }
     
     // 全てのチャンネルをクリーンアップ（重複接続を防ぐ）
-    console.log('🧹 全てのチャンネルをクリーンアップ中...');
     supabase.removeAllChannels();
 
-    console.log('🔌 リアルタイム接続を開始中...');
     setStatus('CONNECTING');
     retryCountRef.current = 0; // 新しい接続開始時に再試行カウンターをリセット
 
@@ -85,7 +79,6 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
 
            // パーティテーブルの変更を監視
       const channelName = `parties-${user.id}`;
-      console.log(`🔌 チャンネル名: ${channelName}`);
       const partiesSubscription = supabase
         .channel(channelName, {
           config: {
@@ -137,22 +130,8 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
           table: 'party_members'
         },
         (payload: RealtimePayload) => {
-          console.log('🔔 party_members リアルタイムイベント:', {
-            eventType: payload.eventType,
-            partyId: payload.new?.partyId,
-            userId: payload.new?.userId,
-            leftAt: payload.new?.leftAt,
-            oldLeftAt: payload.old?.leftAt
-          });
-          
-          // デバッグ用：payload全体を確認（必要に応じてコメントアウト）
-          // console.log('🔍 payload全体:', payload);
-          // console.log('🔍 payload.new:', payload.new);
-          // console.log('🔍 payload.old:', payload.old);
-          
           // payload.new と payload.old が空の場合は手動データ取得
           if (Object.keys(payload.new).length === 0 && Object.keys(payload.old).length === 0) {
-            console.log('⚠️ リアルタイムデータが空のため、手動でデータを再取得します');
             if (callbacks.onMemberJoined) {
               // 手動データ取得のトリガーとして使用
               callbacks.onMemberJoined('manual_refresh', {} as PartyMember);
@@ -162,7 +141,6 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
           
           switch (payload.eventType) {
             case 'INSERT':
-              console.log('✅ 新規入室イベントを検出');
               if (callbacks.onMemberJoined) {
                 callbacks.onMemberJoined(payload.new.partyId as string, payload.new as PartyMember);
               }
@@ -171,14 +149,12 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
             case 'UPDATE':
               // leftAtが設定された場合（退出）
               if (payload.old.leftAt === null && payload.new.leftAt !== null) {
-                console.log('❌ 退出イベントを検出');
                 if (callbacks.onMemberLeft) {
                   callbacks.onMemberLeft(payload.new.partyId as string, payload.new.userId as string);
                 }
               }
               // leftAtがnullにリセットされた場合（再入室）
               else if (payload.old.leftAt !== null && payload.new.leftAt === null) {
-                console.log('✅ 再入室イベントを検出');
                 if (callbacks.onMemberJoined) {
                   callbacks.onMemberJoined(payload.new.partyId as string, payload.new as PartyMember);
                 }
@@ -217,7 +193,6 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
         }
       )
       .subscribe((status, err) => {
-        console.log(`🔌 リアルタイム接続状態: ${status}`);
         setStatus(status);
         if (err && status === 'CHANNEL_ERROR') {
           console.error('❌ リアルタイム接続エラー:', err);
@@ -226,22 +201,18 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
                  if (err.message?.includes('mismatch between server and client bindings')) {
                    if (retryCountRef.current < maxRetries) {
                      retryCountRef.current += 1;
-                     console.log(`🔄 バインディングエラーを検出、接続を完全にクリーンアップして再試行します... (${retryCountRef.current}/${maxRetries})`);
                      
                      // 既存の接続を完全にクリーンアップ
                      if (subscriptionRef.current) {
-                       console.log('🧹 既存のチャンネルを完全にクリーンアップ中...');
                        supabase.removeChannel(subscriptionRef.current);
                        subscriptionRef.current = null;
                      }
                      
                      // 全てのチャンネルをクリーンアップ
-                     console.log('🧹 全てのチャンネルをクリーンアップ中...');
                      supabase.removeAllChannels();
                      
                      // 少し待ってから再試行
                      setTimeout(() => {
-                       console.log('🔄 クリーンアップ完了、接続を再試行します...');
                        // 再試行はuseEffectの依存配列によって自動的に実行される
                      }, 2000 * retryCountRef.current); // より長い間隔で再試行
                    } else {
@@ -250,7 +221,6 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
                    }
                  }
         } else if (status === 'SUBSCRIBED') {
-          console.log('✅ リアルタイム接続が確立されました');
           retryCountRef.current = 0; // 成功時に再試行カウンターをリセット
         }
       });
@@ -267,13 +237,11 @@ export function useRealtime(options: UseRealtimeOptions = {}) {
   // 手動でリアルタイム接続を完全に解除する関数
   const unsubscribe = () => {
     if (subscriptionRef.current) {
-      console.log('🧹 手動でリアルタイム接続を完全にクリーンアップ中...');
       supabase.removeChannel(subscriptionRef.current);
       subscriptionRef.current = null;
     }
     
     // 全てのチャンネルをクリーンアップ
-    console.log('🧹 全てのチャンネルをクリーンアップ中...');
     supabase.removeAllChannels();
   };
 

@@ -35,8 +35,8 @@ export default function AuthProvider({
           const responseData = await response.json();
           setMaintenanceInfo(responseData.data);
         }
-      } catch (error) {
-        console.error('メンテナンス情報の取得に失敗:', error);
+      } catch {
+        // エラーは無視
       } finally {
         setIsMaintenanceCheckComplete(true);
       }
@@ -53,7 +53,6 @@ export default function AuthProvider({
 
     // BAN状態チェック
     if (userData.account?.accountStatus === 'banned') {
-      console.log('🚨 AuthProvider: BANユーザーをBANページにリダイレクト');
       router.push('/banned');
       return;
     }
@@ -61,28 +60,17 @@ export default function AuthProvider({
 
   // メンテナンス制御
   useEffect(() => {
-    console.log('🔍 AuthProvider: メンテナンス制御チェック', {
-      isMaintenanceCheckComplete,
-      isAuthenticated,
-      maintenanceInfo,
-      userData,
-      currentPath: pathname
-    });
-
     if (!isMaintenanceCheckComplete || !isAuthenticated || !userData) {
-      console.log('⏳ AuthProvider: 条件未満、スキップ');
       return;
     }
 
     // メンテナンスページにいる場合はスキップ
     if (pathname === '/maintenance') {
-      console.log('⏭️ AuthProvider: メンテナンスページにいるためスキップ');
       return;
     }
 
     // メンテナンス中でない場合は何もしない
     if (!maintenanceInfo?.isMaintenance) {
-      console.log('✅ AuthProvider: メンテナンス中ではない');
       return;
     }
 
@@ -90,25 +78,14 @@ export default function AuthProvider({
     const isAdmin = userData?.account?.role === 'admin';
     const isDeveloper = userData?.account?.specialFlags?.includes('developer');
 
-    console.log('🔐 AuthProvider: ユーザー権限チェック', {
-      role: userData?.account?.role,
-      specialFlags: userData?.account?.specialFlags,
-      isAdmin,
-      isDeveloper
-    });
-
     if (!isAdmin && !isDeveloper) {
-      console.log('🚨 AuthProvider: 一般ユーザーをメンテナンスページにリダイレクト');
       router.push('/maintenance');
-    } else {
-      console.log('✅ AuthProvider: 管理者/開発者、アクセス許可');
     }
   }, [isMaintenanceCheckComplete, isAuthenticated, maintenanceInfo, userData, router, pathname]);
 
   useEffect(() => {
     // initialize関数の存在チェック
     if (!initialize || typeof initialize !== 'function') {
-      console.error('initialize function is not available');
       return;
     }
 

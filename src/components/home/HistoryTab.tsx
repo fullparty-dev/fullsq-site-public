@@ -141,8 +141,8 @@ export default function HistoryTab() {
         
         setEvaluations(pastEvaluations);
       }
-    } catch (error) {
-      console.warn('過去の評価読み込みエラー:', error);
+    } catch {
+      // エラーは無視
     }
   }, []);
 

@@ -48,19 +48,10 @@ function BannedPageContent() {
   const handleRefresh = async () => {
     setIsRefreshing(true);
     try {
-      console.log('🔍 現在の認証状態:', {
-        isAuthenticated,
-        isInitialized,
-        userData: userData ? 'exists' : 'null',
-        accountStatus: userData?.account?.accountStatus
-      });
-      
       // 認証トークンを取得
       const token = await getAuthToken();
-      console.log('🔍 認証トークン:', token ? 'exists' : 'null');
       
       if (!token) {
-        console.log('🔄 認証トークンなし、ログインページにリダイレクト');
         router.push('/auth/login');
         return;
       }
@@ -71,34 +62,18 @@ function BannedPageContent() {
           'Authorization': `Bearer ${token}`
         }
       });
-      console.log('🔍 APIレスポンス:', {
-        status: response.status,
-        ok: response.ok,
-        statusText: response.statusText
-      });
       
       if (response.ok) {
         const userDataResponse = await response.json();
-        console.log('🔍 再取得したユーザーデータ:', userDataResponse);
         
         // BAN状態でない場合はホームにリダイレクト
         if (userDataResponse.data?.account?.accountStatus !== 'banned') {
-          console.log('🔄 BAN状態でない、ホームにリダイレクト');
           router.push('/home/participating');
           return;
         }
-        
-        console.log('✅ BAN状態が確認されました');
-      } else {
-        // APIエラーの場合でも、BANページにいるということはBAN状態の可能性が高い
-        // そのままBANページに留まる
-        console.log('🔄 APIエラー、BANページに留まる');
-        console.log('✅ BAN状態が確認されました（APIエラー）');
       }
-    } catch (error) {
-      console.error('状態確認に失敗:', error);
+    } catch {
       // エラーの場合もBANページに留まる
-      console.log('✅ BAN状態が確認されました（エラー）');
     } finally {
       setIsRefreshing(false);
     }

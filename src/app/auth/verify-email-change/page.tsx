@@ -27,18 +27,14 @@ function VerifyEmailChangeContent() {
       const type = searchParams.get('type');
       const completed = searchParams.get('completed');
       
-      console.log('Email change verification params:', { token, type, completed });
-      
       // メール変更完了の場合（LPからリダイレクトされた場合）
       if (completed === 'true') {
-        console.log('Email change completed, updating database and frontend');
         setHasProcessed(true);
         setStatus('loading');
         
         try {
           // セッションを手動で更新してUSER_UPDATEDイベントをトリガー
           await supabase.auth.refreshSession();
-          console.log('Session refreshed after email change completion');
           
           // 現在のユーザー情報を取得
           const { data: { user }, error: userError } = await supabase.auth.getUser();
@@ -61,8 +57,7 @@ function VerifyEmailChangeContent() {
             setTimeout(() => {
               window.location.href = '/account';
             }, 2000);
-          } catch (error) {
-            console.warn('Failed to reload page:', error);
+          } catch {
             // フォールバック: 通常のリダイレクト
             setTimeout(() => {
               router.push('/account');
@@ -86,7 +81,6 @@ function VerifyEmailChangeContent() {
       }
 
       try {
-        console.log('Verifying email change token...');
         setHasProcessed(true);
         
         // Supabaseでメール変更トークンを検証
@@ -103,14 +97,11 @@ function VerifyEmailChangeContent() {
           return;
         }
         
-        console.log('Email change verified successfully:', data);
-        
         // セッションを手動で更新してUSER_UPDATEDイベントをトリガー
         try {
           await supabase.auth.refreshSession();
-          console.log('Session refreshed after email change verification');
-        } catch (refreshError) {
-          console.warn('Session refresh failed:', refreshError);
+        } catch {
+          // エラーは無視
         }
         
         // 新しいメールアドレスを取得
@@ -129,8 +120,7 @@ function VerifyEmailChangeContent() {
           setTimeout(() => {
             window.location.href = '/account';
           }, 2000);
-        } catch (error) {
-          console.warn('Failed to reload page:', error);
+        } catch {
           // フォールバック: 通常のリダイレクト
           setTimeout(() => {
             router.push('/account');

@@ -42,11 +42,9 @@ export class RealtimeFallback {
   startPolling() {
     if (this.isPolling) return;
     
-    console.log('🔄 リアルタイム接続失敗のため、ポーリングモードに切り替えます');
     this.isPolling = true;
     
     this.pollingInterval = setInterval(() => {
-      console.log('📡 定期的にデータを更新中...');
       this.onUpdate();
     }, REALTIME_CONFIG.POLLING_INTERVAL);
   }
@@ -57,7 +55,6 @@ export class RealtimeFallback {
       this.pollingInterval = null;
     }
     this.isPolling = false;
-    console.log('⏹️ ポーリングを停止しました');
   }
   
   get isActive() {

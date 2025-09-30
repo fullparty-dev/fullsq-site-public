@@ -71,12 +71,10 @@ export default function AdminMaintenancePage() {
       
       if (data.success && data.data) {
         const info = data.data;
-        console.log('Fetched maintenance info:', info);
         setMaintenanceInfo(info);
         setIsAnnouncement(info.isAnnouncement);
         setIsMaintenance(info.isMaintenance);
         const statusValue = info.status && info.status !== 'none' ? info.status : 'emergency';
-        console.log('Setting status to:', statusValue);
         setStatus(statusValue);
         setStartAt(formatDateTimeForInput(info.startAt));
         setEndAt(formatDateTimeForInput(info.endAt));
