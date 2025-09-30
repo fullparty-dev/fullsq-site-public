@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState, Suspense } from 'react';
-import { useRouter } from 'next/navigation';
+// import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Wrench, Clock, MessageSquareWarning, ExternalLink, RefreshCw } from 'lucide-react';
@@ -18,7 +18,7 @@ interface MaintenanceInfo {
 }
 
 function MaintenancePageContent() {
-  const router = useRouter();
+  // const router = useRouter();
   const [maintenanceInfo, setMaintenanceInfo] = useState<MaintenanceInfo | null>(null);
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
@@ -69,7 +69,7 @@ function MaintenancePageContent() {
   const formatDateTime = (dateString: string) => {
     try {
       return format(new Date(dateString), 'yyyy年MM月dd日 HH:mm', { locale: ja });
-    } catch (error) {
+    } catch {
       return dateString;
     }
   };

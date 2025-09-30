@@ -1,42 +1,19 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { AlertTriangle, Clock, Wrench } from 'lucide-react';
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
-
-
-interface MaintenanceInfo {
-  id: string;
-  isAnnouncement: boolean;
-  isMaintenance: boolean;
-  status: string; // "emergency", "scheduled", "active"
-  startAt: string | null;
-  endAt: string | null;
-  message: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
+import { useMaintenanceStore } from '@/store/useMaintenanceStore';
 
 export function MaintenanceAnnouncement() {
-  const [maintenanceInfo, setMaintenanceInfo] = useState<MaintenanceInfo | null>(null);
+  const { info: maintenanceInfo, fetchMaintenanceInfo } = useMaintenanceStore();
 
   useEffect(() => {
-    const fetchMaintenanceInfo = async () => {
-      try {
-        const response = await fetch('/api/maintenance');
-        const data = await response.json();
-        
-        if (data.success && data.data) {
-          setMaintenanceInfo(data.data);
-        }
-      } catch (error) {
-        console.error('Failed to fetch maintenance info:', error);
-      }
-    };
-
-    fetchMaintenanceInfo();
-  }, []);
+    if (!maintenanceInfo) {
+      fetchMaintenanceInfo();
+    }
+  }, [maintenanceInfo, fetchMaintenanceInfo]);
 
   // 告知表示の条件
   const shouldShowAnnouncement = maintenanceInfo?.isAnnouncement &&

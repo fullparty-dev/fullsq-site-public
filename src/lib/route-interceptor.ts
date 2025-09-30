@@ -96,7 +96,7 @@ function getRouteConfig(pathname: string): RouteConfig {
  */
 export async function interceptRoute(
   request: NextRequest,
-  handler: (request: NextRequest, ...args: any[]) => Promise<NextResponse>
+  handler: (request: NextRequest, ...args: unknown[]) => Promise<NextResponse>
 ): Promise<NextResponse> {
   const pathname = new URL(request.url).pathname;
   const config = getRouteConfig(pathname);
@@ -117,7 +117,7 @@ export async function interceptRoute(
       const supabase = createServerSupabaseClient();
       const { data: { user } } = await supabase.auth.getUser(token);
       userId = user?.id;
-    } catch (error) {
+  } catch {
       // 認証エラーは無視
     }
   }

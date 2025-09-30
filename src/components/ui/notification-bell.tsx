@@ -7,7 +7,7 @@ import { Button } from '@/components/ui/button';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Badge } from '@/components/ui/badge';
 import { useAuth } from '@/hooks/useAuth';
-import { useRealtime } from '@/hooks/useRealtime';
+import { useRealtimeConnection } from '@/hooks/useRealtimeConnection';
 import { getAuthToken } from '@/lib/auth';
 import { Notification } from '@/types/schema';
 import { useRouter } from 'next/navigation';
@@ -223,8 +223,8 @@ export function NotificationBell() {
     return notification.body;
   };
 
-  // リアルタイム通知更新
-  useRealtime({
+  // リアルタイム通知更新（シングルトンパターン）
+  useRealtimeConnection({
     onNotificationCreated: (newNotification) => {
       // 自分の通知のみ処理
       if (newNotification.userId === user?.id) {

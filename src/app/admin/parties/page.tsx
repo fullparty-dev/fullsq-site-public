@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card, CardContent } from '@/components/ui/card';
@@ -76,7 +76,7 @@ export default function AdminPartiesPage() {
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
-  const fetchParties = async () => {
+  const fetchParties = useCallback(async () => {
     try {
       setLoading(true);
       const token = await getAuthToken();
@@ -110,7 +110,7 @@ export default function AdminPartiesPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast, searchTerm, pagination.page, pagination.limit]);
 
   // パーティ一覧取得
   useEffect(() => {
@@ -124,7 +124,7 @@ export default function AdminPartiesPage() {
     }
     
     fetchParties();
-  }, [isInitialized, userData, isAuthenticated, searchTerm, pagination.page]);
+  }, [isInitialized, userData, isAuthenticated, searchTerm, pagination.page, fetchParties]);
 
   const handleDeleteParty = (party: Party) => {
     setSelectedParty(party);

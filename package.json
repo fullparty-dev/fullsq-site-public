@@ -6,7 +6,7 @@
     "dev": "next dev",
     "build": "prisma generate && next build",
     "start": "next start",
-    "lint": "next lint",
+    "lint": "eslint .",
     "postinstall": "prisma generate",
     "check:security": "npm audit",
     "check:types": "tsc --noEmit",
@@ -63,6 +63,7 @@
     "@types/react-dom": "^19",
     "eslint": "^8.57.1",
     "eslint-config-next": "^15.0.3",
+    "eslint-plugin-next": "^0.0.0",
     "glob": "^10.3.10",
     "ts-node": "^10.9.2",
     "typescript": "^5.8.3"

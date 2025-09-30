@@ -10,10 +10,10 @@ import { interceptRoute } from './route-interceptor';
  * 自動制限適用（推奨）
  * ルートパスに基づいて自動的に制限を適用
  */
-export function withAutoRestrictions<T extends (...args: any[]) => Promise<NextResponse>>(
+export function withAutoRestrictions<T extends (request: NextRequest) => Promise<NextResponse>>(
   handler: T
 ): T {
-  return (async (request: NextRequest, ...args: any[]) => {
+  return (async (request: NextRequest) => {
     return interceptRoute(request, handler);
   }) as T;
 }
@@ -22,7 +22,7 @@ export function withAutoRestrictions<T extends (...args: any[]) => Promise<NextR
  * 手動制限適用（後方互換性）
  * 明示的に制限を指定
  */
-export function withRestrictions<T extends (...args: any[]) => Promise<NextResponse>>(
+export function withRestrictions<T extends (...args: unknown[]) => Promise<NextResponse>>(
   restrictions: {
     maintenance?: boolean;
     ban?: boolean;
@@ -32,20 +32,20 @@ export function withRestrictions<T extends (...args: any[]) => Promise<NextRespo
   },
   handler: T
 ): T {
-  return (async (request: NextRequest, ...args: any[]) => {
+  return (async (request: NextRequest) => {
     // カスタム制限設定を一時的に適用
-    const pathname = new URL(request.url).pathname;
-    const customConfig = { ...restrictions };
+    // const pathname = new URL(request.url).pathname;
+    // const customConfig = { ...restrictions };
     
     // カスタム制限でインターセプト
-    return interceptRouteWithConfig(request, handler, customConfig);
+    return interceptRouteWithConfig(request, handler, restrictions);
   }) as T;
 }
 
 /**
  * メンテナンスチェックのみ（後方互換性）
  */
-export function withMaintenanceCheck<T extends (...args: any[]) => Promise<NextResponse>>(
+export function withMaintenanceCheck<T extends (...args: unknown[]) => Promise<NextResponse>>(
   handler: T
 ): T {
   return withRestrictions({ maintenance: true }, handler);
@@ -54,7 +54,7 @@ export function withMaintenanceCheck<T extends (...args: any[]) => Promise<NextR
 /**
  * 管理者権限チェックのみ（後方互換性）
  */
-export function withAdminCheck<T extends (...args: any[]) => Promise<NextResponse>>(
+export function withAdminCheck<T extends (...args: unknown[]) => Promise<NextResponse>>(
   handler: T
 ): T {
   return withRestrictions({ maintenance: true, admin: true }, handler);
@@ -65,12 +65,12 @@ export function withAdminCheck<T extends (...args: any[]) => Promise<NextRespons
  */
 async function interceptRouteWithConfig(
   request: NextRequest,
-  handler: (request: NextRequest, ...args: any[]) => Promise<NextResponse>,
-  config: any
+  handler: (request: NextRequest, ...args: unknown[]) => Promise<NextResponse>,
+  config: Record<string, unknown>
 ): Promise<NextResponse> {
   // route-interceptorのロジックを再利用
   // 簡略化された実装
-  const pathname = new URL(request.url).pathname;
+  // const pathname = new URL(request.url).pathname;
   
   // 公開APIの場合は制限なし
   if (config.public) {
@@ -88,7 +88,7 @@ async function interceptRouteWithConfig(
       const supabase = createServerSupabaseClient();
       const { data: { user } } = await supabase.auth.getUser(token);
       userId = user?.id;
-    } catch (error) {
+    } catch {
       // 認証エラーは無視
     }
   }
@@ -129,7 +129,7 @@ async function interceptRouteWithConfig(
         );
       }
     } catch (error) {
-      logger.error('BAN check failed', error as Error);
+      logger.error('BAN check failed', error instanceof Error ? error : new Error(String(error)));
       return NextResponse.json(
         { 
           error: 'Account verification failed',
@@ -164,7 +164,7 @@ async function interceptRouteWithConfig(
         );
       }
     } catch (error) {
-      logger.error('Admin check failed', error as Error);
+      logger.error('Admin check failed', error instanceof Error ? error : new Error(String(error)));
       return NextResponse.json(
         { error: 'Authorization failed' },
         { status: 500 }
@@ -197,7 +197,7 @@ async function interceptRouteWithConfig(
         );
       }
     } catch (error) {
-      logger.error('Developer check failed', error as Error);
+      logger.error('Developer check failed', error instanceof Error ? error : new Error(String(error)));
       return NextResponse.json(
         { error: 'Authorization failed' },
         { status: 500 }

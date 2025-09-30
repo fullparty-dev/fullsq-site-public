@@ -1,6 +1,6 @@
 'use client';
 
-import { usePathname } from 'next/navigation';
+// import { usePathname } from 'next/navigation';
 import Footer from './Footer';
 
 export function ConditionalFooter() {
