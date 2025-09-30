@@ -1,12 +1,15 @@
 'use client';
 import Image from "next/image";
-import { useEffect, useState } from "react";
+import { useEffect, useState, lazy, Suspense } from "react";
 import { useRouter } from "next/navigation";
 import { Download, ExternalLink, SquarePlus } from "lucide-react";
-import { MaintenanceAnnouncement } from "@/components/MaintenanceAnnouncement";
+import { isNavigatorStandalone, isStringOrNull } from "@/types/schema";
 
-// 動的レンダリングを強制
-export const dynamic = 'force-dynamic';
+// 動的インポート：初回表示に不要なコンポーネントを遅延読み込み
+const MaintenanceAnnouncement = lazy(() => import("@/components/MaintenanceAnnouncement").then(m => ({ default: m.MaintenanceAnnouncement })));
+const LPFooter = lazy(() => import("@/components/LPFooter"));
+const ScreenshotCarousel = lazy(() => import("@/components/ScreenshotCarousel"));
+
 // iOS Safari PWA flag typing
 declare global {
   interface Navigator {
@@ -14,27 +17,9 @@ declare global {
   }
 }
 
-// メンテナンス情報の型定義
-interface MaintenanceInfo {
-  id: string;
-  isAnnouncement: boolean;
-  isMaintenance: boolean;
-  status: string; // "emergency", "scheduled", "active"
-  startAt: string | null;
-  endAt: string | null;
-  message: string | null;
-  createdAt: string;
-  updatedAt: string;
-}
-
-import LPFooter from "@/components/LPFooter";
-import ScreenshotCarousel from "@/components/ScreenshotCarousel";
-import { isNavigatorStandalone, isStringOrNull } from "@/types/schema";
-
 export default function Home() {
   const [os, setOs] = useState<"ios" | "android" | "other">("other");
   const [hasMounted, setHasMounted] = useState(false);
-  const [maintenanceInfo, setMaintenanceInfo] = useState<MaintenanceInfo | null>(null);
   const router = useRouter();
 
   useEffect(() => {
@@ -49,25 +34,7 @@ export default function Home() {
     }
   }, []);
 
-  // メンテナンス情報を取得
-  useEffect(() => {
-    const fetchMaintenanceInfo = async () => {
-      try {
-        const response = await fetch('/api/maintenance');
-        const data = await response.json();
-        
-        if (data.success && data.data) {
-          setMaintenanceInfo(data.data);
-        }
-      } catch {
-        // エラーは無視
-      }
-    };
-
-    fetchMaintenanceInfo();
-  }, []);
-
-  // メール変更の検出とリダイレクト
+  // 初回マウント時の処理を統合（メール変更検出 + PWAリダイレクト）
   useEffect(() => {
     if (!hasMounted) return;
     
@@ -75,7 +42,7 @@ export default function Home() {
     const searchParams = url.searchParams;
     const hash = url.hash;
     
-    // URLパラメータからメール変更を検出
+    // 1. メール変更の検出とリダイレクト
     const urlToken = searchParams.get('token');
     const urlType = searchParams.get('type');
     
@@ -84,9 +51,7 @@ export default function Home() {
       return;
     }
     
-    // フラグメント（#）からメール変更を検出
     if (hash.includes('type=email_change') || hash.includes('email_change') || hash.includes('access_token')) {
-      // access_tokenがある場合は、メール変更完了として処理
       if (hash.includes('access_token')) {
         router.push('/auth/verify-email-change?completed=true');
         return;
@@ -98,16 +63,13 @@ export default function Home() {
         return;
       }
     }
-  }, [hasMounted, router]);
-
-  // PWAスマート起動：最後に開いたゲームの募集に遷移（モードも復元）
-  useEffect(() => {
-    if (!hasMounted) return;
+    
+    // 2. PWAスマート起動：最後に開いたゲームの募集に遷移
     try {
       const isStandalone =
         window.matchMedia('(display-mode: standalone)').matches ||
         (isNavigatorStandalone(window.navigator) && window.navigator.standalone === true);
-      if (!isStandalone) return; // 通常ブラウザ表示ではLPに留まる
+      if (!isStandalone) return;
 
       const raw = localStorage.getItem('game-storage');
       if (!raw) {
@@ -123,7 +85,6 @@ export default function Home() {
         return;
       }
       
-      // 型安全な状態の取得
       const state = parsed && typeof parsed === 'object' && 'state' in parsed 
         ? (parsed as { state: unknown }).state 
         : parsed;
@@ -140,7 +101,6 @@ export default function Home() {
       );
       const mode = typedState?.selectedModeId;
       
-      // 型安全なモード値の検証
       if (mode !== undefined && !isStringOrNull(mode)) {
         return;
       }
@@ -154,27 +114,7 @@ export default function Home() {
     } catch {
       window.location.replace('/home/participating');
     }
-  }, [hasMounted]);
-
-  // メンテナンス告知の表示判定
-  const shouldShowMaintenanceAnnouncement = maintenanceInfo?.isAnnouncement && 
-    (maintenanceInfo.status === 'emergency' || 
-     (maintenanceInfo.startAt && maintenanceInfo.endAt));
-
-
-
-  // 日時フォーマット関数
-  const formatDateTime = (dateString: string | null) => {
-    if (!dateString) return null;
-    const date = new Date(dateString);
-    return date.toLocaleString('ja-JP', {
-      timeZone: 'Asia/Tokyo',
-      month: '2-digit',
-      day: '2-digit',
-      hour: '2-digit',
-      minute: '2-digit'
-    });
-  };
+  }, [hasMounted, router]);
 
   return (
     <div
@@ -182,7 +122,9 @@ export default function Home() {
       style={{ margin: 0, padding: 0 }}
     >
       <header className="fixed top-0 left-0 right-0 bg-[var(--header-color)] z-50">
-        <MaintenanceAnnouncement />
+        <Suspense fallback={null}>
+          <MaintenanceAnnouncement />
+        </Suspense>
         {/* メインヘッダー */}
         <div className="flex items-center gap-4 p-4">
           <Image
@@ -262,7 +204,9 @@ export default function Home() {
         
         {/* 5. スクリーンショットカルーセル（機能説明） */}
         <div className="mt-12 w-full">
-          <ScreenshotCarousel />
+          <Suspense fallback={<div className="h-96 flex items-center justify-center"><div className="animate-pulse text-muted-foreground">読み込み中...</div></div>}>
+            <ScreenshotCarousel />
+          </Suspense>
         </div>
         
         {/* 6. Discord CTA（小さめ、補完的） */}
@@ -284,7 +228,9 @@ export default function Home() {
           </a>
         </div>
       </main>
-      <LPFooter />
+      <Suspense fallback={null}>
+        <LPFooter />
+      </Suspense>
     </div>
   );
 }

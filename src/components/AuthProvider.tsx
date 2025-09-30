@@ -1,18 +1,10 @@
 'use client';
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
 import { useAuthStore } from '@/store/authStore';
+import { useMaintenanceStore } from '@/store/useMaintenanceStore';
 import { resetAuthOnPageLoad } from '@/lib/auth';
-
-interface MaintenanceInfo {
-  isMaintenance: boolean;
-  isAnnouncement: boolean;
-  status?: string;
-  startAt?: string;
-  endAt?: string;
-  message?: string;
-}
 
 export default function AuthProvider({
   children,
@@ -21,29 +13,16 @@ export default function AuthProvider({
 }) {
   const initialize = useAuthStore((state) => state.initialize);
   const { isAuthenticated, userData } = useAuthStore();
+  const { info: maintenanceInfo, fetchMaintenanceInfo } = useMaintenanceStore();
   const pathname = usePathname();
   const router = useRouter();
-  const [maintenanceInfo, setMaintenanceInfo] = useState<MaintenanceInfo | null>(null);
-  const [isMaintenanceCheckComplete, setIsMaintenanceCheckComplete] = useState(false);
 
-  // メンテナンス情報の取得
+  // メンテナンス情報の取得（グローバルストアを使用）
   useEffect(() => {
-    const fetchMaintenanceInfo = async () => {
-      try {
-        const response = await fetch('/api/maintenance');
-        if (response.ok) {
-          const responseData = await response.json();
-          setMaintenanceInfo(responseData.data);
-        }
-      } catch {
-        // エラーは無視
-      } finally {
-        setIsMaintenanceCheckComplete(true);
-      }
-    };
-
-    fetchMaintenanceInfo();
-  }, []);
+    if (!maintenanceInfo) {
+      fetchMaintenanceInfo();
+    }
+  }, [maintenanceInfo, fetchMaintenanceInfo]);
 
   // BANチェック
   useEffect(() => {
@@ -60,7 +39,7 @@ export default function AuthProvider({
 
   // メンテナンス制御
   useEffect(() => {
-    if (!isMaintenanceCheckComplete || !isAuthenticated || !userData) {
+    if (!isAuthenticated || !userData || !maintenanceInfo) {
       return;
     }
 
@@ -70,7 +49,7 @@ export default function AuthProvider({
     }
 
     // メンテナンス中でない場合は何もしない
-    if (!maintenanceInfo?.isMaintenance) {
+    if (!maintenanceInfo.isMaintenance) {
       return;
     }
 
@@ -81,7 +60,7 @@ export default function AuthProvider({
     if (!isAdmin && !isDeveloper) {
       router.push('/maintenance');
     }
-  }, [isMaintenanceCheckComplete, isAuthenticated, maintenanceInfo, userData, router, pathname]);
+  }, [isAuthenticated, maintenanceInfo, userData, router, pathname]);
 
   useEffect(() => {
     // initialize関数の存在チェック

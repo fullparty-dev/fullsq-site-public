@@ -3,7 +3,7 @@ import { supabase } from '@/lib/supabase';
 import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
 import { isPartyEstablished, convertPrismaPartyToParty } from '@/lib/partyUtils';
-import { checkMaintenanceStatus } from '@/lib/maintenance-check';
+// import { checkMaintenanceStatus } from '@/lib/maintenance-check';
 
 export async function POST(
   request: NextRequest,

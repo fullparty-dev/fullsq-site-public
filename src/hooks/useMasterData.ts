@@ -1,4 +1,5 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useEffect } from 'react';
+import { useMasterDataStore } from '@/store/useMasterDataStore';
 
 import type { 
   Game, Plan, Badge, VcTool, Device, AgeGroup,
@@ -34,78 +35,25 @@ interface UseMasterDataReturn {
   lastUpdated: string | null;
 }
 
-const CACHE_KEY = 'master-data-cache';
-const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24時間
-
+/**
+ * マスターデータを取得するフック（Zustandストアベース）
+ * グローバルストアを使用するため、複数コンポーネントで呼び出しても重複取得されない
+ */
 export function useMasterData(): UseMasterDataReturn {
-  const [data, setData] = useState<MasterData | null>(null);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
-  const [isCached, setIsCached] = useState(false);
-  const [lastUpdated, setLastUpdated] = useState<string | null>(null);
+  const { data, loading, error, isCached, lastUpdated, fetchMasterData } = useMasterDataStore();
 
-  const fetchMasterData = useCallback(async (forceRefresh = false) => {
-    try {
-      setLoading(true);
-      setError(null);
-
-      // ローカルストレージからキャッシュを確認
-      if (!forceRefresh) {
-        const cached = localStorage.getItem(CACHE_KEY);
-        if (cached) {
-          const { data: cachedData, timestamp } = JSON.parse(cached);
-          if (Date.now() - timestamp < CACHE_DURATION) {
-            setData(cachedData);
-            setIsCached(true);
-            setLastUpdated(new Date(timestamp).toISOString());
-            setLoading(false);
-            return;
-          }
-        }
-      }
-      
-      const response = await fetch('/api/master-data');
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const result = await response.json();
-      
-      if (!result.success) {
-        throw new Error(result.error || 'マスターデータの取得に失敗しました');
-      }
-
-      setData(result.data);
-      setIsCached(result.cached || false);
-      setLastUpdated(result.lastUpdated);
-
-      // ローカルストレージにキャッシュ
-      localStorage.setItem(CACHE_KEY, JSON.stringify({
-        data: result.data,
-        timestamp: Date.now()
-      }));
-
-    } catch (err) {
-      console.error('❌ マスターデータ取得エラー:', err);
-      setError(err instanceof Error ? err.message : 'マスターデータの取得に失敗しました');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  const refetch = useCallback(async () => {
-    await fetchMasterData(true);
-  }, [fetchMasterData]);
-
+  // コンポーネントマウント時にデータを確保（既にあればスキップ）
   useEffect(() => {
-    fetchMasterData();
-  }, [fetchMasterData]);
+    if (!data && !loading) {
+      fetchMasterData();
+    }
+  }, [data, loading, fetchMasterData]);
 
   return {
     data,
     loading,
     error,
-    refetch,
+    refetch: () => fetchMasterData(true),
     isCached,
     lastUpdated
   };

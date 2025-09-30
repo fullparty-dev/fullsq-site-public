@@ -16,7 +16,7 @@ function BannedPageContent() {
   const [banReason, setBanReason] = useState<string>('');
   const [isLoading, setIsLoading] = useState(false);
   const [isRefreshing, setIsRefreshing] = useState(false);
-  const { userData, isAuthenticated, isInitialized } = useAuth();
+  const { isInitialized } = useAuth();
 
   useEffect(() => {
     // URLパラメータからBAN状態を取得
@@ -120,10 +120,26 @@ function BannedPageContent() {
           </CardHeader>
           
           <CardContent className="space-y-6">
-            {banReason && (
+            {(banReason || accountStatus || banMessage) && (
               <div className="p-4 bg-[hsl(var(--theme-card-inner))] rounded-lg border border-[hsl(var(--theme-border))]">
-                <h3 className="font-semibold text-[hsl(var(--theme-foreground))] mb-2">停止理由</h3>
-                <p className="text-sm text-[hsl(var(--theme-muted-foreground))]">{banReason}</p>
+                {accountStatus && (
+                  <div className="mb-2">
+                    <h3 className="font-semibold text-[hsl(var(--theme-foreground))] mb-1">ステータス</h3>
+                    <p className="text-sm text-[hsl(var(--theme-muted-foreground))]">{accountStatus}</p>
+                  </div>
+                )}
+                {banMessage && (
+                  <div className="mb-2">
+                    <h3 className="font-semibold text-[hsl(var(--theme-foreground))] mb-1">メッセージ</h3>
+                    <p className="text-sm text-[hsl(var(--theme-muted-foreground))]">{banMessage}</p>
+                  </div>
+                )}
+                {banReason && (
+                  <div>
+                    <h3 className="font-semibold text-[hsl(var(--theme-foreground))] mb-1">停止理由</h3>
+                    <p className="text-sm text-[hsl(var(--theme-muted-foreground))]">{banReason}</p>
+                  </div>
+                )}
               </div>
             )}
             

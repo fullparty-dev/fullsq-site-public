@@ -101,7 +101,7 @@ export default function AdminPage() {
     },
     {
       title: 'メンテナンス管理',
-      description: 'メンテナンス告知と制御を行います',
+      description: 'メンテナンス告知とアクセス制限',
       icon: Wrench,
       href: '/admin/maintenance',
       color: 'text-[hsl(var(--state-warning))]',
@@ -110,7 +110,7 @@ export default function AdminPage() {
     },
     {
       title: 'システム設定',
-      description: 'システムの設定とメンテナンス',
+      description: 'システムの設定',
       icon: Settings,
       href: '/admin/settings',
       color: 'text-[hsl(var(--system-gray-600))]',

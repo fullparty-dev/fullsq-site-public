@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/hooks/useAuth';
-import { useRealtime } from '@/hooks/useRealtime';
+import { useRealtimeConnection } from '@/hooks/useRealtimeConnection';
 import { useApiDebounce } from '@/hooks/useDebounce';
 import { getAuthToken } from '@/lib/auth';
 import type { Party } from '@/types/schema';
@@ -57,10 +57,8 @@ export function useRealtimeParties() {
 
   const [fetchInitialParties] = useApiDebounce(fetchInitialPartiesInternal, 300);
 
-  // 🎯 楽観的更新は削除：リアルタイム通知のみで状態管理
-
-  // 🎯 楽観的更新でリアルタイム性を向上
-  const { status: realtimeStatus } = useRealtime({
+  // 🎯 リアルタイム通知のみで状態管理（シングルトンパターン）
+  const { status: realtimeStatus } = useRealtimeConnection({
     onPartyCreated: (newParty) => {
       setParties(prev => [newParty, ...prev]);
     },

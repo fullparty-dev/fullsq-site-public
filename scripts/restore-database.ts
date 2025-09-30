@@ -1,6 +1,5 @@
 import { PrismaClient } from '@prisma/client';
 import fs from 'fs';
-import path from 'path';
 
 const prisma = new PrismaClient();
 
@@ -13,7 +12,12 @@ async function restoreDatabase(backupFilePath: string) {
       throw new Error(`バックアップファイルが見つかりません: ${backupFilePath}`);
     }
     
-    const backupData = JSON.parse(fs.readFileSync(backupFilePath, 'utf8'));
+    const backupData: {
+      timestamp: string;
+      description: string;
+      counts: Record<string, number>;
+      data: Record<string, unknown>;
+    } = JSON.parse(fs.readFileSync(backupFilePath, 'utf8'));
     console.log(`📁 バックアップファイル: ${backupFilePath}`);
     console.log(`📅 作成日時: ${backupData.timestamp}`);
     
@@ -82,7 +86,7 @@ async function restoreDatabase(backupFilePath: string) {
         continue;
       }
       
-      const data = backupData.data[tableName];
+      const data = backupData.data[tableName] as unknown[];
       if (!data || data.length === 0) {
         console.log(`   ⏭️  ${tableName}: データなし`);
         continue;
@@ -103,14 +107,16 @@ async function restoreDatabase(backupFilePath: string) {
         console.log(`   ✅ ${tableName}: ${data.length}件を復元`);
         totalRestored += data.length;
         
-      } catch (error: any) {
-        console.log(`   ❌ ${tableName}: エラー (${error.message})`);
+      } catch (error: unknown) {
+        console.log(`   ❌ ${tableName}: エラー (${error instanceof Error ? error.message : String(error)})`);
         
         // エラーの詳細を表示
-        if (error.code === 'P2002') {
-          console.log(`      → 重複キーエラー: ${error.meta?.target}`);
-        } else if (error.code === 'P2003') {
-          console.log(`      → 外部キー制約エラー: ${error.meta?.field_name}`);
+        if (error && typeof error === 'object' && 'code' in error) {
+          if (error.code === 'P2002') {
+            console.log(`      → 重複キーエラー: ${(error as any).meta?.target}`);
+          } else if (error.code === 'P2003') {
+            console.log(`      → 外部キー制約エラー: ${(error as any).meta?.field_name}`);
+          }
         }
       }
     }

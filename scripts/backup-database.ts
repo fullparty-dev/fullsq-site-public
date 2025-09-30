@@ -17,7 +17,12 @@ async function createBackup() {
       fs.mkdirSync('backups');
     }
     
-    const backupData: any = {
+    const backupData: {
+      timestamp: string;
+      description: string;
+      counts: Record<string, number>;
+      data: Record<string, unknown>;
+    } = {
       timestamp: new Date().toISOString(),
       description: 'Database backup created by script',
       counts: {},
@@ -44,8 +49,8 @@ async function createBackup() {
         backupData.data[modelName + 's'] = data;
         backupData.counts[modelName + 's'] = data.length;
         console.log(`   ✅ ${modelName}: ${data.length}件`);
-      } catch (error: any) {
-        console.log(`   ❌ ${modelName}: エラー (${error.message})`);
+      } catch (error: unknown) {
+        console.log(`   ❌ ${modelName}: エラー (${error instanceof Error ? error.message : String(error)})`);
         backupData.data[modelName + 's'] = [];
         backupData.counts[modelName + 's'] = 0;
       }
@@ -58,7 +63,7 @@ async function createBackup() {
     console.log(`📁 ファイル: ${backupPath}`);
     
     const totalTables = Object.keys(backupData.counts).length;
-    const totalRecords = Object.values(backupData.counts).reduce((sum: number, count: any) => sum + count, 0);
+    const totalRecords = Object.values(backupData.counts).reduce((sum: number, count: unknown) => sum + (count as number), 0);
     
     console.log(`📊 総計: ${totalTables}テーブル, ${totalRecords}レコード`);
     
