@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { prisma } from '@/lib/prisma';
+import { NextRequest, NextResponse } from 'next/server';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -190,8 +191,8 @@ export async function DELETE(
       }
     });
 
-  } catch (error) {
-    console.error('❌ Admin party delete error:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     
     return NextResponse.json(
       { 

@@ -1,14 +1,16 @@
 'use client';
 
-import React, { useState } from 'react';
-import { useRouter } from 'next/navigation';
+import { Eye, EyeOff, Mail, Lock, Loader2 } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import React, { useState } from 'react';
+
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
 import { useAuthStore } from '@/store/authStore';
-import { Eye, EyeOff, Mail, Lock, Loader2 } from 'lucide-react';
+
 
 export default function LoginPage() {
   const [emailOrId, setEmailOrId] = useState('');
@@ -39,8 +41,8 @@ export default function LoginPage() {
       } else {
         toast.error('ログイン失敗', error.message || 'ログインに失敗しました');
       }
-    } catch (error) {
-      console.error('Login error:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'ログイン中にエラーが発生しました');
     } finally {
       setIsLoading(false);

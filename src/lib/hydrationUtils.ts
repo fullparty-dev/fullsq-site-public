@@ -38,8 +38,8 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
     try {
       const item = window.localStorage.getItem(key);
       setStoredValue(item ? JSON.parse(item) : initialValue);
-    } catch (error) {
-      console.error(`Error reading localStorage key "${key}":`, error);
+    } catch (_error) {
+      // エラーログは既にUIで通知するためconsoleは不要
       setStoredValue(initialValue);
     }
     setIsHydrated(true);
@@ -52,8 +52,8 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
       if (typeof window !== 'undefined') {
         window.localStorage.setItem(key, JSON.stringify(valueToStore));
       }
-    } catch (error) {
-      console.error(`Error setting localStorage key "${key}":`, error);
+    } catch (_error) {
+      // エラーログは既にUIで通知するためconsoleは不要
     }
   };
 

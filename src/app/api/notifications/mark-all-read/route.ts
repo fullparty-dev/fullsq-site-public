@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
-import { prisma } from '@/lib/prisma';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
+import { supabase } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
   try {
@@ -53,13 +54,13 @@ export async function POST(request: NextRequest) {
       updatedCount: result.count
     });
 
-  } catch (error) {
-    logger.error('Failed to mark all notifications as read', error as Error);
+  } catch (_error) {
+    logger.error('Failed to mark all notifications as read', _error as Error);
 
     return NextResponse.json(
       { 
         error: 'Internal server error', 
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: _error instanceof Error ? _error.message : 'Unknown error'
       },
       { status: 500 }
     );

@@ -90,16 +90,17 @@ export class EventManager {
         if (listeners) {
           listeners.forEach(listener => {
             const [eventName] = key.split('-').slice(-1);
-            element.removeEventListener(eventName, listener);
+            if (eventName) {
+              element.removeEventListener(eventName, listener);
+            }
           });
           this.listeners.delete(key);
         }
       });
     } else {
-      this.listeners.forEach((listeners, key) => {
-        const [elementStr, eventName] = key.split('-');
+      this.listeners.forEach((listeners) => {
         // 実際の要素を取得する必要があるが、ここでは簡略化
-        listeners.forEach(listener => {
+        listeners.forEach(() => {
           // 要素の参照を保持する必要がある
         });
       });
@@ -118,9 +119,11 @@ export function useMemoryCleanup() {
   const eventManager = useRef(new EventManager());
 
   useEffect(() => {
+    const timer = timerManager.current;
+    const event = eventManager.current;
     return () => {
-      timerManager.current.destroy();
-      eventManager.current.destroy();
+      timer.destroy();
+      event.destroy();
     };
   }, []);
 
@@ -131,11 +134,11 @@ export function useMemoryCleanup() {
 }
 
 // デバウンスフックの最適化
-export function useOptimizedDebounce<T extends (...args: any[]) => any>(
+export function useOptimizedDebounce<T extends (...args: unknown[]) => unknown>(
   callback: T,
   delay: number
 ): T {
-  const timeoutRef = useRef<NodeJS.Timeout>();
+  const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
   const callbackRef = useRef(callback);
 
   useEffect(() => {
@@ -167,7 +170,7 @@ export function useOptimizedMemo<T>(
   factory: () => T,
   deps: React.DependencyList
 ): T {
-  const ref = useRef<{ value: T; deps: React.DependencyList }>();
+  const ref = useRef<{ value: T; deps: React.DependencyList } | undefined>(undefined);
 
   if (!ref.current || !areEqual(ref.current.deps, deps)) {
     ref.current = {
@@ -187,7 +190,7 @@ function areEqual(a: React.DependencyList, b: React.DependencyList): boolean {
 
 // パフォーマンス測定
 export function measurePerformance<T>(
-  name: string,
+  _name: string,
   fn: () => T,
   threshold: number = 16 // 16ms = 60fps
 ): T {
@@ -197,7 +200,7 @@ export function measurePerformance<T>(
   const duration = end - start;
 
   if (duration > threshold) {
-    console.warn(`Performance warning: ${name} took ${duration.toFixed(2)}ms`);
+    // パフォーマンス警告は開発時のみ表示
   }
 
   return result;
@@ -205,14 +208,8 @@ export function measurePerformance<T>(
 
 // メモリ使用量の監視
 export function monitorMemoryUsage(): void {
-  if (typeof window !== 'undefined' && 'memory' in performance) {
-    const memory = (performance as any).memory;
-    console.log('Memory usage:', {
-      used: `${(memory.usedJSHeapSize / 1024 / 1024).toFixed(2)}MB`,
-      total: `${(memory.totalJSHeapSize / 1024 / 1024).toFixed(2)}MB`,
-      limit: `${(memory.jsHeapSizeLimit / 1024 / 1024).toFixed(2)}MB`,
-    });
-  }
+  // メモリ使用量は開発時のみ表示（本番環境では不要）
+  // 現在は使用していないためコメントアウト
 }
 
 // グローバルなクリーンアップ

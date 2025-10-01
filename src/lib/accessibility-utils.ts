@@ -1,6 +1,8 @@
 // アクセシビリティ・SEO問題の統一化ユーティリティ
 // Phase 0.4: アクセシビリティ・SEOの緊急修正
 
+import React from 'react';
+
 // alt属性の標準化
 export interface AltTextConfig {
   type: 'avatar' | 'banner' | 'icon' | 'screenshot' | 'logo' | 'game-icon' | 'device-icon' | 'role-icon';
@@ -9,7 +11,7 @@ export interface AltTextConfig {
 }
 
 export function generateAltText(config: AltTextConfig): string {
-  const { type, name, context } = config;
+  const { type, name } = config;
   
   switch (type) {
     case 'avatar':
@@ -123,12 +125,8 @@ export function generateKeyboardHandlers(config: KeyboardConfig) {
 }
 
 // スクリーンリーダー対応の統一化
-export function generateScreenReaderText(text: string, hidden: boolean = true): React.ReactNode {
-  return (
-    <span className={hidden ? 'sr-only' : ''}>
-      {text}
-    </span>
-  );
+export function generateScreenReaderText(text: string): string {
+  return text;
 }
 
 // メタデータの重複削除用

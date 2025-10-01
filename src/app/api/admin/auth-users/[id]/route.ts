@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase';
-import { prisma } from '@/lib/prisma';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
+import { createServerSupabaseClient } from '@/lib/supabase';
 
 export async function DELETE(
   request: NextRequest,
@@ -75,7 +76,7 @@ export async function DELETE(
     const { error: deleteError } = await supabase.auth.admin.deleteUser(userId);
     
     if (deleteError) {
-      console.error('Supabase Auth user delete error:', deleteError);
+      // エラーログは既にレスポンスで返されるため、console.logは不要
       return NextResponse.json(
         { error: 'Failed to delete auth user', details: deleteError.message },
         { status: 500 }
@@ -108,12 +109,12 @@ export async function DELETE(
               await supabase.storage.from(bucketName).remove(userFiles.map(f => f.name));
             }
           }
-        } catch (bucketError) {
-          console.error(`Bucket ${bucketName} error:`, bucketError);
+        } catch (_bucketError) {
+          // ストレージクリーンアップエラーは無視（オプショナル処理）
         }
       }
-    } catch (storageError) {
-      console.error('Storage cleanup error:', storageError);
+    } catch (_storageError) {
+      // ストレージクリーンアップエラーは無視（オプショナル処理）
     }
 
     // アクションログ
@@ -134,13 +135,13 @@ export async function DELETE(
       }
     });
 
-  } catch (error) {
-    console.error('❌ Admin auth user delete error:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     
     return NextResponse.json(
       { 
         error: 'Internal server error',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: _error instanceof Error ? _error.message : 'Unknown error'
       },
       { status: 500 }
     );

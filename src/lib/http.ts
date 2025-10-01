@@ -19,7 +19,7 @@ export function createHttpError(message: string, options?: { status?: number; co
   return error;
 }
 
-export async function parseJsonSafe<T = any>(response: Response): Promise<T | null> {
+export async function parseJsonSafe<T = unknown>(response: Response): Promise<T | null> {
   try {
     return (await response.json()) as T;
   } catch {
@@ -44,7 +44,7 @@ export async function fetchWithTimeout(input: RequestInfo, init?: FetchWithTimeo
   }
 }
 
-export async function requestJson<T = any>(
+export async function requestJson<T = unknown>(
   url: string,
   options: FetchWithTimeoutOptions = {}
 ): Promise<T> {
@@ -65,7 +65,7 @@ export async function requestJson<T = any>(
   return data;
 }
 
-export async function requestJsonWithAuth<T = any>(
+export async function requestJsonWithAuth<T = unknown>(
   url: string,
   options: FetchWithTimeoutOptions = {}
 ): Promise<T> {
@@ -102,7 +102,7 @@ export class RequestManager {
   }
 
   cancelAllRequests(): void {
-    for (const [key, controller] of this.controllers) {
+    for (const [, controller] of this.controllers) {
       controller.abort();
     }
     this.controllers.clear();

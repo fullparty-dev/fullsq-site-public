@@ -61,7 +61,7 @@ export const useMaintenanceStore = create<MaintenanceState>((set, get) => ({
       });
 
     } catch (err) {
-      console.error('❌ メンテナンス情報取得エラー:', err);
+      // エラーログは既にUIで通知するためconsoleは不要
       set({
         error: err instanceof Error ? err.message : 'メンテナンス情報の取得に失敗しました',
         loading: false

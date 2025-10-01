@@ -1,31 +1,31 @@
 'use client';
 
-import { useEffect, useState, useCallback } from 'react';
-import { use } from 'react';
-import { useSearchParams, useRouter } from 'next/navigation';
-import Image from 'next/image';
 
-import { useGameStore } from '@/store/useGameStore';
-import { useAuth } from '@/hooks/useAuth';
-import { getAuthToken } from '@/lib/auth';
-import { usePartyStatus } from '@/hooks/usePartyStatus';
-import { useMasterData } from '@/hooks/useMasterData';
 import { Shapes } from 'lucide-react';
-import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
-import SearchHeader from '@/components/search/SearchHeader';
-import PartyList from '@/components/search/PartyList';
+import Image from 'next/image';
+import { useSearchParams, useRouter } from 'next/navigation';
+import { use } from 'react';
+import { useEffect, useState, useCallback } from 'react';
+
 import { FilterState } from '@/components/game/Filter';
+import PartyCard from '@/components/game/PartyCard';
+import PartyList from '@/components/search/PartyList';
+import SearchHeader from '@/components/search/SearchHeader';
+import { AuthRequiredDialog } from '@/components/ui/auth-required-dialog';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
 import { CreatePartyButton } from '@/components/ui/create-party-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
-import { AuthRequiredDialog } from '@/components/ui/auth-required-dialog';
 import { PartyLimitDialog } from '@/components/ui/party-limit-dialog';
-import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/components/ui/toast';
-import PartyCard from '@/components/game/PartyCard';
-import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { PullToRefreshIndicator } from '@/components/ui/pull-to-refresh-indicator';
-
+import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
+import { useToast } from '@/components/ui/toast';
+import { useAuth } from '@/hooks/useAuth';
+import { useMasterData } from '@/hooks/useMasterData';
+import { usePartyStatus } from '@/hooks/usePartyStatus';
+import { usePullToRefresh } from '@/hooks/usePullToRefresh';
+import { getAuthToken } from '@/lib/auth';
+import { useGameStore } from '@/store/useGameStore';
 import type { Party } from '@/types/schema';
 
 export default function SearchPage({ params }: { params: Promise<{ title: string }> }) {
@@ -76,7 +76,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       setParties(data.parties);
       
     } catch (err) {
-      console.error('パーティ取得エラー:', err);
+      // エラーログは既にUIで通知するためconsoleは不要
       setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
     } finally {
       // プルツーリフレッシュ時はローディング状態にしない
@@ -189,7 +189,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       router.push('/home/participating');
 
     } catch (error) {
-      console.error('パーティ参加エラー:', error);
+      // エラーログは既にUIで通知するためconsoleは不要
       
       // エラーメッセージを表示
       toast.error('パーティの参加に失敗しました', error instanceof Error ? error.message : undefined);
@@ -345,8 +345,11 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
     
     // プレイスタイルフィルター
-    if (filters.styleTags.length > 0 && party.styleTags && party.styleTags.length > 0 && !filters.styleTags.includes(party.styleTags[0])) {
-      return false;
+    if (filters.styleTags.length > 0 && party.styleTags && party.styleTags.length > 0) {
+      const firstStyleTag = party.styleTags[0];
+      if (firstStyleTag && !filters.styleTags.includes(firstStyleTag)) {
+        return false;
+      }
     }
     
     // 年齢スタンスフィルター
@@ -489,7 +492,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
               <PartyList
                 parties={sortedParties}
                 users={[]}
-                currentUserId={user?.id}
+                {...(user?.id ? { currentUserId: user.id } : {})}
                 gameId={title}
                 onJoin={handleJoinPartyClick}
                 className="space-y-2 w-full max-w-md"
@@ -515,7 +518,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
             <div className="-mx-2">
               <PartyCard
                 party={selectedParty}
-                currentUserId={user?.id}
+                {...(user?.id ? { currentUserId: user.id } : {})}
                 showJoinButton={false}
                 className="w-full"
               />

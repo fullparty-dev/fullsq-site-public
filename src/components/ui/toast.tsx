@@ -1,7 +1,8 @@
 'use client';
 
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
 import { X, CheckCircle, AlertCircle } from 'lucide-react';
+import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+
 import { cn } from '@/lib/utils';
 
 // トーストの種類
@@ -37,7 +38,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
       id,
       ...toast,
       // durationが指定されている場合のみstartTimeを設定
-      startTime: toast.duration !== undefined && toast.duration > 0 ? Date.now() : undefined,
+      ...(toast.duration !== undefined && toast.duration > 0 ? { startTime: Date.now() } : {}),
     };
 
     setToasts(prev => [...prev, newToast]);
@@ -70,9 +71,19 @@ export function useToast() {
 
   return {
     success: (title: string, message?: string, duration?: number) => 
-      addToast({ type: 'success', title, message, duration: duration ?? 3000 }),
+      addToast({ 
+        type: 'success', 
+        title, 
+        ...(message ? { message } : {}), 
+        duration: duration ?? 3000 
+      }),
     error: (title: string, message?: string, duration?: number) => 
-      addToast({ type: 'error', title, message, duration: duration }), // durationがundefinedの場合は自動削除しない
+      addToast({ 
+        type: 'error', 
+        title, 
+        ...(message ? { message } : {}), 
+        ...(duration !== undefined ? { duration } : {})
+      }), // durationがundefinedの場合は自動削除しない
   };
 }
 

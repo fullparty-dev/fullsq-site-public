@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
-import { createServerSupabaseClient } from '@/lib/supabase'
+
 import { logger } from '@/lib/logger'
 import { getEncounteredMembers } from '@/lib/partyUtils'
+import { prisma } from '@/lib/prisma'
+import { createServerSupabaseClient } from '@/lib/supabase'
 import type { Party } from '@/types/schema'
 
 export async function POST(request: NextRequest) {
@@ -69,6 +70,9 @@ export async function POST(request: NextRequest) {
           if (otherMembers.length > 0) {
             // 最初のメンバーを新しいホストに
             const newHost = otherMembers[0];
+            if (!newHost) {
+              return NextResponse.json({ error: 'ホスト候補が見つかりません' }, { status: 400 })
+            }
             await prisma.party.update({
               where: { id: partyId },
               data: { 
@@ -693,15 +697,11 @@ export async function POST(request: NextRequest) {
       newScore: targetUser ? Math.max(0, (targetUser.reputationScore || 0) + scoreChange) : 0
     })
 
-  } catch (error) {
-    console.error('🚨 評価API エラー詳細:', {
-      error: error instanceof Error ? error.message : String(error),
-      stack: error instanceof Error ? error.stack : null,
-      name: error instanceof Error ? error.name : 'Unknown'
-    });
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json({ 
       error: '評価の保存に失敗しました',
-      details: error instanceof Error ? error.message : String(error)
+      details: _error instanceof Error ? _error.message : String(_error)
     }, { status: 500 })
   }
 }

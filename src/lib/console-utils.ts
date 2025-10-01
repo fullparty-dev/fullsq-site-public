@@ -1,6 +1,7 @@
 // 本番環境でのconsole抑制ユーティリティ
 // Phase 0.2: 本番環境の最適化
 
+/* eslint-disable no-console */
 const isDevelopment = process.env.NODE_ENV === 'development';
 
 export const safeConsole = {
@@ -66,3 +67,4 @@ export function measurePerformance<T>(name: string, fn: () => T): T {
   }
   return fn();
 }
+/* eslint-enable no-console */

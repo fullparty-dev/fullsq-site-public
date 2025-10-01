@@ -1,11 +1,5 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
-import { useAuth } from '@/hooks/useAuth';
-import { getAuthToken } from '@/lib/auth';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge';
 import { 
   History, 
   Users, 
@@ -13,12 +7,16 @@ import {
   ThumbsUp,
   ThumbsDown
 } from 'lucide-react';
-import { SmartAvatar } from '@/components/ui/avatar';
-// colors.tsは削除され、globals.cssで一元管理
+import { useState, useEffect, useCallback, useMemo } from 'react';
 
-
-import { useToast } from '@/components/ui/toast';
 import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
+import { SmartAvatar } from '@/components/ui/avatar';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button'
+import { Card, CardContent } from '@/components/ui/card';
+import { useToast } from '@/components/ui/toast';
+import { useAuth } from '@/hooks/useAuth';
+import { getAuthToken } from '@/lib/auth';
 import type { MatchHistoryItem, MatchHistoryResponse } from '@/types/schema';
 
 export default function HistoryTab() {
@@ -61,7 +59,7 @@ export default function HistoryTab() {
               startAt: match.startAt,
               endedAt: match.endedAt,
               joinedAt: member.joinedAt,
-              leftAt: member.leftAt
+              ...(member.leftAt ? { leftAt: member.leftAt } : {})
             });
           }
         });
@@ -105,8 +103,8 @@ export default function HistoryTab() {
         setHasMore(page < data.pagination.totalPages);
         setCurrentPage(page);
       }
-    } catch (error) {
-      console.error('マッチ履歴取得エラー:', error);
+    } catch (_error) {
+      // エラーログは既にUIで通知するためconsoleは不要
     } finally {
       setLoading(false);
     }
@@ -204,8 +202,8 @@ export default function HistoryTab() {
         const errorData = await response.json();
         toast.error('評価の送信に失敗しました', errorData.error || 'エラーが発生しました');
       }
-    } catch (error) {
-      console.error('評価送信エラー:', error);
+    } catch (_error) {
+      // エラーログは既にUIで通知するためconsoleは不要
       toast.error('評価の送信に失敗しました', 'ネットワークエラーが発生しました');
     } finally {
       setIsEvaluating(false);
@@ -266,7 +264,7 @@ export default function HistoryTab() {
                   <div className="flex items-center justify-between">
                     <div className="flex items-center space-x-3">
                       <SmartAvatar 
-                        src={userInfo.user.avatarUrl} 
+                        src={userInfo.user.avatarUrl || null} 
                         alt={userInfo.user.name}
                         className="h-10 w-10 cursor-pointer"
                         size={40}

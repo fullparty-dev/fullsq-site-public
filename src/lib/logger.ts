@@ -8,6 +8,7 @@ interface LogContext {
   [key: string]: unknown;
 }
 
+/* eslint-disable no-console */
 class Logger {
   private isDevelopment = process.env.NODE_ENV === 'development';
 
@@ -46,7 +47,7 @@ class Logger {
     this.info(`USER_ACTION: ${action}`, {
       userId,
       action,
-      resource,
+      ...(resource ? { resource } : {}),
       ...(details || {})
     });
   }
@@ -84,3 +85,4 @@ class Logger {
 }
 
 export const logger = new Logger();
+/* eslint-enable no-console */

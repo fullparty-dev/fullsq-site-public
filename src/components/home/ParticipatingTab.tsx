@@ -1,15 +1,16 @@
 'use client';
 
-import { useState, useCallback } from 'react';
 import { Users, Loader2, AlertCircle } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
-import { useRealtimeParties } from '@/hooks/useRealtimeParties';
-import { usePartyStatus } from '@/hooks/usePartyStatus';
-import PartyStatusManager from '@/components/party/PartyStatusManager';
+import { useState, useCallback } from 'react';
+
 import PartyEvaluationModal from '@/components/party/PartyEvaluationModal';
-import { useToast } from '@/components/ui/toast';
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import PartyStatusManager from '@/components/party/PartyStatusManager';
 import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { useToast } from '@/components/ui/toast';
+import { useAuth } from '@/hooks/useAuth';
+import { usePartyStatus } from '@/hooks/usePartyStatus';
+import { useRealtimeParties } from '@/hooks/useRealtimeParties';
 import type { Party } from '@/types/schema';
 
 export default function ParticipatingTab() {
@@ -59,7 +60,7 @@ export default function ParticipatingTab() {
         toast.success('パーティから退出しました');
 
       } catch (error) {
-        console.error('パーティ退出エラー:', error);
+        // エラーログは既にUIで通知するためconsoleは不要
         toast.error('退出に失敗しました', error instanceof Error ? error.message : undefined);
       }
     }
@@ -73,7 +74,7 @@ export default function ParticipatingTab() {
         refetchParties()
       ]);
     } catch (error) {
-      console.error('評価完了エラー:', error);
+      // エラーログは既にUIで通知するためconsoleは不要
       toast.error('評価の完了に失敗しました', error instanceof Error ? error.message : undefined);
     } finally {
       setIsEvaluationModalOpen(false);

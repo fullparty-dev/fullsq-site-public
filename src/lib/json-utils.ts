@@ -1,13 +1,13 @@
 // JSON処理の共通化ユーティリティ
 // Phase 0.2: 本番環境の最適化
 
-export interface JsonParseResult<T = any> {
+export interface JsonParseResult<T = unknown> {
   success: boolean;
   data?: T;
   error?: string;
 }
 
-export function safeJsonParse<T = any>(jsonString: string): JsonParseResult<T> {
+export function safeJsonParse<T = unknown>(jsonString: string): JsonParseResult<T> {
   try {
     const data = JSON.parse(jsonString) as T;
     return { success: true, data };
@@ -19,7 +19,7 @@ export function safeJsonParse<T = any>(jsonString: string): JsonParseResult<T> {
   }
 }
 
-export function safeJsonStringify<T = any>(data: T, space?: number): JsonParseResult<string> {
+export function safeJsonStringify<T = unknown>(data: T, space?: number): JsonParseResult<string> {
   try {
     const jsonString = JSON.stringify(data, null, space);
     return { success: true, data: jsonString };
@@ -31,7 +31,7 @@ export function safeJsonStringify<T = any>(data: T, space?: number): JsonParseRe
   }
 }
 
-export function parseJsonWithDefault<T = any>(
+export function parseJsonWithDefault<T = unknown>(
   jsonString: string, 
   defaultValue: T
 ): T {
@@ -39,7 +39,7 @@ export function parseJsonWithDefault<T = any>(
   return result.success ? result.data! : defaultValue;
 }
 
-export function stringifyJsonWithDefault<T = any>(
+export function stringifyJsonWithDefault<T = unknown>(
   data: T, 
   defaultValue: string = '{}'
 ): string {
@@ -48,7 +48,7 @@ export function stringifyJsonWithDefault<T = any>(
 }
 
 // localStorage/sessionStorage用の安全なJSON処理
-export function getJsonFromStorage<T = any>(
+export function getJsonFromStorage<T = unknown>(
   key: string, 
   defaultValue: T,
   storage: Storage = localStorage
@@ -64,7 +64,7 @@ export function getJsonFromStorage<T = any>(
   }
 }
 
-export function setJsonToStorage<T = any>(
+export function setJsonToStorage<T = unknown>(
   key: string, 
   data: T,
   storage: Storage = localStorage

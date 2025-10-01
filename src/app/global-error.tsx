@@ -1,9 +1,10 @@
 'use client';
 
+import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 import { useEffect } from 'react';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
 
 export default function GlobalError({
   error,
@@ -13,8 +14,7 @@ export default function GlobalError({
   reset: () => void;
 }) {
   useEffect(() => {
-    // グローバルエラーをログに記録
-    console.error('Global error:', error);
+    // エラーログはサーバー側・監視基盤で集約するためconsoleは不要
   }, [error]);
 
   return (

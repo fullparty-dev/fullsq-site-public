@@ -1,7 +1,5 @@
 'use client'
 
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
 import { 
   Clock, 
   UserX, 
@@ -10,6 +8,8 @@ import {
   LogOut
 } from 'lucide-react'
 
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import type { PartyWaitingCardProps } from '@/types/schema'
 
 
@@ -84,28 +84,34 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEva
 
   // カードの色とアイコンを決定
   const getCardStyle = () => {
-            if (isWaitingForTime && isWaitingForMembers) {
-          return {
-            bg: "bg-gradient-to-br from-[hsl(var(--state-warning))]/10 to-[hsl(var(--state-error))]/10",
-            icon: UserX,
-            iconColor: "text-[hsl(var(--state-warning))]",
-            title: party.requireFull ? "開始時間・フルパーティ成立待ち" : "開始時間・参加者待ち"
-          };
-        } else if (isWaitingForTime) {
+    if (isWaitingForTime && isWaitingForMembers) {
+      return {
+        bg: "bg-gradient-to-br from-[hsl(var(--state-warning))]/10 to-[hsl(var(--state-error))]/10",
+        icon: UserX,
+        iconColor: "text-[hsl(var(--state-warning))]",
+        title: party.requireFull ? "開始時間・フルパーティ成立待ち" : "開始時間・参加者待ち"
+      };
+    } else if (isWaitingForTime) {
       return {
         bg: "bg-gradient-to-br from-[hsl(var(--ui-waiting-blue))]/10 to-[hsl(var(--ui-waiting-indigo))]/10",
         icon: Clock,
         iconColor: "text-secondary",
         title: "開始時間待ち"
       };
-            } else if (isWaitingForMembers) {
-          return {
-            bg: "bg-gradient-to-br from-[hsl(var(--state-warning))]/10 to-[hsl(var(--state-error))]/10",
-            icon: UserX,
-            iconColor: "text-[hsl(var(--state-warning))]",
-            title: party.requireFull ? "フルパーティ成立待ち" : "参加者待ち"
-          };
-        }
+    } else if (isWaitingForMembers) {
+      return {
+        bg: "bg-gradient-to-br from-[hsl(var(--state-warning))]/10 to-[hsl(var(--state-error))]/10",
+        icon: UserX,
+        iconColor: "text-[hsl(var(--state-warning))]",
+        title: party.requireFull ? "フルパーティ成立待ち" : "参加者待ち"
+      };
+    }
+    return {
+      bg: "bg-gradient-to-br from-[hsl(var(--ui-waiting-blue))]/10 to-[hsl(var(--ui-waiting-indigo))]/10",
+      icon: Clock,
+      iconColor: "text-secondary",
+      title: "待機中"
+    };
   };
 
   const cardStyle = getCardStyle();

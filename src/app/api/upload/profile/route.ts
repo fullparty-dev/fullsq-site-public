@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerSupabaseClient } from '@/lib/supabase'
+
 import { logger } from '@/lib/logger'
+import { createServerSupabaseClient } from '@/lib/supabase'
 
 // App Routerでのファイルサイズ制限設定
 export const runtime = 'nodejs'
@@ -170,8 +171,8 @@ export async function POST(request: NextRequest) {
       path: filePath
     })
 
-  } catch (error) {
-    logger.error('Profile upload error', error as Error)
+  } catch (_error) {
+    logger.error('Profile upload error', _error as Error)
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

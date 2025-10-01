@@ -1,18 +1,19 @@
 // プロフィール編集フォーム: ユーザー情報の取得・編集・保存（本番データ）
 "use client";
 
-import { useState, useRef, useEffect } from "react";
-import Image from "next/image";
 import { ChevronLeft } from "lucide-react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
+import { useState, useRef, useEffect } from "react";
+
 import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
-import { useAuth } from "@/hooks/useAuth";
+import { Button } from "@/components/ui/button";
+import { ImageCropModal } from "@/components/ui/image-crop-modal";
 import { useToast } from "@/components/ui/toast";
+import { useAuth } from "@/hooks/useAuth";
 import { getImageUrl } from "@/lib/constants/defaultImages";
 import { uploadProfileImage, uploadProfileVideo } from "@/lib/storage";
-import { ImageCropModal } from "@/components/ui/image-crop-modal";
 
 
 
@@ -130,11 +131,11 @@ export default function ProfileForm() {
 
       const profileData = {
         name: (name || "").trim(),
-        bio: (bio || "").trim() || undefined,
-        devices: devices,
-        avatarUrl: finalAvatarUrl || undefined,
-        bannerUrl: finalBannerUrl || undefined,
-        clipUrl: finalClipUrl || undefined,
+        ...(bio && bio.trim() ? { bio: bio.trim() } : {}),
+        ...(devices.length > 0 ? { devices } : {}),
+        ...(finalAvatarUrl ? { avatarUrl: finalAvatarUrl } : {}),
+        ...(finalBannerUrl ? { bannerUrl: finalBannerUrl } : {}),
+        ...(finalClipUrl ? { clipUrl: finalClipUrl } : {}),
       };
       
       const updateError = await updateProfile(profileData);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+
 import { createServerSupabaseClient } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
@@ -54,8 +55,8 @@ export async function POST(request: NextRequest) {
       message: 'パスワードが正常に変更されました' 
     });
 
-  } catch (error) {
-    console.error('Change password API error:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json({ error: 'サーバーエラーが発生しました' }, { status: 500 });
   }
 }

@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { Input } from '@/components/ui/input';
-import { Avatar } from '@/components/ui/avatar';
-import { CommonHeader } from '@/components/home/HomeHeader';
 import Image from 'next/image';
-import { getImageUrl } from '@/lib/constants/defaultImages';
+import { useRouter } from 'next/navigation';
+import { useState, useEffect, useCallback } from 'react';
+
+import { CommonHeader } from '@/components/home/HomeHeader';
+import { Avatar } from '@/components/ui/avatar';
+import { Input } from '@/components/ui/input';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { getImageUrl } from '@/lib/constants/defaultImages';
 
 interface User {
   id: string;
@@ -52,8 +53,8 @@ export default function UserSearchPage() {
 
       const data = await response.json();
       setUsers(data.data.users || []);
-    } catch (err) {
-      console.error('ユーザー検索エラー:', err);
+    } catch (_err) {
+      // エラーログは既にUIで通知するためconsoleは不要
       setError('検索中にエラーが発生しました');
       setUsers([]);
     } finally {

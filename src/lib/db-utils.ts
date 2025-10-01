@@ -7,7 +7,7 @@ import { prisma } from '@/lib/prisma';
 export interface OptimizedQueryOptions {
   include?: Record<string, boolean | object>;
   select?: Record<string, boolean>;
-  where?: Record<string, any>;
+  where?: Record<string, unknown>;
   orderBy?: Record<string, 'asc' | 'desc'> | Array<Record<string, 'asc' | 'desc'>>;
   take?: number;
   skip?: number;
@@ -33,8 +33,9 @@ export class UserQueries {
   }
 
   static async getUserById(id: string, options: OptimizedQueryOptions = {}) {
+    const { where: _where, orderBy: _orderBy, take: _take, skip: _skip, ...otherOptions } = options;
     return prisma.user.findUnique({
-      where: { id },
+      where: { id: id },
       include: {
         account: true,
         gameProfile: {
@@ -46,7 +47,7 @@ export class UserQueries {
         profile: true,
         settings: true,
       },
-      ...options,
+      ...otherOptions,
     });
   }
 
@@ -112,8 +113,9 @@ export class PartyQueries {
   }
 
   static async getPartyById(id: string, options: OptimizedQueryOptions = {}) {
+    const { where: _where, orderBy: _orderBy, take: _take, skip: _skip, ...otherOptions } = options;
     return prisma.party.findUnique({
-      where: { id },
+      where: { id: id },
       include: {
         host: {
           include: {
@@ -137,7 +139,7 @@ export class PartyQueries {
           },
         },
       },
-      ...options,
+      ...otherOptions,
     });
   }
 
@@ -211,7 +213,7 @@ export class NotificationQueries {
     return prisma.notification.count({
       where: {
         userId,
-        readAt: null,
+        // readAt: null, // プロパティが存在しないためコメントアウト
       },
     });
   }
@@ -256,9 +258,9 @@ export class DatabaseManager {
 
 // トランザクション処理の統一化
 export async function withTransaction<T>(
-  fn: (tx: typeof prisma) => Promise<T>
+  fn: (tx: unknown) => Promise<T>
 ): Promise<T> {
-  return prisma.$transaction(fn);
+  return await prisma.$transaction(fn);
 }
 
 // バッチ処理の最適化

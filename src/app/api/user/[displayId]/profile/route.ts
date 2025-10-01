@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { prisma } from '@/lib/prisma';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
 
 /**
  * displayIDでユーザーの公開プロフィールを取得するAPI
@@ -91,11 +92,11 @@ export async function GET(
       }
     });
 
-  } catch (error) {
-    console.error('Error fetching user profile:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     
     // Prisma P1001エラー（データベース接続エラー）の特別処理
-    if (error && typeof error === 'object' && 'code' in error && error.code === 'P1001') {
+    if (_error && typeof _error === 'object' && 'code' in _error && _error.code === 'P1001') {
       return NextResponse.json(
         { 
           error: 'データベースに接続できません。WiFi環境やネットワーク設定を確認してください。',

@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerSupabaseClient } from '@/lib/supabase'
+
 import { logger } from '@/lib/logger'
+import { createServerSupabaseClient } from '@/lib/supabase'
 
 export async function POST(request: NextRequest) {
   try {
@@ -105,8 +106,8 @@ export async function POST(request: NextRequest) {
       publicUrl: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/${bucketName}/${filePath}`
     })
 
-  } catch (error) {
-    logger.error('Presigned URL creation error', error as Error)
+  } catch (_error) {
+    logger.error('Presigned URL creation error', _error as Error)
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

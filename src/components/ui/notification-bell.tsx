@@ -1,18 +1,19 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { useApiDebounce } from '@/hooks/useDebounce';
 import { Bell, LogIn, LogOut, Users, MessageCircle, UserPlus, Settings, Trash } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useRouter } from 'next/navigation';
+import { useState, useEffect, useCallback } from 'react';
+
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
+import { useApiDebounce } from '@/hooks/useDebounce';
 import { useRealtimeConnection } from '@/hooks/useRealtimeConnection';
 import { getAuthToken } from '@/lib/auth';
 import { Notification } from '@/types/schema';
-import { useRouter } from 'next/navigation';
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { useToast } from '@/components/ui/toast';
 
 export function NotificationBell() {
   const [unreadCount, setUnreadCount] = useState(0);

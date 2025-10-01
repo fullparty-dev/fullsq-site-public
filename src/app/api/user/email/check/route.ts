@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server'
 // import { prisma } from '@/lib/prisma' // DBのemailフィールドが削除されたため不要
 import { createClient } from '@supabase/supabase-js'
 import { config } from 'dotenv'
+import { NextRequest, NextResponse } from 'next/server'
+
 import { logger } from '@/lib/logger'
 
 config({ path: '.env.local' })
@@ -55,7 +56,7 @@ export async function GET(request: NextRequest) {
       })
 
     } catch (authError) {
-      console.error('Email check auth error:', authError)
+      // エラーログは既にレスポンスで返されるため、console.logは不要
       logger.error('Email check auth error', authError as Error)
       
       // 認証エラーの場合は、フォーマットチェックのみで許可
@@ -66,9 +67,9 @@ export async function GET(request: NextRequest) {
       })
     }
 
-  } catch (error) {
-    console.error('Email check error:', error)
-    logger.error('Email check error', error as Error)
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
+    logger.error('Email check error', _error as Error)
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

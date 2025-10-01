@@ -1,17 +1,18 @@
 'use client';
 
+import { Search, Trash2, Users, AlertTriangle, Gamepad2, Calendar, MessageSquare, Trophy, User, Wrench, Shield } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
+
+import { CommonHeader } from '@/components/home/HomeHeader';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
-import { Search, Trash2, Users, AlertTriangle, Gamepad2, Calendar, MessageSquare, Trophy, User, Wrench, Shield } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
-import { CommonHeader } from '@/components/home/HomeHeader';
 
 interface PartyMember {
   id: string;
@@ -104,8 +105,8 @@ export default function AdminPartiesPage() {
       } else {
         toast.error('エラー', 'パーティ一覧の取得に失敗しました');
       }
-    } catch (error) {
-      console.error('Fetch parties error:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'パーティ一覧の取得に失敗しました');
     } finally {
       setLoading(false);
@@ -164,8 +165,8 @@ export default function AdminPartiesPage() {
         const error = await response.json();
         toast.error('削除失敗', error.error || 'パーティの削除に失敗しました');
       }
-    } catch (error) {
-      console.error('Delete party error:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('削除失敗', 'パーティの削除に失敗しました');
     } finally {
       setDeleting(false);
@@ -203,8 +204,8 @@ export default function AdminPartiesPage() {
       } else {
         throw new Error(data.error || 'パーティクリーンアップに失敗しました');
       }
-    } catch (error) {
-      console.error('Failed to cleanup parties:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'パーティクリーンアップに失敗しました');
     } finally {
       setCleaningParties(false);

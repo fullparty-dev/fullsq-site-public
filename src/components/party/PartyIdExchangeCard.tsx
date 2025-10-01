@@ -1,12 +1,5 @@
 'use client'
 
-import { useCallback } from 'react'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-import { Button } from '@/components/ui/button'
-import { Badge } from '@/components/ui/badge'
-import { SmartAvatar } from '@/components/ui/avatar'
-import { Separator } from '@/components/ui/separator'
-
 import { 
   Gamepad2, 
   Headset, 
@@ -16,12 +9,15 @@ import {
   Crown,
   LogOut
 } from 'lucide-react'
+import { useCallback } from 'react'
+
+import { SmartAvatar } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import { Button } from '@/components/ui/button'
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/components/ui/toast'
-// colors.tsは削除され、globals.cssで一元管理
-
-
 import type { Party } from '@/types/schema'
-
 
 // APIレスポンス用の型定義
 interface UserWithGameProfile {
@@ -159,7 +155,7 @@ export default function PartyIdExchangeCard({
     id: string;
     name: string;
     displayID: string;
-    avatarUrl?: string;
+    avatarUrl: string | undefined;
     devices: string[];
     isCurrentUser: boolean;
     getGameId: (gameId: string) => string;
@@ -237,7 +233,7 @@ export default function PartyIdExchangeCard({
                 {/* アバター */}
                 <div className="relative">
                   <SmartAvatar 
-                    src={member.avatarUrl} 
+                    src={member.avatarUrl || null} 
                     alt={member.name} 
                     className="h-10 w-10 cursor-pointer"
                     size={40}

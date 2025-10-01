@@ -1,9 +1,10 @@
 'use client';
 
-import { useEffect } from 'react';
-import { AlertTriangle, Clock, Wrench } from 'lucide-react';
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
+import { AlertTriangle, Clock, Wrench } from 'lucide-react';
+import { useEffect } from 'react';
+
 import { useMaintenanceStore } from '@/store/useMaintenanceStore';
 
 export function MaintenanceAnnouncement() {
@@ -30,8 +31,8 @@ export function MaintenanceAnnouncement() {
     try {
       const date = new Date(dateString);
       return format(date, 'MM/dd HH:mm', { locale: ja });
-    } catch (e) {
-      console.error('Invalid date string:', dateString, e);
+    } catch (_e) {
+      // 無効な入力はフォールバック表示
       return '無効な日付';
     }
   };

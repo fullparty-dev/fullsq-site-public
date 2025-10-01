@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+
 import { prisma } from '@/lib/prisma';
 
 export async function POST(request: NextRequest) {
@@ -35,11 +36,11 @@ export async function POST(request: NextRequest) {
       email: user.email,
       displayID: user.displayID,
     });
-  } catch (error) {
-    console.error('Error fetching user by displayID:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     
     // Prisma P1001エラー（データベース接続エラー）の特別処理
-    if (error && typeof error === 'object' && 'code' in error && error.code === 'P1001') {
+    if (_error && typeof _error === 'object' && 'code' in _error && _error.code === 'P1001') {
       return NextResponse.json(
         { 
           error: 'データベースに接続できません。WiFi環境やネットワーク設定を確認してください。',

@@ -3,19 +3,19 @@
 
 export interface StandardError {
   message: string;
-  code?: string;
-  status?: number;
+  code: string;
+  status: number;
   details?: unknown;
   timestamp: string;
-  context?: string;
+  context: string;
 }
 
 export class AppError extends Error {
-  public readonly code?: string;
-  public readonly status?: number;
+  public readonly code: string;
+  public readonly status: number;
   public readonly details?: unknown;
   public readonly timestamp: string;
-  public readonly context?: string;
+  public readonly context: string;
 
   constructor(
     message: string,
@@ -28,11 +28,11 @@ export class AppError extends Error {
   ) {
     super(message);
     this.name = 'AppError';
-    this.code = options.code;
-    this.status = options.status;
+    this.code = options.code || 'UNKNOWN_ERROR';
+    this.status = options.status || 500;
     this.details = options.details;
     this.timestamp = new Date().toISOString();
-    this.context = options.context;
+    this.context = options.context || '';
   }
 
   toStandardError(): StandardError {
@@ -76,7 +76,7 @@ export function createAuthError(message: string, context?: string): AppError {
   return new AppError(message, {
     code: ERROR_CODES.AUTH_REQUIRED,
     status: 401,
-    context,
+    context: context || '',
   });
 }
 
@@ -85,7 +85,7 @@ export function createValidationError(message: string, details?: unknown, contex
     code: ERROR_CODES.VALIDATION_ERROR,
     status: 400,
     details,
-    context,
+    context: context || '',
   });
 }
 
@@ -93,7 +93,7 @@ export function createNotFoundError(message: string, context?: string): AppError
   return new AppError(message, {
     code: ERROR_CODES.RESOURCE_NOT_FOUND,
     status: 404,
-    context,
+    context: context || '',
   });
 }
 
@@ -102,7 +102,7 @@ export function createInternalError(message: string, details?: unknown, context?
     code: ERROR_CODES.INTERNAL_ERROR,
     status: 500,
     details,
-    context,
+    context: context || '',
   });
 }
 
@@ -117,7 +117,7 @@ export function handleError(error: unknown, context?: string): AppError {
       code: ERROR_CODES.INTERNAL_ERROR,
       status: 500,
       details: error.stack,
-      context,
+      context: context || '',
     });
   }
 
@@ -125,7 +125,7 @@ export function handleError(error: unknown, context?: string): AppError {
     code: ERROR_CODES.INTERNAL_ERROR,
     status: 500,
     details: error,
-    context,
+    context: context || '',
   });
 }
 
@@ -137,8 +137,8 @@ export function createErrorResponse(error: AppError) {
     code: error.code,
     status: error.status,
     timestamp: error.timestamp,
-    ...(error.details && { details: error.details }),
-    ...(error.context && { context: error.context }),
+    ...(error.details ? { details: error.details } : {}),
+    ...(error.context ? { context: error.context } : {}),
   };
 }
 

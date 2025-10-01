@@ -54,7 +54,7 @@ function validateEnv(): EnvConfig {
     SUPABASE_SERVICE_ROLE_KEY: process.env.SUPABASE_SERVICE_ROLE_KEY!,
     NEXT_PUBLIC_SITE_URL: process.env.NEXT_PUBLIC_SITE_URL!,
     NODE_ENV: process.env.NODE_ENV as 'development' | 'production' | 'test',
-    NEXT_PUBLIC_DEPLOY_TIME: process.env.NEXT_PUBLIC_DEPLOY_TIME,
+    ...(process.env.NEXT_PUBLIC_DEPLOY_TIME ? { NEXT_PUBLIC_DEPLOY_TIME: process.env.NEXT_PUBLIC_DEPLOY_TIME } : {}),
   };
 }
 
@@ -83,7 +83,5 @@ export function getOptionalEnvVar(key: string): string | undefined {
 
 // 環境変数の検証（開発時のみ）
 if (isDevelopment) {
-  console.log('Environment variables loaded successfully');
-  console.log('NODE_ENV:', env.NODE_ENV);
-  console.log('SITE_URL:', env.NEXT_PUBLIC_SITE_URL);
+  // 開発環境でのログは不要（本番環境では表示されない）
 }

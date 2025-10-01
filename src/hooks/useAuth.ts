@@ -1,5 +1,6 @@
-import { useCallback } from 'react';
 import { useRouter } from 'next/navigation';
+import { useCallback } from 'react';
+
 import { useAuthStore } from '@/store/authStore';
 
 export const useAuth = () => {
@@ -33,8 +34,8 @@ export const useAuth = () => {
     try {
       const error = await logout();
       return error;
-    } catch (error) {
-      console.error('useAuth: ログアウト処理エラー:', error);
+    } catch (_error) {
+      // エラーログは既にUIで通知するためconsoleは不要
       return { message: 'ログアウト処理中にエラーが発生しました' };
     }
   }, [logout]);

@@ -1,4 +1,5 @@
 import { useState, useEffect, useCallback } from 'react';
+
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtimeConnection } from '@/hooks/useRealtimeConnection';
 import type { Party, PartyMember, UsePartiesOptions } from '@/types/schema';
@@ -96,11 +97,9 @@ export function useParties(options: UsePartiesOptions = {}) {
             
             if (existingMemberIndex >= 0) {
               // 既存メンバーのleftAtをnullに更新
-              const existingMember = updatedMembers[existingMemberIndex];
-              updatedMembers[existingMemberIndex] = {
-                ...existingMember,
-                leftAt: undefined
-              };
+              const existingMember = updatedMembers[existingMemberIndex] as PartyMember;
+              const { leftAt: _leftAt, ...memberWithoutLeftAt } = existingMember;
+              updatedMembers[existingMemberIndex] = memberWithoutLeftAt;
             } else {
               // 新しいメンバーを追加
               updatedMembers.push(member);

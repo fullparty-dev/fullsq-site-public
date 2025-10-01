@@ -1,5 +1,5 @@
 import { z } from 'zod'
-import { validateDisplayId } from './displayId'
+
 import { 
   sanitizedUserName, 
   sanitizedBio, 
@@ -7,6 +7,8 @@ import {
   sanitizedGameId,
   sanitizedUrl 
 } from '@/lib/sanitizer'
+
+import { validateDisplayId } from './displayId'
 
 // プロフィール用のURLバリデーション（blob URLも許可）
 const profileUrlSchema = z.string().transform((val) => {

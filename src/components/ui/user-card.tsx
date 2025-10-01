@@ -1,10 +1,11 @@
 'use client'
 
-import { Card, CardContent } from '@/components/ui/card'
-import { SmartAvatar } from '@/components/ui/avatar'
-import { Badge } from '@/components/ui/badge'
 import { Crown, ThumbsUp, ThumbsDown } from 'lucide-react'
 import { useRouter } from 'next/navigation'
+
+import { SmartAvatar } from '@/components/ui/avatar'
+import { Badge } from '@/components/ui/badge'
+import { Card, CardContent } from '@/components/ui/card'
 // colors.tsは削除され、globals.cssで一元管理
 import type { UserCardProps } from '@/types/schema'
 
@@ -36,7 +37,7 @@ export default function UserCard({
         <div className="flex items-center justify-between">
           <div className="flex items-center space-x-3">
             <SmartAvatar 
-              src={member.user.avatarUrl} 
+              src={member.user.avatarUrl || null} 
               alt={member.user.name}
               className="h-10 w-10 cursor-pointer"
               size={40}

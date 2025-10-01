@@ -1,15 +1,17 @@
 'use client';
 
-import React, { useState, useRef } from 'react';
-import { useRouter } from 'next/navigation';
+import { Eye, EyeOff, Mail, Lock, Loader2, IdCardLanyard } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
+import React, { useState, useRef } from 'react';
+
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
+import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
 import { useAuthStore } from '@/store/authStore';
-import { Eye, EyeOff, Mail, Lock, Loader2, IdCardLanyard } from 'lucide-react';
+
 
 export default function RegisterPage() {
   const [formData, setFormData] = useState({
@@ -128,8 +130,8 @@ export default function RegisterPage() {
         setDisplayIDStatus('unavailable');
         setDisplayIDMessage(data.message);
       }
-    } catch (error) {
-      if (error instanceof Error && error.name === 'AbortError') {
+    } catch (_error) {
+      if (_error instanceof Error && _error.name === 'AbortError') {
         setDisplayIDStatus('error');
         setDisplayIDMessage('確認がタイムアウトしました。再度お試しください。');
       } else {
@@ -252,8 +254,8 @@ export default function RegisterPage() {
       } else {
         toast.error('登録失敗', error.message || 'アカウント登録に失敗しました');
       }
-    } catch (error) {
-      console.error('Register error:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', '登録中にエラーが発生しました');
     } finally {
       setIsLoading(false);

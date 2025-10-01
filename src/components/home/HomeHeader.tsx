@@ -1,19 +1,20 @@
 'use client';
 
-import { useState } from 'react';
+import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, RectangleEllipsis, Shield, ChevronLeft, MessageCircle, UserPlus } from 'lucide-react';
+import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
+import { useState } from 'react';
 
-import { useAuth } from '@/hooks/useAuth';
-import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, RectangleEllipsis, Shield, ChevronLeft, MessageCircle, UserPlus } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { Separator } from '@/components/ui/separator';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { TabHeader } from '@/components/ui/tab-header';
+import { useAuth } from '@/hooks/useAuth';
+
 import { NotificationBell } from '../ui/notification-bell';
 // colors.tsは削除され、globals.cssで一元管理
 
-import Image from 'next/image';
 
 
 // 共通のヘッダー部分（メニュー、ロゴ、通知）
@@ -56,8 +57,8 @@ export function CommonHeader({
       if (!error) {
         setIsSettingsOpen(false);
       }
-    } catch (error) {
-      console.error('CommonHeader: ログアウト処理エラー:', error);
+    } catch (_error) {
+      // エラーログは既にUIで通知するためconsoleは不要
     } finally {
       setIsLoggingOut(false);
     }

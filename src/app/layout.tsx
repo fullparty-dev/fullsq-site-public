@@ -1,13 +1,15 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
+import { Suspense } from "react";
+
 import "./globals.css";
+
 import AuthProvider from "@/components/AuthProvider";
 // GlobalErrorコンポーネントは削除されました
-import { ToastProvider } from "@/components/ui/toast";
-import { ConfirmModalProvider } from "@/components/ui/confirm-modal";
-// ColorProviderは削除されました
-import { Suspense } from "react";
 import { ConditionalFooter } from "@/components/ConditionalFooter";
+import { ConfirmModalProvider } from "@/components/ui/confirm-modal";
+import { ToastProvider } from "@/components/ui/toast";
+// ColorProviderは削除されました
 // colors.tsは削除され、globals.cssで一元管理
 
 

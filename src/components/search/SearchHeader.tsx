@@ -1,11 +1,15 @@
 "use client";
 
+import { SlidersHorizontal } from "lucide-react";
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 import * as React from "react";
 import { useMemo, useState, useEffect, useCallback } from "react";
 
-import { useRouter, usePathname, useSearchParams } from 'next/navigation';
 
 // shadcn/ui components
+import Filter, { FilterState } from '@/components/game/Filter';
+import GameSelectCard from '@/components/GameSelectCard';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
@@ -21,12 +25,8 @@ import {
   SheetTrigger,
 
 } from "@/components/ui/sheet";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import GameSelectCard from '@/components/GameSelectCard';
-import Filter, { FilterState } from '@/components/game/Filter';
-import { SlidersHorizontal } from "lucide-react";
-import { useMasterData } from '@/hooks/useMasterData';
 import { TabHeader } from '@/components/ui/tab-header';
+import { useMasterData } from '@/hooks/useMasterData';
 import { useGameStore } from '@/store/useGameStore';
 
 type SearchHeaderProps = {
@@ -294,7 +294,7 @@ export default function SearchHeader({
                       filters={filters}
                       onFiltersChange={handleFiltersChange}
                       onReset={resetFilters}
-                      currentMode={modeId || undefined}
+                      {...(modeId ? { currentMode: modeId } : {})}
                     />
                   </div>
                 </SheetContent>

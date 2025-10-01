@@ -1,14 +1,5 @@
 'use client';
 
-import React, { useState, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-
-import { Switch } from '@/components/ui/switch';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogHeader, DialogFooter } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { 
   Users, 
   Headset, 
@@ -22,15 +13,23 @@ import {
   Shapes
 } from 'lucide-react';
 import Image from 'next/image';
-import { useMasterData } from '@/hooks/useMasterData';
-import { Badge } from '@/components/ui/badge';
-import { supabase } from '@/lib/supabase';
-import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
+import React, { useState, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
 
 import PartyCard from '@/components/game/PartyCard';
 import RankRangeSlider from '@/components/game/RankRangeSlider';
-import type { Party, User, PartyMember } from '@/types/schema';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogHeader, DialogFooter } from '@/components/ui/dialog';
+import { Label } from '@/components/ui/label';
+import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/useAuth';
+import { useMasterData } from '@/hooks/useMasterData';
+import { supabase } from '@/lib/supabase';
+import type { Party, User, PartyMember } from '@/types/schema';
 
 interface PostFormProps {
   onSubmit: () => void;
@@ -177,7 +176,9 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       }
       
       // "HH:MM"形式の時間を現在の日付に適用
-      const [hours, minutes] = startTime.split(':').map(Number);
+      const [hStr, mStr] = startTime.split(':');
+      const hours = Number(hStr ?? 0);
+      const minutes = Number(mStr ?? 0);
       const startDate = new Date();
       startDate.setHours(hours, minutes, 0, 0);
       
@@ -217,14 +218,12 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       isFullConfirmed: false,
-              status: 'open' as const,
-      endedAt: undefined,
+      status: 'open' as const,
       isRated: false,
       hasBeenEstablished: false,
-      deletedAt: undefined,
       styleTags: formData.styleTags,
-      ageGroup: formData.ageGroup || undefined,
-      roles: formData.roles.length > 0 ? formData.roles : undefined,
+      ...(formData.ageGroup ? { ageGroup: formData.ageGroup } : {}),
+      ...(formData.roles.length > 0 ? { roles: formData.roles } : {}),
       members: [generatePreviewPartyMember()] // プレビュー時は自分を参加者として追加
     };
   };
@@ -236,10 +235,10 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       email: user?.email || 'preview@example.com',
       displayID: userData?.displayID || 'あなた',
       name: userData?.name || 'あなたの名前',
-      avatarUrl: userData?.avatarUrl,
-      bannerUrl: userData?.bannerUrl,
-      bio: userData?.bio,
-      clipUrl: userData?.clipUrl,
+      ...(userData?.avatarUrl ? { avatarUrl: userData.avatarUrl } : {}),
+      ...(userData?.bannerUrl ? { bannerUrl: userData.bannerUrl } : {}),
+      ...(userData?.bio ? { bio: userData.bio } : {}),
+      ...(userData?.clipUrl ? { clipUrl: userData.clipUrl } : {}),
       devices: userData?.devices || ['PC'],
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
@@ -247,8 +246,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       termsAcceptedAt: new Date().toISOString(),
       isFirstLoginComplete: true,
       inviteCode: 'INVITE123',
-      usedInviteCode: undefined,
-      deletedAt: undefined
+      ...(userData?.usedInviteCode ? { usedInviteCode: userData.usedInviteCode } : {}),
+      ...(userData?.deletedAt ? { deletedAt: userData.deletedAt } : {})
     };
 
     return {
@@ -256,7 +255,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       partyId: 'preview-party',
       userId: user?.id || 'current-user',
       joinedAt: new Date().toISOString(),
-      leftAt: undefined,
+      // leftAt は未設定時はフィールド自体を持たない
       roles: formData.roles,
       user: previewUser
     };
@@ -481,8 +480,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
         <div className="fixed top-4 right-4 z-50 bg-destructive text-destructive-foreground px-4 py-3 rounded-lg shadow-lg max-w-sm transform transition-all duration-300 ease-in-out translate-x-0">
           <div className="flex items-start gap-2">
             <div className="flex-1">
-              {errorToastMessage.split('\n').map((line, index) => (
-                <div key={index} className="text-sm">{line}</div>
+              {errorToastMessage.split('\n').map((line) => (
+                <div key={`error-${line}`} className="text-sm">{line}</div>
               ))}
             </div>
             <button 
@@ -783,8 +782,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
             {showErrorToast && (
               <div className="bg-destructive/10 border border-destructive/20 rounded-lg p-3">
                 <div className="text-destructive text-sm">
-                  {errorToastMessage.split('\n').map((line, index) => (
-                    <div key={index}>{line}</div>
+                  {errorToastMessage.split('\n').map((line) => (
+                    <div key={`preview-error-${line}`}>{line}</div>
                   ))}
                 </div>
               </div>
@@ -795,7 +794,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
               <PartyCard
                 party={generatePreviewParty()}
                 users={[]} // membersフィールドを使用するため空配列
-                currentUserId={user?.id}
+                {...(user?.id ? { currentUserId: user.id } : {})}
                 showJoinButton={true}
               />
             </div>

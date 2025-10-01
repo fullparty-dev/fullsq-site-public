@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+
 import { prisma } from '@/lib/prisma'
 import { createServerSupabaseClient } from '@/lib/supabase'
 
@@ -59,8 +60,8 @@ export async function POST(request: NextRequest) {
       evaluations
     })
 
-  } catch (error) {
-    console.error('過去の評価取得エラー:', error)
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json({ error: '過去の評価の取得に失敗しました' }, { status: 500 })
   }
 }

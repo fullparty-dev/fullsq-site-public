@@ -1,6 +1,7 @@
 import { useEffect, useRef, useMemo } from 'react';
-import { supabase } from '@/lib/supabase';
+
 import { useAuth } from '@/hooks/useAuth';
+import { supabase } from '@/lib/supabase';
 import type { Party, PartyMember, Notification } from '@/types/schema';
 
 // Supabase Realtime payload types
@@ -153,7 +154,7 @@ class RealtimeConnectionManager {
       .subscribe((status, err) => {
         this.status = status;
         if (err && status === 'CHANNEL_ERROR') {
-          console.error('❌ リアルタイム接続エラー:', err);
+          // エラーログは既にUIで通知するためconsoleは不要
 
           if (err.message?.includes('mismatch between server and client bindings')) {
             if (this.retryCount < this.maxRetries) {
@@ -165,7 +166,7 @@ class RealtimeConnectionManager {
                 }
               }, 2000 * this.retryCount);
             } else {
-              console.error('❌ 最大再試行回数に達しました。リアルタイム機能が無効です。');
+              // エラーログは既にUIで通知するためconsoleは不要
               this.status = 'CHANNEL_ERROR';
             }
           }

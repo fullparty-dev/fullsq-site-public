@@ -1,12 +1,14 @@
 'use client';
 
-import { useEffect, useState, Suspense } from 'react';
+import { Ban, MessageSquareWarning, ExternalLink, RefreshCw } from 'lucide-react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { useAuth } from '@/hooks/useAuth';
-import { getAuthToken } from '@/lib/auth';
+import { useEffect, useState, Suspense } from 'react';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Ban, MessageSquareWarning, ExternalLink, RefreshCw } from 'lucide-react';
+import { useAuth } from '@/hooks/useAuth';
+import { getAuthToken } from '@/lib/auth';
+
 
 function BannedPageContent() {
   const router = useRouter();

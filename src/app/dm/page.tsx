@@ -1,9 +1,10 @@
 'use client';
 
-import { CommonHeader } from "@/components/home/HomeHeader";
-import { DevelopmentCard } from "@/components/ui/development-card";
-import { ProtectedAuthGuard } from "@/components/ui/auth-guard";
 import { Mail } from 'lucide-react';
+
+import { CommonHeader } from "@/components/home/HomeHeader";
+import { ProtectedAuthGuard } from "@/components/ui/auth-guard";
+import { DevelopmentCard } from "@/components/ui/development-card";
 
 export default function DmPage() {
   const fallback = (

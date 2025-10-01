@@ -1,7 +1,8 @@
 import { useState, useEffect, useCallback } from 'react';
+
 import { useAuth } from '@/hooks/useAuth';
-import { useRealtimeConnection } from '@/hooks/useRealtimeConnection';
 import { useApiDebounce } from '@/hooks/useDebounce';
+import { useRealtimeConnection } from '@/hooks/useRealtimeConnection';
 import { getAuthToken } from '@/lib/auth';
 import type { Party } from '@/types/schema';
 
@@ -47,7 +48,7 @@ export function useRealtimeParties() {
       setError(null);
       
     } catch (err) {
-      console.error('初回パーティ取得エラー:', err);
+      // エラーログは既にUIで通知するためconsoleは不要
       setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
       setParties([]);
     } finally {

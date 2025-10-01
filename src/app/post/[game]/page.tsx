@@ -1,15 +1,16 @@
 'use client';
 
-import { useEffect, useMemo, useRef, useState } from 'react';
-import { use } from 'react';
 import { useSearchParams, useRouter } from 'next/navigation';
-import { useGameStore } from '@/store/useGameStore';
-import { useMasterData } from '@/hooks/useMasterData';
-import PostHeader from '@/components/post/PostHeader';
+import { use } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+
 import PostForm, { PostFormRef } from '@/components/post/PostForm';
-import { useToast } from '@/components/ui/toast';
+import PostHeader from '@/components/post/PostHeader';
 import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
 import { Button } from '@/components/ui/button';
+import { useToast } from '@/components/ui/toast';
+import { useMasterData } from '@/hooks/useMasterData';
+import { useGameStore } from '@/store/useGameStore';
 
 
 export default function PostGamePage({ params }: { params: Promise<{ game: string }> }) {
@@ -165,8 +166,8 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
           <PostForm 
             ref={postFormRef}
             onSubmit={handleFormSubmit}
-            gameId={game?.id}
-            modeId={modeId || undefined}
+            {...(game?.id ? { gameId: game.id } : {})}
+            {...(modeId ? { modeId } : {})}
             startTime={urlStartTime}
             onSubmittingChange={setIsSubmitting}
           />

@@ -1,7 +1,7 @@
 "use client";
 
-import type { User, UserGameProfile } from "@/types/schema";
 import { ProfileLayout } from "@/components/profile/ProfileLayout";
+import type { User, UserGameProfile } from "@/types/schema";
 
 type Props = {
   user: User;
@@ -14,7 +14,11 @@ export default function UserProfileView({ user, gameProfile }: Props) {
   }
 
   return (
-    <ProfileLayout user={user} userGameProfile={gameProfile} isSelf={false}>
+    <ProfileLayout 
+      user={user} 
+      {...(gameProfile ? { userGameProfile: gameProfile } : {})} 
+      isSelf={false}
+    >
       {/* 他者のプロフィールではID情報は表示しない */}
     </ProfileLayout>
   );
