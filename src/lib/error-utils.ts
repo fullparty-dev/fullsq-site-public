@@ -153,3 +153,63 @@ export async function withErrorHandling<T>(
     throw handleError(error, context);
   }
 }
+
+// APIレスポンスのエラーハンドリング
+export interface ApiErrorResponse {
+  error: string;
+  code?: string;
+  details?: unknown;
+  message?: string;
+}
+
+/**
+ * APIレスポンスからエラーを抽出して統一エラーに変換
+ */
+export function handleApiError(response: Response, data: ApiErrorResponse): AppError {
+  const message = data.error || data.message || 'リクエストが失敗しました';
+  const code = data.code || `HTTP_${response.status}`;
+  
+  return new AppError(message, {
+    code,
+    status: response.status,
+    details: data.details,
+    context: `${response.url}`,
+  });
+}
+
+/**
+ * try-catchブロックで使用する統一エラーハンドラー
+ * UIでのエラー表示に適した形式に変換
+ */
+export function getErrorMessage(error: unknown, fallback: string = '予期しないエラーが発生しました'): string {
+  if (error instanceof AppError) {
+    return error.message;
+  }
+  
+  if (error instanceof Error) {
+    return error.message;
+  }
+  
+  if (typeof error === 'string') {
+    return error;
+  }
+  
+  return fallback;
+}
+
+/**
+ * エラーの詳細情報を取得（デバッグ用）
+ */
+export function getErrorDetails(error: unknown): string | undefined {
+  if (error instanceof AppError && error.details) {
+    return typeof error.details === 'string' 
+      ? error.details 
+      : JSON.stringify(error.details);
+  }
+  
+  if (error instanceof Error && error.stack) {
+    return error.stack;
+  }
+  
+  return undefined;
+}
