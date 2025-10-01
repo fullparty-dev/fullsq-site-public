@@ -8,15 +8,9 @@ import { CommonHeader } from '@/components/home/HomeHeader';
 import { Avatar } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
+import { searchUsers } from '@/lib/api/users';
 import { getImageUrl } from '@/lib/constants/defaultImages';
-
-interface User {
-  id: string;
-  displayID: string;
-  name: string;
-  avatarUrl: string | null;
-  bio: string | null;
-}
+import type { User } from '@/types/schema';
 
 export default function UserSearchPage() {
   const router = useRouter();
@@ -29,7 +23,7 @@ export default function UserSearchPage() {
   const debouncedQuery = useDebouncedValue(searchQuery, 300);
 
   // ユーザー検索関数
-  const searchUsers = useCallback(async (query: string) => {
+  const performSearch = useCallback(async (query: string) => {
     const trimmedQuery = query.trim();
     
     // 空文字列または2文字未満の場合は検索しない
@@ -45,14 +39,8 @@ export default function UserSearchPage() {
     setUsers([]); // 新しい検索開始時は結果をクリア
 
     try {
-      const response = await fetch(`/api/users/search?q=${encodeURIComponent(trimmedQuery)}&limit=20`);
-      
-      if (!response.ok) {
-        throw new Error('検索に失敗しました');
-      }
-
-      const data = await response.json();
-      setUsers(data.data.users || []);
+      const result = await searchUsers({ q: trimmedQuery, limit: 20 });
+      setUsers(result.data.users || []);
     } catch (_err) {
       // エラーログは既にUIで通知するためconsoleは不要
       setError('検索中にエラーが発生しました');
@@ -65,13 +53,13 @@ export default function UserSearchPage() {
   // デバウンスされたクエリで検索実行
   useEffect(() => {
     if (debouncedQuery && debouncedQuery.length >= 2) {
-      searchUsers(debouncedQuery);
+      performSearch(debouncedQuery);
     } else if (debouncedQuery.length === 0) {
       setUsers([]);
       setLoading(false);
       setError(null);
     }
-  }, [debouncedQuery, searchUsers]);
+  }, [debouncedQuery, performSearch]);
 
   // 入力開始時にローディング状態を設定（2文字以上の場合）
   useEffect(() => {

@@ -24,7 +24,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useMasterData } from '@/hooks/useMasterData';
 import { usePartyStatus } from '@/hooks/usePartyStatus';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
-import { getAuthToken } from '@/lib/auth';
+import { getParties, joinParty } from '@/lib/api/parties';
 import { useGameStore } from '@/store/useGameStore';
 import type { Party } from '@/types/schema';
 
@@ -59,21 +59,13 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       }
       setError(null);
       
-      const params = new URLSearchParams();
-      params.set('gameTitle', title);
-      if (urlMode) {
-        params.set('mode', urlMode);
-      }
-      params.set('limit', '50');
+      const result = await getParties({
+        gameTitle: title,
+        ...(urlMode ? { mode: urlMode } : {}),
+        limit: 50,
+      });
       
-      const response = await fetch(`/api/parties?${params.toString()}`);
-      
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      
-      const data = await response.json();
-      setParties(data.parties);
+      setParties(result.parties || []);
       
     } catch (err) {
       // エラーログは既にUIで通知するためconsoleは不要
@@ -160,25 +152,16 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     setIsJoining(true); // 参加処理開始
 
     try {
-      const response = await fetch(`/api/party/${selectedParty.id}/join`, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': `Bearer ${await getAuthToken()}`
-        },
-        body: JSON.stringify({
-          roles: selectedRoles
-        })
+      const result = await joinParty(selectedParty.id, {
+        roles: selectedRoles
       });
 
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error(data.error || 'パーティの参加に失敗しました');
+      if (!result.success) {
+        throw new Error(result.message || 'パーティの参加に失敗しました');
       }
 
       // 成功時の処理
-      toast.success('パーティに参加しました！');
+      toast.success(result.message || 'パーティに参加しました！');
       
       // モーダルを閉じる
       setIsJoinConfirmDialogOpen(false);

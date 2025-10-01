@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback } from 'react';
 
 import { useAuth } from '@/hooks/useAuth';
 import { useRealtimeConnection } from '@/hooks/useRealtimeConnection';
+import { getParties } from '@/lib/api/parties';
 import type { Party, PartyMember, UsePartiesOptions } from '@/types/schema';
 
 export function useParties(options: UsePartiesOptions = {}) {
@@ -22,23 +23,13 @@ export function useParties(options: UsePartiesOptions = {}) {
       setLoading(true);
       setError(null);
 
-      const params = new URLSearchParams();
-      if (options.gameTitle) {
-        params.set('gameTitle', options.gameTitle);
-      }
-      if (options.mode) {
-        params.set('mode', options.mode);
-      }
-      params.set('limit', (options.limit || 50).toString());
-
-      const response = await fetch(`/api/parties?${params.toString()}`);
+      const result = await getParties({
+        ...(options.gameTitle ? { gameTitle: options.gameTitle } : {}),
+        ...(options.mode ? { mode: options.mode } : {}),
+        limit: options.limit || 50,
+      });
       
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-      
-      const data = await response.json();
-      setParties(data.parties);
+      setParties(result.parties || []);
       
     } catch (err) {
       // パーティ取得エラー

@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useApiDebounce } from '@/hooks/useDebounce';
 import { useRealtimeConnection } from '@/hooks/useRealtimeConnection';
-import { getAuthToken } from '@/lib/auth';
+import { getParticipatingParties } from '@/lib/api/parties';
 import type { Party } from '@/types/schema';
 
 /**
@@ -26,25 +26,13 @@ export function useRealtimeParties() {
     
     try {
       setLoading(true);
-      const token = await getAuthToken();
-      const response = await fetch('/api/user/participating-parties', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
+      const result = await getParticipatingParties();
       
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
+      if (!result.success) {
+        throw new Error('パーティの取得に失敗しました');
       }
 
-      const data = await response.json();
-      
-      if (!data.success) {
-        throw new Error(data.error || 'パーティの取得に失敗しました');
-      }
-
-      const participatingParties = data.data || [];
-      setParties(participatingParties);
+      setParties(result.parties || []);
       setError(null);
       
     } catch (err) {
