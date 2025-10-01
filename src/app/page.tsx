@@ -1,8 +1,9 @@
 'use client';
-import Image from "next/image";
-import { useEffect, useState, lazy, Suspense } from "react";
-import { useRouter } from "next/navigation";
 import { Download, ExternalLink, SquarePlus } from "lucide-react";
+import Image from "next/image";
+import { useRouter } from "next/navigation";
+import { useEffect, useState, lazy, Suspense } from "react";
+
 import { isNavigatorStandalone, isStringOrNull } from "@/types/schema";
 
 // 動的インポート：初回表示に不要なコンポーネントを遅延読み込み

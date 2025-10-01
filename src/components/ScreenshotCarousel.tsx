@@ -1,8 +1,8 @@
 'use client'
 
-import { useState } from 'react'
-import Image from 'next/image'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
+import Image from 'next/image'
+import { useState } from 'react'
 
 interface ScreenshotData {
   src: string
@@ -72,14 +72,14 @@ export default function ScreenshotCarousel() {
       {/* 説明テキスト、インジケーター、カウンター */}
       <div className="text-center mb-6">
         <p className="text-[hsl(var(--theme-foreground))] font-bold text-lg mb-4">
-          {screenshots[currentIndex].description}
+          {screenshots[currentIndex]?.description || ''}
         </p>
         
         {/* ドットインジケーター */}
         <div className="flex justify-center space-x-2">
-          {screenshots.map((_, index) => (
+          {screenshots.map((screenshot, index) => (
             <button
-              key={index}
+              key={`dot-${screenshot.src}`}
               onClick={() => goToSlide(index)}
               className={`w-2 h-2 rounded-full transition-colors ${
                 index === currentIndex 
@@ -96,8 +96,8 @@ export default function ScreenshotCarousel() {
       <div className="relative bg-[hsl(var(--theme-card))] rounded-lg p-2 mb-4 shadow-lg max-w-[280px] sm:max-w-sm md:max-w-md lg:max-w-lg mx-auto">
         <div className="relative w-full aspect-[2/3] overflow-hidden rounded-lg">
           <Image
-            src={screenshots[currentIndex].src}
-            alt={screenshots[currentIndex].alt}
+            src={screenshots[currentIndex]?.src || ''}
+            alt={screenshots[currentIndex]?.alt || ''}
             fill
             className="object-cover"
             style={{ objectPosition: 'center center' }}

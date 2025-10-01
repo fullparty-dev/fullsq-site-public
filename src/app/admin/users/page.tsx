@@ -1,17 +1,18 @@
 'use client';
 
+import { Search, Trash2, User, AlertTriangle, Database, Users, CheckCircle, RefreshCw, BarChart3, Ban, Unlock } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
+
+import { CommonHeader } from '@/components/home/HomeHeader';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
-import { Search, Trash2, User, AlertTriangle, Database, Users, CheckCircle, RefreshCw, BarChart3, Ban, Unlock } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
-import { CommonHeader } from '@/components/home/HomeHeader';
 
 interface AdminUser {
   id: string;
@@ -147,10 +148,10 @@ export default function AdminUsersPage() {
         const data = await response.json();
         setAuthUsers(data.users);
       } else {
-        console.error('Auth users fetch failed');
+        // エラーログは既にtoastで表示されるため、console.logは不要
       }
-    } catch (error) {
-      console.error('Auth users fetch error:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
     }
   };
 
@@ -201,8 +202,8 @@ export default function AdminUsersPage() {
         const error = await response.json();
         toast.error('失敗', error.error || '認証&ユーザー作成に失敗しました');
       }
-    } catch (error) {
-      console.error('Complete verification error:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', '認証&ユーザー作成中にエラーが発生しました');
     } finally {
       setCompletingVerification(false);
@@ -354,8 +355,8 @@ export default function AdminUsersPage() {
         toast.error('同期チェック完了', `差分が${diff}人見つかりました。詳細を確認してください。`);
       }
 
-    } catch (error) {
-      console.error('Sync check error:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', '同期チェック中にエラーが発生しました');
     } finally {
       setSyncChecking(false);

@@ -4,6 +4,10 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_DEPLOY_TIME: new Date().toISOString(),
   },
+  eslint: {
+    // ビルド時のESLint検証を再有効化
+    ignoreDuringBuilds: false,
+  },
   experimental: {
     scrollRestoration: true,
     optimizePackageImports: [
@@ -20,8 +24,7 @@ const nextConfig: NextConfig = {
   },
   // 本番ビルドでのソースマップを無効化してバンドルサイズを削減
   productionBrowserSourceMaps: false,
-  // 静的最適化の有効化
-  swcMinify: true,
+  // Next.js 15ではデフォルトで最適化されるため指定不要
   images: {
     formats: ['image/webp', 'image/avif'],
     deviceSizes: [640, 750, 828, 1080, 1200, 1920, 2048, 3840],

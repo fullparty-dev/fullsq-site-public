@@ -1,10 +1,11 @@
 'use client';
 
-import { useEffect } from 'react';
 import { usePathname, useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+
+import { resetAuthOnPageLoad } from '@/lib/auth';
 import { useAuthStore } from '@/store/authStore';
 import { useMaintenanceStore } from '@/store/useMaintenanceStore';
-import { resetAuthOnPageLoad } from '@/lib/auth';
 
 export default function AuthProvider({
   children,

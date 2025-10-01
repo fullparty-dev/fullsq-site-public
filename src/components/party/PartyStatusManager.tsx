@@ -1,9 +1,10 @@
 'use client'
 
-import PartyIdExchangeCard from './PartyIdExchangeCard'
-import PartyWaitingCard from './PartyWaitingCard'
 import PartyCard from '@/components/game/PartyCard'
 import type { PartyStatusManagerProps } from '@/types/schema'
+
+import PartyIdExchangeCard from './PartyIdExchangeCard'
+import PartyWaitingCard from './PartyWaitingCard'
 
 export default function PartyStatusManager({ 
   party, 

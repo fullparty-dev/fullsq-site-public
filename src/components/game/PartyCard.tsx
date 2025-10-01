@@ -1,11 +1,5 @@
 'use client';
 
-import React from 'react';
-import Link from 'next/link';
-import Image from 'next/image';
-import { Card, CardContent, CardHeader } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { SmartAvatar } from '@/components/ui/avatar';
 import { 
   Clock, 
   Users, 
@@ -16,10 +10,17 @@ import {
   Handshake,
   ShieldUser
 } from 'lucide-react';
-import type { PartyCardProps } from '@/types/schema';
-import { useMasterData } from '@/hooks/useMasterData';
-// colors.tsは削除され、globals.cssで一元管理
+import Image from 'next/image';
+import Link from 'next/link';
+import React from 'react';
+
+import { SmartAvatar } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
+import { useMasterData } from '@/hooks/useMasterData';
+import type { PartyCardProps } from '@/types/schema';
+// colors.tsは削除され、globals.cssで一元管理
 
 
 
@@ -79,7 +80,8 @@ const PartyCard = React.memo(function PartyCard({
         // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
         return (member.leftAt === null || member.leftAt === undefined);
       }
-      return false;
+      // leftAtフィールドが存在しない場合はアクティブとみなす（プレビュー用）
+      return true;
     })
     .sort((a, b) => {
       // ホストを先頭にソート
@@ -387,7 +389,7 @@ const PartyCard = React.memo(function PartyCard({
                       className="block"
                     >
                       <SmartAvatar 
-                        src={userAvatarUrl} 
+                        src={userAvatarUrl || null} 
                         alt={userName} 
                         className="h-10 w-10 border-2 border-white"
                         size={40}
@@ -403,18 +405,20 @@ const PartyCard = React.memo(function PartyCard({
                       {(() => {
                         const sortedRoles = sortRolesByDisplayOrder([...userRoles]);
                         if (sortedRoles.length === 1) {
+                          const firstRole = sortedRoles[0];
+                          if (!firstRole) return null;
                           return (
                             // 1個の場合は横並び
                             <div className="flex items-center gap-1">
-                              {renderRoleIcon(sortedRoles[0])}
+                              {renderRoleIcon(firstRole)}
                             </div>
                           );
                         } else if (sortedRoles.length === 2) {
                           return (
                             // 2個の場合は横並び
                             <div className="flex items-center gap-1">
-                              {sortedRoles.map((userRole: string, index: number) => (
-                                <div key={index}>
+                              {sortedRoles.map((userRole: string) => (
+                                <div key={`role-${userRole}`}>
                                   {renderRoleIcon(userRole)}
                                 </div>
                               ))}
@@ -426,16 +430,16 @@ const PartyCard = React.memo(function PartyCard({
                             <div className="flex flex-col gap-1">
                               {/* 1段目 */}
                               <div className="flex items-center gap-1 justify-center">
-                                {sortedRoles.slice(0, Math.ceil(sortedRoles.length / 2)).map((userRole: string, index: number) => (
-                                  <div key={index}>
+                                {sortedRoles.slice(0, Math.ceil(sortedRoles.length / 2)).map((userRole: string) => (
+                                  <div key={`role-row1-${userRole}`}>
                                     {renderRoleIcon(userRole)}
                                   </div>
                                 ))}
                               </div>
                               {/* 2段目 */}
                               <div className="flex items-center gap-1 justify-center">
-                                {sortedRoles.slice(Math.ceil(sortedRoles.length / 2)).map((userRole: string, index: number) => (
-                                  <div key={index + Math.ceil(sortedRoles.length / 2)}>
+                                {sortedRoles.slice(Math.ceil(sortedRoles.length / 2)).map((userRole: string) => (
+                                  <div key={`role-row2-${userRole}`}>
                                     {renderRoleIcon(userRole)}
                                   </div>
                                 ))}
@@ -449,9 +453,9 @@ const PartyCard = React.memo(function PartyCard({
                 </div>
               );
             })}
-            {Array.from({ length: emptySlots }).map((_, index) => (
+            {Array.from({ length: emptySlots }, (_, index) => index).map((emptyIndex) => (
               <div
-                key={`empty-${index}`}
+                key={`empty-slot-${emptyIndex}`}
                 className="h-10 w-10 rounded-full border-2 border-dashed border-border bg-muted flex items-center justify-center"
               >
                 <Users className="h-4 w-4 text-muted-foreground" />
@@ -478,24 +482,24 @@ const PartyCard = React.memo(function PartyCard({
                     <>
                       <div 
                         className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: getRankColor(party.rankRange[0]) }}
+                        style={{ backgroundColor: getRankColor(party.rankRange[0] || '') }}
                       />
-                      <span className="text-xs text-foreground">{getRankName(party.rankRange[0])}</span>
+                      <span className="text-xs text-foreground">{getRankName(party.rankRange[0] || '')}</span>
                     </>
                   ) : (
                     // ランクレンジの場合
                     <>
                       <div 
                         className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: getRankColor(party.rankRange[0]) }}
+                        style={{ backgroundColor: getRankColor(party.rankRange[0] || '') }}
                       />
-                      <span className="text-xs text-foreground">{getRankName(party.rankRange[0])}</span>
+                      <span className="text-xs text-foreground">{getRankName(party.rankRange[0] || '')}</span>
                       <span className="text-xs text-muted-foreground mx-1">〜</span>
                       <div 
                         className="w-2 h-2 rounded-full" 
-                        style={{ backgroundColor: getRankColor(party.rankRange[1]) }}
+                        style={{ backgroundColor: getRankColor(party.rankRange[1] || '') }}
                       />
-                      <span className="text-xs text-foreground">{getRankName(party.rankRange[1])}</span>
+                      <span className="text-xs text-foreground">{getRankName(party.rankRange[1] || '')}</span>
                     </>
                   )}
                 </div>
@@ -521,7 +525,7 @@ const PartyCard = React.memo(function PartyCard({
               {party.styleTags && party.styleTags.length > 0 && (
                 <div className="flex items-center gap-1">
                   <Swords className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-foreground" />
-                  <span className="text-xs sm:text-sm text-foreground">{getStyleTagLabel(party.styleTags[0])}</span>
+                  <span className="text-xs sm:text-sm text-foreground">{getStyleTagLabel(party.styleTags[0] || '')}</span>
                 </div>
               )}
 

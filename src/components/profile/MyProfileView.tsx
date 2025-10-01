@@ -1,14 +1,15 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import type { User } from "@/types/schema";
-import type { UserGameProfile } from "@/types/schema";
-import { ProfileLayout } from "@/components/profile/ProfileLayout";
-import { Card } from "@/components/ui/card";
-import { Button } from "@/components/ui/button";
-import { useRouter } from "next/navigation";
 import { Pencil } from "lucide-react";
+import { useRouter } from "next/navigation";
+import { useEffect, useState } from "react";
+
+import { ProfileLayout } from "@/components/profile/ProfileLayout";
+import { Button } from "@/components/ui/button";
+import { Card } from "@/components/ui/card";
 import { useMasterData } from "@/hooks/useMasterData";
+import type { UserGameProfile } from "@/types/schema";
+import type { User } from "@/types/schema";
 
 type MyProfileViewProps = {
   user: User;

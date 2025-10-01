@@ -1,9 +1,10 @@
 'use client'
 
+import { Home, Search, User, ShoppingBag, Mail } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
 import { useEffect, useState } from 'react'
+
 import { Button } from '@/components/ui/button'
-import { Home, Search, User, ShoppingBag, Mail } from 'lucide-react'
 
 type FooterTab = 'home' | 'search' | 'profile' | 'shop' | 'message'
 

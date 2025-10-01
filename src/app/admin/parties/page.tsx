@@ -1,17 +1,19 @@
 'use client';
 
+import { Search, Trash2, Users, AlertTriangle, Gamepad2, Calendar, MessageSquare, Trophy, User, Wrench, Shield, Filter } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
+
+import { CommonHeader } from '@/components/home/HomeHeader';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
-import { Search, Trash2, Users, AlertTriangle, Gamepad2, Calendar, MessageSquare, Trophy, User, Wrench, Shield } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
-import { CommonHeader } from '@/components/home/HomeHeader';
 
 interface PartyMember {
   id: string;
@@ -67,6 +69,7 @@ export default function AdminPartiesPage() {
     totalPages: 0
   });
   const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
@@ -87,6 +90,7 @@ export default function AdminPartiesPage() {
 
       const params = new URLSearchParams({
         search: searchTerm,
+        status: statusFilter,
         page: pagination.page.toString(),
         limit: pagination.limit.toString()
       });
@@ -104,13 +108,13 @@ export default function AdminPartiesPage() {
       } else {
         toast.error('エラー', 'パーティ一覧の取得に失敗しました');
       }
-    } catch (error) {
-      console.error('Fetch parties error:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'パーティ一覧の取得に失敗しました');
     } finally {
       setLoading(false);
     }
-  }, [toast, searchTerm, pagination.page, pagination.limit]);
+  }, [toast, searchTerm, statusFilter, pagination.page, pagination.limit]);
 
   // パーティ一覧取得
   useEffect(() => {
@@ -124,7 +128,7 @@ export default function AdminPartiesPage() {
     }
     
     fetchParties();
-  }, [isInitialized, userData, isAuthenticated, searchTerm, pagination.page, fetchParties]);
+  }, [isInitialized, userData, isAuthenticated, searchTerm, statusFilter, pagination.page, pagination.limit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleDeleteParty = (party: Party) => {
     setSelectedParty(party);
@@ -164,8 +168,8 @@ export default function AdminPartiesPage() {
         const error = await response.json();
         toast.error('削除失敗', error.error || 'パーティの削除に失敗しました');
       }
-    } catch (error) {
-      console.error('Delete party error:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('削除失敗', 'パーティの削除に失敗しました');
     } finally {
       setDeleting(false);
@@ -203,8 +207,8 @@ export default function AdminPartiesPage() {
       } else {
         throw new Error(data.error || 'パーティクリーンアップに失敗しました');
       }
-    } catch (error) {
-      console.error('Failed to cleanup parties:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'パーティクリーンアップに失敗しました');
     } finally {
       setCleaningParties(false);
@@ -316,8 +320,8 @@ export default function AdminPartiesPage() {
           </CardContent>
         </Card>
 
-        {/* 検索バー */}
-        <div className="mb-6">
+        {/* 検索バーとフィルター */}
+        <div className="mb-6 space-y-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
             <Input
@@ -326,6 +330,24 @@ export default function AdminPartiesPage() {
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10"
             />
+          </div>
+          
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <Filter className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium text-foreground">ステータス:</span>
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="ステータスを選択" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">すべて</SelectItem>
+                <SelectItem value="open">open</SelectItem>
+                <SelectItem value="ended">ended</SelectItem>
+                <SelectItem value="cancelled">cancelled</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
 
@@ -402,18 +424,51 @@ export default function AdminPartiesPage() {
                           </div>
                         </div>
 
-                        {/* アクティブメンバー一覧 */}
-                        {party.members.filter(m => !m.leftAt).length > 0 && (
+                        {/* メンバー一覧 */}
+                        {party.members.length > 0 && (
                           <div className="mb-4">
-                            <h4 className="text-sm font-medium text-muted-foreground mb-2">アクティブメンバー</h4>
-                            <div className="flex flex-wrap gap-2">
-                              {party.members
-                                .filter(member => !member.leftAt)
-                                .map((member) => (
-                                  <Badge key={member.id} variant="outline" className="text-xs">
-                                    @{member.user.displayID}
-                                  </Badge>
-                                ))}
+                            {/* アクティブメンバー（openパーティのみ） */}
+                            {party.status === 'open' && party.members.filter(m => !m.leftAt).length > 0 && (
+                              <div className="mb-3">
+                                <h4 className="text-sm font-medium text-muted-foreground mb-2">アクティブメンバー</h4>
+                                <div className="flex flex-wrap gap-2">
+                                  {party.members
+                                    .filter(member => !member.leftAt)
+                                    .map((member) => (
+                                      <Badge key={member.id} variant="outline" className="text-xs">
+                                        @{member.user.displayID} (ID: {member.user.id})
+                                      </Badge>
+                                    ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* 参加者履歴（全メンバー） */}
+                            <div>
+                              <h4 className="text-sm font-medium text-muted-foreground mb-2">
+                                {party.status === 'open' ? '参加者履歴' : '参加者一覧'}
+                              </h4>
+                              <div className="space-y-1">
+                                {party.members
+                                  .sort((a, b) => new Date(a.joinedAt).getTime() - new Date(b.joinedAt).getTime())
+                                  .map((member) => (
+                                    <div key={member.id} className="flex items-center justify-between text-xs bg-muted/50 p-2 rounded">
+                                      <div className="flex items-center space-x-2">
+                                        <span className="font-medium">@{member.user.displayID}</span>
+                                        <span className="text-muted-foreground">(ID: {member.user.id})</span>
+                                      </div>
+                                      <div className="flex items-center space-x-2 text-muted-foreground">
+                                        <span>参加: {formatDate(member.joinedAt)}</span>
+                                        {member.leftAt && (
+                                          <span>退出: {formatDate(member.leftAt)}</span>
+                                        )}
+                                        {!member.leftAt && party.status === 'open' && (
+                                          <Badge variant="outline" className="text-xs">アクティブ</Badge>
+                                        )}
+                                      </div>
+                                    </div>
+                                  ))}
+                              </div>
                             </div>
                           </div>
                         )}

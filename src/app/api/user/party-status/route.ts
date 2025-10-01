@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase';
-import { prisma } from '@/lib/prisma';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
+import { createServerSupabaseClient } from '@/lib/supabase';
 const PARTY_STATUS_OPEN = 'open' as const;
 
 export async function GET(request: NextRequest) {
@@ -77,8 +78,8 @@ export async function GET(request: NextRequest) {
       }
     });
 
-  } catch (error) {
-    logger.error('Error checking party status', error instanceof Error ? error : new Error(String(error)));
+  } catch (_error) {
+    logger.error('Error checking party status', _error instanceof Error ? _error : new Error(String(_error)));
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

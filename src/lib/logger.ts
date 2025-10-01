@@ -8,6 +8,7 @@ interface LogContext {
   [key: string]: unknown;
 }
 
+/* eslint-disable no-console */
 class Logger {
   private isDevelopment = process.env.NODE_ENV === 'development';
 
@@ -46,9 +47,29 @@ class Logger {
     this.info(`USER_ACTION: ${action}`, {
       userId,
       action,
-      resource,
+      ...(resource ? { resource } : {}),
       ...(details || {})
     });
+  }
+
+  // 統一されたログ出力（console.logの代替）
+  log(message: string, context?: LogContext): void {
+    this.info(message, context);
+  }
+
+  // エラーログの統一化
+  logError(message: string, error?: Error, context?: LogContext): void {
+    this.error(message, error, context);
+  }
+
+  // 警告ログの統一化
+  logWarning(message: string, context?: LogContext): void {
+    this.warn(message, context);
+  }
+
+  // デバッグログの統一化
+  logDebug(message: string, context?: LogContext): void {
+    this.debug(message, context);
   }
 
   // データベース操作のログ
@@ -64,3 +85,4 @@ class Logger {
 }
 
 export const logger = new Logger();
+/* eslint-enable no-console */

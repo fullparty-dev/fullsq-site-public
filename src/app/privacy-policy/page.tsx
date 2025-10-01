@@ -1,8 +1,9 @@
 'use client';
 
-import { CommonHeader } from '@/components/home/HomeHeader';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+
+import { CommonHeader } from '@/components/home/HomeHeader';
 
 function PrivacyPolicyContent() {
   const searchParams = useSearchParams();

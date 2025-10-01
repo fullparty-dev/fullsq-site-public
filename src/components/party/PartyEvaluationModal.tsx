@@ -1,14 +1,14 @@
 'use client'
 
+import { 
+  LogOut
+} from 'lucide-react'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
-import { 
-  LogOut
-} from 'lucide-react'
-import UserCard from '@/components/ui/user-card'
 import { useToast } from '@/components/ui/toast'
+import UserCard from '@/components/ui/user-card'
 import { getAuthToken } from '@/lib/auth'
 // colors.tsは削除され、globals.cssで一元管理
 import { getEncounteredMembers } from '@/lib/partyUtils'
@@ -19,7 +19,8 @@ export default function PartyEvaluationModal({
   onClose, 
   party, 
   currentUserId, 
-  onComplete 
+  onComplete,
+  partyMembers
 }: PartyEvaluationModalProps) {
   const [evaluations, setEvaluations] = useState<Record<string, 'up' | 'down' | null>>({})
   const [isEvaluating, setIsEvaluating] = useState(false)
@@ -30,8 +31,48 @@ export default function PartyEvaluationModal({
 
   // 評価対象のメンバーを取得
   const evaluationTargets = useMemo(() => {
+    // APIから取得したpartyMembersが提供されている場合はそれを使用
+    if (partyMembers) {
+      // partyMembersから遭遇したメンバーを抽出
+      const myMemberRecord = partyMembers.find(member => member.userId === currentUserId);
+      if (!myMemberRecord) return [];
+      
+      const myJoinedAt = new Date(myMemberRecord.joinedAt);
+      const myLeftAt = myMemberRecord.leftAt ? new Date(myMemberRecord.leftAt) : null;
+      
+      return partyMembers.filter(member => {
+        if (member.userId === currentUserId) return false; // 自分は除外
+        
+        const memberJoinedAt = new Date(member.joinedAt);
+        const memberLeftAt = member.leftAt ? new Date(member.leftAt) : null;
+        
+        // 自分が参加した時点で既にいた人（自分より前に参加）
+        if (memberJoinedAt <= myJoinedAt) {
+          // 自分が参加する前に退出した人は遭遇していない
+          if (memberLeftAt && memberLeftAt <= myJoinedAt) {
+            return false;
+          }
+          // 自分が参加した時点でまだ参加中だった人 = 遭遇した
+          return true;
+        }
+        
+        // 自分が参加中に参加した人
+        if (memberJoinedAt > myJoinedAt) {
+          // 自分がまだ参加中だった時に参加した人 = 遭遇した
+          if (!myLeftAt || memberJoinedAt <= myLeftAt) {
+            return true;
+          }
+          // 自分が退出した後に参加した人 = 遭遇していない
+          return false;
+        }
+        
+        return false;
+      });
+    }
+    
+    // フォールバック: 従来の方法
     return getEncounteredMembers(party, currentUserId);
-  }, [party, currentUserId])
+  }, [party, currentUserId, partyMembers])
 
   // 過去の評価を読み込む
   const loadPastEvaluations = useCallback(async (targetUserIds: string[]) => {
@@ -155,7 +196,9 @@ export default function PartyEvaluationModal({
               toast.success('評価を完了し、パーティから退出しました');
             }
           }
-        } catch {
+        } catch (error) {
+          // 評価APIが失敗した場合でも退出処理を実行
+          console.warn('評価APIが失敗しましたが、退出処理を続行します:', error);
           toast.success('評価を完了しました');
         }
       }
@@ -235,7 +278,7 @@ export default function PartyEvaluationModal({
         <DialogFooter>
           <Button
             onClick={handleFinishEvaluation}
-            disabled={isEvaluating || evaluationTargets.length === 0}
+            disabled={isEvaluating}
             className="w-full"
                           style={{ 
                         backgroundColor: 'hsl(var(--theme-secondary))',
@@ -243,7 +286,7 @@ export default function PartyEvaluationModal({
         color: 'hsl(var(--theme-secondary-foreground))'
               }}
           >
-            {isEvaluating ? '処理中...' : '退出する（評価は任意）'}
+            {isEvaluating ? '処理中...' : evaluationTargets.length === 0 ? '退出する（評価対象なし）' : '退出する（評価は任意）'}
           </Button>
         </DialogFooter>
 

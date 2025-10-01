@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { prisma } from '@/lib/prisma'
+
 import { logger } from '@/lib/logger'
+import { prisma } from '@/lib/prisma'
 
 export async function GET(request: NextRequest) {
   try {
@@ -96,8 +97,8 @@ export async function GET(request: NextRequest) {
         message: 'このサービスIDは利用可能です'
       })
 
-    } catch (dbError) {
-      logger.error('DisplayID check database error', dbError as Error);
+    } catch (_dbError) {
+      logger.error('DisplayID check database error', _dbError as Error);
       
       // データベースエラーの場合は、フォーマットチェックのみで許可
       return NextResponse.json({
@@ -107,8 +108,8 @@ export async function GET(request: NextRequest) {
       })
     }
 
-  } catch (error) {
-    logger.error('DisplayID check error', error as Error);
+  } catch (_error) {
+    logger.error('DisplayID check error', _error as Error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

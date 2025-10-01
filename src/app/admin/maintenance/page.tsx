@@ -1,20 +1,21 @@
 'use client';
 
+import { Clock, AlertTriangle, Save, Shield } from 'lucide-react';
 import { useEffect, useState } from 'react';
-import { useAuth } from '@/hooks/useAuth';
-import { getAuthToken } from '@/lib/auth';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+
+import { CommonHeader } from '@/components/home/HomeHeader';
+import { Alert, AlertDescription } from '@/components/ui/alert';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
-import { Textarea } from '@/components/ui/textarea';
-import { Switch } from '@/components/ui/switch';
-import { Badge } from '@/components/ui/badge';
-import { Alert, AlertDescription } from '@/components/ui/alert';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Switch } from '@/components/ui/switch';
+import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
-import { Clock, AlertTriangle, Save, Shield } from 'lucide-react';
-import { CommonHeader } from '@/components/home/HomeHeader';
+import { useAuth } from '@/hooks/useAuth';
+import { getAuthToken } from '@/lib/auth';
 
 interface MaintenanceInfo {
   id: string;
@@ -80,9 +81,9 @@ export default function AdminMaintenancePage() {
         setEndAt(formatDateTimeForInput(info.endAt));
         setMessage(info.message || '');
       }
-    } catch (error) {
-      console.error('Failed to fetch maintenance info:', error);
-        toast.error('エラー', 'メンテナンス情報の取得に失敗しました');
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
+      toast.error('エラー', 'メンテナンス情報の取得に失敗しました');
     } finally {
       setLoading(false);
     }
@@ -119,8 +120,8 @@ export default function AdminMaintenancePage() {
       } else {
         throw new Error(data.error || '更新に失敗しました');
       }
-    } catch (error) {
-      console.error('Failed to update maintenance info:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'メンテナンス情報の更新に失敗しました');
     } finally {
       setSaving(false);

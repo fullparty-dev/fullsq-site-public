@@ -52,7 +52,7 @@ export const formatAuthError = (error: unknown): { message: string; code?: strin
     if (errorObj.message === 'Invalid login credentials') {
       return { 
         message: 'メールアドレスまたはパスワードが正しくありません', 
-        code: errorObj.code 
+        ...(errorObj.code ? { code: errorObj.code } : {})
       };
     }
     
@@ -60,20 +60,20 @@ export const formatAuthError = (error: unknown): { message: string; code?: strin
     if (errorObj.message.includes('Email not confirmed')) {
       return { 
         message: 'メールアドレスの確認が必要です。確認メールをご確認ください', 
-        code: errorObj.code 
+        ...(errorObj.code ? { code: errorObj.code } : {})
       };
     }
     
     if (errorObj.message.includes('Too many requests')) {
       return { 
         message: 'リクエストが多すぎます。しばらく時間をおいてから再試行してください', 
-        code: errorObj.code 
+        ...(errorObj.code ? { code: errorObj.code } : {})
       };
     }
     
     return { 
       message: errorObj.message, 
-      code: errorObj.code 
+      ...(errorObj.code ? { code: errorObj.code } : {})
     };
   }
   

@@ -1,25 +1,5 @@
-import { useCallback, useRef } from 'react';
+import { useCallback } from 'react';
 import { useState } from 'react';
-
-/**
- * デバウンス制御
- */
-export function useDebounce<T extends (...args: unknown[]) => unknown>(
-  func: T,
-  delay: number
-): (...args: Parameters<T>) => void {
-  const timeoutRef = useRef<NodeJS.Timeout | undefined>(undefined);
-
-  return useCallback(
-    (...args: Parameters<T>) => {
-      if (timeoutRef.current) {
-        clearTimeout(timeoutRef.current);
-      }
-      timeoutRef.current = setTimeout(() => func(...args), delay);
-    },
-    [func, delay]
-  );
-}
 
 /**
  * ローディング状態の管理

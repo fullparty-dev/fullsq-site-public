@@ -1,15 +1,16 @@
 'use client';
 
-import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
-import { Badge } from '@/components/ui/badge';
-import { useToast } from '@/components/ui/toast';
 import { Search, Database, Shield } from 'lucide-react';
+import { useState, useEffect } from 'react';
+
+import { CommonHeader } from '@/components/home/HomeHeader';
+import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
-import { CommonHeader } from '@/components/home/HomeHeader';
 
 interface UserGameId {
   id: string;
@@ -137,8 +138,8 @@ export default function AdminUserInfoPage() {
 
       const data = await response.json();
       setUsers(data.users || []);
-    } catch (error) {
-      console.error('ユーザー一覧取得エラー:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'ユーザー一覧の取得に失敗しました');
     } finally {
       setLoading(false);

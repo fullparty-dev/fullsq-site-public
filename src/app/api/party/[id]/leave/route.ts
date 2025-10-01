@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
-import { prisma } from '@/lib/prisma';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
+import { supabase } from '@/lib/supabase';
 
 
 export async function POST(
@@ -282,6 +283,7 @@ export async function POST(
           }
         });
       }
+      return null;
     }).catch(() => {
       // エラーは無視
     });
@@ -299,14 +301,14 @@ export async function POST(
       action: 'leave'
     });
 
-  } catch (error) {
+  } catch (_error) {
     // パーティ退出エラー
-    logger.error('Failed to leave party', error as Error);
+    logger.error('Failed to leave party', _error as Error);
 
     return NextResponse.json(
       { 
         error: 'Internal server error', 
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: _error instanceof Error ? _error.message : 'Unknown error'
       },
       { status: 500 }
     );

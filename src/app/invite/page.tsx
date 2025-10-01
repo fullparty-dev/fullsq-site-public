@@ -1,6 +1,7 @@
-import { DevelopmentCard } from '@/components/ui/development-card'
-import { CommonHeader } from "@/components/home/HomeHeader";
 import { Users } from "lucide-react";
+
+import { CommonHeader } from "@/components/home/HomeHeader";
+import { DevelopmentCard } from '@/components/ui/development-card'
 
 export default function InvitePage() {
   return (

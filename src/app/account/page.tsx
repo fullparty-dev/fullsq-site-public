@@ -1,5 +1,5 @@
-import AccountSettingsForm from "@/components/settings/AccountSettingsForm";
 import { CommonHeader } from "@/components/home/HomeHeader";
+import AccountSettingsForm from "@/components/settings/AccountSettingsForm";
 
 export default function AccountPage() {
   return (

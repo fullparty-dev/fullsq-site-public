@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase';
-import { prisma } from '@/lib/prisma';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
+import { createServerSupabaseClient } from '@/lib/supabase';
 
 // specialFlags更新
 export async function PUT(
@@ -92,8 +93,8 @@ export async function PUT(
       }
     });
 
-  } catch (error) {
-    logger.error('Special flags update error', error as Error);
+  } catch (_error) {
+    logger.error('Special flags update error', _error as Error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

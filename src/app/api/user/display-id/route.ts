@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerSupabaseClient } from '@/lib/supabase'
-import { prisma } from '@/lib/prisma'
-import { logger } from '@/lib/logger'
 import { z } from 'zod'
+
+import { logger } from '@/lib/logger'
+import { prisma } from '@/lib/prisma'
+import { createServerSupabaseClient } from '@/lib/supabase'
+
 
 const displayIdChangeSchema = z.object({
   newDisplayId: z.string()
@@ -60,21 +62,21 @@ export async function PUT(request: NextRequest) {
     let validatedData
     try {
       validatedData = displayIdChangeSchema.parse(body)
-    } catch (error) {
-      if (error instanceof z.ZodError) {
+    } catch (_error) {
+      if (_error instanceof z.ZodError) {
         logger.security('Invalid input in display ID change', {
-          errors: error.issues,
+          errors: _error.issues,
           userAgent: request.headers.get('user-agent')
         });
         return NextResponse.json(
           { 
             error: 'Invalid input data',
-            details: error.issues.map(e => `${e.path.join('.')}: ${e.message}`)
+            details: _error.issues.map(e => `${e.path.join('.')}: ${e.message}`)
           },
           { status: 400 }
         )
       }
-      throw error
+      throw _error
     }
 
     const { newDisplayId, password } = validatedData
@@ -125,8 +127,8 @@ export async function PUT(request: NextRequest) {
       newDisplayId: newDisplayId
     })
     
-  } catch (error) {
-    logger.error('Display ID change error', error as Error);
+  } catch (_error) {
+    logger.error('Display ID change error', _error as Error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

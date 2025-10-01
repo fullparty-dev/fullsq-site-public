@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase';
-import { prisma } from '@/lib/prisma';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
+import { createServerSupabaseClient } from '@/lib/supabase';
 
 export async function GET(request: NextRequest) {
   try {
@@ -63,7 +64,7 @@ export async function GET(request: NextRequest) {
       });
       
       if (authError) {
-        console.error('Supabase Auth users fetch error:', authError);
+        // エラーログは既にレスポンスで返されるため、console.logは不要
         return NextResponse.json(
           { error: 'Failed to fetch auth users' },
           { status: 500 }
@@ -117,13 +118,13 @@ export async function GET(request: NextRequest) {
       incomplete: formattedUsers.filter(u => u.isIncomplete).length
     });
 
-  } catch (error) {
-    console.error('❌ Admin auth users list error:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     
     return NextResponse.json(
       { 
         error: 'Internal server error',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: _error instanceof Error ? _error.message : 'Unknown error'
       },
       { status: 500 }
     );

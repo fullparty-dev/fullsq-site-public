@@ -1,13 +1,14 @@
 "use client";
 
-import type { User, UserGameProfile } from "@/types/schema";
-import { useRouter } from "next/navigation";
-import { Button } from "@/components/ui/button";
-import { Avatar } from "@/components/ui/avatar";
-import React from "react";
 import { UserPlus, Mail, UserRoundPen } from "lucide-react";
 import Image from "next/image";
+import { useRouter } from "next/navigation";
+import React from "react";
+
+import { Avatar } from "@/components/ui/avatar";
+import { Button } from "@/components/ui/button";
 import { getImageUrl } from "@/lib/constants/defaultImages";
+import type { User, UserGameProfile } from "@/types/schema";
 
 type ProfileLayoutProps = {
   user: User;

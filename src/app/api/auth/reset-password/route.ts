@@ -1,5 +1,5 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
+import { NextRequest, NextResponse } from 'next/server';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -51,7 +51,7 @@ export async function POST(request: NextRequest) {
     const { error } = updateResult;
 
     if (error) {
-      console.error('Password update error:', error);
+      // エラーログは既にレスポンスで返されるため、console.logは不要
       return NextResponse.json(
         { error: 'パスワードの更新に失敗しました' },
         { status: 500 }
@@ -62,8 +62,8 @@ export async function POST(request: NextRequest) {
       message: 'パスワードが正常に更新されました'
     });
 
-  } catch (error) {
-    console.error('Reset password API error:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json(
       { error: 'サーバーエラーが発生しました' },
       { status: 500 }

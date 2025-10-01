@@ -1,7 +1,8 @@
-import { NextRequest, NextResponse } from 'next/server';
 import { createClient } from '@supabase/supabase-js';
-import { prisma } from '@/lib/prisma';
+import { NextRequest, NextResponse } from 'next/server';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -55,6 +56,7 @@ export async function GET(request: NextRequest) {
     // クエリパラメータを取得
     const { searchParams } = new URL(request.url);
     const searchTerm = searchParams.get('search') || '';
+    const statusFilter = searchParams.get('status') || 'all';
     const page = parseInt(searchParams.get('page') || '1');
     const limit = parseInt(searchParams.get('limit') || '20');
     const offset = (page - 1) * limit;
@@ -62,9 +64,14 @@ export async function GET(request: NextRequest) {
     // パーティ検索クエリを構築
     let whereClause: Record<string, unknown> = {};
 
+    // ステータスフィルターを追加
+    if (statusFilter !== 'all') {
+      whereClause.status = statusFilter;
+    }
+
     if (searchTerm) {
       // ユーザーのdisplayIDで検索
-      whereClause = {
+      const searchCondition = {
         OR: [
           {
             host: {
@@ -88,6 +95,18 @@ export async function GET(request: NextRequest) {
           }
         ]
       };
+
+      // 既存の条件と検索条件を結合
+      if (Object.keys(whereClause).length > 0) {
+        whereClause = {
+          AND: [
+            whereClause,
+            searchCondition
+          ]
+        };
+      } else {
+        whereClause = searchCondition;
+      }
     }
 
     // パーティ一覧を取得
@@ -134,6 +153,7 @@ export async function GET(request: NextRequest) {
 
     logger.userAction('admin_parties_list', user.id, 'admin', {
       searchTerm,
+      statusFilter,
       page,
       limit,
       totalCount,
@@ -150,8 +170,8 @@ export async function GET(request: NextRequest) {
       }
     });
 
-  } catch (error) {
-    console.error('❌ Admin parties list error:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     
     return NextResponse.json(
       { 

@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
-import { prisma } from '@/lib/prisma';
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
 
 export async function GET(request: NextRequest) {
   try {
@@ -169,13 +169,13 @@ export async function GET(request: NextRequest) {
       total: parties.length
     });
     
-  } catch (error) {
-    logger.error('Failed to fetch parties', error as Error);
+  } catch (_error) {
+    logger.error('Failed to fetch parties', _error as Error);
     
     return NextResponse.json(
       { 
         error: 'Internal server error', 
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: _error instanceof Error ? _error.message : 'Unknown error'
       },
       { status: 500 }
     );

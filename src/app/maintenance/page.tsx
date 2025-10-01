@@ -1,12 +1,13 @@
 'use client';
 
+import { format } from 'date-fns';
+import { ja } from 'date-fns/locale';
+import { Wrench, Clock, MessageSquareWarning, ExternalLink, RefreshCw } from 'lucide-react';
 import { useEffect, useState, Suspense } from 'react';
+
 // import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { Wrench, Clock, MessageSquareWarning, ExternalLink, RefreshCw } from 'lucide-react';
-import { format } from 'date-fns';
-import { ja } from 'date-fns/locale';
 
 interface MaintenanceInfo {
   isMaintenance: boolean;

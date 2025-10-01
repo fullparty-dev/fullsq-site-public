@@ -1,0 +1,120 @@
+// パーティ関連API呼び出しの統一化
+// Phase 2.4: API呼び出しの統一化
+
+import { requestJson, requestJsonWithAuth } from '@/lib/http';
+import type { Party } from '@/types/schema';
+
+export interface GetPartiesParams {
+  gameTitle?: string;
+  mode?: string;
+  limit?: number;
+  offset?: number;
+}
+
+export interface GetPartiesResponse {
+  success: boolean;
+  parties: Party[];
+  total?: number;
+}
+
+export interface PartyStatusResponse {
+  success: boolean;
+  data: {
+    isParticipating: boolean;
+    party: Party | null;
+  };
+}
+
+export interface JoinPartyParams {
+  roles?: string[];
+}
+
+export interface JoinPartyResponse {
+  success: boolean;
+  message: string;
+  party?: Party;
+}
+
+export interface LeavePartyResponse {
+  success: boolean;
+  message: string;
+}
+
+export interface EvaluatePartyParams {
+  targetUserId: string;
+  rating: 'up' | 'down';
+  skipEvaluation?: boolean;
+}
+
+export interface EvaluatePartyResponse {
+  success: boolean;
+  message: string;
+}
+
+/**
+ * パーティ一覧を取得
+ */
+export async function getParties(params: GetPartiesParams = {}): Promise<GetPartiesResponse> {
+  const searchParams = new URLSearchParams();
+  
+  if (params.gameTitle) searchParams.set('gameTitle', params.gameTitle);
+  if (params.mode) searchParams.set('mode', params.mode);
+  if (params.limit) searchParams.set('limit', params.limit.toString());
+  if (params.offset) searchParams.set('offset', params.offset.toString());
+  
+  const url = `/api/parties${searchParams.toString() ? `?${searchParams.toString()}` : ''}`;
+  return requestJson<GetPartiesResponse>(url);
+}
+
+/**
+ * 参加中のパーティ一覧を取得
+ */
+export async function getParticipatingParties(): Promise<GetPartiesResponse> {
+  return requestJsonWithAuth<GetPartiesResponse>('/api/user/participating-parties');
+}
+
+/**
+ * パーティ参加状況を確認
+ */
+export async function getPartyStatus(): Promise<PartyStatusResponse> {
+  return requestJsonWithAuth<PartyStatusResponse>('/api/user/party-status');
+}
+
+/**
+ * パーティに参加
+ */
+export async function joinParty(partyId: string, params: JoinPartyParams = {}): Promise<JoinPartyResponse> {
+  return requestJsonWithAuth<JoinPartyResponse>(`/api/party/${partyId}/join`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(params),
+  });
+}
+
+/**
+ * パーティから退出
+ */
+export async function leaveParty(partyId: string): Promise<LeavePartyResponse> {
+  return requestJsonWithAuth<LeavePartyResponse>(`/api/party/${partyId}/leave`, {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+  });
+}
+
+/**
+ * パーティメンバーを評価
+ */
+export async function evaluatePartyMember(params: EvaluatePartyParams): Promise<EvaluatePartyResponse> {
+  return requestJsonWithAuth<EvaluatePartyResponse>('/api/party/evaluate', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify(params),
+  });
+}
+

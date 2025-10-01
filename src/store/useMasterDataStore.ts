@@ -1,4 +1,8 @@
 import { create } from 'zustand';
+
+import { CACHE, STORAGE_KEYS } from '@/lib/constants';
+import { requestJson } from '@/lib/http';
+import { getJsonFromStorage, setJsonToStorage } from '@/lib/json-utils';
 import type { 
   Game, Plan, Badge, VcTool, Device, AgeGroup,
   PartyStatus, PartyType, UserRole, RelationType, UserStatus,
@@ -36,8 +40,8 @@ interface MasterDataState {
   clearError: () => void;
 }
 
-const CACHE_KEY = 'master-data-cache';
-const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24時間
+const CACHE_KEY = STORAGE_KEYS.masterDataCache;
+const CACHE_DURATION = CACHE.masterData;
 
 export const useMasterDataStore = create<MasterDataState>((set, get) => ({
   data: null,
@@ -59,27 +63,19 @@ export const useMasterDataStore = create<MasterDataState>((set, get) => ({
     try {
       // ローカルストレージからキャッシュを確認
       if (!forceRefresh && typeof window !== 'undefined') {
-        const cached = localStorage.getItem(CACHE_KEY);
-        if (cached) {
-          const { data: cachedData, timestamp } = JSON.parse(cached);
-          if (Date.now() - timestamp < CACHE_DURATION) {
-            set({
-              data: cachedData,
-              isCached: true,
-              lastUpdated: new Date(timestamp).toISOString(),
-              loading: false
-            });
-            return;
-          }
+        const cached = getJsonFromStorage<{ data: MasterData | null; timestamp: number }>(CACHE_KEY, { data: null, timestamp: 0 });
+        if (cached && cached.data && cached.timestamp && (Date.now() - cached.timestamp < CACHE_DURATION)) {
+          set({
+            data: cached.data,
+            isCached: true,
+            lastUpdated: new Date(cached.timestamp).toISOString(),
+            loading: false
+          });
+          return;
         }
       }
 
-      const response = await fetch('/api/master-data');
-      if (!response.ok) {
-        throw new Error(`HTTP error! status: ${response.status}`);
-      }
-
-      const result = await response.json();
+      const result = await requestJson<{ success: boolean; data: MasterData; cached?: boolean; lastUpdated: string; error?: string }>('/api/master-data');
 
       if (!result.success) {
         throw new Error(result.error || 'マスターデータの取得に失敗しました');
@@ -95,14 +91,14 @@ export const useMasterDataStore = create<MasterDataState>((set, get) => ({
 
       // ローカルストレージにキャッシュ
       if (typeof window !== 'undefined') {
-        localStorage.setItem(CACHE_KEY, JSON.stringify({
+        setJsonToStorage(CACHE_KEY, {
           data: result.data,
           timestamp: Date.now()
-        }));
+        });
       }
 
     } catch (err) {
-      console.error('❌ マスターデータ取得エラー:', err);
+      // エラーログは既にUIで通知するためconsoleは不要
       set({
         error: err instanceof Error ? err.message : 'マスターデータの取得に失敗しました',
         loading: false

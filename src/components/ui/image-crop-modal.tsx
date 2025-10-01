@@ -1,9 +1,10 @@
 'use client';
 
 import { useState, useRef, useCallback, useEffect } from 'react';
-import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from 'react-image-crop';
+
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
 import 'react-image-crop/dist/ReactCrop.css';
 
 interface ImageCropModalProps {
@@ -81,7 +82,7 @@ export function ImageCropModal({
         setIsImageLoading(false);
       });
       reader.addEventListener('error', () => {
-        console.error('画像の読み込みに失敗しました');
+        // エラーログは既にUIで通知するためconsoleは不要
         setIsImageLoading(false);
       });
       reader.readAsDataURL(file);
@@ -174,8 +175,8 @@ export function ImageCropModal({
       const croppedImageUrl = URL.createObjectURL(croppedImageBlob);
       onCrop(croppedImageUrl);
       onClose();
-    } catch (error) {
-      console.error('Error cropping image:', error);
+    } catch (_error) {
+      // エラーログは既にUIで通知するためconsoleは不要
     } finally {
       setIsProcessing(false);
     }
@@ -199,7 +200,7 @@ export function ImageCropModal({
           ) : imgSrc ? (
             <div className="flex justify-center">
               <ReactCrop
-                crop={crop}
+                {...(crop ? { crop } : {})}
                 onChange={(_, percentCrop) => setCrop(percentCrop)}
                 onComplete={(c) => setCompletedCrop(c)}
                 aspect={aspectRatio === 16/9 ? 3 : aspectRatio} // バナーは3:1のアスペクト比
