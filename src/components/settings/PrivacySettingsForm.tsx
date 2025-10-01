@@ -1,12 +1,12 @@
 'use client'
 
-import { useState } from 'react'
-import { Switch } from '@/components/ui/switch'
-import { Label } from '@/components/ui/label'
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
-
-import { useToast } from '@/components/ui/toast'
 import { Shield } from 'lucide-react'
+import { useState } from 'react'
+
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { Label } from '@/components/ui/label'
+import { Switch } from '@/components/ui/switch'
+import { useToast } from '@/components/ui/toast'
 
 export default function PrivacySettingsForm() {
   const [dmEnabled, setDmEnabled] = useState(true)

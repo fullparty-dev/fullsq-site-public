@@ -1,9 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerSupabaseClient } from '@/lib/supabase'
-import { prisma } from '@/lib/prisma'
-import { profileUpdateSchema } from '@/lib/validation/auth'
-import { logger } from '@/lib/logger'
+
 import { withAutoRestrictions } from '@/lib/api-wrapper'
+import { logger } from '@/lib/logger'
+import { prisma } from '@/lib/prisma'
+import { createServerSupabaseClient } from '@/lib/supabase'
+import { profileUpdateSchema } from '@/lib/validation/auth'
 
 async function handleGET(request: NextRequest) {
 
@@ -126,10 +127,10 @@ async function handleGET(request: NextRequest) {
       user: userData,
     })
     
-  } catch (error) {
+  } catch (_error) {
     
     // Prisma P1001エラー（データベース接続エラー）の特別処理
-    if (error && typeof error === 'object' && 'code' in error && error.code === 'P1001') {
+    if (_error && typeof _error === 'object' && 'code' in _error && _error.code === 'P1001') {
       return NextResponse.json(
         { 
           error: 'データベースに接続できません。WiFi環境やネットワーク設定を確認してください。',
@@ -149,13 +150,15 @@ async function handleGET(request: NextRequest) {
       stack?: string;
     } = {
       error: 'Internal server error',
-      details: error instanceof Error ? error.message : 'Unknown error',
+      details: _error instanceof Error ? _error.message : 'Unknown error',
       timestamp: new Date().toISOString(),
       environment: process.env.NODE_ENV || 'unknown',
     };
     
     if (process.env.NODE_ENV === 'development') {
-      errorResponse.stack = error instanceof Error ? error.stack : undefined;
+      if (_error instanceof Error && typeof _error.stack === 'string') {
+        errorResponse.stack = _error.stack;
+      }
     }
     
     return NextResponse.json(errorResponse, { status: 500 })
@@ -204,9 +207,14 @@ async function handlePUT(request: NextRequest) {
     });
 
     // プロフィールを更新
+    const updates = Object.entries(validatedData).reduce((acc: Record<string, unknown>, [key, value]) => {
+      if (value !== undefined) acc[key] = value;
+      return acc;
+    }, {});
+
     const updatedUser = await prisma.user.update({
       where: { id: user.id },
-      data: validatedData
+      data: updates
     });
 
     return NextResponse.json({
@@ -222,16 +230,16 @@ async function handlePUT(request: NextRequest) {
       }
     });
     
-  } catch (error) {
-    if (error instanceof Error) {
-      logger.error('Profile update validation error', error);
+  } catch (_error) {
+    if (_error instanceof Error) {
+      logger.error('Profile update validation error', _error);
       return NextResponse.json(
-        { error: error.message },
+        { error: _error.message },
         { status: 400 }
       )
     }
     
-    logger.error('Profile update error', error as Error);
+    logger.error('Profile update error', _error as Error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

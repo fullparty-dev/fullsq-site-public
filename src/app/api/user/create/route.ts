@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerSupabaseClient } from '@/lib/supabase'
-import { prisma } from '@/lib/prisma'
-import { logger } from '@/lib/logger'
-import { userCreateSchema } from '@/lib/validation/auth'
 import { z } from 'zod'
+
+import { logger } from '@/lib/logger'
+import { prisma } from '@/lib/prisma'
+import { createServerSupabaseClient } from '@/lib/supabase'
+import { userCreateSchema } from '@/lib/validation/auth'
+
 
 export async function POST(request: NextRequest) {
   try {
@@ -53,21 +55,21 @@ export async function POST(request: NextRequest) {
     let validatedData
     try {
       validatedData = userCreateSchema.parse(body)
-    } catch (error) {
-      if (error instanceof z.ZodError) {
+    } catch (_error) {
+      if (_error instanceof z.ZodError) {
         logger.security('Invalid input in user creation', {
-          errors: error.issues,
+          errors: _error.issues,
           userAgent: request.headers.get('user-agent')
         });
         return NextResponse.json(
           { 
             error: 'Invalid input data',
-            details: error.issues.map(e => `${e.path.join('.')}: ${e.message}`)
+            details: _error.issues.map(e => `${e.path.join('.')}: ${e.message}`)
           },
           { status: 400 }
         )
       }
-      throw error
+      throw _error
     }
 
     const { displayID: originalDisplayID, name } = validatedData
@@ -221,8 +223,8 @@ export async function POST(request: NextRequest) {
       }
     });
     
-  } catch (error) {
-    logger.error('User creation error', error as Error);
+  } catch (_error) {
+    logger.error('User creation error', _error as Error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

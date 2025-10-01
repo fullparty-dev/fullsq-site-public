@@ -1,13 +1,15 @@
 'use client';
 
-import React, { useState, useEffect, Suspense, useCallback } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useToast } from '@/components/ui/toast';
 import { Mail, Loader2, CheckCircle, XCircle } from 'lucide-react';
+import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useState, useEffect, Suspense, useCallback } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/components/ui/toast';
+
 
 function VerifyPageContent() {
   const [email, setEmail] = useState('');
@@ -60,8 +62,8 @@ function VerifyPageContent() {
         setErrorMessage(data.error || '認証に失敗しました');
         toast.error('認証失敗', data.error || '認証に失敗しました');
       }
-    } catch (error) {
-      console.error('Verification error:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       setVerificationStatus('error');
       setErrorMessage('認証中にエラーが発生しました');
       toast.error('エラー', '認証中にエラーが発生しました');
@@ -233,8 +235,8 @@ function VerifyPageContent() {
           toast.error('送信失敗', data.error || 'メールの送信に失敗しました');
         }
       }
-    } catch (error) {
-      console.error('Resend error:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'メール送信中にエラーが発生しました');
     } finally {
       setIsLoading(false);

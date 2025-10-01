@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase';
-import { prisma } from '@/lib/prisma';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
+import { createServerSupabaseClient } from '@/lib/supabase';
 
 // メンテナンス情報取得
 export async function GET(request: NextRequest) {
@@ -56,8 +57,8 @@ export async function GET(request: NextRequest) {
       data: maintenanceInfo
     });
 
-  } catch (error) {
-    logger.error('Maintenance info fetch error', error as Error);
+  } catch (_error) {
+    logger.error('Maintenance info fetch error', _error as Error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }
@@ -162,8 +163,8 @@ export async function POST(request: NextRequest) {
       data: maintenanceInfo
     });
 
-  } catch (error) {
-    logger.error('Maintenance update error', error as Error);
+  } catch (_error) {
+    logger.error('Maintenance update error', _error as Error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

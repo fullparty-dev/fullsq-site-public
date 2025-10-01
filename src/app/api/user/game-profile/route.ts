@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerSupabaseClient } from '@/lib/supabase'
-import { prisma } from '@/lib/prisma'
-import { gameProfileSchema } from '@/lib/validation/auth'
-import { logger } from '@/lib/logger'
 import { z } from 'zod'
+
+import { logger } from '@/lib/logger'
+import { prisma } from '@/lib/prisma'
+import { createServerSupabaseClient } from '@/lib/supabase'
+import { gameProfileSchema } from '@/lib/validation/auth'
+
 
 export async function GET(request: NextRequest) {
   try {
@@ -62,13 +64,13 @@ export async function GET(request: NextRequest) {
       data: gameProfile
     });
     
-  } catch (error) {
-    console.error('Game profile fetch error:', error)
-    logger.error('Game profile fetch failed', error as Error)
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
+    logger.error('Game profile fetch failed', _error as Error)
     return NextResponse.json(
       { 
         error: 'Internal server error',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: _error instanceof Error ? _error.message : 'Unknown error'
       },
       { status: 500 }
     )
@@ -117,22 +119,22 @@ export async function PUT(request: NextRequest) {
     let validatedData
     try {
       validatedData = gameProfileSchema.parse(body)
-    } catch (error) {
-      if (error instanceof z.ZodError) {
+    } catch (_error) {
+      if (_error instanceof z.ZodError) {
         logger.security('Invalid input in game profile update', {
-          errors: error.issues,
+          errors: _error.issues,
           userAgent: request.headers.get('user-agent'),
           userId: user.id
         });
         return NextResponse.json(
           { 
             error: 'Invalid input data',
-            details: error.issues.map(e => `${e.path.join('.')}: ${e.message}`)
+            details: _error.issues.map(e => `${e.path.join('.')}: ${e.message}`)
           },
           { status: 400 }
         )
       }
-      throw error
+      throw _error
     }
 
     // 構造化データを処理
@@ -202,13 +204,13 @@ export async function PUT(request: NextRequest) {
       data: updatedProfile
     });
     
-  } catch (error) {
-    console.error('Game profile update error:', error)
-    logger.error('Game profile update failed', error as Error)
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
+    logger.error('Game profile update failed', _error as Error)
     return NextResponse.json(
       { 
         error: 'Internal server error',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: _error instanceof Error ? _error.message : 'Unknown error'
       },
       { status: 500 }
     )

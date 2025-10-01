@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase';
-import { prisma } from '@/lib/prisma';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
+import { createServerSupabaseClient } from '@/lib/supabase';
 
 export async function DELETE(
   request: NextRequest,
@@ -134,21 +135,21 @@ export async function DELETE(
       }
     });
 
-  } catch (error) {
-    console.error('❌ Admin user delete error:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     
     // エラーログ
     const { id: targetUserId } = await params;
     logger.security('Admin user delete error', {
       targetUserId,
-      error: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack : undefined
+      error: _error instanceof Error ? _error.message : 'Unknown error',
+      stack: _error instanceof Error ? _error.stack : undefined
     });
 
     return NextResponse.json(
       { 
         error: 'Internal server error',
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: _error instanceof Error ? _error.message : 'Unknown error'
       },
       { status: 500 }
     );

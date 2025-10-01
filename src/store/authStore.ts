@@ -1,13 +1,15 @@
+import type { User as SupabaseAuthUser } from "@supabase/supabase-js";
 import { create } from 'zustand'
+
 import type {
   User as AppUser,
   UserGameProfile,
   UserSettings,
   UserAccount,
 } from "@/types/schema";
-import type { User as SupabaseAuthUser } from "@supabase/supabase-js";
-import { supabase } from '../lib/supabase'
+
 import { getAuthToken, formatAuthError } from '../lib/auth'
+import { supabase } from '../lib/supabase'
 
 // プライベートブラウジングモードを検出する関数
 const detectPrivateMode = async (): Promise<boolean> => {

@@ -1,12 +1,13 @@
 'use client';
 
-import React, { useState, useEffect, Suspense } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { CheckCircle, XCircle, Loader2, Mail } from 'lucide-react';
 import Link from 'next/link';
+import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useState, useEffect, Suspense } from 'react';
+
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/components/ui/toast';
-import { CheckCircle, XCircle, Loader2, Mail } from 'lucide-react';
 import { supabase } from '@/lib/supabase';
 
 function VerifyEmailChangeContent() {
@@ -64,8 +65,8 @@ function VerifyEmailChangeContent() {
             }, 3000);
           }
           
-        } catch (error) {
-          console.error('Email change completion failed:', error);
+        } catch (_error) {
+          // エラーログは既にtoastで表示されるため、console.logは不要
           setStatus('error');
           setErrorMessage('メール変更の完了処理に失敗しました');
           toast.error('エラー', 'メール変更の完了処理に失敗しました');
@@ -90,7 +91,7 @@ function VerifyEmailChangeContent() {
         });
         
         if (error) {
-          console.error('Email change verification error:', error);
+          // エラーログは既にtoastで表示されるため、console.logは不要
           setStatus('error');
           setErrorMessage('メール変更リンクが無効または期限切れです');
           toast.error('エラー', 'メール変更リンクが無効または期限切れです');
@@ -127,8 +128,8 @@ function VerifyEmailChangeContent() {
           }, 3000);
         }
         
-      } catch (error) {
-        console.error('Email change verification failed:', error);
+      } catch (_error) {
+        // エラーログは既にtoastで表示されるため、console.logは不要
         setStatus('error');
         setErrorMessage('メール変更の確認に失敗しました');
         toast.error('エラー', 'メール変更の確認に失敗しました');

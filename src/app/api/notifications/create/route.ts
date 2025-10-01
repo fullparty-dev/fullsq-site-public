@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
-import { prisma } from '@/lib/prisma';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
+import { supabase } from '@/lib/supabase';
 import { NotificationPriority } from '@/types/schema';
 
 export async function POST(request: NextRequest) {
@@ -94,13 +95,13 @@ export async function POST(request: NextRequest) {
       }
     });
 
-  } catch (error) {
-    logger.error('Failed to create notification', error as Error);
+  } catch (_error) {
+    logger.error('Failed to create notification', _error as Error);
 
     return NextResponse.json(
       { 
         error: 'Internal server error', 
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: _error instanceof Error ? _error.message : 'Unknown error'
       },
       { status: 500 }
     );

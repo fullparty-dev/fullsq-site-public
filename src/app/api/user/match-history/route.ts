@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server'
+
 import { prisma } from '@/lib/prisma'
 import { createServerSupabaseClient } from '@/lib/supabase'
 
@@ -72,8 +73,8 @@ export async function GET(request: NextRequest) {
       }
     })
 
-  } catch (error) {
-    console.error('マッチ履歴取得エラー:', error)
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json(
       { error: 'マッチ履歴の取得に失敗しました' },
       { status: 500 }

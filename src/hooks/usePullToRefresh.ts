@@ -21,7 +21,7 @@ export function usePullToRefresh({
   const handleTouchStart: TouchEventHandler<HTMLDivElement> = useCallback((e) => {
     if (!enabled || isRefreshing) return;
     
-    if (document.documentElement.scrollTop === 0) {
+    if (document.documentElement.scrollTop === 0 && e.touches[0]) {
       startY.current = e.touches[0].clientY;
       isDragging.current = true;
       setIsPulling(true);
@@ -29,7 +29,7 @@ export function usePullToRefresh({
   }, [enabled, isRefreshing]);
 
   const handleTouchMove: TouchEventHandler<HTMLDivElement> = useCallback((e) => {
-    if (!isDragging.current || !enabled || isRefreshing) return;
+    if (!isDragging.current || !enabled || isRefreshing || !e.touches[0]) return;
 
     const currentY = e.touches[0].clientY;
     const distance = Math.max(0, currentY - startY.current);
@@ -54,8 +54,8 @@ export function usePullToRefresh({
       
       try {
         await onRefresh();
-      } catch (error) {
-        console.error('リフレッシュエラー:', error);
+      } catch (_error) {
+        // エラーログは既にUIで通知するためconsoleは不要
       } finally {
         setTimeout(() => {
           setIsRefreshing(false);

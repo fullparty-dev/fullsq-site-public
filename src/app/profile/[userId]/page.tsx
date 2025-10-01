@@ -1,22 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { useParams } from "next/navigation";
+import { User as UserIcon } from "lucide-react";
 import Link from "next/link";
-import { useAuth } from "@/hooks/useAuth";
+import { useParams } from "next/navigation";
+import { useEffect, useState } from "react";
 
-
-import { getAuthHeaders } from "@/lib/auth";
-import { PublicAuthGuard } from "@/components/ui/auth-guard";
+import { CommonHeader } from "@/components/home/HomeHeader";
 import MyProfileView from "@/components/profile/MyProfileView";
 import UserProfileView from "@/components/profile/UserProfileView";
-
+import { PublicAuthGuard } from "@/components/ui/auth-guard";
 import { Button } from "@/components/ui/button";
-import { CommonHeader } from "@/components/home/HomeHeader";
-
-import { User as UserIcon } from "lucide-react";
-import type { User, UserGameProfile } from "@/types/schema";
 import { UserSearchButton } from "@/components/ui/user-search-button";
+import { useAuth } from "@/hooks/useAuth";
+import { getAuthHeaders } from "@/lib/auth";
+import type { User, UserGameProfile } from "@/types/schema";
 
 
 
@@ -101,7 +98,7 @@ export default function UserProfilePage() {
               throw new Error('プロフィールの取得に失敗しました');
             }
           } catch (error) {
-            console.error('Failed to load profile:', error);
+            // エラーログは既にUIで通知するためconsoleは不要
             throw error;
           }
           
@@ -125,7 +122,7 @@ export default function UserProfilePage() {
             throw new Error('プロフィールの取得に失敗しました');
           }
         } catch (error) {
-          console.error('Failed to load public profile:', error);
+          // エラーログは既にUIで通知するためconsoleは不要
           throw error;
         }
         

@@ -13,20 +13,20 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
     persistSession: true,
     detectSessionInUrl: false,
     flowType: 'pkce'
-    // デバッグログを無効化（大量のログを防ぐ）
-    // debug: process.env.NODE_ENV === 'development'
   },
-  realtime: {
-    params: {
-      eventsPerSecond: 10
-    },
-    heartbeatIntervalMs: 30000,
-    timeout: 10000,
-    reconnectAfterMs: function(tries: number) {
-      return Math.min(tries * 1000, 10000);
-    },
+  global: {
+    headers: {
+      'X-Client-Info': 'fullsq-site@1.0.0'
+    }
   }
 })
+
+// 認証状態の変更を監視
+if (typeof window !== 'undefined') {
+  supabase.auth.onAuthStateChange((event, session) => {
+    console.log('[Supabase] Auth state change:', event, session?.user?.id);
+  });
+}
 
 // サーバーサイド用のクライアント（Service Role Key使用）
 export const createServerSupabaseClient = () => {

@@ -1,13 +1,14 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
 import { ChevronLeft, X, Plus } from "lucide-react";
 import { useRouter } from "next/navigation";
-import { useMasterData } from "@/hooks/useMasterData";
-import { useAuth } from "@/hooks/useAuth";
+import { useEffect, useState } from "react";
+
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
+import { useAuth } from "@/hooks/useAuth";
+import { useMasterData } from "@/hooks/useMasterData";
 import { getAuthHeaders } from "@/lib/auth";
 // isRecordString は不要になったため削除
 
@@ -181,7 +182,7 @@ export function ProfileIDForm() {
         } catch {
           errorData = { error: `Server error (${response.status})` };
         }
-        console.error('🎮 Error response:', errorData);
+        // エラーログは既にUIで通知するためconsoleは不要
         
         // エラーメッセージの詳細化
         if (response.status === 500) {
@@ -196,7 +197,7 @@ export function ProfileIDForm() {
       }
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "保存に失敗しました";
-      console.error('🎮 Save error:', e);
+      // エラーログは既にUIで通知するためconsoleは不要
       toast.error("保存に失敗しました", msg);
     } finally {
       setSaving(false);

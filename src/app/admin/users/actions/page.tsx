@@ -1,19 +1,20 @@
 'use client';
 
+import { Search, Trash2, Shield, Database, CheckCircle, Ban, Unlock, AlertTriangle, Settings } from 'lucide-react';
 import { useState, useEffect } from 'react';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent } from '@/components/ui/card';
+
+import { CommonHeader } from '@/components/home/HomeHeader';
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
-import { Switch } from '@/components/ui/switch';
+import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
-import { Search, Trash2, Shield, Database, CheckCircle, Ban, Unlock, AlertTriangle, Settings } from 'lucide-react';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
-import { CommonHeader } from '@/components/home/HomeHeader';
 
 interface AdminUser {
   id: string;
@@ -147,8 +148,8 @@ export default function AdminUserActionsPage() {
 
       const data = await response.json();
       setUsers(data.users || []);
-    } catch (error) {
-      console.error('ユーザー一覧取得エラー:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'ユーザー一覧の取得に失敗しました');
     } finally {
       setLoading(false);
@@ -169,8 +170,8 @@ export default function AdminUserActionsPage() {
 
       const data = await response.json();
       setAuthUsers(data.users || []);
-    } catch (error) {
-      console.error('Authユーザー一覧取得エラー:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'Authユーザー一覧の取得に失敗しました');
     }
   };
@@ -219,8 +220,8 @@ export default function AdminUserActionsPage() {
       setDeleteDialogOpen(false);
       setSelectedUser(null);
       setSelectedAuthUser(null);
-    } catch (error) {
-      console.error('削除エラー:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', '削除に失敗しました');
     } finally {
       setDeleting(false);
@@ -251,8 +252,8 @@ export default function AdminUserActionsPage() {
           ? { ...u, emailConfirmedAt: new Date().toISOString(), isIncomplete: false }
           : u
       ));
-    } catch (error) {
-      console.error('認証完了エラー:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', '認証完了に失敗しました');
     } finally {
       setCompletingVerification(false);
@@ -302,8 +303,8 @@ export default function AdminUserActionsPage() {
       setBanDialogOpen(false);
       setSelectedUser(null);
       setBanReason('');
-    } catch (error) {
-      console.error('BAN操作エラー:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'BAN操作に失敗しました');
     } finally {
       setBanning(false);
@@ -349,8 +350,8 @@ export default function AdminUserActionsPage() {
 
       setSpecialFlagsDialogOpen(false);
       setSelectedUser(null);
-    } catch (error) {
-      console.error('specialFlags更新エラー:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'specialFlags更新に失敗しました');
     } finally {
       setUpdatingSpecialFlags(false);

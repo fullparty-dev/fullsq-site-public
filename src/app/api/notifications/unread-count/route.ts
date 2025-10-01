@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
-import { prisma } from '@/lib/prisma';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
+import { supabase } from '@/lib/supabase';
 
 export async function GET(request: NextRequest) {
   try {
@@ -77,13 +78,13 @@ export async function GET(request: NextRequest) {
       categoryBreakdown
     });
 
-  } catch (error) {
-    logger.error('Failed to fetch unread count', error as Error);
+  } catch (_error) {
+    logger.error('Failed to fetch unread count', _error as Error);
 
     return NextResponse.json(
       { 
         error: 'Internal server error', 
-        details: error instanceof Error ? error.message : 'Unknown error'
+        details: _error instanceof Error ? _error.message : 'Unknown error'
       },
       { status: 500 }
     );

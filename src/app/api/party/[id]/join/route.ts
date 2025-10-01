@@ -1,8 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { supabase } from '@/lib/supabase';
-import { prisma } from '@/lib/prisma';
+
 import { logger } from '@/lib/logger';
 import { isPartyEstablished, convertPrismaPartyToParty } from '@/lib/partyUtils';
+import { prisma } from '@/lib/prisma';
+import { supabase } from '@/lib/supabase';
 // import { checkMaintenanceStatus } from '@/lib/maintenance-check';
 
 export async function POST(
@@ -118,8 +119,8 @@ export async function POST(
     const otherParties = otherActiveParties.filter(member => member.partyId !== partyId);
 
     if (otherParties.length > 0) {
-      const otherParty = otherParties[0];
-      const isHost = otherParty.party.hostId === user.id;
+      const otherParty = otherParties[0]!;
+      const isHost = otherParty.party?.hostId === user.id;
       const partyType = isHost ? '主催している' : '参加している';
       
       return NextResponse.json(
@@ -127,7 +128,7 @@ export async function POST(
           error: `既に他のパーティに${partyType}ため、このパーティに参加できません。先に既存のパーティから退出してください。`,
           details: {
             otherPartyId: otherParty.partyId,
-            otherPartyGame: otherParty.party.gameTitle,
+            otherPartyGame: otherParty.party?.gameTitle,
             isHost: isHost
           }
         },
@@ -326,13 +327,13 @@ export async function POST(
       }
     });
 
-  } catch (error) {
-    console.error('Party join error:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
 
     const errorResponse = {
       error: 'Internal server error',
-      details: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack : undefined,
+      details: _error instanceof Error ? _error.message : 'Unknown error',
+      stack: _error instanceof Error ? _error.stack : undefined,
       timestamp: new Date().toISOString()
     };
 

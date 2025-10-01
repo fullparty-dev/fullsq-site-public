@@ -1,9 +1,10 @@
 'use client';
 
-import React from 'react';
 import { Loader2, AlertCircle } from 'lucide-react';
-import { useToast } from '@/components/ui/toast';
+import React from 'react';
+
 import PartyCard from '@/components/game/PartyCard';
+import { useToast } from '@/components/ui/toast';
 import type { PartyListProps } from '@/types/schema';
 
 // UI固有のPropsを拡張
@@ -67,7 +68,7 @@ export default function PartyList({
           key={party.id}
           party={party}
           users={users}
-          currentUserId={currentUserId}
+          {...(currentUserId ? { currentUserId } : {})}
           onJoin={() => onJoin?.(party)}
           showJoinButton={true}
           isJoining={isJoining}

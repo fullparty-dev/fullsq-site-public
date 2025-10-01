@@ -1,9 +1,12 @@
 'use client';
 
-import { useRouter } from 'next/navigation';
 import { UserRoundSearch } from 'lucide-react';
-import { Button } from './button';
+import { useRouter } from 'next/navigation';
+
 import { cn } from '@/lib/utils';
+
+import { Button } from './button';
+
 
 interface UserSearchButtonProps {
   className?: string;

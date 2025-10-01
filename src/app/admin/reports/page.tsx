@@ -1,6 +1,7 @@
+import { BarChart3 } from 'lucide-react';
+
 import { CommonHeader } from '@/components/home/HomeHeader';
 import { DevelopmentCard } from '@/components/ui/development-card';
-import { BarChart3 } from 'lucide-react';
 
 export default function ReportsPage() {
   return (

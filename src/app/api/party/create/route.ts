@@ -1,8 +1,10 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase';
-import { prisma } from '@/lib/prisma';
-import { logger } from '@/lib/logger';
 import { z } from 'zod';
+
+import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
+import { createServerSupabaseClient } from '@/lib/supabase';
+
 const PARTY_STATUS_OPEN = 'open' as const;
 
 // パーティ作成リクエストの型定義
@@ -182,7 +184,9 @@ export async function POST(request: NextRequest) {
     if (startTime && startTime !== 'now') {
       // startTimeが"HH:MM"形式の場合は現在の日付に適用
       if (startTime.includes(':') && startTime.length === 5) {
-        const [hours, minutes] = startTime.split(':').map(Number);
+        const [hStr, mStr] = startTime.split(':');
+        const hours = Number(hStr ?? 0);
+        const minutes = Number(mStr ?? 0);
         startAtDate = new Date();
         startAtDate.setHours(hours, minutes, 0, 0);
         
@@ -219,7 +223,7 @@ export async function POST(request: NextRequest) {
         hasBeenEstablished: false,
         styleTags: styleTags || [],
         ageGroup: ageGroup || null,
-        roles: roles && roles.length > 0 ? roles : undefined,
+        roles: roles && roles.length > 0 ? roles : [],
         rankRange: rankRange || [],
         // ホストを最初のメンバーとして追加
         members: {
@@ -278,13 +282,13 @@ export async function POST(request: NextRequest) {
       }
     });
 
-  } catch (error) {
-    console.error('Party creation error:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     
     const errorResponse = {
       error: 'Internal server error',
-      details: error instanceof Error ? error.message : 'Unknown error',
-      stack: error instanceof Error ? error.stack : undefined,
+      details: _error instanceof Error ? _error.message : 'Unknown error',
+      stack: _error instanceof Error ? _error.stack : undefined,
       timestamp: new Date().toISOString()
     };
 

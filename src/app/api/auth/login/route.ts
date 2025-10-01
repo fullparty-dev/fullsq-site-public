@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { createServerSupabaseClient } from '@/lib/supabase'
-import { prisma } from '@/lib/prisma'
+
 import { logger } from '@/lib/logger'
+import { prisma } from '@/lib/prisma'
+import { createServerSupabaseClient } from '@/lib/supabase'
 
 export async function POST(request: NextRequest) {
   try {
@@ -62,8 +63,8 @@ export async function POST(request: NextRequest) {
       loginCount: updatedAccount.loginCount
     })
     
-  } catch (error) {
-    logger.error('Login count update error', error as Error);
+  } catch (_error) {
+    logger.error('Login count update error', _error as Error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

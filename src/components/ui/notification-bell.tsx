@@ -1,18 +1,18 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
-import { useApiDebounce } from '@/hooks/useDebounce';
 import { Bell, LogIn, LogOut, Users, MessageCircle, UserPlus, Settings, Trash } from 'lucide-react';
-import { Button } from '@/components/ui/button';
-import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useRouter } from 'next/navigation';
+import { useState, useEffect, useCallback } from 'react';
+
 import { Badge } from '@/components/ui/badge';
+import { Button } from '@/components/ui/button';
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
+import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
-import { useRealtimeConnection } from '@/hooks/useRealtimeConnection';
+import { useApiDebounce } from '@/hooks/useDebounce';
 import { getAuthToken } from '@/lib/auth';
 import { Notification } from '@/types/schema';
-import { useRouter } from 'next/navigation';
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import { useToast } from '@/components/ui/toast';
 
 export function NotificationBell() {
   const [unreadCount, setUnreadCount] = useState(0);
@@ -20,7 +20,7 @@ export function NotificationBell() {
   const [loading, setLoading] = useState(false);
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
   const [isDeleting, setIsDeleting] = useState(false);
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated } = useAuth();
   const router = useRouter();
   const toast = useToast();
 
@@ -223,38 +223,6 @@ export function NotificationBell() {
     return notification.body;
   };
 
-  // リアルタイム通知更新（シングルトンパターン）
-  useRealtimeConnection({
-    onNotificationCreated: (newNotification) => {
-      // 自分の通知のみ処理
-      if (newNotification.userId === user?.id) {
-        setRecentNotifications(prev => {
-          // 既に存在する場合は追加しない
-          if (prev.some(n => n.id === newNotification.id)) {
-            return prev;
-          }
-          // 最新10件を保持
-          return [newNotification, ...prev.slice(0, 9)];
-        });
-        // 未読数を即座に更新
-        setUnreadCount(prev => prev + 1);
-      }
-    },
-    onNotificationUpdated: (updatedNotification) => {
-      // 自分の通知のみ処理
-      if (updatedNotification.userId === user?.id) {
-        setRecentNotifications(prev => 
-          prev.map(notification => 
-            notification.id === updatedNotification.id ? updatedNotification : notification
-          )
-        );
-        // 既読状態が変更された場合のみ未読数を更新
-        if (updatedNotification.isRead) {
-          setUnreadCount(prev => Math.max(0, prev - 1));
-        }
-      }
-    }
-  });
 
   // 🚀 ポーリング削除: リアルタイム更新のみを使用
   // 定期的なポーリングは削除し、リアルタイム通知のみで未読数を管理

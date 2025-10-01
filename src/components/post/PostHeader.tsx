@@ -2,8 +2,11 @@
 
 import * as React from "react";
 import { useMemo, useState } from "react";
+
 // shadcn/ui components
+import GameSelectCard from '@/components/GameSelectCard';
 import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import {
   Select,
   SelectContent,
@@ -11,8 +14,6 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
-import GameSelectCard from '@/components/GameSelectCard';
 import { TabHeader } from '@/components/ui/tab-header';
 
 type PostHeaderProps = {

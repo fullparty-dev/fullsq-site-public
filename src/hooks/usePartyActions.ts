@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
+
 import { useAuth } from '@/hooks/useAuth';
-import { getAuthToken } from '@/lib/auth';
+import { requestJsonWithAuth } from '@/lib/http';
 // PartyMember 型は現時点で未使用
 
 interface UsePartyActionsProps {
@@ -27,20 +28,10 @@ export function usePartyActions({
 
     try {
       // 1. API呼び出し（楽観的更新なし）
-      const token = await getAuthToken();
-      const response = await fetch(`/api/party/${partyId}/join`, {
+      await requestJsonWithAuth(`/api/party/${partyId}/join`, {
         method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`,
-          'Content-Type': 'application/json'
-        },
         body: JSON.stringify({ roles })
       });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'パーティへの参加に失敗しました');
-      }
 
       // 2. 成功 → リアルタイム通知で正確なデータを受信
       onSuccess?.();
@@ -61,18 +52,9 @@ export function usePartyActions({
 
     try {
       // 1. API呼び出し（楽観的更新なし）
-      const token = await getAuthToken();
-      const response = await fetch(`/api/party/${partyId}/leave`, {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+      await requestJsonWithAuth(`/api/party/${partyId}/leave`, {
+        method: 'POST'
       });
-
-      if (!response.ok) {
-        const errorData = await response.json();
-        throw new Error(errorData.error || 'パーティからの退出に失敗しました');
-      }
 
       // 2. 成功 → リアルタイム通知で正確なデータを受信
       onSuccess?.();

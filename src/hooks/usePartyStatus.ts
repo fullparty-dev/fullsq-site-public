@@ -1,7 +1,9 @@
 import { useState, useEffect, useCallback } from 'react';
-import { useAuth } from './useAuth';
+
 import { getAuthToken } from '@/lib/auth';
 import type { PartyStatusState, UsePartyStatusReturn } from '@/types/schema';
+
+import { useAuth } from './useAuth';
 
 export function usePartyStatus(): UsePartyStatusReturn {
   const { isAuthenticated, user } = useAuth();
@@ -35,7 +37,7 @@ export function usePartyStatus(): UsePartyStatusReturn {
       setStatus(data.data);
       return data.data;
     } catch (err) {
-      console.error('パーティ状況チェックエラー:', err);
+      // エラーログは既にUIで通知するためconsoleは不要
       setError(err instanceof Error ? err.message : 'パーティ状況の取得に失敗しました');
       return { isParticipating: false, party: null };
     } finally {

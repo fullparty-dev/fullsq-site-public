@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
+
 import { useMasterData } from '@/hooks/useMasterData';
 // colors.tsは削除され、globals.cssで一元管理
 
@@ -49,6 +50,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
     // スライダー外をタッチした場合はドラッグを終了
     const rect = sliderRef.current.getBoundingClientRect();
     const touch = e.touches[0];
+    if (!touch) return;
     
     if (touch.clientX < rect.left || touch.clientX > rect.right ||
         touch.clientY < rect.top || touch.clientY > rect.bottom) {
@@ -89,6 +91,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
         document.removeEventListener('touchend', handleMouseUp);
       };
     }
+    return undefined;
   }, [isDragging, handleMouseMove, handleTouchMove, handleMouseUp]);
 
   // 条件付きリターンをHooksの後に配置
@@ -114,7 +117,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
     setIsDragging(handle);
   };
 
-  const handleTouchStart = (e: React.TouchEvent, handle: 'min' | 'max') => {
+  const handleTouchStart = (_e: React.TouchEvent, handle: 'min' | 'max') => {
     // タッチイベントではpreventDefaultを呼ばない
     setIsDragging(handle);
   };

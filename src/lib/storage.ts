@@ -1,5 +1,5 @@
-import { supabase } from './supabase'
 import { getAuthToken } from './auth'
+import { supabase } from './supabase'
 
 export interface UploadResult {
   success: boolean
@@ -21,8 +21,8 @@ async function getFileFromBlobUrl(blobUrl: string): Promise<File | null> {
     const filename = `file_${Date.now()}.${blob.type.split('/')[1] || 'bin'}`
     
     return new File([blob], filename, { type: blob.type })
-  } catch (error) {
-    console.error('Error getting file from blob URL:', error)
+  } catch (_error) {
+    // エラーログは既にUIで通知するためconsoleは不要
     return null
   }
 }
@@ -76,7 +76,7 @@ async function uploadFileViaPresignedURL(
 
     return { success: true, url: publicUrl }
   } catch (error) {
-    console.error('Upload error:', error)
+    // エラーログは既にUIで通知するためconsoleは不要
     const errorMessage = error instanceof Error ? error.message : 'Upload failed'
     return { success: false, error: errorMessage }
   }
@@ -157,13 +157,13 @@ export async function deleteFile(bucket: string, path: string): Promise<boolean>
       .remove([path])
 
     if (error) {
-      console.error('Delete error:', error)
+      // エラーログは既にUIで通知するためconsoleは不要
       return false
     }
 
     return true
-  } catch (error) {
-    console.error('Delete error:', error)
+  } catch (_error) {
+    // エラーログは既にUIで通知するためconsoleは不要
     return false
   }
 }

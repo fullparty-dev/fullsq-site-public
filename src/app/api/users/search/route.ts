@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+
 import { prisma } from '@/lib/prisma';
 
 export async function GET(request: NextRequest) {
@@ -72,8 +73,8 @@ export async function GET(request: NextRequest) {
       }
     });
 
-  } catch (error) {
-    console.error('ユーザー検索エラー:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }

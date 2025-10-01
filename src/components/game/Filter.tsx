@@ -1,13 +1,5 @@
 'use client';
 
-import React, { useState, useEffect } from 'react';
-import { Label } from '@/components/ui/label';
-import { Badge } from '@/components/ui/badge';
-import { Switch } from '@/components/ui/switch';
-import { Separator } from '@/components/ui/separator';
-import { useMasterData } from '@/hooks/useMasterData';
-import RankRangeSlider from './RankRangeSlider';
-import Image from 'next/image';
 import { 
   Settings2, 
   ShieldUser, 
@@ -16,6 +8,16 @@ import {
   Swords, 
   Handshake 
 } from 'lucide-react';
+import Image from 'next/image';
+import React, { useState, useEffect } from 'react';
+
+import { Badge } from '@/components/ui/badge';
+import { Label } from '@/components/ui/label';
+import { Separator } from '@/components/ui/separator';
+import { Switch } from '@/components/ui/switch';
+import { useMasterData } from '@/hooks/useMasterData';
+
+import RankRangeSlider from './RankRangeSlider';
 
 export interface FilterState {
   rankRange: [number, number]; // [minIndex, maxIndex]

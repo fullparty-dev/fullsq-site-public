@@ -1,12 +1,14 @@
 'use client';
 
-import React, { useState } from 'react';
-import Link from 'next/link';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
-import { useToast } from '@/components/ui/toast';
 import { Mail, Loader2, ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
+import React, { useState } from 'react';
+
+import { Button } from '@/components/ui/button';
+import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { Input } from '@/components/ui/input';
+import { useToast } from '@/components/ui/toast';
+
 
 export default function ForgotPasswordPage() {
   const [email, setEmail] = useState('');
@@ -60,8 +62,8 @@ export default function ForgotPasswordPage() {
           toast.error('送信失敗', data.error || 'メールの送信に失敗しました');
         }
       }
-    } catch (error) {
-      console.error('Forgot password error:', error);
+    } catch (_error) {
+      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'メール送信中にエラーが発生しました');
     } finally {
       setIsLoading(false);

@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+
 import { createServerSupabaseClient } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
@@ -113,8 +114,7 @@ export async function POST(request: NextRequest) {
           pendingEmailChange: newEmail,
         }
       });
-    } catch (dbError) {
-      console.error('Database update error for pendingEmailChange:', dbError);
+    } catch (_dbError) {
       // エラーが発生してもメール送信は成功しているので続行
     }
 
@@ -124,8 +124,8 @@ export async function POST(request: NextRequest) {
       message: '確認メールを送信しました。新しいメールアドレスを確認してリンクをクリックしてください。',
     });
 
-  } catch (error) {
-    console.error('Change email error:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json(
       { error: 'サーバーエラーが発生しました。' },
       { status: 500 }

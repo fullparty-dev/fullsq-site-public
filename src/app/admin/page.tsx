@@ -1,13 +1,14 @@
 'use client';
 
-import { useEffect } from 'react';
-import { useRouter } from 'next/navigation';
-import { Card, CardContent } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { useToast } from '@/components/ui/toast';
 import { Shield, Users, Gamepad2, Settings, BarChart3, Activity, Wrench } from 'lucide-react';
-import { useAuth } from '@/hooks/useAuth';
+import { useRouter } from 'next/navigation';
+import { useEffect } from 'react';
+
 import { CommonHeader } from '@/components/home/HomeHeader';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
+import { useToast } from '@/components/ui/toast';
+import { useAuth } from '@/hooks/useAuth';
 
 export default function AdminPage() {
   const { userData, isInitialized, isAuthenticated } = useAuth();
@@ -147,11 +148,11 @@ export default function AdminPage() {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-          {adminMenuItems.map((item, index) => {
+          {adminMenuItems.map((item, _index) => {
             const IconComponent = item.icon;
             return (
               <Card 
-                key={index} 
+                key={item.href} 
                 className={`hover:shadow-md transition-shadow cursor-pointer ${item.disabled ? 'opacity-50 cursor-not-allowed' : ''}`}
                 onClick={() => !item.disabled && router.push(item.href)}
               >

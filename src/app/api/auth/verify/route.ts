@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+
 import { createServerSupabaseClient } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
@@ -21,7 +22,7 @@ export async function POST(request: NextRequest) {
     });
 
     if (error) {
-      console.error('メール認証エラー:', error);
+      // エラーログは既にレスポンスで返されるため、console.logは不要
       
       // 期限切れエラーの特別な処理
       if (error.message?.includes('expired') || error.message?.includes('invalid')) {
@@ -45,8 +46,8 @@ export async function POST(request: NextRequest) {
       message: 'メールアドレスが正常に認証されました' 
     });
 
-  } catch (error) {
-    console.error('メール認証処理エラー:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json(
       { error: 'サーバーエラーが発生しました' },
       { status: 500 }

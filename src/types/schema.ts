@@ -548,6 +548,7 @@ export type PartyEvaluationModalProps = {
   currentUserId: string;
   evaluationType?: 'leave';
   onComplete: () => void;
+  partyMembers?: PartyMember[] | undefined; // APIから取得した全メンバー情報
 };
 
 
@@ -606,15 +607,6 @@ export type UsePartyPollingOptions = {
   enabled?: boolean;
 };
 
-export type UseRealtimeOptions = {
-  enabled?: boolean;
-  onMessage?: (message: unknown) => void;
-};
-
-export type UseRealtimePartiesOptions = {
-  enabled?: boolean;
-  onPartyUpdate?: (party: Party) => void;
-};
 
 export type UsePullToRefreshOptions = {
   onRefresh?: () => Promise<void>;

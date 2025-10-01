@@ -1,7 +1,7 @@
 'use client';
 
-import { HomeHeader } from '@/components/home/HomeHeader';
 import HistoryTab from '@/components/home/HistoryTab';
+import { HomeHeader } from '@/components/home/HomeHeader';
 import { CreatePartyButton } from '@/components/ui/create-party-button';
 
 export default function HistoryPage() {

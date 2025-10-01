@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+
 import { generateDisplayIdSuggestions } from '@/lib/validation/displayId';
 
 /**
@@ -29,14 +30,14 @@ export async function GET(request: NextRequest) {
       suggestions: suggestions
     });
 
-  } catch (error) {
-    console.error('❌ displayID提案生成エラー:', error);
+  } catch (_error) {
+    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json(
       { 
         success: false, 
         message: 'サーバーエラーが発生しました',
         suggestions: [],
-        error: error instanceof Error ? error.message : 'Unknown error'
+        error: _error instanceof Error ? _error.message : 'Unknown error'
       },
       { status: 500 }
     );

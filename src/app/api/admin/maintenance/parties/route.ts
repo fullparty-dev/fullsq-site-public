@@ -1,7 +1,8 @@
 import { NextRequest, NextResponse } from 'next/server';
-import { createServerSupabaseClient } from '@/lib/supabase';
-import { prisma } from '@/lib/prisma';
+
 import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
+import { createServerSupabaseClient } from '@/lib/supabase';
 
 // メンテナンス時のパーティ論理削除
 export async function POST(request: NextRequest) {
@@ -102,8 +103,8 @@ export async function POST(request: NextRequest) {
       }
     });
 
-  } catch (error) {
-    logger.error('Maintenance party cleanup error', error as Error);
+  } catch (_error) {
+    logger.error('Maintenance party cleanup error', _error as Error);
     return NextResponse.json(
       { error: 'Internal server error' },
       { status: 500 }
