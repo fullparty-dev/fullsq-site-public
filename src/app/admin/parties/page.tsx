@@ -424,18 +424,51 @@ export default function AdminPartiesPage() {
                           </div>
                         </div>
 
-                        {/* アクティブメンバー一覧 */}
-                        {party.members.filter(m => !m.leftAt).length > 0 && (
+                        {/* メンバー一覧 */}
+                        {party.members.length > 0 && (
                           <div className="mb-4">
-                            <h4 className="text-sm font-medium text-muted-foreground mb-2">アクティブメンバー</h4>
-                            <div className="flex flex-wrap gap-2">
-                              {party.members
-                                .filter(member => !member.leftAt)
-                                .map((member) => (
-                                  <Badge key={member.id} variant="outline" className="text-xs">
-                                    @{member.user.displayID}
-                                  </Badge>
-                                ))}
+                            {/* アクティブメンバー（openパーティのみ） */}
+                            {party.status === 'open' && party.members.filter(m => !m.leftAt).length > 0 && (
+                              <div className="mb-3">
+                                <h4 className="text-sm font-medium text-muted-foreground mb-2">アクティブメンバー</h4>
+                                <div className="flex flex-wrap gap-2">
+                                  {party.members
+                                    .filter(member => !member.leftAt)
+                                    .map((member) => (
+                                      <Badge key={member.id} variant="outline" className="text-xs">
+                                        @{member.user.displayID} (ID: {member.user.id})
+                                      </Badge>
+                                    ))}
+                                </div>
+                              </div>
+                            )}
+
+                            {/* 参加者履歴（全メンバー） */}
+                            <div>
+                              <h4 className="text-sm font-medium text-muted-foreground mb-2">
+                                {party.status === 'open' ? '参加者履歴' : '参加者一覧'}
+                              </h4>
+                              <div className="space-y-1">
+                                {party.members
+                                  .sort((a, b) => new Date(a.joinedAt).getTime() - new Date(b.joinedAt).getTime())
+                                  .map((member) => (
+                                    <div key={member.id} className="flex items-center justify-between text-xs bg-muted/50 p-2 rounded">
+                                      <div className="flex items-center space-x-2">
+                                        <span className="font-medium">@{member.user.displayID}</span>
+                                        <span className="text-muted-foreground">(ID: {member.user.id})</span>
+                                      </div>
+                                      <div className="flex items-center space-x-2 text-muted-foreground">
+                                        <span>参加: {formatDate(member.joinedAt)}</span>
+                                        {member.leftAt && (
+                                          <span>退出: {formatDate(member.leftAt)}</span>
+                                        )}
+                                        {!member.leftAt && party.status === 'open' && (
+                                          <Badge variant="outline" className="text-xs">アクティブ</Badge>
+                                        )}
+                                      </div>
+                                    </div>
+                                  ))}
+                              </div>
                             </div>
                           </div>
                         )}

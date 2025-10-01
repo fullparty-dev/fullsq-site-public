@@ -1,7 +1,6 @@
 import { useState, useEffect, useCallback } from 'react';
 
 import { useAuth } from '@/hooks/useAuth';
-import { useRealtimeConnection } from '@/hooks/useRealtimeConnection';
 import { getParties } from '@/lib/api/parties';
 import type { Party, PartyMember, UsePartiesOptions } from '@/types/schema';
 
@@ -45,103 +44,6 @@ export function useParties(options: UsePartiesOptions = {}) {
     fetchParties();
   }, [fetchParties]);
 
-  // リアルタイム更新の設定（シングルトンパターン）
-  useRealtimeConnection({
-    onPartyCreated: (newParty) => {
-      setParties(prev => {
-        // 同じゲームのパーティのみ追加
-        if (options.gameTitle && newParty.gameTitle !== options.gameTitle) {
-          return prev;
-        }
-        // 既に存在する場合は追加しない
-        if (prev.some(p => p.id === newParty.id)) {
-          return prev;
-        }
-        return [newParty, ...prev];
-      });
-    },
-    
-    onPartyUpdated: (updatedParty) => {
-      setParties(prev => 
-        prev.map(party => 
-          party.id === updatedParty.id ? updatedParty : party
-        )
-      );
-    },
-    
-    onPartyDeleted: (deletedPartyId) => {
-      setParties(prev => 
-        prev.filter(party => party.id !== deletedPartyId)
-      );
-    },
-    
-    onMemberJoined: (partyId, member) => {
-      setParties(prev => 
-        prev.map(party => {
-          if (party.id === partyId) {
-            // メンバー情報を更新
-            const updatedMembers = party.members ? [...party.members] : [];
-            const existingMemberIndex = updatedMembers.findIndex(m => {
-              const memberUserId = (m as PartyMember).userId || (m as { id: string }).id;
-              return memberUserId === member.userId;
-            });
-            
-            if (existingMemberIndex >= 0) {
-              // 既存メンバーのleftAtをnullに更新
-              const existingMember = updatedMembers[existingMemberIndex] as PartyMember;
-              const { leftAt: _leftAt, ...memberWithoutLeftAt } = existingMember;
-              updatedMembers[existingMemberIndex] = memberWithoutLeftAt;
-            } else {
-              // 新しいメンバーを追加
-              updatedMembers.push(member);
-            }
-            
-            return {
-              ...party,
-              members: updatedMembers
-            };
-          }
-          return party;
-        })
-      );
-    },
-    
-    onMemberLeft: (partyId, memberId) => {
-      setParties(prev => 
-        prev.map(party => {
-          if (party.id === partyId) {
-            // メンバーのleftAtを更新
-            const updatedMembers = party.members?.map(member => {
-              const memberUserId = (member as PartyMember).userId || (member as { id: string }).id;
-              if (memberUserId === memberId) {
-                return {
-                  ...member,
-                  leftAt: new Date().toISOString()
-                };
-              }
-              return member;
-            }) || [];
-            
-            return {
-              ...party,
-              members: updatedMembers
-            };
-          }
-          return party;
-        })
-      );
-    },
-    
-    onPartyStatusChanged: (partyId, status) => {
-      setParties(prev => 
-        prev.map(party => 
-          party.id === partyId 
-            ? { ...party, status }
-            : party
-        )
-      );
-    }
-  });
 
   // 参加中のパーティのみをフィルタリング
   const participatingParties = parties.filter(party => {

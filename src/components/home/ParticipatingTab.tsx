@@ -10,7 +10,7 @@ import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/compone
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { usePartyStatus } from '@/hooks/usePartyStatus';
-import { useRealtimeParties } from '@/hooks/useRealtimeParties';
+import { useParties as useParticipatingParties } from '@/hooks/useParticipatingParties';
 import type { Party } from '@/types/schema';
 
 export default function ParticipatingTab() {
@@ -27,14 +27,45 @@ export default function ParticipatingTab() {
     loading,
     error,
     refetch: refetchParties
-  } = useRealtimeParties();
+  } = useParticipatingParties();
+
+  // 🔄 手動更新機能は削除（APIベースで十分）
 
   // 🔄 完全統一: 全パーティで確認ダイアログなし（メモ化）
   const handleLeavePartyClick = useCallback(async (party: Party) => {
     if (party.hasBeenEstablished) {
-      // 成立済みパーティ: 直接評価モーダル表示
-      setSelectedParty(party);
-      setIsEvaluationModalOpen(true);
+      // 成立済みパーティ: APIを呼び出してpartyMembersを取得してから評価モーダル表示
+      try {
+        const token = await import('@/lib/auth').then(m => m.getAuthToken());
+        const response = await fetch(`/api/party/${party.id}/leave`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          }
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) throw new Error(data.error || '退出に失敗しました');
+
+        if (data.requiresEvaluation && data.partyMembers) {
+          // 評価モーダルにpartyMembersを渡す
+          setSelectedParty({ ...party, members: data.partyMembers });
+          setIsEvaluationModalOpen(true);
+        } else {
+          // 評価不要の場合は直接退出
+          await Promise.all([
+            refetchPartyStatus(),
+            refetchParties()
+          ]);
+          toast.success('パーティから退出しました');
+        }
+
+      } catch (error) {
+        console.error('退出エラー:', error);
+        toast.error(error instanceof Error ? error.message : '退出に失敗しました');
+      }
     } else {
       // 未成立パーティ: 直接退出実行
       try {
@@ -185,6 +216,7 @@ export default function ParticipatingTab() {
           party={selectedParty}
           currentUserId={user?.id || ''}
           onComplete={handleEvaluationComplete}
+          partyMembers={selectedParty?.members}
         />
       )}
 
