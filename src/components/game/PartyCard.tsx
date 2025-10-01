@@ -80,7 +80,8 @@ const PartyCard = React.memo(function PartyCard({
         // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
         return (member.leftAt === null || member.leftAt === undefined);
       }
-      return false;
+      // leftAtフィールドが存在しない場合はアクティブとみなす（プレビュー用）
+      return true;
     })
     .sort((a, b) => {
       // ホストを先頭にソート

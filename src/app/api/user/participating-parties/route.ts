@@ -89,7 +89,7 @@ export async function GET(request: NextRequest) {
 
     return NextResponse.json({
       success: true,
-      data: participatingParties.map(party => ({
+      parties: participatingParties.map(party => ({
         id: party.id,
         hostId: party.hostId,
         gameTitle: party.gameTitle,

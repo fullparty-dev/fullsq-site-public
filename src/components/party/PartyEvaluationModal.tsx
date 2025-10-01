@@ -155,7 +155,9 @@ export default function PartyEvaluationModal({
               toast.success('評価を完了し、パーティから退出しました');
             }
           }
-        } catch {
+        } catch (error) {
+          // 評価APIが失敗した場合でも退出処理を実行
+          console.warn('評価APIが失敗しましたが、退出処理を続行します:', error);
           toast.success('評価を完了しました');
         }
       }
@@ -235,7 +237,7 @@ export default function PartyEvaluationModal({
         <DialogFooter>
           <Button
             onClick={handleFinishEvaluation}
-            disabled={isEvaluating || evaluationTargets.length === 0}
+            disabled={isEvaluating}
             className="w-full"
                           style={{ 
                         backgroundColor: 'hsl(var(--theme-secondary))',
@@ -243,7 +245,7 @@ export default function PartyEvaluationModal({
         color: 'hsl(var(--theme-secondary-foreground))'
               }}
           >
-            {isEvaluating ? '処理中...' : '退出する（評価は任意）'}
+            {isEvaluating ? '処理中...' : evaluationTargets.length === 0 ? '退出する（評価対象なし）' : '退出する（評価は任意）'}
           </Button>
         </DialogFooter>
 

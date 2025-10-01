@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Trash2, Users, AlertTriangle, Gamepad2, Calendar, MessageSquare, Trophy, User, Wrench, Shield } from 'lucide-react';
+import { Search, Trash2, Users, AlertTriangle, Gamepad2, Calendar, MessageSquare, Trophy, User, Wrench, Shield, Filter } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -10,6 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
@@ -68,6 +69,7 @@ export default function AdminPartiesPage() {
     totalPages: 0
   });
   const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
@@ -88,6 +90,7 @@ export default function AdminPartiesPage() {
 
       const params = new URLSearchParams({
         search: searchTerm,
+        status: statusFilter,
         page: pagination.page.toString(),
         limit: pagination.limit.toString()
       });
@@ -111,7 +114,7 @@ export default function AdminPartiesPage() {
     } finally {
       setLoading(false);
     }
-  }, [toast, searchTerm, pagination.page, pagination.limit]);
+  }, [toast, searchTerm, statusFilter, pagination.page, pagination.limit]);
 
   // パーティ一覧取得
   useEffect(() => {
@@ -125,7 +128,7 @@ export default function AdminPartiesPage() {
     }
     
     fetchParties();
-  }, [isInitialized, userData, isAuthenticated, searchTerm, pagination.page, fetchParties]);
+  }, [isInitialized, userData, isAuthenticated, searchTerm, statusFilter, pagination.page, pagination.limit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleDeleteParty = (party: Party) => {
     setSelectedParty(party);
@@ -317,8 +320,8 @@ export default function AdminPartiesPage() {
           </CardContent>
         </Card>
 
-        {/* 検索バー */}
-        <div className="mb-6">
+        {/* 検索バーとフィルター */}
+        <div className="mb-6 space-y-4">
           <div className="relative">
             <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 text-muted-foreground h-4 w-4" />
             <Input
@@ -327,6 +330,24 @@ export default function AdminPartiesPage() {
               onChange={(e) => setSearchTerm(e.target.value)}
               className="pl-10"
             />
+          </div>
+          
+          <div className="flex items-center space-x-4">
+            <div className="flex items-center space-x-2">
+              <Filter className="h-4 w-4 text-muted-foreground" />
+              <span className="text-sm font-medium text-foreground">ステータス:</span>
+            </div>
+            <Select value={statusFilter} onValueChange={setStatusFilter}>
+              <SelectTrigger className="w-48">
+                <SelectValue placeholder="ステータスを選択" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="all">すべて</SelectItem>
+                <SelectItem value="open">open</SelectItem>
+                <SelectItem value="ended">ended</SelectItem>
+                <SelectItem value="cancelled">cancelled</SelectItem>
+              </SelectContent>
+            </Select>
           </div>
         </div>
 

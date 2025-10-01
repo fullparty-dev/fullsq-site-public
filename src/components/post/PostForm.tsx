@@ -793,7 +793,6 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
             <div className="flex justify-center">
               <PartyCard
                 party={generatePreviewParty()}
-                users={[]} // membersフィールドを使用するため空配列
                 {...(user?.id ? { currentUserId: user.id } : {})}
                 showJoinButton={true}
               />
