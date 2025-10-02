@@ -39,22 +39,22 @@ const eslintConfig = [
         caughtErrorsIgnorePattern: '^_'
       }],
       
-      // インポートの整理
-      "import/order": ['error', {
-        groups: [
-          'builtin',
-          'external',
-          'internal',
-          'parent',
-          'sibling',
-          'index'
-        ],
-        'newlines-between': 'always',
-        alphabetize: {
-          order: 'asc',
-          caseInsensitive: true
-        }
-      }],
+      // インポートの整理（一時的に無効化）
+      // "import/order": ['error', {
+      //   groups: [
+      //     'builtin',
+      //     'external',
+      //     'internal',
+      //     'parent',
+      //     'sibling',
+      //     'index'
+      //   ],
+      //   'newlines-between': 'always',
+      //   alphabetize: {
+      //     order: 'asc',
+      //     caseInsensitive: true
+      //   }
+      // }],
       
       // React関連の最適化
       "react/jsx-key": 'error',

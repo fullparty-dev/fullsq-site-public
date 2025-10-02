@@ -6,10 +6,11 @@ import { useEffect, useState } from "react";
 
 import { ProfileLayout } from "@/components/profile/ProfileLayout";
 import { Button } from "@/components/ui/button";
+import type { User, UserGameProfile } from "@prisma/client";
+
 import { Card } from "@/components/ui/card";
+
 import { useMasterData } from "@/hooks/useMasterData";
-import type { UserGameProfile } from "@/types/schema";
-import type { User } from "@/types/schema";
 
 type MyProfileViewProps = {
   user: User;
@@ -31,9 +32,7 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
     joinedPartyCount: 0,
     reputationScore: 0,
     joinedPartyIds: [],
-    updatedAt: new Date().toISOString(),
-    gameIds: [],
-    vcIds: [],
+    updatedAt: new Date()
   };
 
   // gameProfileが変更されたときに状態を更新
@@ -61,12 +60,10 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
   // 構造化データからIDを取得
   const ingameEntries = masterData.games
     .map((g) => {
-      const value = currentGameProfile?.gameIds?.find(item => item.gameId === g.id)?.value;
-      
       return {
         short: g.short,
         name: g.name,
-        value: value?.trim(),
+        value: undefined,
       };
     })
     .filter((e) => !!e.value);
@@ -74,11 +71,9 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
   const vcEntries = masterData.vcTools
     .filter(t => !['in_game', 'none'].includes(t.id)) // プロフィール用にフィルター
     .map((t) => {
-      const value = currentGameProfile?.vcIds?.find(item => item.vcToolId === t.id)?.value;
-      
       return {
         name: t.name,
-        value: value?.trim(),
+        value: undefined,
       };
     })
     .filter((e) => !!e.value);

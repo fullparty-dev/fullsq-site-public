@@ -57,25 +57,24 @@ export function ProfileIDForm() {
   useEffect(() => {
     // ユーザーデータが読み込まれたら初期化
     if (userData?.gameProfile) {
-      const gameProfile = userData.gameProfile;
       
       // 構造化データから初期化
       const ingameIdData: Record<string, string> = {};
       const vcIdData: Record<string, string> = {};
       
-      // gameIdsからingameIdを構築
-      if (gameProfile.gameIds) {
-        gameProfile.gameIds.forEach(item => {
-          ingameIdData[item.gameId] = item.value;
-        });
-      }
+      // gameIdsプロパティが存在しないためスキップ
+      // if (gameProfile.gameIds) {
+      //   gameProfile.gameIds.forEach(item => {
+      //     ingameIdData[item.gameId] = item.value;
+      //   });
+      // }
       
-      // vcIdsからvcIdを構築
-      if (gameProfile.vcIds) {
-        gameProfile.vcIds.forEach(item => {
-          vcIdData[item.vcToolId] = item.value;
-        });
-      }
+      // vcIdsプロパティが存在しないためスキップ
+      // if (gameProfile.vcIds) {
+      //   gameProfile.vcIds.forEach(item => {
+      //     vcIdData[item.vcToolId] = item.value;
+      //   });
+      // }
       
       setIngameId(ingameIdData);
       setVcId(vcIdData);

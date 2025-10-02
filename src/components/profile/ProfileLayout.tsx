@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 import React from "react";
 
 import { Avatar } from "@/components/ui/avatar";
+import type { User, UserGameProfile } from "@prisma/client";
+
 import { Button } from "@/components/ui/button";
+
 import { getImageUrl } from "@/lib/constants/defaultImages";
-import type { User, UserGameProfile } from "@/types/schema";
 
 type ProfileLayoutProps = {
   user: User;

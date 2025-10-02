@@ -49,13 +49,13 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
   
   // ストアからモードIDを取得（URLパラメータより優先）
   const { selectedModeId } = useGameStore();
-  const modeId = urlMode || selectedModeId || (modes[0]?.id ?? null);
+  const modeId = urlMode || selectedModeId || ((modes as { id: string }[])[0]?.id ?? null);
 
   // ストアは参考程度に更新（必須ではない）
   useEffect(() => {
     if (game) {
       const state = useGameStore.getState();
-      state.setGameAndModes(game, modes);
+      state.setGameAndModes(game, modes as { id: string; name: string }[]);
       if (urlMode) {
         state.setModeId(urlMode);
       }
@@ -104,7 +104,7 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     const newGame = masterData?.games.find((g) => g.id === newGameId);
     const newModes = newGame ? (masterData?.gameModes.find((m) => m.gameId === newGameId)?.modes ?? []) : [];
     if (newGame) {
-      useGameStore.getState().setGameAndModes(newGame, newModes);
+      useGameStore.getState().setGameAndModes(newGame, newModes as { id: string; name: string }[]);
     }
   };
 
@@ -153,7 +153,7 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
         <PostHeader 
           onSubmitHost={handleSubmitHost}
           game={game}
-          modes={modes}
+          modes={modes as { id: string; name: string }[]}
           modeId={modeId}
           onModeChange={handleModeChange}
           onGameChange={handleGameChange}

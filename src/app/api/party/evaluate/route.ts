@@ -1,10 +1,10 @@
+import type { Party } from '@prisma/client'
 import { NextRequest, NextResponse } from 'next/server'
 
 import { logger } from '@/lib/logger'
 import { getEncounteredMembers } from '@/lib/partyUtils'
 import { prisma } from '@/lib/prisma'
 import { createServerSupabaseClient } from '@/lib/supabase'
-import type { Party } from '@/types/schema'
 
 export async function POST(request: NextRequest) {
   try {

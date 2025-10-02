@@ -3,7 +3,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { useAuth } from '@/hooks/useAuth';
 import { useApiDebounce } from '@/hooks/useDebounce';
 import { getParticipatingParties } from '@/lib/api/parties';
-import type { Party } from '@/types/schema';
+import type { Party } from '@prisma/client';
 
 /**
  * パーティ状態を管理するフック

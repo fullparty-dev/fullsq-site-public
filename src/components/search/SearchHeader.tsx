@@ -54,7 +54,7 @@ export default function SearchHeader({
   
   // URLパラメータから直接取得（ストア依存を削除）
   const game = gameId ? (masterData?.games.find((g) => g.id === gameId) || null) : null;
-  const modes = game ? (masterData?.gameModes.find((m) => m.gameId === gameId)?.modes ?? []) : [];
+  const modes = game ? ((masterData?.gameModes.find((m) => m.gameId === gameId)?.modes as { id: string; name: string }[]) ?? []) : [];
   const modeId = propModeId || (modes[0]?.id ?? null);
 
   const router = useRouter();
@@ -73,15 +73,15 @@ export default function SearchHeader({
 
   // ゲームに応じたランク範囲を取得する関数
   const getDefaultRankRange = useCallback((gameId?: string): [number, number] => {
-    const gameRanks = masterData?.gameRankInfos.find(game => game.gameId === gameId)?.ranks || [];
+    const gameRanks = (masterData?.gameRankInfos.find(game => game.gameId === gameId)?.ranks as { id: string; name: string; color: string }[]) || [];
     const maxRankIndex = gameRanks.length - 1;
     return [0, maxRankIndex];
   }, [masterData]);
 
   // ゲームに応じたプレイスタイルを取得する関数
   const getDefaultStyleTags = useCallback((gameId?: string): string[] => {
-    const gameStyles = masterData?.gameStyleTags.find(game => game.gameId === gameId)?.styleTags || [];
-    return gameStyles.map(style => style.id);
+    const gameStyles = (masterData?.gameStyleTags.find(game => game.gameId === gameId)?.styleTags as { id: string; name: string }[]) || [];
+    return gameStyles.map((style: { id: string }) => style.id);
   }, [masterData]);
 
   // URLクエリを書き換えるユーティリティ（メモ化）

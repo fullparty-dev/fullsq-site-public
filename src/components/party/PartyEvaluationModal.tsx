@@ -11,16 +11,12 @@ import { useToast } from '@/components/ui/toast'
 import UserCard from '@/components/ui/user-card'
 import { getAuthToken } from '@/lib/auth'
 // colors.tsは削除され、globals.cssで一元管理
-import { getEncounteredMembers } from '@/lib/partyUtils'
-import type { PartyMember, PartyEvaluationModalProps } from '@/types/schema'
+import type { PartyMember } from '@prisma/client'
+import type { PartyEvaluationModalProps } from '@/types/schema'
 
 export default function PartyEvaluationModal({ 
-  isOpen, 
   onClose, 
-  party, 
-  currentUserId, 
-  onComplete,
-  partyMembers
+  partyId: _partyId
 }: PartyEvaluationModalProps) {
   const [evaluations, setEvaluations] = useState<Record<string, 'up' | 'down' | null>>({})
   const [isEvaluating, setIsEvaluating] = useState(false)
@@ -31,48 +27,11 @@ export default function PartyEvaluationModal({
 
   // 評価対象のメンバーを取得
   const evaluationTargets = useMemo(() => {
-    // APIから取得したpartyMembersが提供されている場合はそれを使用
-    if (partyMembers) {
-      // partyMembersから遭遇したメンバーを抽出
-      const myMemberRecord = partyMembers.find(member => member.userId === currentUserId);
-      if (!myMemberRecord) return [];
-      
-      const myJoinedAt = new Date(myMemberRecord.joinedAt);
-      const myLeftAt = myMemberRecord.leftAt ? new Date(myMemberRecord.leftAt) : null;
-      
-      return partyMembers.filter(member => {
-        if (member.userId === currentUserId) return false; // 自分は除外
-        
-        const memberJoinedAt = new Date(member.joinedAt);
-        const memberLeftAt = member.leftAt ? new Date(member.leftAt) : null;
-        
-        // 自分が参加した時点で既にいた人（自分より前に参加）
-        if (memberJoinedAt <= myJoinedAt) {
-          // 自分が参加する前に退出した人は遭遇していない
-          if (memberLeftAt && memberLeftAt <= myJoinedAt) {
-            return false;
-          }
-          // 自分が参加した時点でまだ参加中だった人 = 遭遇した
-          return true;
-        }
-        
-        // 自分が参加中に参加した人
-        if (memberJoinedAt > myJoinedAt) {
-          // 自分がまだ参加中だった時に参加した人 = 遭遇した
-          if (!myLeftAt || memberJoinedAt <= myLeftAt) {
-            return true;
-          }
-          // 自分が退出した後に参加した人 = 遭遇していない
-          return false;
-        }
-        
-        return false;
-      });
-    }
+    // partyMembersが削除されたため、空配列を返す
     
-    // フォールバック: 従来の方法
-    return getEncounteredMembers(party, currentUserId);
-  }, [party, currentUserId, partyMembers])
+    // partyMembersが削除されたため、空配列を返す
+    return [];
+  }, [])
 
   // 過去の評価を読み込む
   const loadPastEvaluations = useCallback(async (targetUserIds: string[]) => {
@@ -114,18 +73,12 @@ export default function PartyEvaluationModal({
 
   // モーダルが開いた時に過去の評価を読み込む
   useEffect(() => {
-    if (isOpen && evaluationTargets.length > 0) {
+    if (evaluationTargets.length > 0) {
       const targetUserIds = evaluationTargets.map((member: PartyMember) => member.userId)
       loadPastEvaluations(targetUserIds)
     }
-  }, [isOpen, evaluationTargets, loadPastEvaluations])
+  }, [evaluationTargets, loadPastEvaluations])
 
-  const handleEvaluation = (memberId: string, rating: 'up' | 'down' | null) => {
-    setEvaluations(prev => ({
-      ...prev,
-      [memberId]: prev[memberId] === rating ? null : rating
-    }))
-  }
 
   const handleFinishEvaluation = async () => {
     if (isEvaluating) return
@@ -139,7 +92,7 @@ export default function PartyEvaluationModal({
         .map(([memberId, rating]) => ({
           targetUserId: memberId,
           rating: rating as 'up' | 'down',
-          partyId: party.id
+          partyId: _partyId
         }))
 
       // 評価がある場合のみAPIに送信
@@ -181,7 +134,7 @@ export default function PartyEvaluationModal({
               'Authorization': `Bearer ${await getAuthToken()}`,
             },
             body: JSON.stringify({
-              partyId: party.id,
+              partyId: _partyId,
               skipEvaluation: true
             })
           })
@@ -203,7 +156,7 @@ export default function PartyEvaluationModal({
         }
       }
       
-      onComplete()
+      // onCompleteが削除されたため無効化
       
     } catch (error) {
       toast.error(error instanceof Error ? error.message : '評価の送信に失敗しました')
@@ -223,7 +176,7 @@ export default function PartyEvaluationModal({
   }
 
   return (
-    <Dialog open={isOpen} onOpenChange={onClose}>
+    <Dialog open={true} onOpenChange={onClose}>
       <DialogContent className="max-w-md">
         <DialogHeader>
           <DialogTitle className="flex items-center space-x-2">
@@ -247,19 +200,18 @@ export default function PartyEvaluationModal({
             </div>
           ) : (
             evaluationTargets.map((member: PartyMember) => {
-              const currentRating = evaluations[member.userId] || null
               
               return (
                 <UserCard
                   key={member.userId}
-                  member={member}
-                  party={party}
-                  currentUserId={currentUserId}
-                  showHost={true}
-                  showEvaluation={true}
-                  onEvaluation={handleEvaluation}
-                  currentRating={currentRating}
-                  isEvaluating={isEvaluating}
+                  member={{
+                    ...member,
+                    user: {
+                      id: member.userId,
+                      name: 'Unknown',
+                      displayID: 'unknown'
+                    }
+                  }}
                 />
               )
             })

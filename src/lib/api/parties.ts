@@ -3,7 +3,7 @@
 
 import { onPartyJoined, onPartyLeft } from '@/lib/api/partyStatusCache';
 import { requestJson, requestJsonWithAuth } from '@/lib/http';
-import type { Party } from '@/types/schema';
+import type { Party } from '@prisma/client';
 
 export interface GetPartiesParams {
   gameTitle?: string;

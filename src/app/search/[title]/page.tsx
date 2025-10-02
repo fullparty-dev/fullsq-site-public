@@ -26,7 +26,7 @@ import { usePartyStatus } from '@/hooks/usePartyStatus';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { getParties, joinParty } from '@/lib/api/parties';
 import { useGameStore } from '@/store/useGameStore';
-import type { Party } from '@/types/schema';
+import type { Party } from '@prisma/client';
 
 export default function SearchPage({ params }: { params: Promise<{ title: string }> }) {
   const resolvedParams = use(params);
@@ -95,14 +95,14 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   // ゲームに応じたランク範囲を取得する関数
   const getDefaultRankRange = useCallback((gameId: string): [number, number] => {
     const gameRanks = masterData?.gameRankInfos.find(game => game.gameId === gameId)?.ranks || [];
-    const maxRankIndex = gameRanks.length - 1;
+    const maxRankIndex = (gameRanks as { id: string; name: string; color: string }[]).length - 1;
     return [0, maxRankIndex];
   }, [masterData]);
 
   // ゲームに応じたプレイスタイルを取得する関数
   const getDefaultStyleTags = useCallback((gameId: string): string[] => {
     const gameStyles = masterData?.gameStyleTags.find(game => game.gameId === gameId)?.styleTags || [];
-    return gameStyles.map(style => style.id);
+    return (gameStyles as { id: string }[]).map((style: { id: string }) => style.id);
   }, [masterData]);
 
   // フィルター状態管理
@@ -124,7 +124,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
 
     // パーティ状況を最新に更新
-    const latestPartyStatus = await refetchPartyStatus();
+    const latestPartyStatus = await refetchPartyStatus() as { isParticipating: boolean; party: unknown } | undefined;
     
     // 最新の状態を直接チェック
     const currentIsParticipating = latestPartyStatus?.isParticipating && latestPartyStatus.party;
@@ -144,7 +144,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
 
     // ロールが必須のゲームでロールが選択されていない場合はエラー
     const gameRoles = masterData?.roleDefinitions.find(def => def.gameId === title)?.roles || [];
-    if (gameRoles.length > 0 && selectedRoles.length === 0) {
+    if ((gameRoles as { id: string; name: string }[]).length > 0 && selectedRoles.length === 0) {
       toast.error('希望ロールを最低1つ選択してください');
       return;
     }
@@ -204,7 +204,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       const modes = masterData.gameModes.find((m) => m.gameId === title)?.modes ?? [];
       const state = useGameStore.getState();
       if (state.selectedGame?.id !== found.id || JSON.stringify(state.selectedModes) !== JSON.stringify(modes)) {
-        state.setGameAndModes(found, modes);
+        state.setGameAndModes(found, modes as { id: string; name: string }[]);
       }
       
       // ゲームが変更された時にフィルターのランク範囲とプレイスタイルを更新
@@ -287,8 +287,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     // フィルター適用
     // ランク範囲フィルター
     if (party.rankRange && party.rankRange.length > 0) {
-      const hasMatchingRank = party.rankRange.some(rank => {
-        const gameRanks = masterData?.gameRankInfos.find(game => game.gameId === title)?.ranks.map(rank => rank.id) || [];
+      const hasMatchingRank = party.rankRange.some((rank: string) => {
+        const gameRanks = (masterData?.gameRankInfos.find(game => game.gameId === title)?.ranks as { id: string }[] || []).map((rank: { id: string }) => rank.id);
         const rankIndex = gameRanks.indexOf(rank);
         return rankIndex >= filters.rankRange[0] && rankIndex <= filters.rankRange[1];
       });
@@ -473,13 +473,37 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
             )}
             {!loading && !error && (
               <PartyList
-                parties={sortedParties}
-                users={[]}
+                parties={sortedParties.map(party => ({
+                  id: party.id,
+                  gameTitle: party.gameTitle,
+                  hostId: party.hostId,
+                  host: {
+                    id: party.hostId,
+                    name: 'Unknown', // 実際のホスト情報は別途取得が必要
+                    displayID: 'unknown'
+                  },
+                  members: [], // 実際のメンバー情報は別途取得が必要
+                  partyStatus: party.partyStatus as 'open' | 'closed',
+                  recruitmentStatus: party.recruitmentStatus as 'available' | 'full',
+                  memberCount: 0, // 実際のメンバー数は別途取得が必要
+                  maxMembers: party.maxMembers,
+                  startAt: party.startAt.toISOString(),
+                  message: party.message,
+                  vcTool: party.vcTool,
+                  acceptedDevices: party.acceptedDevices,
+                  rankRange: party.rankRange,
+                  styleTags: party.styleTags,
+                  ageGroup: party.ageGroup || undefined,
+                  roles: party.roles
+                }))}
                 {...(user?.id ? { currentUserId: user.id } : {})}
-                gameId={title}
-                onJoin={handleJoinPartyClick}
+                onJoinParty={(partyId: string) => {
+                  const party = sortedParties.find(p => p.id === partyId);
+                  if (party) {
+                    handleJoinPartyClick(party);
+                  }
+                }}
                 className="space-y-2 w-full max-w-md"
-                isJoining={isJoining}
               />
             )}
           </div>
@@ -500,9 +524,30 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           {selectedParty && (
             <div className="-mx-2">
               <PartyCard
-                party={selectedParty}
+                party={{
+                  id: selectedParty.id,
+                  gameTitle: selectedParty.gameTitle,
+                  hostId: selectedParty.hostId,
+                  host: {
+                    id: selectedParty.hostId,
+                    name: 'Unknown',
+                    displayID: 'unknown'
+                  },
+                  members: [],
+                  partyStatus: selectedParty.partyStatus as 'open' | 'closed',
+                  recruitmentStatus: selectedParty.recruitmentStatus as 'available' | 'full',
+                  memberCount: 0,
+                  maxMembers: selectedParty.maxMembers,
+                  startAt: selectedParty.startAt.toISOString(),
+                  message: selectedParty.message,
+                  vcTool: selectedParty.vcTool,
+                  acceptedDevices: selectedParty.acceptedDevices,
+                  rankRange: selectedParty.rankRange,
+                  styleTags: selectedParty.styleTags,
+                  ageGroup: selectedParty.ageGroup || undefined,
+                  roles: selectedParty.roles
+                }}
                 {...(user?.id ? { currentUserId: user.id } : {})}
-                showJoinButton={false}
                 className="w-full"
               />
             </div>
@@ -511,7 +556,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           {/* 希望ロール選択 - ロールがあるゲームのみ表示 */}
           {(() => {
             const gameRoles = masterData?.roleDefinitions.find(def => def.gameId === title)?.roles || [];
-            if (gameRoles.length === 0) return null;
+            if ((gameRoles as { id: string; name: string }[]).length === 0) return null;
             
             return (
               <div className="mb-6 space-y-3">
@@ -520,14 +565,15 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                   希望ロール <span className="text-[hsl(var(--state-error))]">*</span>
                 </div>
                 <div className={`grid gap-2 ${
-                  gameRoles.length === 1 ? 'grid-cols-1' :
-                  gameRoles.length === 2 ? 'grid-cols-2' :
-                  gameRoles.length === 3 ? 'grid-cols-3' :
+                  (gameRoles as { id: string; name: string }[]).length === 1 ? 'grid-cols-1' :
+                  (gameRoles as { id: string; name: string }[]).length === 2 ? 'grid-cols-2' :
+                  (gameRoles as { id: string; name: string }[]).length === 3 ? 'grid-cols-3' :
                   'grid-cols-2'
                 }`}>
-                  {gameRoles
-                    .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
-                    .map(role => {
+                  {(gameRoles as { id: string; name: string; displayOrder?: number; iconType?: string; iconUrl?: string }[])
+                    .sort((a: { displayOrder?: number }, b: { displayOrder?: number }) => (a.displayOrder || 999) - (b.displayOrder || 999))
+                    .map((role: { id: string; name: string; displayOrder?: number; iconType?: string; iconUrl?: string }) => {
+                      
                       const isSelected = selectedRoles.includes(role.id);
                       return (
                         <Badge

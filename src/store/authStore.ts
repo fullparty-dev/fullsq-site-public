@@ -6,7 +6,7 @@ import type {
   UserGameProfile,
   UserSettings,
   UserAccount,
-} from "@/types/schema";
+} from "@prisma/client";
 
 import { getAuthToken, formatAuthError } from '../lib/auth'
 import { supabase } from '../lib/supabase'

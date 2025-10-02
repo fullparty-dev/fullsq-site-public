@@ -1,7 +1,8 @@
 "use client";
 
+import type { User, UserGameProfile } from "@prisma/client";
+
 import { ProfileLayout } from "@/components/profile/ProfileLayout";
-import type { User, UserGameProfile } from "@/types/schema";
 
 type Props = {
   user: User;

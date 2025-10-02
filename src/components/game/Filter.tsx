@@ -219,7 +219,7 @@ export default function Filter({
           プレイスタイル
         </Label>
         <div className="flex flex-wrap gap-2">
-          {(masterData.gameStyleTags.find(game => game.gameId === gameId)?.styleTags || []).map((style) => {
+          {((masterData.gameStyleTags.find(game => game.gameId === gameId)?.styleTags || []) as { id: string; name: string }[]).map((style: { id: string; name: string }) => {
             const selected = isSelected('styleTags', style.id);
             return (
               <Badge

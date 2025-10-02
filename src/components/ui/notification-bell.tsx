@@ -12,7 +12,7 @@ import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useApiDebounce } from '@/hooks/useDebounce';
 import { getAuthToken } from '@/lib/auth';
-import { Notification } from '@/types/schema';
+import type { Notification } from '@prisma/client';
 
 export function NotificationBell() {
   const [unreadCount, setUnreadCount] = useState(0);

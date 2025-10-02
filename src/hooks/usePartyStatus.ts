@@ -13,12 +13,28 @@ export function usePartyStatus(): UsePartyStatusReturn {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const checkPartyStatus = useCallback(async (): Promise<PartyStatusState> => {
+  const checkPartyStatus = useCallback(async (): Promise<{ isParticipating: boolean; party: unknown }> => {
     if (!isAuthenticated || !user) {
-      const defaultStatus = { isParticipating: false, party: null };
+      const defaultStatus = {
+        partyId: '',
+        status: 'closed' as const,
+        recruitmentStatus: 'full' as const,
+        memberCount: 0,
+        maxMembers: 0,
+        isHost: false,
+        isMember: false,
+        isParticipating: false,
+        canJoin: false,
+        canLeave: false,
+        canDisband: false,
+        canDelete: false,
+        canStart: false,
+        canEnd: false,
+        lastUpdated: new Date().toISOString()
+      };
       setStatus(defaultStatus);
       setCachedStatus(defaultStatus);
-      return defaultStatus;
+      return { isParticipating: false, party: null };
     }
 
     setLoading(true);
@@ -43,9 +59,25 @@ export function usePartyStatus(): UsePartyStatusReturn {
     } catch (err) {
       // エラーログは既にUIで通知するためconsoleは不要
       setError(err instanceof Error ? err.message : 'パーティ状況の取得に失敗しました');
-      const fallbackStatus = { isParticipating: false, party: null };
+      const fallbackStatus = {
+        partyId: '',
+        status: 'closed' as const,
+        recruitmentStatus: 'full' as const,
+        memberCount: 0,
+        maxMembers: 0,
+        isHost: false,
+        isMember: false,
+        isParticipating: false,
+        canJoin: false,
+        canLeave: false,
+        canDisband: false,
+        canDelete: false,
+        canStart: false,
+        canEnd: false,
+        lastUpdated: new Date().toISOString()
+      };
       setCachedStatus(fallbackStatus);
-      return fallbackStatus;
+      return { isParticipating: false, party: null };
     } finally {
       setLoading(false);
     }
@@ -69,6 +101,16 @@ export function usePartyStatus(): UsePartyStatusReturn {
     status: status || cachedStatus, // キャッシュデータを優先
     loading,
     error,
-    refetch: checkPartyStatus
+    refresh: async () => {
+      await checkPartyStatus();
+    },
+    refetch: async () => {
+      await checkPartyStatus();
+    },
+    updateStatus: (updates: Partial<PartyStatusState>) => {
+      if (status) {
+        setStatus({ ...status, ...updates });
+      }
+    }
   };
 }

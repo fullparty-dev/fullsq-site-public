@@ -16,7 +16,7 @@ interface PartyStatusStore {
   
   // ユーティリティ
   isParticipating: () => boolean;
-  getCachedParty: () => PartyStatusState['party'];
+  getCachedParty: () => PartyStatusState | null;
   isCacheValid: (maxAge?: number) => boolean;
 }
 
@@ -55,7 +55,7 @@ export const usePartyStatusStore = create<PartyStatusStore>()(
 
       getCachedParty: () => {
         const { cachedStatus } = get();
-        return cachedStatus?.party ?? null;
+        return cachedStatus;
       },
 
       isCacheValid: (maxAge = CACHE_MAX_AGE) => {

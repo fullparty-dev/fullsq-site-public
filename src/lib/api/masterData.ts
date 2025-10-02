@@ -5,7 +5,7 @@
 import type { 
   Game, Plan, Badge, VcTool, Device, AgeGroup,
   GameMode, GameMaxMembers, GameStyleTags, GameRankInfo, RoleDefinition 
-} from '@/types/schema';
+} from '@prisma/client';
 
 export interface MasterDataResponse {
   games: Game[];

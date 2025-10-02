@@ -3,9 +3,9 @@ import { useEffect } from 'react';
 import { useMasterDataStore } from '@/store/useMasterDataStore';
 import type { 
   Game, Plan, Badge, VcTool, Device, AgeGroup,
-  PartyStatus, PartyType, UserRole, RelationType, UserStatus,
+  PartyType, UserRole, RelationType, UserStatus,
   GameMode, GameMaxMembers, GameStyleTags, GameRankInfo, RoleDefinition 
-} from '@/types/schema';
+} from '@prisma/client';
 
 interface MasterData {
   games: Game[];
@@ -14,7 +14,7 @@ interface MasterData {
   vcTools: VcTool[];
   devices: Device[];
   ageGroups: AgeGroup[];
-  partyStatuses: PartyStatus[];
+  partyStatuses: string[];
   partyTypes: PartyType[];
   userRoles: UserRole[];
   relationTypes: RelationType[];

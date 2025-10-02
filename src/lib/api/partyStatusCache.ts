@@ -17,16 +17,22 @@ export function updatePartyStatusCache(status: PartyStatusState) {
 /**
  * パーティに参加した時のキャッシュ更新
  */
-export function onPartyJoined(partyId: string, gameTitle: string, isHost: boolean = false) {
+export function onPartyJoined(partyId: string, _gameTitle: string, isHost: boolean = false) {
   const status: PartyStatusState = {
+    partyId,
+    status: 'open' as const,
+    recruitmentStatus: 'available' as const,
+    memberCount: isHost ? 1 : 0,
+    maxMembers: 20,
+    isHost,
+    isMember: true,
     isParticipating: true,
-    party: {
-      id: partyId,
-      gameTitle,
-      isHost,
-      memberCount: isHost ? 1 : 0, // ホストの場合は1、参加者の場合は後で更新
-      maxMembers: 20 // デフォルト値、実際の値は後で更新
-    }
+    canJoin: false,
+    canLeave: true,
+    canDisband: isHost,
+    canStart: false,
+    canEnd: false,
+    lastUpdated: new Date().toISOString()
   };
   updatePartyStatusCache(status);
 }
@@ -36,8 +42,20 @@ export function onPartyJoined(partyId: string, gameTitle: string, isHost: boolea
  */
 export function onPartyLeft() {
   const status: PartyStatusState = {
+    partyId: '',
+    status: 'closed' as const,
+    recruitmentStatus: 'full' as const,
+    memberCount: 0,
+    maxMembers: 0,
+    isHost: false,
+    isMember: false,
     isParticipating: false,
-    party: null
+    canJoin: false,
+    canLeave: false,
+    canDisband: false,
+    canStart: false,
+    canEnd: false,
+    lastUpdated: new Date().toISOString()
   };
   updatePartyStatusCache(status);
 }
@@ -47,8 +65,20 @@ export function onPartyLeft() {
  */
 export function onPartyEnded() {
   const status: PartyStatusState = {
+    partyId: '',
+    status: 'closed' as const,
+    recruitmentStatus: 'full' as const,
+    memberCount: 0,
+    maxMembers: 0,
+    isHost: false,
+    isMember: false,
     isParticipating: false,
-    party: null
+    canJoin: false,
+    canLeave: false,
+    canDisband: false,
+    canStart: false,
+    canEnd: false,
+    lastUpdated: new Date().toISOString()
   };
   updatePartyStatusCache(status);
 }
