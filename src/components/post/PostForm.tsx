@@ -28,6 +28,7 @@ import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useAuth } from '@/hooks/useAuth';
 import { useMasterData } from '@/hooks/useMasterData';
+import { onPartyCreated } from '@/lib/api/partyStatusCache';
 import { supabase } from '@/lib/supabase';
 import type { Party, User, PartyMember } from '@/types/schema';
 
@@ -359,6 +360,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
 
       // 成功時の処理
       setSubmitStatus({ type: 'success', message: 'パーティを作成しました！募集が開始されました。' });
+      
+      // 🚀 キャッシュ更新: パーティ作成成功時にキャッシュを更新
+      if (result.data?.party) {
+        onPartyCreated(result.data.party.id, gameId || '');
+      }
       
       // 1.5秒後にモーダルを閉じてリダイレクト
       setTimeout(() => {

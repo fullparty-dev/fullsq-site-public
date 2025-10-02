@@ -1,6 +1,7 @@
 // パーティ関連API呼び出しの統一化
 // Phase 2.4: API呼び出しの統一化
 
+import { onPartyJoined, onPartyLeft } from '@/lib/api/partyStatusCache';
 import { requestJson, requestJsonWithAuth } from '@/lib/http';
 import type { Party } from '@/types/schema';
 
@@ -84,25 +85,39 @@ export async function getPartyStatus(): Promise<PartyStatusResponse> {
  * パーティに参加
  */
 export async function joinParty(partyId: string, params: JoinPartyParams = {}): Promise<JoinPartyResponse> {
-  return requestJsonWithAuth<JoinPartyResponse>(`/api/party/${partyId}/join`, {
+  const response = await requestJsonWithAuth<JoinPartyResponse>(`/api/party/${partyId}/join`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
     body: JSON.stringify(params),
   });
+  
+  // 🚀 キャッシュ更新: 参加成功時にキャッシュを更新
+  if (response.success && response.party) {
+    onPartyJoined(response.party.id, response.party.gameTitle, false);
+  }
+  
+  return response;
 }
 
 /**
  * パーティから退出
  */
 export async function leaveParty(partyId: string): Promise<LeavePartyResponse> {
-  return requestJsonWithAuth<LeavePartyResponse>(`/api/party/${partyId}/leave`, {
+  const response = await requestJsonWithAuth<LeavePartyResponse>(`/api/party/${partyId}/leave`, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
     },
   });
+  
+  // 🚀 キャッシュ更新: 退出成功時にキャッシュを更新
+  if (response.success) {
+    onPartyLeft();
+  }
+  
+  return response;
 }
 
 /**

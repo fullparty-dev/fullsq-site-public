@@ -9,8 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
-import { usePartyStatus } from '@/hooks/usePartyStatus';
 import { useParties as useParticipatingParties } from '@/hooks/useParticipatingParties';
+import { usePartyStatus } from '@/hooks/usePartyStatus';
 import type { Party } from '@/types/schema';
 
 export default function ParticipatingTab() {
@@ -63,7 +63,7 @@ export default function ParticipatingTab() {
         }
 
       } catch (error) {
-        console.error('退出エラー:', error);
+        // エラーログは既にUIで通知するためconsoleは不要
         toast.error(error instanceof Error ? error.message : '退出に失敗しました');
       }
     } else {
