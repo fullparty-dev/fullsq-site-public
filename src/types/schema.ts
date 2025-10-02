@@ -21,8 +21,6 @@ export type RecruitmentStatus = typeof RECRUITMENT_STATUS[number];
 export const TERMINATION_REASON = ['ended', 'cancelled', 'disbanded'] as const;
 export type TerminationReason = typeof TERMINATION_REASON[number];
 
-// アカウントステータス（一時的に保持）
-export const ACCOUNT_STATUS = ['active', 'suspended', 'banned', 'pending'] as const;
 
 /* ----------------------------- ユーザー基本情報 ----------------------------- */
 export type User = {
@@ -334,13 +332,6 @@ export enum NotificationPriority {
   URGENT = 4
 }
 
-// 通知カテゴリ
-export enum NotificationCategory {
-  PARTY = 'party',
-  CHAT = 'chat',
-  SOCIAL = 'social',
-  SYSTEM = 'system'
-}
 
 /* ----------------------------- マスタデータ ----------------------------- */
 /** ゲームごとのモード定義（マスタ連携用） */
@@ -472,38 +463,6 @@ export type UserStatus = {
   name: string; // 表示名
 };
 
-/* ----------------------------- マスターデータAPIレスポンス ----------------------------- */
-export type MasterDataResponse = {
-  success: boolean;
-  data: {
-    games: Game[];
-    plans: Plan[];
-    badges: Badge[];
-    vcTools: VcTool[];
-    devices: Device[];
-    ageGroups: AgeGroup[];
-    partyStatuses: PartyStatus[];
-    partyTypes: PartyType[];
-    userRoles: UserRole[];
-    relationTypes: RelationType[];
-    userStatuses: UserStatus[];
-    gameModes: GameMode[];
-    gameMaxMembers: GameMaxMembers[];
-    gameStyleTags: GameStyleTags[];
-    gameRankInfos: GameRankInfo[];
-    roleDefinitions: RoleDefinition[];
-  };
-  cached: boolean;
-  lastUpdated: string;
-  error?: string;
-  details?: string;
-};
-
-export type MasterDataHookReturn = {
-  data: MasterDataResponse['data'] | null;
-  loading: boolean;
-  error: string | null;
-};
 
 /* ----------------------------- フィルター状態型 ----------------------------- */
 export type FilterState = {
@@ -601,52 +560,10 @@ export type UsePartiesOptions = {
   autoRefresh?: boolean;
 };
 
-export type UsePartyLeaveOptions = {
-  onSuccess?: () => void;
-  onError?: (error: string) => void;
-};
-
-export type UsePartyPollingOptions = {
-  interval?: number;
-  enabled?: boolean;
-};
 
 
-export type UsePullToRefreshOptions = {
-  onRefresh?: () => Promise<void>;
-  threshold?: number;
-};
-
-
-
-/* ----------------------------- 型エイリアス ----------------------------- */
-export type SystemTag = string; // システムタグの文字列
-export type Timestamp = string; // ISO 8601形式の日時文字列
 
 /* ----------------------------- 型ガード関数 ----------------------------- */
-export function isGameProfile(obj: unknown): obj is UserGameProfile {
-  if (typeof obj !== 'object' || obj === null) return false;
-  const typedObj = obj as Record<string, unknown>;
-  return (
-    typeof typedObj.userId === 'string' &&
-    typeof typedObj.isDiscordLinked === 'boolean' &&
-    Array.isArray(typedObj.lastMatchedUserIds) &&
-    typeof typedObj.hostedPartyCount === 'number' &&
-    typeof typedObj.joinedPartyCount === 'number' &&
-    typeof typedObj.reputationScore === 'number' &&
-    Array.isArray(typedObj.joinedPartyIds)
-  );
-}
-
-export function isRecordString(obj: unknown): obj is Record<string, string> {
-  return (
-    typeof obj === 'object' &&
-    obj !== null &&
-    Object.entries(obj).every(([key, value]) => 
-      typeof key === 'string' && typeof value === 'string'
-    )
-  );
-}
 
 export function isNavigatorStandalone(navigator: Navigator): navigator is Navigator & { standalone: boolean } {
   return 'standalone' in navigator;
@@ -654,35 +571,4 @@ export function isNavigatorStandalone(navigator: Navigator): navigator is Naviga
 
 export function isStringOrNull(value: unknown): value is string | null {
   return typeof value === 'string' || value === null;
-}
-
-export function isStringOrUndefined(value: unknown): value is string | undefined {
-  return typeof value === 'string' || value === undefined;
-}
-
-export function isStringArray(value: unknown): value is string[] {
-  return Array.isArray(value) && value.every(item => typeof item === 'string');
-}
-
-export function isNumber(value: unknown): value is number {
-  return typeof value === 'number' && !isNaN(value);
-}
-
-// デバイスとVCツールの検証はマスターデータから行う
-// これらの関数は削除されました - マスターデータAPIを使用してください
-
-
-export function isValidFilterState(filters: unknown): filters is FilterState {
-  if (typeof filters !== 'object' || filters === null) return false;
-  const f = filters as Record<string, unknown>;
-  
-  return (
-    Array.isArray(f.rankRange) && f.rankRange.length === 2 &&
-    typeof f.rankRange[0] === 'number' && typeof f.rankRange[1] === 'number' &&
-    Array.isArray(f.devices) && f.devices.every(d => typeof d === 'string') &&
-    Array.isArray(f.vcTool) && f.vcTool.every(v => typeof v === 'string') &&
-    Array.isArray(f.styleTags) && f.styleTags.every(s => typeof s === 'string') &&
-    Array.isArray(f.ageGroup) && f.ageGroup.every(a => typeof a === 'string') &&
-    Array.isArray(f.requireFull) && f.requireFull.every(r => typeof r === 'string')
-  );
 }
