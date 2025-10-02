@@ -34,6 +34,7 @@ model User {
   matchHistory         MatchHistory[]
   notifications        Notification[]
   hostedParties        Party[]            @relation("HostedParties")
+  createdParties       Party[]            @relation("CreatedParties")
   partyChatMessages    PartyChatMessage[]
   partyMembers         PartyMember[]
   reports              ReportLog[]        @relation("Reporter")
@@ -134,6 +135,7 @@ model UserProfile {
 model Party {
   id                 String             @id @default(cuid())
   hostId             String
+  creatorId          String
   gameTitle          String
   type               String
   startAt            DateTime
@@ -146,7 +148,6 @@ model Party {
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
   isFullConfirmed    Boolean            @default(false)
-  status             String             @default("open")
   endedAt            DateTime?
   isRated            Boolean            @default(false)
   deletedAt          DateTime?
@@ -154,8 +155,12 @@ model Party {
   ageGroup           String?
   hasBeenEstablished Boolean            @default(false)
   roles              String[]           @default([])
+  partyStatus       String?            @default("open") @db.VarChar(20) @map("party_status")
+  recruitmentStatus String?            @default("available") @db.VarChar(20) @map("recruitment_status")
+  terminationReason String?            @db.VarChar(20) @map("termination_reason")
   matchHistory       MatchHistory[]
   host               User               @relation("HostedParties", fields: [hostId], references: [id], onDelete: Cascade)
+  creator            User               @relation("CreatedParties", fields: [creatorId], references: [id], onDelete: Cascade)
   chatMessages       PartyChatMessage[]
   members            PartyMember[]
 
@@ -494,16 +499,16 @@ model AdminLog {
 }
 
 model MaintenanceInfo {
-  id                String    @id @default(cuid())
-  isAnnouncement    Boolean   @default(false)
-  isMaintenance     Boolean   @default(false)
-  status            String?   // "emergency", "scheduled", "active"
-  startAt           DateTime?
-  endAt             DateTime?
-  message           String?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-  createdBy         String
+  id             String    @id @default(cuid())
+  isAnnouncement Boolean   @default(false)
+  isMaintenance  Boolean   @default(false)
+  startAt        DateTime?
+  endAt          DateTime?
+  message        String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  createdBy      String
+  status         String?
 
   @@map("maintenance_info")
 }

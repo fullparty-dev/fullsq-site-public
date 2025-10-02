@@ -13,13 +13,11 @@ export async function GET(request: NextRequest) {
     
     // 基本クエリ
     const whereClause: {
-      status: string;
-      deletedAt: null;
+      partyStatus: string;
       gameTitle?: string;
       type?: string;
     } = {
-      status: 'open',
-      deletedAt: null
+      partyStatus: 'open'
     };
     
     // ゲームタイトルでフィルタリング
@@ -61,7 +59,9 @@ export async function GET(request: NextRequest) {
         createdAt: true,
         updatedAt: true,
         isFullConfirmed: true,
-        status: true,
+        partyStatus: true,
+        recruitmentStatus: true,
+        terminationReason: true,
         endedAt: true,
         isRated: true,
         hasBeenEstablished: true,
@@ -135,7 +135,9 @@ export async function GET(request: NextRequest) {
       createdAt: party.createdAt.toISOString(),
       updatedAt: party.updatedAt.toISOString(),
       isFullConfirmed: party.isFullConfirmed,
-      status: party.status,
+      partyStatus: party.partyStatus,
+      recruitmentStatus: party.recruitmentStatus,
+      terminationReason: party.terminationReason,
       endedAt: party.endedAt?.toISOString(),
       isRated: party.isRated,
       hasBeenEstablished: party.hasBeenEstablished,

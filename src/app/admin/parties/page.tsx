@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Trash2, Users, AlertTriangle, Gamepad2, Calendar, MessageSquare, Trophy, User, Wrench, Shield, Filter } from 'lucide-react';
+import { Search, Trash2, AlertTriangle, Gamepad2, Calendar, User, Shield, Filter } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -33,13 +33,18 @@ interface Party {
   id: string;
   gameTitle: string;
   type: string;
-  startAt: string;
   maxMembers: number;
-  status: string;
+  partyStatus: string;
+  terminationReason?: string;
   createdAt: string;
   endedAt?: string;
-  hasBeenEstablished: boolean;
   host: {
+    id: string;
+    displayID: string;
+    name: string;
+    avatarUrl?: string;
+  };
+  creator?: {
     id: string;
     displayID: string;
     name: string;
@@ -69,13 +74,15 @@ export default function AdminPartiesPage() {
     totalPages: 0
   });
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [statusFilter] = useState<string>('all');
+  const [partyStatusFilter, setPartyStatusFilter] = useState<string>('all');
+  const [terminationReasonFilter, setTerminationReasonFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
   const [deleteReason, setDeleteReason] = useState('');
   const [deleting, setDeleting] = useState(false);
-  const [cleaningParties, setCleaningParties] = useState(false);
+  const [deleteType, setDeleteType] = useState<'disband' | 'delete'>('disband');
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
@@ -91,6 +98,8 @@ export default function AdminPartiesPage() {
       const params = new URLSearchParams({
         search: searchTerm,
         status: statusFilter,
+        partyStatus: partyStatusFilter,
+        terminationReason: terminationReasonFilter,
         page: pagination.page.toString(),
         limit: pagination.limit.toString()
       });
@@ -114,7 +123,7 @@ export default function AdminPartiesPage() {
     } finally {
       setLoading(false);
     }
-  }, [toast, searchTerm, statusFilter, pagination.page, pagination.limit]);
+  }, [toast, searchTerm, statusFilter, partyStatusFilter, terminationReasonFilter, pagination.page, pagination.limit]);
 
   // パーティ一覧取得
   useEffect(() => {
@@ -128,7 +137,7 @@ export default function AdminPartiesPage() {
     }
     
     fetchParties();
-  }, [isInitialized, userData, isAuthenticated, searchTerm, statusFilter, pagination.page, pagination.limit]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isInitialized, userData, isAuthenticated, searchTerm, statusFilter, partyStatusFilter, terminationReasonFilter, pagination.page, pagination.limit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleDeleteParty = (party: Party) => {
     setSelectedParty(party);
@@ -147,19 +156,24 @@ export default function AdminPartiesPage() {
         return;
       }
 
-      const response = await fetch(`/api/admin/parties/${selectedParty.id}`, {
+      const endpoint = deleteType === 'delete' 
+        ? `/api/admin/parties/${selectedParty.id}/delete`
+        : `/api/admin/parties/${selectedParty.id}`;
+      
+      const response = await fetch(endpoint, {
         method: 'DELETE',
         headers: {
           'Content-Type': 'application/json',
           'Authorization': `Bearer ${token}`,
         },
         body: JSON.stringify({
-          reason: deleteReason || '管理者による強制削除'
+          reason: deleteReason || (deleteType === 'delete' ? '管理者による物理削除' : '管理者による強制削除')
         }),
       });
 
       if (response.ok) {
-        toast.success('削除完了', `${selectedParty.gameTitle}のパーティを削除しました`);
+        const actionText = deleteType === 'delete' ? '物理削除' : 'キャンセル';
+        toast.success('削除完了', `${selectedParty.gameTitle}のパーティを${actionText}しました`);
         fetchParties();
         setDeleteDialogOpen(false);
         setSelectedParty(null);
@@ -181,39 +195,6 @@ export default function AdminPartiesPage() {
     return session?.access_token;
   };
 
-  const handleCleanupParties = async () => {
-    const token = await getAuthToken();
-    if (!token) return;
-
-    if (!confirm('メンテナンスにより全パーティを解散します。よろしいですか？')) {
-      return;
-    }
-
-    setCleaningParties(true);
-    try {
-      const response = await fetch('/api/admin/maintenance/parties', {
-        method: 'POST',
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      const data = await response.json();
-
-      if (data.success) {
-        toast.success('成功', `パーティクリーンアップ完了: ${data.data.deletedParties}件のパーティを解散しました`);
-        // パーティ一覧を再取得
-        await fetchParties();
-      } else {
-        throw new Error(data.error || 'パーティクリーンアップに失敗しました');
-      }
-    } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
-      toast.error('エラー', 'パーティクリーンアップに失敗しました');
-    } finally {
-      setCleaningParties(false);
-    }
-  };
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('ja-JP', {
@@ -229,9 +210,7 @@ export default function AdminPartiesPage() {
     switch (status) {
       case 'open':
         return 'default';
-      case 'cancelled':
-        return 'destructive';
-      case 'ended':
+      case 'closed':
         return 'secondary';
       default:
         return 'outline';
@@ -242,9 +221,7 @@ export default function AdminPartiesPage() {
     switch (status) {
       case 'open':
         return 'bg-[hsl(var(--state-success-bg))] text-[hsl(var(--state-success-dark))] border-[hsl(var(--state-success-border))]';
-      case 'cancelled':
-        return 'bg-[hsl(var(--state-error-bg))] text-[hsl(var(--state-error-dark))] border-[hsl(var(--state-error-border))]';
-      case 'ended':
+      case 'closed':
         return 'bg-[hsl(var(--system-gray-100))] text-[hsl(var(--system-gray-800))] border-[hsl(var(--system-gray-200))]';
       default:
         return '';
@@ -296,29 +273,6 @@ export default function AdminPartiesPage() {
           <p className="text-muted-foreground">パーティの検索と削除を行います</p>
         </div>
 
-        {/* パーティクリーンアップ */}
-        <Card className="mb-6">
-          <CardContent className="p-6">
-            <div className="flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-semibold text-foreground mb-2">パーティクリーンアップ</h3>
-                <p className="text-sm text-muted-foreground">
-                  メンテナンス発動時に、アクティブな全パーティを論理削除（解散）します。
-                  パーティメンバーも自動的に退出処理されます。
-                </p>
-              </div>
-              <Button 
-                onClick={handleCleanupParties} 
-                disabled={cleaningParties}
-                variant="destructive"
-                className="ml-4"
-              >
-                <Wrench className="h-4 w-4 mr-2" />
-                {cleaningParties ? '処理中...' : 'パーティクリーンアップ実行'}
-              </Button>
-            </div>
-          </CardContent>
-        </Card>
 
         {/* 検索バーとフィルター */}
         <div className="mb-6 space-y-4">
@@ -335,20 +289,35 @@ export default function AdminPartiesPage() {
           <div className="flex items-center space-x-4">
             <div className="flex items-center space-x-2">
               <Filter className="h-4 w-4 text-muted-foreground" />
-              <span className="text-sm font-medium text-foreground">ステータス:</span>
+              <span className="text-sm font-medium text-foreground">パーティステータス:</span>
             </div>
-            <Select value={statusFilter} onValueChange={setStatusFilter}>
+            <Select value={partyStatusFilter} onValueChange={setPartyStatusFilter}>
               <SelectTrigger className="w-48">
-                <SelectValue placeholder="ステータスを選択" />
+                <SelectValue placeholder="パーティステータスを選択" />
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">すべて</SelectItem>
                 <SelectItem value="open">open</SelectItem>
-                <SelectItem value="ended">ended</SelectItem>
-                <SelectItem value="cancelled">cancelled</SelectItem>
+                <SelectItem value="closed">closed</SelectItem>
               </SelectContent>
             </Select>
-          </div>
+            
+            <div className="flex items-center space-x-2">
+              <span className="text-sm font-medium text-foreground">終了理由:</span>
+            </div>
+        <Select value={terminationReasonFilter} onValueChange={setTerminationReasonFilter}>
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="終了理由を選択" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">すべて</SelectItem>
+            <SelectItem value="ended">ended</SelectItem>
+            <SelectItem value="cancelled">cancelled</SelectItem>
+            <SelectItem value="disbanded">disbanded</SelectItem>
+          </SelectContent>
+        </Select>
+        
+      </div>
         </div>
 
         {/* パーティ一覧 */}
@@ -374,53 +343,54 @@ export default function AdminPartiesPage() {
                         <div className="flex items-center space-x-2 mb-2">
                           <h3 className="font-semibold text-lg">{party.gameTitle}</h3>
                           <Badge 
-                            variant={getStatusBadgeVariant(party.status)}
-                            className={getStatusBadgeColor(party.status)}
+                            variant={getStatusBadgeVariant(party.partyStatus)}
+                            className={getStatusBadgeColor(party.partyStatus)}
                           >
-                            {party.status}
+                            {party.partyStatus}
                           </Badge>
-                          {party.hasBeenEstablished && (
-                            <Badge variant="outline" className="bg-[hsl(var(--state-info-bg))] text-[hsl(var(--state-info-dark))] border-[hsl(var(--state-info-border))]">
-                              成立済み
+                          {party.terminationReason && (
+                            <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">
+                              {party.terminationReason}
                             </Badge>
                           )}
+                        </div>
+                        <div className="mb-2">
+                          <span className="text-xs text-muted-foreground font-mono bg-muted px-2 py-1 rounded">
+                            ID: {party.id}
+                          </span>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-4">
                           <div className="space-y-2">
                             <div className="flex items-center space-x-2 text-sm">
                               <User className="h-4 w-4 text-muted-foreground" />
-                              <span className="text-muted-foreground">ホスト:</span>
+                              <span className="text-muted-foreground">
+                                {party.partyStatus === 'open' ? '現在のホスト:' : '最終ホスト:'}
+                              </span>
                               <span className="font-medium">@{party.host.displayID}</span>
                             </div>
-                            <div className="flex items-center space-x-2 text-sm">
-                              <Calendar className="h-4 w-4 text-muted-foreground" />
-                              <span className="text-muted-foreground">開始:</span>
-                              <span>{formatDate(party.startAt)}</span>
-                            </div>
-                            <div className="flex items-center space-x-2 text-sm">
-                              <Users className="h-4 w-4 text-muted-foreground" />
-                              <span className="text-muted-foreground">メンバー:</span>
-                              <span>{party._count.members}/{party.maxMembers}人</span>
-                            </div>
+                            {party.creator && (
+                              <div className="flex items-center space-x-2 text-sm">
+                                <Gamepad2 className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-muted-foreground">作成者:</span>
+                                <span className="font-medium">@{party.creator.displayID}</span>
+                              </div>
+                            )}
                           </div>
 
                           <div className="space-y-2">
-                            <div className="flex items-center space-x-2 text-sm">
-                              <MessageSquare className="h-4 w-4 text-muted-foreground" />
-                              <span className="text-muted-foreground">チャット:</span>
-                              <span>{party._count.chatMessages}件</span>
-                            </div>
-                            <div className="flex items-center space-x-2 text-sm">
-                              <Trophy className="h-4 w-4 text-muted-foreground" />
-                              <span className="text-muted-foreground">マッチ履歴:</span>
-                              <span>{party._count.matchHistory}件</span>
-                            </div>
                             <div className="flex items-center space-x-2 text-sm">
                               <Gamepad2 className="h-4 w-4 text-muted-foreground" />
                               <span className="text-muted-foreground">作成:</span>
                               <span>{formatDate(party.createdAt)}</span>
                             </div>
+                            {party.endedAt && (
+                              <div className="flex items-center space-x-2 text-sm">
+                                <Calendar className="h-4 w-4 text-muted-foreground" />
+                                <span className="text-muted-foreground">終了:</span>
+                                <span>{formatDate(party.endedAt)}</span>
+                              </div>
+                            )}
                           </div>
                         </div>
 
@@ -428,7 +398,7 @@ export default function AdminPartiesPage() {
                         {party.members.length > 0 && (
                           <div className="mb-4">
                             {/* アクティブメンバー（openパーティのみ） */}
-                            {party.status === 'open' && party.members.filter(m => !m.leftAt).length > 0 && (
+                            {party.partyStatus === 'open' && party.members.filter(m => !m.leftAt).length > 0 && (
                               <div className="mb-3">
                                 <h4 className="text-sm font-medium text-muted-foreground mb-2">アクティブメンバー</h4>
                                 <div className="flex flex-wrap gap-2">
@@ -436,7 +406,7 @@ export default function AdminPartiesPage() {
                                     .filter(member => !member.leftAt)
                                     .map((member) => (
                                       <Badge key={member.id} variant="outline" className="text-xs">
-                                        @{member.user.displayID} (ID: {member.user.id})
+                                        @{member.user.displayID}
                                       </Badge>
                                     ))}
                                 </div>
@@ -446,7 +416,7 @@ export default function AdminPartiesPage() {
                             {/* 参加者履歴（全メンバー） */}
                             <div>
                               <h4 className="text-sm font-medium text-muted-foreground mb-2">
-                                {party.status === 'open' ? '参加者履歴' : '参加者一覧'}
+                                {party.partyStatus === 'open' ? '参加者履歴' : '参加者一覧'}
                               </h4>
                               <div className="space-y-1">
                                 {party.members
@@ -455,15 +425,11 @@ export default function AdminPartiesPage() {
                                     <div key={member.id} className="flex items-center justify-between text-xs bg-muted/50 p-2 rounded">
                                       <div className="flex items-center space-x-2">
                                         <span className="font-medium">@{member.user.displayID}</span>
-                                        <span className="text-muted-foreground">(ID: {member.user.id})</span>
                                       </div>
                                       <div className="flex items-center space-x-2 text-muted-foreground">
                                         <span>参加: {formatDate(member.joinedAt)}</span>
                                         {member.leftAt && (
                                           <span>退出: {formatDate(member.leftAt)}</span>
-                                        )}
-                                        {!member.leftAt && party.status === 'open' && (
-                                          <Badge variant="outline" className="text-xs">アクティブ</Badge>
                                         )}
                                       </div>
                                     </div>
@@ -474,15 +440,34 @@ export default function AdminPartiesPage() {
                         )}
                       </div>
 
-                      <Button
-                        variant="destructive"
-                        size="sm"
-                        onClick={() => handleDeleteParty(party)}
-                        className="flex items-center space-x-1 ml-4"
-                      >
-                        <Trash2 className="h-4 w-4" />
-                        <span>削除</span>
-                      </Button>
+                      <div className="flex space-x-2 ml-4">
+                        {party.partyStatus === 'open' && (
+                          <Button
+                            variant="outline"
+                            size="sm"
+                            onClick={() => {
+                              setDeleteType('disband');
+                              handleDeleteParty(party);
+                            }}
+                            className="flex items-center space-x-1 text-orange-600 border-orange-200 hover:bg-orange-50"
+                          >
+                            <AlertTriangle className="h-4 w-4" />
+                            <span>解散</span>
+                          </Button>
+                        )}
+                        <Button
+                          variant="destructive"
+                          size="sm"
+                          onClick={() => {
+                            setDeleteType('delete');
+                            handleDeleteParty(party);
+                          }}
+                          className="flex items-center space-x-1"
+                        >
+                          <Trash2 className="h-4 w-4" />
+                          <span>削除</span>
+                        </Button>
+                      </div>
                     </div>
                   </CardContent>
                 </Card>
@@ -532,35 +517,49 @@ export default function AdminPartiesPage() {
             <DialogHeader>
               <DialogTitle className="flex items-center space-x-2">
                 <AlertTriangle className="h-5 w-5 text-[hsl(var(--state-error))]" />
-                <span>パーティ削除の確認</span>
+                <span>
+                  {deleteType === 'disband' ? 'パーティ強制解散の確認' : 'パーティ物理削除の確認'}
+                </span>
               </DialogTitle>
               <DialogDescription>
-                以下のパーティを完全に削除します。この操作は取り消せません。
+                {deleteType === 'disband' 
+                  ? '以下のパーティを強制的に解散します。この操作は取り消せません。'
+                  : '以下のパーティを完全に削除します。この操作は取り消せません。'
+                }
               </DialogDescription>
             </DialogHeader>
             
             {selectedParty && (
               <div className="bg-destructive/10 p-4 rounded-lg">
-                <h4 className="font-semibold mb-2">削除対象パーティ</h4>
+                <h4 className="font-semibold mb-2">
+                  {deleteType === 'disband' ? '解散対象パーティ' : '削除対象パーティ'}
+                </h4>
                 <div className="space-y-1 text-sm">
                   <p><strong>ゲーム:</strong> {selectedParty.gameTitle}</p>
-                  <p><strong>ホスト:</strong> @{selectedParty.host.displayID}</p>
-                  <p><strong>ステータス:</strong> {selectedParty.status}</p>
-                  <p><strong>メンバー数:</strong> {selectedParty._count.members}人</p>
-                  <p><strong>チャットメッセージ:</strong> {selectedParty._count.chatMessages}件</p>
-                  <p><strong>マッチ履歴:</strong> {selectedParty._count.matchHistory}件</p>
+                  <p><strong>パーティーID:</strong> <span className="font-mono text-xs bg-muted px-1 rounded">{selectedParty.id}</span></p>
+                  <p><strong>{selectedParty.partyStatus === 'open' ? '現在のホスト:' : '最終ホスト:'}</strong> @{selectedParty.host.displayID}</p>
+                  {selectedParty.creator && (
+                    <p><strong>作成者:</strong> @{selectedParty.creator.displayID}</p>
+                  )}
+                  <p><strong>パーティステータス:</strong> {selectedParty.partyStatus}</p>
+                  {selectedParty.terminationReason && (
+                    <p><strong>終了理由:</strong> {selectedParty.terminationReason}</p>
+                  )}
                   <p><strong>作成日:</strong> {formatDate(selectedParty.createdAt)}</p>
+                  {selectedParty.endedAt && (
+                    <p><strong>終了日:</strong> {formatDate(selectedParty.endedAt)}</p>
+                  )}
                 </div>
               </div>
             )}
 
             <div className="space-y-2">
               <label htmlFor="delete-reason" className="text-sm font-medium">
-                削除理由（任意）
+                {deleteType === 'disband' ? '解散理由（任意）' : '削除理由（任意）'}
               </label>
               <Textarea
                 id="delete-reason"
-                placeholder="削除理由を入力してください..."
+                placeholder={deleteType === 'disband' ? '解散理由を入力してください...' : '削除理由を入力してください...'}
                 value={deleteReason}
                 onChange={(e) => setDeleteReason(e.target.value)}
                 rows={3}
@@ -568,12 +567,19 @@ export default function AdminPartiesPage() {
             </div>
 
             <div className="bg-[hsl(var(--state-warning-bg))] border border-[hsl(var(--state-warning-border))] p-4 rounded-lg">
-              <h4 className="font-semibold text-[hsl(var(--state-warning-dark))] mb-2">削除されるデータ</h4>
+              <h4 className="font-semibold text-[hsl(var(--state-warning-dark))] mb-2">
+                {deleteType === 'disband' ? '解散されるデータ' : '削除されるデータ'}
+              </h4>
               <ul className="text-sm text-[hsl(var(--state-warning))] space-y-1">
                 <li>• パーティ情報</li>
                 <li>• パーティメンバー情報</li>
-                <li>• チャットメッセージ</li>
-                <li>• マッチ履歴</li>
+                {deleteType === 'delete' && (
+                  <>
+                    <li>• チャットメッセージ</li>
+                    <li>• マッチ履歴</li>
+                    <li>• 関連する全てのデータ</li>
+                  </>
+                )}
               </ul>
             </div>
 
@@ -590,7 +596,10 @@ export default function AdminPartiesPage() {
                 onClick={confirmDelete}
                 disabled={deleting}
               >
-                {deleting ? '削除中...' : '削除を実行'}
+                {deleting 
+                  ? (deleteType === 'disband' ? '解散中...' : '削除中...')
+                  : (deleteType === 'disband' ? '解散を実行' : '削除を実行')
+                }
               </Button>
             </DialogFooter>
           </DialogContent>

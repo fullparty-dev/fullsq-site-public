@@ -7,17 +7,22 @@
 /* ----------------------------- 定数定義 ----------------------------- */
 // 全ての定数定義はマスターデータAPIに移行しました（masterData.tsは削除済み）
 
-// 標準的なデバイスID（小文字統一）
-export const STANDARD_DEVICE_IDS = ['pc', 'ps', 'xbox', 'switch'] as const;
+// デバイスとVCツールはマスターデータから取得
 
-// 標準的なVCツールID（小文字統一）
-export const STANDARD_VC_TOOL_IDS = ['discord', 'in_game', 'ps_party', 'xbox_party', 'switch', 'none'] as const;
+// パーティステータス（パーティの基本的な状態）
+export const PARTY_STATUS = ['open', 'closed'] as const;
+export type PartyStatus = typeof PARTY_STATUS[number];
 
-// アカウントステータス
+// 募集状況ステータス（募集の状態）
+export const RECRUITMENT_STATUS = ['available', 'full'] as const;
+export type RecruitmentStatus = typeof RECRUITMENT_STATUS[number];
+
+// 終了理由（パーティ終了の理由）
+export const TERMINATION_REASON = ['ended', 'cancelled', 'disbanded'] as const;
+export type TerminationReason = typeof TERMINATION_REASON[number];
+
+// アカウントステータス（一時的に保持）
 export const ACCOUNT_STATUS = ['active', 'suspended', 'banned', 'pending'] as const;
-
-// パーティステータス
-export const PARTY_STATUS = ['open', 'full', 'started', 'ended', 'cancelled'] as const;
 
 /* ----------------------------- ユーザー基本情報 ----------------------------- */
 export type User = {
@@ -52,7 +57,6 @@ export type UserAccount = {
   premiumEndAt?: string; // プレミアム終了日時（任意、ISO文字列）
   coinBalance: number; // 保持コイン残高
   role: string; // ユーザーロール（user, admin, moderator）
-  accountRestrictionLevel: 'none' | 'suspended' | 'banned' | 'shadowBanned'; // アカウント制限レベル
   specialFlags: string[]; // 特殊フラグのリスト（例：'developer', 'earlyAccess'）
   promoCodeHistory: string[]; // 使用したプロモコード履歴
   emailChangeToken?: string; // メール変更トークン（任意）
@@ -194,6 +198,7 @@ export type MatchHistoryResponse = {
 export type Party = {
   id: string; // パーティID
   hostId: string; // ホストユーザーID
+  creatorId: string; // 作成者ユーザーID
   gameTitle: string; // ゲームタイトル名
   type: string; // パーティタイプ（casual等）
   startAt: string; // パーティ開始日時（ISO文字列）
@@ -207,7 +212,9 @@ export type Party = {
   createdAt: string; // 作成日時（ISO文字列）
   updatedAt: string; // 更新日時（ISO文字列）
   isFullConfirmed: boolean; // 定員満員確認済みフラグ
-  status: string; // パーティ状態（open等）
+  partyStatus: PartyStatus; // パーティ状態（open/closed）
+  recruitmentStatus: RecruitmentStatus | null; // 募集状況（available/full/null）
+  terminationReason: TerminationReason | null; // 終了理由（ended/cancelled/disbanded/null）
   endedAt?: string; // 終了日時（任意、ISO文字列）
   isRated: boolean; // 評価済みフラグ
   hasBeenEstablished: boolean; // 一度でも成立したフラグ
@@ -423,10 +430,7 @@ export type AgeGroup = {
   name: string; // 表示名
 };
 
-export type PartyStatus = {
-  id: string; // パーティ状態ID
-  name: string; // 表示名
-};
+// PartyStatusは上部で定義済み
 
 // フック用の状態型
 export type PartyStatusState = {
@@ -664,13 +668,8 @@ export function isNumber(value: unknown): value is number {
   return typeof value === 'number' && !isNaN(value);
 }
 
-export function isValidDeviceId(deviceId: string): boolean {
-  return STANDARD_DEVICE_IDS.includes(deviceId as typeof STANDARD_DEVICE_IDS[number]);
-}
-
-export function isValidVcToolId(vcToolId: string): boolean {
-  return STANDARD_VC_TOOL_IDS.includes(vcToolId as typeof STANDARD_VC_TOOL_IDS[number]);
-}
+// デバイスとVCツールの検証はマスターデータから行う
+// これらの関数は削除されました - マスターデータAPIを使用してください
 
 
 export function isValidFilterState(filters: unknown): filters is FilterState {

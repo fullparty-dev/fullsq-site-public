@@ -48,8 +48,10 @@ export async function POST(
     }
 
     // パーティの存在確認
-    const party = await prisma.party.findUnique({
-      where: { id: partyId },
+    const party = await prisma.party.findFirst({
+      where: { 
+        id: partyId
+      },
       include: {
         members: {
           include: {
@@ -73,7 +75,7 @@ export async function POST(
     }
 
     // パーティのステータスチェック
-    if (party.status !== 'open') {
+    if (party.partyStatus !== 'open') {
       return NextResponse.json(
         { error: 'このパーティは参加を受け付けていません' },
         { status: 400 }
@@ -98,9 +100,7 @@ export async function POST(
         userId: user.id,
         leftAt: null,
         party: {
-          status: {
-            not: 'ended'  // endedステータスのパーティは除外
-          }
+          partyStatus: 'open'  // アクティブなパーティのみ
         }
       },
       include: {
@@ -109,7 +109,9 @@ export async function POST(
             id: true,
             gameTitle: true,
             hostId: true,
-            status: true
+            partyStatus: true,
+            recruitmentStatus: true,
+            terminationReason: true
           }
         }
       }

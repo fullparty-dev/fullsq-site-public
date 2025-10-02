@@ -5,6 +5,7 @@ export function transformPartyFromPrisma(prismaParty: any): Party {
   return {
     id: prismaParty.id,
     hostId: prismaParty.hostId,
+    creatorId: prismaParty.creatorId,
     gameTitle: prismaParty.gameTitle,
     type: prismaParty.type,
     startAt: prismaParty.startAt instanceof Date ? prismaParty.startAt.toISOString() : prismaParty.startAt,
@@ -17,7 +18,9 @@ export function transformPartyFromPrisma(prismaParty: any): Party {
     createdAt: prismaParty.createdAt instanceof Date ? prismaParty.createdAt.toISOString() : prismaParty.createdAt,
     updatedAt: prismaParty.updatedAt instanceof Date ? prismaParty.updatedAt.toISOString() : prismaParty.updatedAt,
     isFullConfirmed: prismaParty.isFullConfirmed,
-    status: prismaParty.status,
+    partyStatus: prismaParty.partyStatus as 'open' | 'closed',
+    recruitmentStatus: prismaParty.recruitmentStatus as 'available' | 'full' | null,
+    terminationReason: prismaParty.terminationReason as 'ended' | 'cancelled' | 'disbanded' | null,
     endedAt: prismaParty.endedAt instanceof Date ? prismaParty.endedAt.toISOString() : prismaParty.endedAt,
     isRated: prismaParty.isRated,
     deletedAt: prismaParty.deletedAt instanceof Date ? prismaParty.deletedAt.toISOString() : prismaParty.deletedAt,

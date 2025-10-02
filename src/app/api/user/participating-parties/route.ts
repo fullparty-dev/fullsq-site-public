@@ -41,8 +41,7 @@ export async function GET(request: NextRequest) {
             }
           } // メンバーとして参加
         ],
-        status: 'open',
-        deletedAt: null
+        partyStatus: 'open'
       },
       include: {
         members: {
@@ -104,7 +103,9 @@ export async function GET(request: NextRequest) {
         createdAt: party.createdAt.toISOString(),
         updatedAt: party.updatedAt.toISOString(),
         isFullConfirmed: party.isFullConfirmed,
-        status: party.status,
+        partyStatus: party.partyStatus,
+        recruitmentStatus: party.recruitmentStatus,
+        terminationReason: party.terminationReason,
         endedAt: party.endedAt?.toISOString(),
         isRated: party.isRated,
         hasBeenEstablished: party.hasBeenEstablished,

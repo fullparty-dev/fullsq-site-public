@@ -103,34 +103,33 @@ export async function DELETE(
       );
     }
 
-    // 物理削除を実行（関連データも含めて）
-    await prisma.$transaction(async (tx) => {
-      // 1. マッチ履歴を削除
-      await tx.matchHistory.deleteMany({
-        where: { partyId: partyId }
-      });
+    // 状態管理: パーティを閉じてキャンセル状態にする
+    await prisma.party.update({
+      where: { id: partyId },
+      data: {
+        partyStatus: 'closed',
+        recruitmentStatus: null,
+        terminationReason: 'cancelled',
+        endedAt: new Date()
+      }
+    });
 
-      // 2. パーティチャットメッセージを削除
-      await tx.partyChatMessage.deleteMany({
-        where: { partyId: partyId }
-      });
-
-      // 3. パーティメンバーを削除
-      await tx.partyMember.deleteMany({
-        where: { partyId: partyId }
-      });
-
-      // 4. パーティを削除
-      await tx.party.delete({
-        where: { id: partyId }
-      });
+    // 参加メンバーを退出処理
+    const leftMembers = await prisma.partyMember.updateMany({
+      where: {
+        partyId: partyId,
+        leftAt: null
+      },
+      data: {
+        leftAt: new Date()
+      }
     });
 
     // 管理者ログを記録
     await prisma.adminLog.create({
       data: {
         adminId: user.id,
-        action: 'party_delete',
+        action: 'party_cancel',
         resource: 'party',
         resourceId: partyId,
         details: {
@@ -141,14 +140,17 @@ export async function DELETE(
             memberCount: party._count.members,
             chatMessageCount: party._count.chatMessages,
             matchHistoryCount: party._count.matchHistory,
-            status: party.status,
+            partyStatus: party.partyStatus,
+            recruitmentStatus: party.recruitmentStatus,
+            terminationReason: party.terminationReason,
             createdAt: party.createdAt,
             hasBeenEstablished: party.hasBeenEstablished
           },
-          deletedData: {
+          logicalDeleteData: {
             members: party._count.members,
             chatMessages: party._count.chatMessages,
-            matchHistory: party._count.matchHistory
+            matchHistory: party._count.matchHistory,
+            terminationReason: 'cancelled'
           }
         },
         reason,
@@ -157,7 +159,7 @@ export async function DELETE(
       }
     });
 
-    logger.userAction('admin_party_delete', user.id, 'party', {
+    logger.userAction('admin_party_cancel', user.id, 'party', {
       partyId,
       gameTitle: party.gameTitle,
       hostDisplayID: party.host.displayID,
@@ -167,27 +169,27 @@ export async function DELETE(
       reason
     });
 
-    logger.database('DELETE', 'parties', { 
+    logger.database('UPDATE', 'parties', { 
       adminId: user.id, 
       partyId, 
       recordCount: 1,
-      relatedRecords: {
-        members: party._count.members,
-        chatMessages: party._count.chatMessages,
-        matchHistory: party._count.matchHistory
-      }
+      action: 'cancelled',
+      terminationReason: 'cancelled',
+      leftMembersCount: leftMembers.count
     });
 
     return NextResponse.json({
       success: true,
-      message: 'パーティを削除しました',
-      deletedParty: {
+      message: 'パーティをキャンセルしました',
+      cancelledParty: {
         id: party.id,
         gameTitle: party.gameTitle,
         hostDisplayID: party.host.displayID,
         memberCount: party._count.members,
         chatMessageCount: party._count.chatMessages,
-        matchHistoryCount: party._count.matchHistory
+        matchHistoryCount: party._count.matchHistory,
+        terminationReason: 'cancelled',
+        leftMembersCount: leftMembers.count
       }
     });
 

@@ -43,8 +43,7 @@ export async function GET(request: NextRequest) {
             }
           } // メンバーとして参加
         ],
-        status: PARTY_STATUS_OPEN,
-        deletedAt: null
+        partyStatus: PARTY_STATUS_OPEN
       },
       include: {
         members: {

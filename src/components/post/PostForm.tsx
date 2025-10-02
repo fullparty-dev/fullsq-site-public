@@ -207,6 +207,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     return {
       id: 'preview-party',
       hostId: user?.id || 'current-user',
+      creatorId: user?.id || 'current-user',
       gameTitle: gameId || 'apex',
       type: getGameType(),
       startAt: getStartTime(),
@@ -219,7 +220,9 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       createdAt: new Date().toISOString(),
       updatedAt: new Date().toISOString(),
       isFullConfirmed: false,
-      status: 'open' as const,
+      partyStatus: 'open' as const,
+      recruitmentStatus: 'available' as const,
+      terminationReason: null,
       isRated: false,
       hasBeenEstablished: false,
       styleTags: formData.styleTags,

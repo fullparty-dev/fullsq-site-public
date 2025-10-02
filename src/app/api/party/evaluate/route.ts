@@ -145,7 +145,9 @@ export async function POST(request: NextRequest) {
             await prisma.party.update({
               where: { id: partyId },
               data: {
-                status: 'ended',
+                partyStatus: 'closed',
+                recruitmentStatus: null,
+                terminationReason: 'ended',
                 endedAt: new Date(),
                 updatedAt: new Date()
               }
@@ -475,7 +477,9 @@ export async function POST(request: NextRequest) {
         await prisma.party.update({
           where: { id: partyId },
           data: {
-            status: 'ended',
+            partyStatus: 'closed',
+            recruitmentStatus: null,
+            terminationReason: 'ended',
             endedAt: new Date(),
             updatedAt: new Date()
           }
@@ -610,11 +614,13 @@ export async function POST(request: NextRequest) {
           // パーティを終了状態に更新（削除しない）
           await prisma.party.update({
             where: { id: partyId },
-            data: {
-              status: 'ended',
-              endedAt: new Date(),
-              updatedAt: new Date()
-            }
+             data: {
+               partyStatus: 'closed',
+               recruitmentStatus: null,
+               terminationReason: 'ended',
+               endedAt: new Date(),
+               updatedAt: new Date()
+             }
           });
 
           return NextResponse.json({ 

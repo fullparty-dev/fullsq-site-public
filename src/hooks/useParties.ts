@@ -57,7 +57,7 @@ export function useParties(options: UsePartiesOptions = {}) {
 
   // ホストしているパーティのみをフィルタリング
   const hostingParties = parties.filter(party => 
-    party.hostId === user?.id && party.status !== 'ended'
+    party.hostId === user?.id && party.partyStatus === 'open'
   );
 
   return {

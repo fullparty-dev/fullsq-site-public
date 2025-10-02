@@ -35,9 +35,11 @@ export async function POST(
       );
     }
 
-    // パーティの存在確認（必要な情報のみ取得）
-    const party = await prisma.party.findUnique({
-      where: { id: partyId },
+    // パーティの存在確認
+    const party = await prisma.party.findFirst({
+      where: { 
+        id: partyId
+      },
       include: {
         members: {
           select: {
@@ -103,19 +105,26 @@ export async function POST(
       });
     }
 
-    // 最後のメンバーが退出する場合（未成立パーティの場合のみパーティを削除）
+    // 最後のメンバーが退出する場合（未成立パーティを解散）
     if (activeMemberCount === 1) {
       // 最後のメンバーが退出する場合は自分への通知も作成しない
 
-      await prisma.party.delete({
-        where: { id: partyId }
+      await prisma.party.update({
+        where: { id: partyId },
+        data: {
+          partyStatus: 'closed',
+          recruitmentStatus: null,
+          terminationReason: 'disbanded',
+          endedAt: new Date()
+        }
       });
 
-      logger.database('DELETE', 'parties', { userId: user.id, recordCount: 1 });
+      logger.database('UPDATE', 'parties', { userId: user.id, recordCount: 1, action: 'disbanded' });
       logger.userAction('party_disbanded', user.id, 'party', {
         partyId: partyId,
         gameTitle: party.gameTitle,
-        hostId: party.hostId
+        hostId: party.hostId,
+        terminationReason: 'disbanded'
       });
 
       return NextResponse.json({
@@ -197,12 +206,18 @@ export async function POST(
           newHostId: newHost.userId
         });
       } else {
-        // 新しいホストが存在しない場合（最後のメンバー）はパーティを削除
-        await prisma.party.delete({
-          where: { id: partyId }
+        // 新しいホストが存在しない場合（最後のメンバー）はパーティを解散
+        await prisma.party.update({
+          where: { id: partyId },
+          data: {
+            partyStatus: 'closed',
+            recruitmentStatus: null,
+            terminationReason: 'disbanded',
+            endedAt: new Date()
+          }
         });
 
-        logger.database('DELETE', 'parties', { userId: user.id, recordCount: 1 });
+        logger.database('UPDATE', 'parties', { userId: user.id, recordCount: 1, action: 'disbanded' });
         logger.userAction('party_disbanded', user.id, 'party', {
           partyId: partyId,
           gameTitle: party.gameTitle,
