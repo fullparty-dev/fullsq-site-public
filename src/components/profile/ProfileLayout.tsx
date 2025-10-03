@@ -43,7 +43,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                 loading="lazy"
               />
             </div>
-            <Avatar className="w-16 h-16 border-2 border-white absolute left-4 -bottom-8">
+            <Avatar className="w-16 h-16 border-2 border-[hsl(var(--ui-white))] absolute left-4 -bottom-8">
               <Image
                 src={getImageUrl(user.avatarUrl, 'AVATAR')}
                 alt="Avatar"

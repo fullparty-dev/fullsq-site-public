@@ -175,7 +175,7 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
               size="sm"
               onClick={() => onLeaveParty("")}
               disabled={false}
-              className="text-[hsl(var(--state-error))] border-[hsl(var(--state-error))] hover:bg-[hsl(var(--state-error))] hover:text-white"
+              className="text-[hsl(var(--state-error))] border-[hsl(var(--state-error))] hover:bg-[hsl(var(--state-error))] hover:text-[hsl(var(--ui-white))]"
             >
               <LogOut className="h-4 w-4 mr-2" />
               パーティから退出

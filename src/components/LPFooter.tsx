@@ -42,7 +42,7 @@ export default function LPFooter() {
   }, [])
 
   return (
-    <footer className="bg-[var(--header-color)] text-white py-4 px-8 text-center" style={{ margin: 0, marginTop: 'auto' }}>
+    <footer className="bg-[var(--header-color)] text-[hsl(var(--ui-white))] py-4 px-8 text-center" style={{ margin: 0, marginTop: 'auto' }}>
       <div className="max-w-4xl mx-auto">
         <div className="flex flex-col sm:flex-row justify-between items-center gap-4">
           <div className="text-sm text-[hsl(var(--system-gray-300))]">
@@ -54,19 +54,19 @@ export default function LPFooter() {
         </div>
         <div className="mt-4 pt-4 border-t border-[hsl(var(--system-gray-600))]">
           <div className="flex flex-col sm:flex-row justify-center items-center gap-6 text-sm text-[hsl(var(--system-gray-400))]">
-            <a href="/terms" className="hover:text-white transition-colors">
+            <a href="/terms" className="hover:text-[hsl(var(--ui-white))] transition-colors">
               利用規約
             </a>
-            <a href="/privacy-policy" className="hover:text-white transition-colors">
+            <a href="/privacy-policy" className="hover:text-[hsl(var(--ui-white))] transition-colors">
               プライバシーポリシー
             </a>
-            <a href="/cookies" className="hover:text-white transition-colors">
+            <a href="/cookies" className="hover:text-[hsl(var(--ui-white))] transition-colors">
               Cookieポリシー
             </a>
-            <a href="/support" className="hover:text-white transition-colors">
+            <a href="/support" className="hover:text-[hsl(var(--ui-white))] transition-colors">
               サポート
             </a>
-            <a href="/faq" className="hover:text-white transition-colors">
+            <a href="/faq" className="hover:text-[hsl(var(--ui-white))] transition-colors">
               よくある質問
             </a>
           </div>

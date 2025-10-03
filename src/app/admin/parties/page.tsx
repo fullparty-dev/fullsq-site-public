@@ -349,7 +349,7 @@ export default function AdminPartiesPage() {
                             {party.partyStatus}
                           </Badge>
                           {party.terminationReason && (
-                            <Badge variant="outline" className="bg-red-50 text-red-700 border-red-200">
+                            <Badge variant="outline" className="bg-[hsl(var(--ui-red-50))] text-[hsl(var(--ui-red-700))] border-[hsl(var(--ui-red-200))]">
                               {party.terminationReason}
                             </Badge>
                           )}

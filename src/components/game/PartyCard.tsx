@@ -295,7 +295,7 @@ const PartyCard = React.memo(function PartyCard({
                 variant="outline" 
                 size="sm" 
                 disabled 
-                className="bg-card text-white border-secondary hover:bg-card relative overflow-hidden"
+                className="bg-card text-[hsl(var(--ui-white))] border-secondary hover:bg-card relative overflow-hidden"
                 style={{
                   backgroundImage: `repeating-linear-gradient(
                     45deg,
@@ -350,7 +350,7 @@ const PartyCard = React.memo(function PartyCard({
                       <SmartAvatar 
                         src={userAvatarUrl || null} 
                         alt={userName} 
-                        className="h-10 w-10 border-2 border-white"
+                        className="h-10 w-10 border-2 border-[hsl(var(--ui-white))]"
                         size={40}
                       />
                       {userId === party.hostId && (
