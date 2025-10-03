@@ -187,7 +187,7 @@ export function NotificationBell() {
       return (
         <span>
           <button
-            className="text-[hsl(var(--state-info))] hover:text-[hsl(var(--state-info-dark))] underline"
+            className="text-[hsl(var(--state-info))] hover:text-[hsl(var(--state-info-dark))]"
             onClick={(e) => {
               e.stopPropagation();
               router.push(`/profile/${displayId}`);
@@ -206,7 +206,7 @@ export function NotificationBell() {
       return (
         <span>
           <button
-            className="text-[hsl(var(--state-info))] hover:text-[hsl(var(--state-info-dark))] underline"
+            className="text-[hsl(var(--state-info))] hover:text-[hsl(var(--state-info-dark))]"
             onClick={(e) => {
               e.stopPropagation();
               router.push(`/profile/${displayId}`);
@@ -297,7 +297,7 @@ export function NotificationBell() {
               {recentNotifications.map(notification => (
                 <div 
                   key={notification.id}
-                  className={`p-4 rounded-lg border border-border transition-colors cursor-pointer hover:bg-accent/50 relative w-full mx-0 overflow-hidden ${
+                  className={`p-4 rounded-lg border border-border transition-colors cursor-pointer relative w-full mx-0 overflow-hidden ${
                     !notification.isRead ? 'before:absolute before:top-0 before:left-0 before:w-0 before:h-0 before:border-l-[16px] before:border-l-[hsl(var(--state-error))] before:border-b-[16px] before:border-b-transparent before:z-10' : ''
                   }`}
                   onClick={() => {
@@ -305,10 +305,7 @@ export function NotificationBell() {
                     if (!notification.isRead) {
                       markAsRead(notification.id);
                     }
-                    // 通知に関連するリンクがあれば遷移
-                    if (notification.linkUrl) {
-                      router.push(notification.linkUrl);
-                    }
+                    // ページ遷移は削除
                   }}
                 >
                   <div className="flex items-start gap-3 w-full">
