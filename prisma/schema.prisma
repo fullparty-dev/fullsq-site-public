@@ -155,9 +155,9 @@ model Party {
   ageGroup           String?
   hasBeenEstablished Boolean            @default(false)
   roles              String[]           @default([])
-  partyStatus       String?            @default("open") @db.VarChar(20) @map("party_status")
-  recruitmentStatus String?            @default("available") @db.VarChar(20) @map("recruitment_status")
-  terminationReason String?            @db.VarChar(20) @map("termination_reason")
+  partyStatus        String?            @default("open") @map("party_status") @db.VarChar(20)
+  recruitmentStatus  String?            @default("available") @map("recruitment_status") @db.VarChar(20)
+  terminationReason  String?            @map("termination_reason") @db.VarChar(20)
   matchHistory       MatchHistory[]
   host               User               @relation("HostedParties", fields: [hostId], references: [id], onDelete: Cascade)
   creator            User               @relation("CreatedParties", fields: [creatorId], references: [id], onDelete: Cascade)
@@ -338,14 +338,88 @@ model Notification {
 }
 
 model Game {
-  id      String @id @default(cuid())
-  name    String
-  short   String
-  iconUrl String
+  id              String           @id @default(cuid())
+  name            String
+  short           String
+  iconUrl         String
+  ranks           Rank[]
+  roles           Role[]
+  modes           GameModeInfo[]
+  styleTags       StyleTag[]
+  maxMembersRules MaxMembersRule[]
 
   @@map("games")
 }
 
+model Rank {
+  id     String @id @default(cuid())
+  gameId String
+  rankId String // "bronze", "silver" など
+  name   String // "ブロンズ"
+  color  String
+  order  Int
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, rankId])
+  @@index([gameId])
+  @@map("ranks")
+}
+
+model Role {
+  id           String  @id @default(cuid())
+  gameId       String
+  roleId       String // "tank", "dps" など
+  name         String // "タンク"
+  displayOrder Int
+  iconType     String? // 'material' | 'svg' | 'url'
+  iconUrl      String?
+  game         Game    @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, roleId])
+  @@index([gameId])
+  @@map("roles")
+}
+
+model GameModeInfo {
+  id              String           @id @default(cuid())
+  gameId          String
+  modeId          String // "ranked", "casual" など
+  name            String // "ランクマッチ"
+  game            Game             @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  maxMembersRules MaxMembersRule[]
+
+  @@unique([gameId, modeId])
+  @@index([gameId])
+  @@map("game_modes_info")
+}
+
+model MaxMembersRule {
+  id         String       @id @default(cuid())
+  gameId     String
+  modeId     String
+  maxMembers Int
+  game       Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  mode       GameModeInfo @relation(fields: [gameId, modeId], references: [gameId, modeId], onDelete: Cascade)
+
+  @@unique([gameId, modeId])
+  @@index([gameId])
+  @@map("max_members_rules")
+}
+
+model StyleTag {
+  id     String @id @default(cuid())
+  gameId String
+  tagId  String // "enjoy", "aggressive" など
+  name   String // "エンジョイ"
+  order  Int    @default(0)
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, tagId])
+  @@index([gameId])
+  @@map("style_tags")
+}
+
+// 後方互換性のために一時的に保持（マイグレーション後に削除）
 model GameRankInfo {
   gameId String @id
   ranks  Json
@@ -370,6 +444,7 @@ model Badge {
   @@map("badges")
 }
 
+// 後方互換性のために一時的に保持（マイグレーション後に削除）
 model RoleDefinition {
   gameId String @id
   roles  Json
@@ -385,6 +460,7 @@ model VcTool {
   @@map("vc_tools")
 }
 
+// 後方互換性のために一時的に保持（マイグレーション後に削除）
 model GameMode {
   gameId String @id
   modes  Json
@@ -392,6 +468,7 @@ model GameMode {
   @@map("game_modes")
 }
 
+// 後方互換性のために一時的に保持（マイグレーション後に削除）
 model GameMaxMembers {
   gameId String @id
   modes  Json
@@ -399,6 +476,7 @@ model GameMaxMembers {
   @@map("game_max_members")
 }
 
+// 後方互換性のために一時的に保持（マイグレーション後に削除）
 model GameStyleTags {
   gameId    String @id
   styleTags Json
