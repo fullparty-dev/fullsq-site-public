@@ -23,12 +23,6 @@ interface CachedData {
     modes: unknown[];
     maxMembersRules: unknown[];
     styleTags: unknown[];
-    // 旧データ（後方互換性）
-    gameModes: unknown[];
-    gameMaxMembers: unknown[];
-    gameStyleTags: unknown[];
-    gameRankInfos: unknown[];
-    roleDefinitions: unknown[];
   };
   timestamp: number;
 }
@@ -72,13 +66,7 @@ export async function GET() {
       roles,
       gameModes,
       maxMembersRules,
-      styleTags,
-      // 旧データ（後方互換性のため一時的に保持）
-      oldGameModes,
-      oldGameMaxMembers,
-      oldGameStyleTags,
-      oldGameRankInfos,
-      oldRoleDefinitions
+      styleTags
     ] = await Promise.all([
       prisma.game.findMany({ 
         orderBy: { name: 'asc' },
@@ -105,13 +93,7 @@ export async function GET() {
       prisma.role.findMany({ orderBy: [{ gameId: 'asc' }, { displayOrder: 'asc' }] }),
       prisma.gameModeInfo.findMany({ orderBy: [{ gameId: 'asc' }, { modeId: 'asc' }] }),
       prisma.maxMembersRule.findMany({ orderBy: { gameId: 'asc' } }),
-      prisma.styleTag.findMany({ orderBy: [{ gameId: 'asc' }, { order: 'asc' }] }),
-      // 旧データ（後方互換性）
-      prisma.gameMode.findMany({ orderBy: { gameId: 'asc' } }),
-      prisma.gameMaxMembers.findMany({ orderBy: { gameId: 'asc' } }),
-      prisma.gameStyleTags.findMany({ orderBy: { gameId: 'asc' } }),
-      prisma.gameRankInfo.findMany({ orderBy: { gameId: 'asc' } }),
-      prisma.roleDefinition.findMany({ orderBy: { gameId: 'asc' } })
+      prisma.styleTag.findMany({ orderBy: [{ gameId: 'asc' }, { order: 'asc' }] })
     ]);
 
     // レスポンス用にデータを整形
@@ -133,12 +115,6 @@ export async function GET() {
       modes: gameModes,
       maxMembersRules,
       styleTags,
-      // 旧データ（後方互換性のため一時的に保持）
-      gameModes: oldGameModes,
-      gameMaxMembers: oldGameMaxMembers,
-      gameStyleTags: oldGameStyleTags,
-      gameRankInfos: oldGameRankInfos,
-      roleDefinitions: oldRoleDefinitions,
     };
 
     // キャッシュに保存

@@ -4,8 +4,7 @@
 
 import type { 
   Game, Plan, Badge, VcTool, Device, AgeGroup,
-  Rank, Role, GameModeInfo, MaxMembersRule, StyleTag,
-  GameMode, GameMaxMembers, GameStyleTags, GameRankInfo, RoleDefinition 
+  Rank, Role, GameModeInfo, MaxMembersRule, StyleTag
 } from '@prisma/client';
 
 export interface MasterDataResponse {
@@ -27,12 +26,6 @@ export interface MasterDataResponse {
   modes: GameModeInfo[];
   maxMembersRules: MaxMembersRule[];
   styleTags: StyleTag[];
-  // 旧データ（後方互換性のため一時的に保持）
-  gameModes: GameMode[];
-  gameMaxMembers: GameMaxMembers[];
-  gameStyleTags: GameStyleTags[];
-  gameRankInfos: GameRankInfo[];
-  roleDefinitions: RoleDefinition[];
   lastUpdated: string;
 }
 
@@ -95,18 +88,11 @@ export async function fetchGameMasterData(gameId: string) {
   
   return {
     game: masterData.games.find(g => g.id === gameId),
-    // 新しい構造化データを使用
     modes: masterData.modes?.filter(m => m.gameId === gameId) ?? [],
     maxMembersRules: masterData.maxMembersRules?.filter(r => r.gameId === gameId) ?? [],
     styleTags: masterData.styleTags?.filter(st => st.gameId === gameId) ?? [],
     ranks: masterData.ranks?.filter(r => r.gameId === gameId) ?? [],
     roles: masterData.roles?.filter(r => r.gameId === gameId) ?? [],
-    // 後方互換性のため旧データも保持
-    oldModes: masterData.gameModes.find(gm => gm.gameId === gameId),
-    oldMaxMembers: masterData.gameMaxMembers.find(gmm => gmm.gameId === gameId),
-    oldStyleTags: masterData.gameStyleTags.find(gst => gst.gameId === gameId),
-    oldRankInfo: masterData.gameRankInfos.find(gri => gri.gameId === gameId),
-    oldRoleDefinitions: masterData.roleDefinitions.find(rd => rd.gameId === gameId),
   };
 }
 

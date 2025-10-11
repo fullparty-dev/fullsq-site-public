@@ -419,14 +419,6 @@ model StyleTag {
   @@map("style_tags")
 }
 
-// 後方互換性のために一時的に保持（マイグレーション後に削除）
-model GameRankInfo {
-  gameId String @id
-  ranks  Json
-
-  @@map("game_rank_infos")
-}
-
 model Plan {
   id       String   @id
   name     String
@@ -444,44 +436,12 @@ model Badge {
   @@map("badges")
 }
 
-// 後方互換性のために一時的に保持（マイグレーション後に削除）
-model RoleDefinition {
-  gameId String @id
-  roles  Json
-
-  @@map("role_definitions")
-}
-
 model VcTool {
   id      String @id @default(cuid())
   name    String
   iconUrl String
 
   @@map("vc_tools")
-}
-
-// 後方互換性のために一時的に保持（マイグレーション後に削除）
-model GameMode {
-  gameId String @id
-  modes  Json
-
-  @@map("game_modes")
-}
-
-// 後方互換性のために一時的に保持（マイグレーション後に削除）
-model GameMaxMembers {
-  gameId String @id
-  modes  Json
-
-  @@map("game_max_members")
-}
-
-// 後方互換性のために一時的に保持（マイグレーション後に削除）
-model GameStyleTags {
-  gameId    String @id
-  styleTags Json
-
-  @@map("game_style_tags")
 }
 
 model Device {
