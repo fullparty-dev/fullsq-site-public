@@ -291,3 +291,15 @@ export function isNavigatorStandalone(navigator: Navigator): navigator is Naviga
 export function isStringOrNull(value: unknown): value is string | null {
   return typeof value === 'string' || value === null;
 }
+
+// UserGameId配列からRecord型に変換
+export function convertGameIdsToRecord(gameIds?: Array<{ gameId: string; value: string }>): Record<string, string> {
+  if (!gameIds || !Array.isArray(gameIds)) return {};
+  return Object.fromEntries(gameIds.map(item => [item.gameId, item.value]));
+}
+
+// UserVcId配列からRecord型に変換
+export function convertVcIdsToRecord(vcIds?: Array<{ vcToolId: string; value: string }>): Record<string, string> {
+  if (!vcIds || !Array.isArray(vcIds)) return {};
+  return Object.fromEntries(vcIds.map(item => [item.vcToolId, item.value]));
+}

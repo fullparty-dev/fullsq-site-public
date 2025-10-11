@@ -127,6 +127,7 @@ export default function PartyStatusManager({
     <PartyWaitingCard
       party={party}
       onLeaveParty={() => {}}
+      partyCard={partyCard}
     />
   )
 }

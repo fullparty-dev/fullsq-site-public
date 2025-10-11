@@ -10,28 +10,6 @@ import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useMasterData } from "@/hooks/useMasterData";
 import { getAuthHeaders } from "@/lib/auth";
-// isRecordString は不要になったため削除
-
-// 未使用の型定義をコメントアウト
-/*
-type UserGameProfilesRow = {
-  user_id?: string;
-  userId?: string;
-  ingame_id?: Record<string, string> | null;
-  ingameId?: Record<string, string> | null;
-  vc_id?: Record<string, string> | null;
-  vcId?: Record<string, string> | null;
-  updated_at?: string | null;
-  updatedAt?: string | null;
-};
-
-type UserGameProfilesUpsert = {
-  user_id: string;
-  ingame_id: Record<string, string>;
-  vc_id: Record<string, string>;
-  updated_at: string;
-};
-*/
 
 export function ProfileIDForm() {
   const router = useRouter();
@@ -57,24 +35,13 @@ export function ProfileIDForm() {
   useEffect(() => {
     // ユーザーデータが読み込まれたら初期化
     if (userData?.gameProfile) {
+      const gameProfile = userData.gameProfile;
       
-      // 構造化データから初期化
-      const ingameIdData: Record<string, string> = {};
-      const vcIdData: Record<string, string> = {};
-      
-      // gameIdsプロパティが存在しないためスキップ
-      // if (gameProfile.gameIds) {
-      //   gameProfile.gameIds.forEach(item => {
-      //     ingameIdData[item.gameId] = item.value;
-      //   });
-      // }
-      
-      // vcIdsプロパティが存在しないためスキップ
-      // if (gameProfile.vcIds) {
-      //   gameProfile.vcIds.forEach(item => {
-      //     vcIdData[item.vcToolId] = item.value;
-      //   });
-      // }
+      // 構造化データから初期化（APIで既にRecord型に変換済み）
+      const ingameIdData: Record<string, string> = 
+        (gameProfile.gameIds as Record<string, string> | undefined) || {};
+      const vcIdData: Record<string, string> = 
+        (gameProfile.vcIds as Record<string, string> | undefined) || {};
       
       setIngameId(ingameIdData);
       setVcId(vcIdData);

@@ -16,7 +16,7 @@ import type { PartyWaitingCardProps } from '@/types/schema'
 
 
 
-export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCardProps) {
+export default function PartyWaitingCard({ party, onLeaveParty, partyCard }: PartyWaitingCardProps & { partyCard?: React.ReactNode }) {
   
 
   
@@ -133,7 +133,7 @@ export default function PartyWaitingCard({ party, onLeaveParty }: PartyWaitingCa
         )}
 
         {/* パーティ詳細カード */}
-        {/* partyCardが削除されたため無効化 */}
+        {partyCard}
 
         {/* お知らせ */}
         <div className={`flex items-start space-x-2 text-xs rounded-lg p-3 border ${

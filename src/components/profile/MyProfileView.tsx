@@ -57,13 +57,17 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
     );
   }
 
-  // 構造化データからIDを取得
+  // 構造化データからIDを取得（APIで既にRecord型に変換済み）
+  const gameIds = (currentGameProfile?.gameIds as unknown as Record<string, string>) || {};
+  const vcIds = (currentGameProfile?.vcIds as unknown as Record<string, string>) || {};
+
   const ingameEntries = masterData.games
     .map((g) => {
+      const value = gameIds[g.id];
       return {
         short: g.short,
         name: g.name,
-        value: undefined,
+        value: value,
       };
     })
     .filter((e) => !!e.value);
@@ -71,9 +75,10 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
   const vcEntries = masterData.vcTools
     .filter(t => !['in_game', 'none'].includes(t.id)) // プロフィール用にフィルター
     .map((t) => {
+      const value = vcIds[t.id];
       return {
         name: t.name,
-        value: undefined,
+        value: value,
       };
     })
     .filter((e) => !!e.value);

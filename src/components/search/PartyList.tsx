@@ -13,6 +13,8 @@ interface PartyListUIProps extends PartyListProps {
 
 export default function PartyList({
   parties,
+  onJoinParty,
+  currentUserId,
   className = ''
 }: PartyListUIProps) {
 
@@ -36,6 +38,8 @@ export default function PartyList({
         <PartyCard
           key={party.id}
           party={party}
+          onJoinParty={onJoinParty}
+          currentUserId={currentUserId}
         />
       ))}
     </div>

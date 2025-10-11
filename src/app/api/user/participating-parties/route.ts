@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { prisma } from '@/lib/prisma';
 import { createServerSupabaseClient } from '@/lib/supabase';
+import { convertGameIdsToRecord, convertVcIdsToRecord } from '@/types/schema';
 
 export async function GET(request: NextRequest) {
   try {
@@ -115,6 +116,16 @@ export async function GET(request: NextRequest) {
         roles: party.roles,
         isHost: party.hostId === user.id,
         memberCount: party.members.length,
+        host: {
+          id: party.host.id,
+          displayID: party.host.displayID,
+          name: party.host.name,
+          avatarUrl: party.host.avatarUrl,
+          gameProfile: party.host.gameProfile ? {
+            gameIds: convertGameIdsToRecord(party.host.gameProfile.gameIds),
+            vcIds: convertVcIdsToRecord(party.host.gameProfile.vcIds)
+          } : null
+        },
         members: party.members.map(member => ({
           id: member.id,
           partyId: member.partyId,
@@ -128,8 +139,8 @@ export async function GET(request: NextRequest) {
             name: member.user.name,
             avatarUrl: member.user.avatarUrl,
             gameProfile: member.user.gameProfile ? {
-              gameIds: member.user.gameProfile.gameIds,
-              vcIds: member.user.gameProfile.vcIds
+              gameIds: convertGameIdsToRecord(member.user.gameProfile.gameIds),
+              vcIds: convertVcIdsToRecord(member.user.gameProfile.vcIds)
             } : null
           }
         }))

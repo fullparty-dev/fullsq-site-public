@@ -34,7 +34,7 @@ interface PartyCardUIProps extends PartyCardProps {
 
 const PartyCard = React.memo(function PartyCard({
   party,
-  onJoinParty: _onJoinParty,
+  onJoinParty,
   className = '',
   previewRoles: _previewRoles = [],
   isJoinPreview = false,
@@ -320,8 +320,8 @@ const PartyCard = React.memo(function PartyCard({
             ) : (
               <Button
                 size="sm"
-                onClick={() => {}} // onJoinが削除されたため無効化
-                disabled={false}
+                onClick={() => onJoinParty?.(party.id)}
+                disabled={!onJoinParty}
                 className="bg-secondary hover:bg-secondary/80"
               >
                 参加する

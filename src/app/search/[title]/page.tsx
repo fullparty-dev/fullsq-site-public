@@ -24,7 +24,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useMasterData } from '@/hooks/useMasterData';
 import { usePartyStatus } from '@/hooks/usePartyStatus';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
-import { getParties, joinParty } from '@/lib/api/parties';
+import { getParties, joinParty, type PartyWithDetails } from '@/lib/api/parties';
 import { useGameStore } from '@/store/useGameStore';
 import type { Party } from '@prisma/client';
 
@@ -41,9 +41,9 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const [isJoinConfirmDialogOpen, setIsJoinConfirmDialogOpen] = useState(false);
   const [isPartyLimitDialogOpen, setIsPartyLimitDialogOpen] = useState(false);
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
-  const [selectedParty, setSelectedParty] = useState<Party | null>(null);
+  const [selectedParty, setSelectedParty] = useState<PartyWithDetails | null>(null);
   const [startTimeFilter, setStartTimeFilter] = useState(urlStartTime);
-  const [parties, setParties] = useState<Party[]>([]);
+  const [parties, setParties] = useState<PartyWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
@@ -116,7 +116,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   });
 
   // パーティ参加確認ハンドラー
-  const handleJoinPartyClick = async (party: Party) => {
+  const handleJoinPartyClick = async (party: PartyWithDetails) => {
     if (!isAuthenticated) {
       // 認証が必要な場合は認証ダイアログを表示
       setIsAuthDialogOpen(true);
@@ -474,28 +474,38 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
             {!loading && !error && (
               <PartyList
                 parties={sortedParties.map(party => ({
-                  id: party.id,
-                  gameTitle: party.gameTitle,
-                  hostId: party.hostId,
-                  host: {
-                    id: party.hostId,
-                    name: 'Unknown', // 実際のホスト情報は別途取得が必要
-                    displayID: 'unknown'
-                  },
-                  members: [], // 実際のメンバー情報は別途取得が必要
-                  partyStatus: party.partyStatus as 'open' | 'closed',
-                  recruitmentStatus: party.recruitmentStatus as 'available' | 'full',
-                  memberCount: 0, // 実際のメンバー数は別途取得が必要
-                  maxMembers: party.maxMembers,
-                  startAt: typeof party.startAt === 'string' ? party.startAt : party.startAt instanceof Date ? party.startAt.toISOString() : String(party.startAt),
-                  message: party.message,
-                  vcTool: party.vcTool,
-                  acceptedDevices: party.acceptedDevices,
-                  rankRange: party.rankRange,
-                  styleTags: party.styleTags,
-                  ageGroup: party.ageGroup || undefined,
-                  roles: party.roles
-                }))}
+                    id: party.id,
+                    gameTitle: party.gameTitle,
+                    hostId: party.hostId,
+                    host: {
+                      id: party.host?.id || party.hostId,
+                      name: party.host?.name || 'Unknown',
+                      displayID: party.host?.displayID || 'unknown',
+                      avatarUrl: party.host?.avatarUrl || undefined
+                    },
+                    members: (party.members || []).map(member => ({
+                      id: member.id,
+                      userId: member.userId,
+                      user: {
+                        id: member.user?.id || member.userId,
+                        name: member.user?.name || 'Unknown',
+                        displayID: member.user?.displayID || 'unknown',
+                        avatarUrl: member.user?.avatarUrl || undefined
+                      }
+                    })),
+                    partyStatus: party.partyStatus as 'open' | 'closed',
+                    recruitmentStatus: party.recruitmentStatus as 'available' | 'full',
+                    memberCount: party.members?.length || 0,
+                    maxMembers: party.maxMembers,
+                    startAt: party.startAt,
+                    message: party.message,
+                    vcTool: party.vcTool,
+                    acceptedDevices: party.acceptedDevices,
+                    rankRange: party.rankRange,
+                    styleTags: party.styleTags,
+                    ageGroup: party.ageGroup || undefined,
+                    roles: party.roles
+                  }))}
                 {...(user?.id ? { currentUserId: user.id } : {})}
                 onJoinParty={(partyId: string) => {
                   const party = sortedParties.find(p => p.id === partyId);
@@ -529,16 +539,26 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                   gameTitle: selectedParty.gameTitle,
                   hostId: selectedParty.hostId,
                   host: {
-                    id: selectedParty.hostId,
-                    name: 'Unknown',
-                    displayID: 'unknown'
+                    id: selectedParty.host?.id || selectedParty.hostId,
+                    name: selectedParty.host?.name || 'Unknown',
+                    displayID: selectedParty.host?.displayID || 'unknown',
+                    avatarUrl: selectedParty.host?.avatarUrl || undefined
                   },
-                  members: [],
+                  members: (selectedParty.members || []).map(member => ({
+                    id: member.id,
+                    userId: member.userId,
+                    user: {
+                      id: member.user?.id || member.userId,
+                      name: member.user?.name || 'Unknown',
+                      displayID: member.user?.displayID || 'unknown',
+                      avatarUrl: member.user?.avatarUrl || undefined
+                    }
+                  })),
                   partyStatus: selectedParty.partyStatus as 'open' | 'closed',
                   recruitmentStatus: selectedParty.recruitmentStatus as 'available' | 'full',
-                  memberCount: 0,
+                  memberCount: selectedParty.members?.length || 0,
                   maxMembers: selectedParty.maxMembers,
-                  startAt: typeof selectedParty.startAt === 'string' ? selectedParty.startAt : selectedParty.startAt instanceof Date ? selectedParty.startAt.toISOString() : String(selectedParty.startAt),
+                  startAt: selectedParty.startAt,
                   message: selectedParty.message,
                   vcTool: selectedParty.vcTool,
                   acceptedDevices: selectedParty.acceptedDevices,

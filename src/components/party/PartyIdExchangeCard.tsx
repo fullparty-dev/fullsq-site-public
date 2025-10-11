@@ -29,7 +29,7 @@ interface PartyIdExchangeCardProps {
 
 export default function PartyIdExchangeCard({ 
   party, 
-  currentUserId: _currentUserId, 
+  currentUserId, 
   onLeaveParty, 
   partyCard,
   isEvaluating = false
@@ -40,25 +40,6 @@ export default function PartyIdExchangeCard({
     onLeaveParty(true);
   }, [onLeaveParty]);
   const toast = useToast()
-
-
-
-  // アクティブメンバー数を計算（ホストを先頭にソート）
-  const activeMembers: unknown[] = []; // membersプロパティが存在しないため空配列
-  const activeMemberCount = activeMembers.length
-
-  // ホストのIDを取得
-  const hostId = party.hostId
-
-  // 表示用の成立判定（タイトル表示のみ）
-  const isFullParty = party.requireFull && activeMemberCount === party.maxMembers
-
-  // PartyStatusManagerで成立判定済みのため、ここでは常に表示する
-
-  // 全メンバーを取得（自分以外 + 自分の順で並べる）
-  const otherMembers: MemberType[] = []; // activeMembersが空配列のため空配列
-
-  const currentUser = null; // activeMembersが空配列のためnull
 
   // メンバーの型定義
   type MemberType = {
@@ -71,6 +52,43 @@ export default function PartyIdExchangeCard({
     getGameId: (gameId: string) => string;
     getVcId: (vcToolId: string) => string;
   };
+
+  // アクティブメンバー数を計算（ホストを先頭にソート）
+  const activeMembers = (party.members || [])
+    .filter(member => !member.leftAt || member.leftAt === null)
+    .map(member => {
+      const user = member.user;
+      const gameProfile = user.gameProfile;
+      
+      // APIで既にRecord型に変換されているためそのまま使用
+      const gameIds = (gameProfile?.gameIds as Record<string, string> | undefined) || {};
+      const vcIds = (gameProfile?.vcIds as Record<string, string> | undefined) || {};
+      
+      return {
+        id: user.id,
+        name: user.name,
+        displayID: user.displayID,
+        avatarUrl: user.avatarUrl,
+        devices: [],
+        isCurrentUser: user.id === currentUserId,
+        getGameId: (gameId: string) => gameIds[gameId] || '',
+        getVcId: (vcToolId: string) => vcIds[vcToolId] || ''
+      } as MemberType;
+    });
+  
+  const activeMemberCount = activeMembers.length
+
+  // ホストのIDを取得
+  const hostId = party.hostId
+
+  // 表示用の成立判定（タイトル表示のみ）
+  const isFullParty = party.requireFull && activeMemberCount === party.maxMembers
+
+  // PartyStatusManagerで成立判定済みのため、ここでは常に表示する
+
+  // 全メンバーを取得（自分以外 + 自分の順で並べる）
+  const otherMembers = activeMembers.filter(member => !member.isCurrentUser);
+  const currentUser = activeMembers.find(member => member.isCurrentUser) || null;
 
   // メンバーの並び順を決定
   const sortMembers = (members: MemberType[]) => {
