@@ -173,7 +173,7 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard }: Par
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onLeaveParty("")}
+              onClick={() => onLeaveParty(false)}
               disabled={false}
               className="text-[hsl(var(--state-error))] border-[hsl(var(--state-error))] hover:bg-[hsl(var(--state-error))] hover:text-[hsl(var(--ui-white))]"
             >

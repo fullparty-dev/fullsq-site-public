@@ -223,7 +223,7 @@ export type PartyWaitingCardProps = {
     roles?: string[];
   };
   onJoinParty?: (partyId: string) => void;
-  onLeaveParty?: (partyId: string) => void;
+  onLeaveParty?: (skipConfirmation?: boolean) => void;
   onStartParty?: (partyId: string) => void;
   onEndParty?: (partyId: string) => void;
   onDisbandParty?: (partyId: string) => void;

@@ -157,8 +157,8 @@ const PartyCard = React.memo(function PartyCard({
   // ランク情報の取得
   const getRankInfo = (rankId: string) => {
     if (!masterData) return null;
-    // 新しい構造化データを使用
-    const rankInfo = masterData.ranks?.find(rank => rank.rankId === rankId);
+    // idまたはrankIdで検索（互換性のため両方対応）
+    const rankInfo = masterData.ranks?.find(rank => rank.id === rankId || rank.rankId === rankId);
     return rankInfo;
   };
 
@@ -179,8 +179,8 @@ const PartyCard = React.memo(function PartyCard({
   // プレイスタイル情報の取得
   const getStyleInfo = (styleId: string) => {
     if (!masterData) return null;
-    // 新しい構造化データを使用
-    const styleInfo = masterData.styleTags?.find(style => style.tagId === styleId);
+    // idまたはtagIdで検索（互換性のため両方対応）
+    const styleInfo = masterData.styleTags?.find(style => style.id === styleId || style.tagId === styleId);
     return styleInfo;
   };
 
@@ -223,8 +223,8 @@ const PartyCard = React.memo(function PartyCard({
   // ロール情報を取得
   const getRoleInfo = (roleId: string) => {
     if (!masterData) return null;
-    // 新しい構造化データを使用
-    const roleInfo = masterData.roles?.find(role => role.roleId === roleId);
+    // idまたはroleIdで検索（互換性のため両方対応）
+    const roleInfo = masterData.roles?.find(role => role.id === roleId || role.roleId === roleId);
     return roleInfo;
   };
 

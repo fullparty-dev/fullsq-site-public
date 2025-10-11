@@ -9,6 +9,8 @@ import type { PartyStatusManagerProps, PartyWithStringDates } from '@/types/sche
 import { useToast } from '@/components/ui/toast'
 import { getAuthToken } from '@/lib/auth'
 import PartyEvaluationModal from './PartyEvaluationModal'
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
+import { Button } from '@/components/ui/button'
 
 import PartyIdExchangeCard from './PartyIdExchangeCard'
 import PartyWaitingCard from './PartyWaitingCard'
@@ -21,6 +23,7 @@ export default function PartyStatusManager({
   const { refetch: refetchPartyStatus } = usePartyStatus()
   const toast = useToast()
   const [isEvaluationModalOpen, setIsEvaluationModalOpen] = useState(false)
+  const [isLeaveConfirmDialogOpen, setIsLeaveConfirmDialogOpen] = useState(false)
   
   // 指定されたpartyIdに対応するパーティを取得
   const rawParty = parties.find(p => p.id === partyId)
@@ -53,7 +56,8 @@ export default function PartyStatusManager({
   // パーティ退出処理
   const handleLeaveParty = async (skipConfirmation = false) => {
     if (!skipConfirmation) {
-      // 確認が必要な場合は何もしない（PartyIdExchangeCardで実装）
+      // 確認ダイアログを表示
+      setIsLeaveConfirmDialogOpen(true);
       return;
     }
 
@@ -70,6 +74,9 @@ export default function PartyStatusManager({
       const data = await response.json();
       
       if (!response.ok) throw new Error(data.error || '退出に失敗しました');
+      
+      // 確認ダイアログを閉じる
+      setIsLeaveConfirmDialogOpen(false);
       
       // 成功時のUI更新
       await Promise.all([
@@ -117,10 +124,46 @@ export default function PartyStatusManager({
   }
 
   return (
-    <PartyWaitingCard
-      party={party}
-      onLeaveParty={handleLeaveParty}
-      partyCard={partyCard}
-    />
+    <>
+      <PartyWaitingCard
+        party={party}
+        onLeaveParty={handleLeaveParty}
+        partyCard={partyCard}
+      />
+      
+      {/* 退出確認モーダル */}
+      <Dialog open={isLeaveConfirmDialogOpen} onOpenChange={setIsLeaveConfirmDialogOpen}>
+        <DialogContent className="max-w-lg p-6">
+          <DialogTitle className="text-lg font-semibold text-center">
+            {party.hasBeenEstablished
+              ? 'パーティを終了しますか？'
+              : 'このパーティから退出しますか？'
+            }
+          </DialogTitle>
+          <DialogDescription className="text-center text-muted-foreground mb-6">
+            {party.hasBeenEstablished
+              ? 'パーティから退出すると、一緒にプレイしたメンバーを評価できます。'
+              : '退出すると、このパーティに参加できなくなります。'
+            }
+          </DialogDescription>
+          
+          <div className="flex flex-col gap-3">
+            <Button 
+              onClick={() => handleLeaveParty(true)}
+              className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/80"
+            >
+              退出する
+            </Button>
+            <Button 
+              onClick={() => setIsLeaveConfirmDialogOpen(false)}
+              variant="outline"
+              className="w-full"
+            >
+              キャンセル
+            </Button>
+          </div>
+        </DialogContent>
+      </Dialog>
+    </>
   )
 }
