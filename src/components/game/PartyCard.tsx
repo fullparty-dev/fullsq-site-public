@@ -242,6 +242,9 @@ const PartyCard = React.memo(function PartyCard({
   // ロールアイコンを表示する関数（バッジなし）
   const renderRoleIcon = (userRole: string) => {
     const roleInfo = getRoleInfo(userRole);
+    // roleIdを取得（cuidの場合はroleIdに変換）
+    const roleId = roleInfo?.roleId || userRole;
+    
     if (roleInfo?.iconType === 'material' || roleInfo?.iconType === 'svg') {
       // 新しい構造化データからgameIdを取得
       const gameId = roleInfo?.gameId;
@@ -249,7 +252,7 @@ const PartyCard = React.memo(function PartyCard({
       if (gameId === 'valorant') {
         return (
           <ValorantRoleIcon 
-            roleId={userRole} 
+            roleId={roleId} 
             size={12}
             className="text-foreground" 
           />
@@ -257,7 +260,7 @@ const PartyCard = React.memo(function PartyCard({
       } else {
         return (
           <RoleIcon 
-            roleId={userRole} 
+            roleId={roleId} 
             size={12}
             className="text-foreground" 
           />
@@ -331,13 +334,13 @@ const PartyCard = React.memo(function PartyCard({
         {/* メンバー表示 */}
         <div className="flex items-center gap-2">
           <div className="flex gap-1">
-            {previewMembers.map((member: { id: string; userId: string; user: { id: string; name: string; displayID: string; avatarUrl?: string } }) => {
+            {previewMembers.map((member: { id: string; userId: string; roles?: string[]; user: { id: string; name: string; displayID: string; avatarUrl?: string } }) => {
               // APIレスポンスの構造に合わせてプロパティアクセス
               const userId = member.user?.id || member.id;
               const userDisplayId = member.user?.displayID || '';
               const userName = member.user?.name || '';
               const userAvatarUrl = member.user?.avatarUrl;
-              const userRoles: string[] = [];
+              const userRoles: string[] = member.roles || [];
               
               if (!userId || !userName) return null;
               

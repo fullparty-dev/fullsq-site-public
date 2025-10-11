@@ -8,7 +8,6 @@ import { usePartyStatus } from '@/hooks/usePartyStatus'
 import type { PartyStatusManagerProps, PartyWithStringDates } from '@/types/schema'
 import { useToast } from '@/components/ui/toast'
 import { getAuthToken } from '@/lib/auth'
-import PartyEvaluationModal from './PartyEvaluationModal'
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 
@@ -19,11 +18,15 @@ export default function PartyStatusManager({
   partyId
 }: PartyStatusManagerProps) {
   const { user } = useAuth()
-  const { parties, refetch: refetchParties } = useParties()
+  const { parties, refetch: refetchPartiesRaw } = useParties()
   const { refetch: refetchPartyStatus } = usePartyStatus()
   const toast = useToast()
-  const [isEvaluationModalOpen, setIsEvaluationModalOpen] = useState(false)
   const [isLeaveConfirmDialogOpen, setIsLeaveConfirmDialogOpen] = useState(false)
+  
+  // 型安全なrefetch関数
+  const refetchParties = async () => {
+    await refetchPartiesRaw();
+  }
   
   // 指定されたpartyIdに対応するパーティを取得
   const rawParty = parties.find(p => p.id === partyId)
@@ -53,16 +56,16 @@ export default function PartyStatusManager({
     </div>
   );
 
-  // パーティ退出処理
-  const handleLeaveParty = async (skipConfirmation = false) => {
-    if (!skipConfirmation) {
-      // 確認ダイアログを表示
-      setIsLeaveConfirmDialogOpen(true);
-      return;
-    }
+  // 退出確認モーダルを表示
+  const handleShowLeaveConfirmation = () => {
+    setIsLeaveConfirmDialogOpen(true);
+  };
 
+  // パーティ退出処理（確認モーダルの「退出する」ボタンから呼ばれる）
+  const handleConfirmLeave = async () => {
     try {
       const token = await getAuthToken();
+      
       const response = await fetch(`/api/party/${partyId}/leave`, {
         method: 'POST',
         headers: {
@@ -73,20 +76,22 @@ export default function PartyStatusManager({
       
       const data = await response.json();
       
-      if (!response.ok) throw new Error(data.error || '退出に失敗しました');
+      if (!response.ok) {
+        throw new Error(data.error || '退出に失敗しました');
+      }
       
       // 確認ダイアログを閉じる
       setIsLeaveConfirmDialogOpen(false);
       
-      // 成功時のUI更新
+      // 退出成功 → 即座にUI更新（成立済み・未成立に関わらず）
       await Promise.all([
         refetchPartyStatus(),
         refetchParties()
       ]);
       
-      // 成立済みパーティの場合は評価モーダルを表示
-      if (party.hasBeenEstablished) {
-        setIsEvaluationModalOpen(true);
+      // 退出完了メッセージ
+      if (data.requiresEvaluation) {
+        toast.success('パーティから退出しました。マッチ履歴から評価できます。');
       } else {
         toast.success('パーティから退出しました');
       }
@@ -96,29 +101,50 @@ export default function PartyStatusManager({
     }
   };
 
+  // 退出確認モーダル（成立済み・待機中共通）
+  const leaveDialog = (
+    <Dialog open={isLeaveConfirmDialogOpen} onOpenChange={setIsLeaveConfirmDialogOpen}>
+      <DialogContent className="max-w-lg p-6">
+        <DialogTitle className="text-lg font-semibold text-center">
+          このパーティから退出しますか？
+        </DialogTitle>
+        <DialogDescription className="text-center text-muted-foreground mb-6">
+          {party.hasBeenEstablished
+            ? '退出後、マッチ履歴から一緒にプレイしたメンバーを評価できます。'
+            : '退出すると、このパーティに参加できなくなります。'
+          }
+        </DialogDescription>
+        
+        <div className="flex flex-col gap-3">
+          <Button 
+            onClick={handleConfirmLeave}
+            className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/80"
+          >
+            退出する
+          </Button>
+          <Button 
+            onClick={() => setIsLeaveConfirmDialogOpen(false)}
+            variant="outline"
+            className="w-full"
+          >
+            キャンセル
+          </Button>
+        </div>
+      </DialogContent>
+    </Dialog>
+  );
+
   if (showIdExchange) {
     return (
       <>
         <PartyIdExchangeCard
           party={party}
           currentUserId={user?.id || ''}
-          onLeaveParty={handleLeaveParty}
+          onLeaveParty={handleShowLeaveConfirmation}
           partyCard={partyCard}
-          isEvaluating={isEvaluationModalOpen}
+          onRefresh={refetchParties}
         />
-        
-        {isEvaluationModalOpen && (
-          <PartyEvaluationModal
-            partyId={partyId}
-            onClose={() => {
-              setIsEvaluationModalOpen(false);
-            }}
-            onEvaluationComplete={async () => {
-              setIsEvaluationModalOpen(false);
-              await refetchParties();
-            }}
-          />
-        )}
+        {leaveDialog}
       </>
     )
   }
@@ -127,43 +153,11 @@ export default function PartyStatusManager({
     <>
       <PartyWaitingCard
         party={party}
-        onLeaveParty={handleLeaveParty}
+        onLeaveParty={handleShowLeaveConfirmation}
         partyCard={partyCard}
+        onRefresh={refetchParties}
       />
-      
-      {/* 退出確認モーダル */}
-      <Dialog open={isLeaveConfirmDialogOpen} onOpenChange={setIsLeaveConfirmDialogOpen}>
-        <DialogContent className="max-w-lg p-6">
-          <DialogTitle className="text-lg font-semibold text-center">
-            {party.hasBeenEstablished
-              ? 'パーティを終了しますか？'
-              : 'このパーティから退出しますか？'
-            }
-          </DialogTitle>
-          <DialogDescription className="text-center text-muted-foreground mb-6">
-            {party.hasBeenEstablished
-              ? 'パーティから退出すると、一緒にプレイしたメンバーを評価できます。'
-              : '退出すると、このパーティに参加できなくなります。'
-            }
-          </DialogDescription>
-          
-          <div className="flex flex-col gap-3">
-            <Button 
-              onClick={() => handleLeaveParty(true)}
-              className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/80"
-            >
-              退出する
-            </Button>
-            <Button 
-              onClick={() => setIsLeaveConfirmDialogOpen(false)}
-              variant="outline"
-              className="w-full"
-            >
-              キャンセル
-            </Button>
-          </div>
-        </DialogContent>
-      </Dialog>
+      {leaveDialog}
     </>
   )
 }

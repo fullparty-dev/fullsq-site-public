@@ -74,39 +74,55 @@ export async function POST(
     const activeMembers = party.members?.filter(member => 
       member.leftAt === null || member.leftAt === undefined
     ) || [];
-    const activeMemberCount = activeMembers.length;
 
-    // 一度成立したパーティの場合は評価画面を表示
+    // メンバーの退出処理（成立済み・未成立に関わらず実行）
+    const leftAtTime = new Date();
+    await prisma.partyMember.update({
+      where: { id: memberRecord.id },
+      data: { leftAt: leftAtTime }
+    });
+
+    logger.database('UPDATE', 'party_members', { 
+      userId: user.id, 
+      recordCount: 1, 
+      action: 'left',
+      memberRecordId: memberRecord.id,
+      leftAt: leftAtTime.toISOString()
+    });
+
+    // 退出後のアクティブメンバー数を再計算
+    const remainingActiveMembers = activeMembers.filter(m => m.userId !== user.id);
+    const remainingCount = remainingActiveMembers.length;
+
+    // 成立済みパーティの場合はマッチ履歴を作成
+    let requiresEvaluation = false;
     if (party.hasBeenEstablished) {
-      // 評価画面用に必要なメンバー情報のみ取得（パーティの全メンバー）
-      const membersForEvaluation = await prisma.partyMember.findMany({
-        where: { partyId: partyId },
-        include: {
-          user: {
-            select: {
-              id: true,
-              displayID: true,
-              name: true,
-              avatarUrl: true
-            }
+      // マッチ履歴レコードを作成（既に存在する場合はスキップ）
+      await prisma.matchHistory.upsert({
+        where: {
+          partyId_userId: {
+            partyId: partyId,
+            userId: user.id
           }
+        },
+        create: {
+          partyId: partyId,
+          userId: user.id,
+          gameTitle: party.gameTitle,
+          startAt: party.startAt,
+          endedAt: new Date()
+        },
+        update: {
+          endedAt: new Date()
         }
       });
 
-      // 成立済みパーティの場合は評価完了後に退出通知を送信するため、
-      // ここでは通知を送信しない
-
-      return NextResponse.json({
-        success: true,
-        message: 'パーティ退出の準備ができました',
-        action: 'leave',
-        requiresEvaluation: true,
-        partyMembers: membersForEvaluation
-      });
+      logger.database('UPSERT', 'match_history', { userId: user.id, recordCount: 1, action: 'created' });
+      requiresEvaluation = true;
     }
 
-    // 最後のメンバーが退出する場合（未成立パーティを解散）
-    if (activeMemberCount === 1) {
+    // 最後のメンバーが退出する場合（パーティを解散）
+    if (remainingCount === 0) {
       // 最後のメンバーが退出する場合は自分への通知も作成しない
 
       await prisma.party.update({
@@ -130,30 +146,27 @@ export async function POST(
       return NextResponse.json({
         success: true,
         message: 'パーティーを解散しました',
-        action: 'disband'
+        action: 'disband',
+        requiresEvaluation
       });
     }
 
     // ホストが退出する場合は、最古参メンバーをホストに昇格
     if (party.hostId === user.id) {
-      // ホスト退出時の通知を作成
-      const otherMembers = party.members.filter(member => 
-        (member.leftAt === null || member.leftAt === undefined)
-      );
-
-      if (otherMembers.length > 0) {
+      // ホスト退出時の通知を作成（残っているメンバーのみ）
+      if (remainingActiveMembers.length > 0) {
         // ユーザー情報を取得
         const userData = await prisma.user.findUnique({
           where: { id: user.id },
           select: { displayID: true, name: true }
         });
 
-        const notificationPromises = otherMembers.map(member => {
+        const notificationPromises = remainingActiveMembers.map(member => {
           return prisma.notification.create({
             data: {
               userId: member.userId,
-              type: 'party_member_left',
-              title: 'メンバーが退出しました',
+              type: 'party_host_left',
+              title: 'ホストが退出しました',
               body: `@${userData?.displayID || userData?.name || 'ユーザー'} がパーティから退出しました`,
               linkUrl: `/home`,
               metadata: {
@@ -167,38 +180,30 @@ export async function POST(
         });
 
         await Promise.all(notificationPromises);
+        logger.database('CREATE', 'notifications', { 
+          userId: user.id, 
+          recordCount: remainingActiveMembers.length, 
+          action: 'party_host_left' 
+        });
       }
 
       // 参加順でソートして最古参メンバーを取得
-      const remainingMembers = party.members
-        .filter(member => 
-          member.userId !== user.id && (member.leftAt === null || member.leftAt === undefined)
-        )
+      const sortedRemainingMembers = remainingActiveMembers
         .sort((a, b) => new Date(a.joinedAt).getTime() - new Date(b.joinedAt).getTime());
 
-      const newHost = remainingMembers[0];
+      const newHost = sortedRemainingMembers[0];
 
       // 新しいホストが存在する場合のみホスト権限移譲を実行
       if (newHost) {
-        // トランザクションでホスト権限移譲とメンバー退出を同時に実行
-        await prisma.$transaction([
-          // ホスト権限を移譲（成立フラグは変更しない）
-          prisma.party.update({
-            where: { id: partyId },
-            data: { 
-              hostId: newHost.userId
-            }
-          }),
-          // 現在のホストを退出状態にする
-          prisma.partyMember.update({
-            where: { id: memberRecord.id },
-            data: { leftAt: new Date() }
-          })
-        ]);
+        // ホスト権限を移譲（成立フラグは変更しない）
+        await prisma.party.update({
+          where: { id: partyId },
+          data: { 
+            hostId: newHost.userId
+          }
+        });
 
-        logger.database('UPDATE', 'parties', { userId: user.id, recordCount: 1 });
-        logger.database('UPDATE', 'party_members', { userId: user.id, recordCount: 1 });
-        
+        logger.database('UPDATE', 'parties', { userId: user.id, recordCount: 1, action: 'host_transferred' });
         logger.userAction('host_transferred', user.id, 'party', {
           partyId: partyId,
           gameTitle: party.gameTitle,
@@ -227,39 +232,30 @@ export async function POST(
         return NextResponse.json({
           success: true,
           message: 'パーティーを解散しました',
-          action: 'disband'
-        });
-      }
-
-      // ホスト権限移譲後にメンバー退出処理を実行
-      if (memberRecord) {
-        await prisma.partyMember.update({
-          where: { id: memberRecord.id },
-          data: { leftAt: new Date() }
+          action: 'disband',
+          requiresEvaluation
         });
       }
 
       return NextResponse.json({
         success: true,
-        message: 'パーティーから退出しました',
-        action: 'leave'
+        message: 'パーティーから退出しました（ホスト権限を移譲）',
+        action: 'leave',
+        requiresEvaluation
       });
     }
 
-    // パーティの他のメンバーに通知を送信（自分も含む）
-    // 退出処理の前に通知を作成する必要がある
-    const otherMembers = party.members.filter(member => 
-      (member.leftAt === null || member.leftAt === undefined)
-    );
+    // パーティの他のメンバーに通知を送信
+    const notificationTargets = remainingActiveMembers;
 
-    if (otherMembers.length > 0) {
+    if (notificationTargets.length > 0) {
       // ユーザー情報を取得
       const userData = await prisma.user.findUnique({
         where: { id: user.id },
         select: { displayID: true, name: true }
       });
 
-      const notificationPromises = otherMembers.map(member => {
+      const notificationPromises = notificationTargets.map(member => {
         return prisma.notification.create({
           data: {
             userId: member.userId,
@@ -272,15 +268,12 @@ export async function POST(
       });
 
       await Promise.all(notificationPromises);
+      logger.database('CREATE', 'notifications', { 
+        userId: user.id, 
+        recordCount: notificationTargets.length, 
+        action: 'party_member_left' 
+      });
     }
-
-    // 通常のメンバー退出
-    await prisma.partyMember.update({
-      where: { id: memberRecord.id },
-      data: {
-        leftAt: new Date()
-      }
-    });
 
     // 成立判定は参加時のみ行うため、退出時には成立フラグを変更しない
 
@@ -303,7 +296,6 @@ export async function POST(
       // エラーは無視
     });
 
-    logger.database('UPDATE', 'party_members', { userId: user.id, recordCount: 1 });
     logger.userAction('party_left', user.id, 'party', {
       partyId: partyId,
       gameTitle: party.gameTitle,
@@ -313,7 +305,8 @@ export async function POST(
     return NextResponse.json({
       success: true,
       message: 'パーティーから退出しました',
-      action: 'leave'
+      action: 'leave',
+      requiresEvaluation
     });
 
   } catch (_error) {

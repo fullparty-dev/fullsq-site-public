@@ -42,9 +42,16 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
   
   // URLパラメータから直接ゲーム情報を取得（ハイドレーション不要）
   const game = masterData?.games.find((g) => g.id === gameId) || null;
-  const modes = useMemo(() => 
+  const rawModes = useMemo(() => 
     game ? (masterData?.modes?.filter((m) => m.gameId === gameId) ?? []) : [],
     [game, gameId, masterData]
+  );
+  // modesをdisplayOrderでソートしてからmodeIdベースに変換（TabHeaderで使用するため）
+  const modes = useMemo(() => 
+    rawModes
+      .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
+      .map(m => ({ id: m.modeId, name: m.name })),
+    [rawModes]
   );
   
   // ストアからモードIDを取得（URLパラメータより優先）
@@ -102,9 +109,11 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     
     // ストアも更新（新しいゲームページで読み込まれる）
     const newGame = masterData?.games.find((g) => g.id === newGameId);
-    const newModes = newGame ? (masterData?.modes?.filter((m) => m.gameId === newGameId) ?? []) : [];
+    const newRawModes = newGame ? (masterData?.modes?.filter((m) => m.gameId === newGameId) ?? []) : [];
     if (newGame) {
-      useGameStore.getState().setGameAndModes(newGame, newModes);
+      // modesをmodeIdベースに変換
+      const mappedModes = newRawModes.map(m => ({ id: m.modeId, name: m.name }));
+      useGameStore.getState().setGameAndModes(newGame, mappedModes);
     }
   };
 

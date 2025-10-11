@@ -29,6 +29,7 @@ export async function GET(request: NextRequest) {
     }
 
     // ユーザーが現在参加しているパーティを取得（最適化済み）
+    // ホストとメンバーで分けて取得
     const participatingParties = await prisma.party.findMany({
       where: {
         OR: [
@@ -46,9 +47,7 @@ export async function GET(request: NextRequest) {
       },
       include: {
         members: {
-          where: {
-            leftAt: null // 退出していないメンバーのみ
-          },
+          // 全メンバーを取得（フィルタリングは後で行う）
           include: {
             user: {
               select: {
@@ -86,10 +85,29 @@ export async function GET(request: NextRequest) {
         createdAt: 'desc'
       }
     });
+    
+    // ホストの場合も退出済みかチェック
+    const activeParties = participatingParties.filter(party => {
+      // メンバーとして参加している場合は既にleftAtでフィルタ済み
+      if (party.hostId !== user.id) {
+        return true; // メンバーとして参加 → OK
+      }
+      
+      // ホストの場合：membersテーブルに自分のレコードがあり、leftAt = null か確認
+      const myMemberRecord = party.members.find(m => m.userId === user.id);
+      
+      // memberレコードがない = ホストのみ = まだ誰も参加していない = アクティブ
+      if (!myMemberRecord) {
+        return true;
+      }
+      
+      // memberレコードがあり、leftAtがnull = アクティブ
+      return myMemberRecord.leftAt === null;
+    });
 
     return NextResponse.json({
       success: true,
-      parties: participatingParties.map(party => ({
+      parties: activeParties.map(party => ({
         id: party.id,
         hostId: party.hostId,
         gameTitle: party.gameTitle,

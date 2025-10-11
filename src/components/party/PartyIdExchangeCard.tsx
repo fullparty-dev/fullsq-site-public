@@ -7,9 +7,10 @@ import {
   User,
   Copy,
   Crown,
-  LogOut
+  LogOut,
+  RefreshCw
 } from 'lucide-react'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 
 import { SmartAvatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -22,9 +23,9 @@ import type { PartyWithStringDates } from '@/types/schema'
 interface PartyIdExchangeCardProps {
   party: PartyWithStringDates
   currentUserId: string
-  onLeaveParty: (skipConfirmation?: boolean) => void
+  onLeaveParty: () => void
   partyCard?: React.ReactNode
-  isEvaluating?: boolean
+  onRefresh?: () => Promise<void>
 }
 
 export default function PartyIdExchangeCard({ 
@@ -32,13 +33,26 @@ export default function PartyIdExchangeCard({
   currentUserId, 
   onLeaveParty, 
   partyCard,
-  isEvaluating = false
+  onRefresh
 }: PartyIdExchangeCardProps) {
+  const [isRefreshing, setIsRefreshing] = useState(false);
   
   // プレイ終了ボタンのクリックハンドラーを安定化
   const handleLeaveClick = useCallback(() => {
-    onLeaveParty(true);
+    onLeaveParty();
   }, [onLeaveParty]);
+  
+  const handleRefresh = async () => {
+    if (!onRefresh || isRefreshing) return;
+    
+    setIsRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+  
   const toast = useToast()
 
   // メンバーの型定義
@@ -131,11 +145,26 @@ export default function PartyIdExchangeCard({
   return (
     <Card className="mb-4 border-0 shadow-lg bg-gradient-to-br from-[hsl(var(--state-success))]/10 to-[hsl(var(--state-success-light))]/10">
       <CardHeader className="pb-4">
-        <div className="flex items-center justify-center space-x-2 mb-2">
-          <CheckCircle2 className="h-5 w-5 text-[hsl(var(--state-success))]" />
-          <CardTitle className="text-lg font-semibold text-foreground">
-            {isFullParty ? "フルパーティ成立!" : "パーティ成立!"}
-          </CardTitle>
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center space-x-2 flex-1 justify-center">
+            <CheckCircle2 className="h-5 w-5 text-[hsl(var(--state-success))]" />
+            <CardTitle className="text-lg font-semibold text-foreground">
+              {isFullParty ? "フルパーティ成立!" : "パーティ成立!"}
+            </CardTitle>
+          </div>
+          {/* 更新ボタン */}
+          {onRefresh && (
+            <Button
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              variant="secondary"
+              size="sm"
+              className="h-8 w-8 p-0 ml-2"
+              title="状態を更新"
+            >
+              <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            </Button>
+          )}
         </div>
 
         {party.requireFull && !isFullParty && (
@@ -275,16 +304,16 @@ export default function PartyIdExchangeCard({
         <div className="text-center pt-4 border-t border-border">
           <Button 
             onClick={handleLeaveClick}
-            disabled={isEvaluating}
+            disabled={isRefreshing}
             className="w-full"
-                          style={{ 
-                        backgroundColor: 'hsl(var(--theme-secondary))',
-        borderColor: 'hsl(var(--theme-secondary))',
-        color: 'hsl(var(--theme-secondary-foreground))'
-              }}
+            style={{ 
+              backgroundColor: 'hsl(var(--theme-secondary))',
+              borderColor: 'hsl(var(--theme-secondary))',
+              color: 'hsl(var(--theme-secondary-foreground))'
+            }}
           >
             <LogOut className="h-4 w-4 mr-2" />
-            {isEvaluating ? '処理中...' : 'プレイ終了'}
+            パーティから退出
           </Button>
         </div>
 

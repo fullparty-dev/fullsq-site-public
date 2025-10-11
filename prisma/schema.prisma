@@ -385,6 +385,7 @@ model GameModeInfo {
   gameId          String
   modeId          String // "ranked", "casual" など
   name            String // "ランクマッチ"
+  displayOrder    Int              @default(999)
   game            Game             @relation(fields: [gameId], references: [id], onDelete: Cascade)
   maxMembersRules MaxMembersRule[]
 

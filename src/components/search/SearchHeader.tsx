@@ -54,7 +54,11 @@ export default function SearchHeader({
   
   // URLパラメータから直接取得（ストア依存を削除）
   const game = gameId ? (masterData?.games.find((g) => g.id === gameId) || null) : null;
-  const modes = game ? (masterData?.modes?.filter((m) => m.gameId === gameId) ?? []) : [];
+  const rawModes = game ? (masterData?.modes?.filter((m) => m.gameId === gameId) ?? []) : [];
+  // modesをdisplayOrderでソートしてからmodeIdベースに変換（TabHeaderで使用するため）
+  const modes = rawModes
+    .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
+    .map(m => ({ id: m.modeId, name: m.name }));
   const modeId = propModeId || (modes[0]?.id ?? null);
 
   const router = useRouter();
@@ -73,7 +77,7 @@ export default function SearchHeader({
 
   // ゲームに応じたランク範囲を取得する関数
   const getDefaultRankRange = useCallback((gameId?: string): [number, number] => {
-    const gameRanks = masterData?.ranks?.filter(rank => rank.gameId === gameId) || [];
+    const gameRanks = masterData?.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
     const maxRankIndex = gameRanks.length - 1;
     return [0, maxRankIndex];
   }, [masterData]);
@@ -201,8 +205,6 @@ export default function SearchHeader({
     return arr;
   }, []);
 
-  const firstModeId = modes?.[0]?.id ?? null;
-
   return (
     <div className="fixed top-0 left-0 right-0 z-50 w-full bg-card border-b border-border shadow-sm">
       <div className="w-full max-w-full bg-card">
@@ -304,7 +306,7 @@ export default function SearchHeader({
 
           {/* 下段：モード切替（URL同期付き） */}
           <TabHeader
-            value={modeId ?? (firstModeId ?? "")}
+            value={modeId ?? (modes[0]?.id ?? "")}
             onValueChange={(v: string) => handleModeChange(v)}
             tabs={modes ?? []}
           />

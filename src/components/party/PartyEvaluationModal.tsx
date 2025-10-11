@@ -1,23 +1,29 @@
 'use client'
 
 import { 
-  LogOut
+  LogOut,
+  ThumbsUp,
+  ThumbsDown
 } from 'lucide-react'
 import { useState, useEffect, useCallback, useMemo } from 'react'
 
+import { SmartAvatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
+import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { useToast } from '@/components/ui/toast'
-import UserCard from '@/components/ui/user-card'
+import { useAuth } from '@/hooks/useAuth'
 import { getAuthToken } from '@/lib/auth'
 // colors.tsは削除され、globals.cssで一元管理
-import type { PartyMember } from '@prisma/client'
 import type { PartyEvaluationModalProps } from '@/types/schema'
 
 export default function PartyEvaluationModal({ 
   onClose, 
-  partyId: _partyId
+  partyId: _partyId,
+  party,
+  onEvaluationComplete
 }: PartyEvaluationModalProps) {
+  const { user } = useAuth()
   const [evaluations, setEvaluations] = useState<Record<string, 'up' | 'down' | null>>({})
   const [isEvaluating, setIsEvaluating] = useState(false)
   const [isLoadingPastEvaluations, setIsLoadingPastEvaluations] = useState(false)
@@ -25,13 +31,37 @@ export default function PartyEvaluationModal({
 
 
 
-  // 評価対象のメンバーを取得
+  // 評価対象のメンバーを取得（自分と遭遇した全員）
   const evaluationTargets = useMemo(() => {
-    // partyMembersが削除されたため、空配列を返す
+    if (!party || !party.members || !user) {
+      return [];
+    }
     
-    // partyMembersが削除されたため、空配列を返す
-    return [];
-  }, [])
+    // 自分のメンバー情報を取得
+    const myMember = party.members.find(m => m.userId === user.id);
+    
+    if (!myMember) {
+      return [];
+    }
+    
+    const myJoinedAt = new Date(myMember.joinedAt).getTime();
+    const myLeftAt = myMember.leftAt ? new Date(myMember.leftAt).getTime() : Date.now();
+    
+    return party.members.filter(member => {
+      // 自分を除外
+      if (member.userId === user.id) return false;
+      
+      // 相手の在籍期間
+      const theirJoinedAt = new Date(member.joinedAt).getTime();
+      const theirLeftAt = member.leftAt ? new Date(member.leftAt).getTime() : Date.now();
+      
+      // 期間が重複しているかチェック
+      // [myJoinedAt, myLeftAt] と [theirJoinedAt, theirLeftAt] の重複
+      const hasOverlap = myJoinedAt < theirLeftAt && theirJoinedAt < myLeftAt;
+      
+      return hasOverlap;
+    });
+  }, [party, user])
 
   // 過去の評価を読み込む
   const loadPastEvaluations = useCallback(async (targetUserIds: string[]) => {
@@ -74,7 +104,7 @@ export default function PartyEvaluationModal({
   // モーダルが開いた時に過去の評価を読み込む
   useEffect(() => {
     if (evaluationTargets.length > 0) {
-      const targetUserIds = evaluationTargets.map((member: PartyMember) => member.userId)
+      const targetUserIds = evaluationTargets.map(member => member.userId)
       loadPastEvaluations(targetUserIds)
     }
   }, [evaluationTargets, loadPastEvaluations])
@@ -156,7 +186,12 @@ export default function PartyEvaluationModal({
         }
       }
       
-      // onCompleteが削除されたため無効化
+      // 評価完了後にUI更新とモーダルを閉じる
+      if (onEvaluationComplete) {
+        await onEvaluationComplete();
+      } else {
+        onClose();
+      }
       
     } catch (error) {
       toast.error(error instanceof Error ? error.message : '評価の送信に失敗しました')
@@ -199,20 +234,51 @@ export default function PartyEvaluationModal({
               <p className="text-xs">一人でパーティを作成した場合や、他のメンバーが参加する前に退出した場合は評価対象がいません</p>
             </div>
           ) : (
-            evaluationTargets.map((member: PartyMember) => {
+            evaluationTargets.map(member => {
+              const currentEvaluation = evaluations[member.userId];
               
               return (
-                <UserCard
-                  key={member.userId}
-                  member={{
-                    ...member,
-                    user: {
-                      id: member.userId,
-                      name: 'Unknown',
-                      displayID: 'unknown'
-                    }
-                  }}
-                />
+                <Card key={member.userId} className="p-4">
+                  <div className="flex items-center gap-3">
+                    <SmartAvatar
+                      src={member.user?.avatarUrl || null}
+                      alt={member.user?.name || 'User'}
+                      size={40}
+                    />
+                    <div className="flex-1">
+                      <div className="font-semibold">{member.user?.name || 'Unknown'}</div>
+                      <div className="text-sm text-muted-foreground">@{member.user?.displayID || 'unknown'}</div>
+                    </div>
+                    <div className="flex gap-2">
+                      <Button
+                        variant={currentEvaluation === 'up' ? 'default' : 'outline'}
+                        size="sm"
+                        onClick={() => {
+                          setEvaluations(prev => ({
+                            ...prev,
+                            [member.userId]: currentEvaluation === 'up' ? null : 'up'
+                          }))
+                        }}
+                        className="h-9 w-9 p-0"
+                      >
+                        <ThumbsUp className="h-4 w-4" />
+                      </Button>
+                      <Button
+                        variant={currentEvaluation === 'down' ? 'destructive' : 'outline'}
+                        size="sm"
+                        onClick={() => {
+                          setEvaluations(prev => ({
+                            ...prev,
+                            [member.userId]: currentEvaluation === 'down' ? null : 'down'
+                          }))
+                        }}
+                        className="h-9 w-9 p-0"
+                      >
+                        <ThumbsDown className="h-4 w-4" />
+                      </Button>
+                    </div>
+                  </div>
+                </Card>
               )
             })
           )}

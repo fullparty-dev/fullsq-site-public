@@ -73,7 +73,7 @@ export async function GET() {
         include: {
           ranks: { orderBy: { order: 'asc' } },
           roles: { orderBy: { displayOrder: 'asc' } },
-          modes: { orderBy: { modeId: 'asc' } },
+          modes: { orderBy: { displayOrder: 'asc' } },
           styleTags: { orderBy: { order: 'asc' } },
           maxMembersRules: true
         }
@@ -91,7 +91,7 @@ export async function GET() {
       // 新しい構造化データを個別に取得
       prisma.rank.findMany({ orderBy: [{ gameId: 'asc' }, { order: 'asc' }] }),
       prisma.role.findMany({ orderBy: [{ gameId: 'asc' }, { displayOrder: 'asc' }] }),
-      prisma.gameModeInfo.findMany({ orderBy: [{ gameId: 'asc' }, { modeId: 'asc' }] }),
+      prisma.gameModeInfo.findMany({ orderBy: [{ gameId: 'asc' }, { displayOrder: 'asc' }] }),
       prisma.maxMembersRule.findMany({ orderBy: { gameId: 'asc' } }),
       prisma.styleTag.findMany({ orderBy: [{ gameId: 'asc' }, { order: 'asc' }] })
     ]);

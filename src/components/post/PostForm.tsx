@@ -31,7 +31,6 @@ import type { Party } from '@prisma/client';
 import { useAuth } from '@/hooks/useAuth';
 import { useMasterData } from '@/hooks/useMasterData';
 
-import { onPartyCreated } from '@/lib/api/partyStatusCache';
 import { getImageUrl } from '@/lib/constants/defaultImages';
 import { supabase } from '@/lib/supabase';
 
@@ -105,8 +104,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   // ゲームに応じたランク範囲を取得する関数
   const getDefaultRankRange = useCallback((gameId?: string): [number, number] => {
     if (!gameId || !masterData) return [0, 7];
-    // 新しい構造化データを使用
-    const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId) || [];
+    // 新しい構造化データを使用（order順にソート）
+    const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
     const maxRankIndex = gameRanks.length - 1;
     return [0, maxRankIndex];
   }, [masterData]);
@@ -198,8 +197,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     // ランクIDを取得（実際のカードと同じ形式）
     const getRankIds = (): string[] => {
       if (!hasRankInfo || !isRankMode || !masterData) return [];
-      // 新しい構造化データを使用
-      const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId) || [];
+      // 新しい構造化データを使用（order順にソート）
+      const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
       if (!gameRanks) return [];
       return formData.rankRange.map(index => gameRanks[index]?.rankId || '').filter(Boolean);
     };
@@ -316,8 +315,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
         message: formData.message,
         roles: formData.roles.length > 0 ? formData.roles : undefined,
         rankRange: hasRankInfo && isRankMode && masterData ? formData.rankRange.map(index => {
-          // 新しい構造化データを使用
-          const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId) || [];
+          // 新しい構造化データを使用（order順にソート）
+          const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
           return gameRanks[index]?.rankId || '';
         }).filter(Boolean) : undefined,
         startTime: startTime // 開始時間を追加
@@ -341,11 +340,6 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
 
       // 成功時の処理
       setSubmitStatus({ type: 'success', message: 'パーティを作成しました！募集が開始されました。' });
-      
-      // 🚀 キャッシュ更新: パーティ作成成功時にキャッシュを更新
-      if (result.data?.party) {
-        onPartyCreated(result.data.party.id, gameId || '');
-      }
       
       // 1.5秒後にモーダルを閉じてリダイレクト
       setTimeout(() => {
@@ -522,24 +516,24 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                   {gameRoles
                     .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
                     .map((role) => {
-                    const isSelected = formData.roles.includes(role.id);
+                    const isSelected = formData.roles.includes(role.roleId);
                     return (
                       <Badge
                         key={role.id}
                         variant={isSelected ? "filterSelected" : "filter"}
                         className={`cursor-pointer ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'} flex items-center justify-center`}
-                        onClick={() => toggleRole(role.id)}
+                        onClick={() => toggleRole(role.roleId)}
                       >
                         {role.iconType === 'material' || role.iconType === 'svg' ? (
                           gameId === 'valorant' ? (
                             <ValorantRoleIcon 
-                              roleId={role.id} 
+                              roleId={role.roleId} 
                               size={16}
                               className="mr-1" 
                             />
                           ) : (
                             <RoleIcon 
-                              roleId={role.id} 
+                              roleId={role.roleId} 
                               size={16}
                               className="mr-1" 
                             />
@@ -691,8 +685,10 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                     <SelectValue placeholder={isMobile ? "スタイル選択" : "プレイスタイルを選択"} />
                   </SelectTrigger>
                   <SelectContent>
-                    {playStyleOptions.map((style) => (
-                      <SelectItem key={style.id} value={style.id}>
+                    {playStyleOptions
+                      .sort((a, b) => (a.order || 999) - (b.order || 999))
+                      .map((style) => (
+                      <SelectItem key={style.id} value={style.tagId}>
                         {style.name}
                       </SelectItem>
                     ))}
@@ -799,6 +795,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                       members: [{
                         id: 'preview-host-member',
                         userId: user?.id || 'current-user',
+                        roles: formData.roles,
                         user: {
                           id: user?.id || 'current-user',
                           name: userData?.name || 'あなた',

@@ -5,8 +5,10 @@ import {
   UserX, 
   Timer,
   Info,
-  LogOut
+  LogOut,
+  RefreshCw
 } from 'lucide-react'
+import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -16,10 +18,20 @@ import type { PartyWaitingCardProps } from '@/types/schema'
 
 
 
-export default function PartyWaitingCard({ party, onLeaveParty, partyCard }: PartyWaitingCardProps & { partyCard?: React.ReactNode }) {
-  
+export default function PartyWaitingCard({ party, onLeaveParty, partyCard, onRefresh }: PartyWaitingCardProps & { partyCard?: React.ReactNode; onRefresh?: () => Promise<void> }) {
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  
+  const handleRefresh = async () => {
+    if (!onRefresh || isRefreshing) return;
+    
+    setIsRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
   // アクティブメンバー数を計算（ホストを先頭にソート）
   // party.membersが存在しないため削除
 
@@ -103,11 +115,26 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard }: Par
   return (
     <Card className={`mb-4 border-0 shadow-lg ${cardStyle?.bg}`}>
       <CardHeader className="pb-4">
-        <div className="flex items-center justify-center space-x-2">
-          <IconComponent className={`h-5 w-5 ${cardStyle?.iconColor}`} />
-          <CardTitle className="text-lg font-semibold text-foreground">
-            {cardStyle?.title}
-          </CardTitle>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2 flex-1 justify-center">
+            <IconComponent className={`h-5 w-5 ${cardStyle?.iconColor}`} />
+            <CardTitle className="text-lg font-semibold text-foreground">
+              {cardStyle?.title}
+            </CardTitle>
+          </div>
+          {/* 更新ボタン */}
+          {onRefresh && (
+            <Button
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              variant="secondary"
+              size="sm"
+              className="h-8 w-8 p-0 ml-2"
+              title="状態を更新"
+            >
+              <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            </Button>
+          )}
         </div>
 
       </CardHeader>
@@ -173,8 +200,8 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard }: Par
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onLeaveParty(false)}
-              disabled={false}
+              onClick={onLeaveParty}
+              disabled={isRefreshing}
               className="text-[hsl(var(--state-error))] border-[hsl(var(--state-error))] hover:bg-[hsl(var(--state-error))] hover:text-[hsl(var(--ui-white))]"
             >
               <LogOut className="h-4 w-4 mr-2" />

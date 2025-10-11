@@ -32,6 +32,7 @@ export type PartyWithStringDates = Omit<ConvertDatesToStrings<Party>, 'partyStat
   members: Array<{
     id: string;
     userId: string;
+    joinedAt: string;
     leftAt?: string | null;
     user: {
       id: string;
@@ -223,7 +224,7 @@ export type PartyWaitingCardProps = {
     roles?: string[];
   };
   onJoinParty?: (partyId: string) => void;
-  onLeaveParty?: (skipConfirmation?: boolean) => void;
+  onLeaveParty?: () => void;
   onStartParty?: (partyId: string) => void;
   onEndParty?: (partyId: string) => void;
   onDisbandParty?: (partyId: string) => void;
@@ -251,6 +252,7 @@ export type PartyCardProps = {
     members: Array<{
       id: string;
       userId: string;
+      roles?: string[];
       user: {
         id: string;
         name: string;
@@ -279,8 +281,9 @@ export type PartyCardProps = {
 // パーティ評価モーダルのプロパティ
 export type PartyEvaluationModalProps = {
   partyId: string;
+  party?: PartyWithStringDates;
   onClose: () => void;
-  onEvaluationComplete?: () => void;
+  onEvaluationComplete?: () => void | Promise<void>;
 };
 
 // パーティフックのオプション

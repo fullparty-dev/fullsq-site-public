@@ -93,7 +93,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   
   // ゲームに応じたランク範囲を取得する関数
   const getDefaultRankRange = useCallback((gameId: string): [number, number] => {
-    const gameRanks = masterData?.ranks?.filter(rank => rank.gameId === gameId) || [];
+    const gameRanks = masterData?.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
     const maxRankIndex = gameRanks.length - 1;
     return [0, maxRankIndex];
   }, [masterData]);
@@ -203,8 +203,10 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       // 新しい構造化データを使用
       const modes = masterData.modes?.filter((m) => m.gameId === title) ?? [];
       const state = useGameStore.getState();
-      if (state.selectedGame?.id !== found.id || JSON.stringify(state.selectedModes) !== JSON.stringify(modes)) {
-        state.setGameAndModes(found, modes);
+      // modesをmodeIdベースに変換
+      const mappedModes = modes.map(m => ({ id: m.modeId, name: m.name }));
+      if (state.selectedGame?.id !== found.id || JSON.stringify(state.selectedModes) !== JSON.stringify(mappedModes)) {
+        state.setGameAndModes(found, mappedModes);
       }
       
       // ゲームが変更された時にフィルターのランク範囲とプレイスタイルを更新
@@ -232,25 +234,24 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
   }, [refetchParties, masterData]);
 
-  // マスターデータが読み込み中の場合はローディング表示
+  // マスターデータが読み込み中の場合はスケルトン表示（体感速度UP）
   if (masterDataLoading) {
     return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[hsl(var(--system-gray-800))] mx-auto mb-4"></div>
-          <p className="text-[hsl(var(--system-gray-600))]">マスターデータを読み込み中...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // マスターデータのローディング中
-  if (masterDataLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-          <p className="text-[hsl(var(--system-gray-600))]">読み込み中...</p>
+      <div className="min-h-screen bg-background">
+        <div className="pt-24 px-4 max-w-2xl mx-auto">
+          <div className="space-y-4">
+            {[1, 2, 3].map((i) => (
+              <div key={i} className="bg-card rounded-lg p-4 border border-border animate-pulse">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 bg-muted rounded-full"></div>
+                  <div className="flex-1 space-y-2">
+                    <div className="h-4 bg-muted rounded w-1/3"></div>
+                    <div className="h-3 bg-muted rounded w-1/2"></div>
+                  </div>
+                </div>
+              </div>
+            ))}
+          </div>
         </div>
       </div>
     );
@@ -288,7 +289,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     // ランク範囲フィルター
     if (party.rankRange && party.rankRange.length > 0) {
       const hasMatchingRank = party.rankRange.some((rank) => {
-        const gameRanks = (masterData?.ranks?.filter(rank => rank.gameId === title) || []).map(rank => rank.rankId);
+        const gameRanks = (masterData?.ranks?.filter(rank => rank.gameId === title).sort((a, b) => a.order - b.order) || []).map(rank => rank.rankId);
         const rankIndex = gameRanks.indexOf(rank);
         return rankIndex >= filters.rankRange[0] && rankIndex <= filters.rankRange[1];
       });
@@ -486,6 +487,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                     members: (party.members || []).map(member => ({
                       id: member.id,
                       userId: member.userId,
+                      ...(member.roles && { roles: member.roles }),
                       user: {
                         id: member.user?.id || member.userId,
                         name: member.user?.name || 'Unknown',
@@ -547,6 +549,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                    members: (selectedParty.members || []).map(member => ({
                      id: member.id,
                      userId: member.userId,
+                     ...(member.roles && { roles: member.roles }),
                      user: {
                        id: member.user?.id || member.userId,
                        name: member.user?.name || 'Unknown',
@@ -594,7 +597,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                     .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
                     .map((role) => {
                       
-                      const isSelected = selectedRoles.includes(role.id);
+                      const isSelected = selectedRoles.includes(role.roleId);
                       return (
                         <Badge
                           key={role.id}
@@ -602,22 +605,22 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                           className="cursor-pointer px-3 py-2 flex items-center justify-center"
                           onClick={() => {
                             setSelectedRoles(prev => 
-                              prev.includes(role.id) 
-                                ? prev.filter(r => r !== role.id)
-                                : [...prev, role.id]
+                              prev.includes(role.roleId) 
+                                ? prev.filter(r => r !== role.roleId)
+                                : [...prev, role.roleId]
                             );
                           }}
                         >
                           {role.iconType === 'material' || role.iconType === 'svg' ? (
                             title === 'valorant' ? (
                               <ValorantRoleIcon 
-                                roleId={role.id} 
+                                roleId={role.roleId} 
                                 size={16}
                                 className="mr-1" 
                               />
                             ) : (
                               <RoleIcon 
-                                roleId={role.id} 
+                                roleId={role.roleId} 
                                 size={16}
                                 className="mr-1" 
                               />

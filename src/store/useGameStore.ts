@@ -5,13 +5,13 @@ import type { Game } from '@prisma/client';
 
 type GameStore = {
   selectedGame: Game | null;
-  selectedModes: { id: string; name: string }[];
-  selectedModeId: string | null;
+  selectedModes: { id: string; name: string }[]; // idはmodeId（"ranked", "casual"など）
+  selectedModeId: string | null; // modeId（"ranked", "casual"など）
   currentPage: 'search' | 'post' | null;
   setGame: (game: Game) => void; // game変更時はモード初期化
-  setModes: (modes: { id: string; name: string }[]) => void;
-  setModeId: (id: string | null) => void;
-  setGameAndModes: (game: Game, modes: { id: string; name: string }[]) => void;
+  setModes: (modes: { id: string; name: string }[]) => void; // idはmodeIdである必要がある
+  setModeId: (id: string | null) => void; // idはmodeId
+  setGameAndModes: (game: Game, modes: { id: string; name: string }[]) => void; // modes[].idはmodeIdである必要がある
   setCurrentPage: (page: 'search' | 'post' | null) => void;
   clearGame: () => void;
 };

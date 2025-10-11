@@ -1,24 +1,27 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 
 import { getAuthToken } from '@/lib/auth';
-import { usePartyStatusStore } from '@/store/usePartyStatusStore';
 import type { PartyStatusState, UsePartyStatusReturn } from '@/types/schema';
 
 import { useAuth } from './useAuth';
 
+/**
+ * パーティ参加状況を管理するフック
+ * キャッシュなしのシンプル実装（常にバックエンドから取得）
+ */
 export function usePartyStatus(): UsePartyStatusReturn {
   const { isAuthenticated, user } = useAuth();
-  const { setCachedStatus, cachedStatus, isInitialized, markAsInitialized } = usePartyStatusStore();
   const [status, setStatus] = useState<PartyStatusState | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
   const checkPartyStatus = useCallback(async (): Promise<PartyStatusState> => {
+    // 未認証の場合はデフォルト状態を返す
     if (!isAuthenticated || !user) {
-      const defaultStatus = {
+      const defaultStatus: PartyStatusState = {
         partyId: '',
-        status: 'closed' as const,
-        recruitmentStatus: 'full' as const,
+        status: 'closed',
+        recruitmentStatus: 'full',
         memberCount: 0,
         maxMembers: 0,
         isHost: false,
@@ -27,13 +30,11 @@ export function usePartyStatus(): UsePartyStatusReturn {
         canJoin: false,
         canLeave: false,
         canDisband: false,
-        canDelete: false,
         canStart: false,
         canEnd: false,
         lastUpdated: new Date().toISOString()
       };
       setStatus(defaultStatus);
-      setCachedStatus(defaultStatus);
       return defaultStatus;
     }
 
@@ -53,16 +54,18 @@ export function usePartyStatus(): UsePartyStatusReturn {
       }
 
       const data = await response.json();
-      setStatus(data.data);
-      setCachedStatus(data.data); // キャッシュに保存
-      return data.data;
+      const statusData = data.data as PartyStatusState;
+      setStatus(statusData);
+      return statusData;
     } catch (err) {
-      // エラーログは既にUIで通知するためconsoleは不要
-      setError(err instanceof Error ? err.message : 'パーティ状況の取得に失敗しました');
-      const fallbackStatus = {
+      const errorMessage = err instanceof Error ? err.message : 'パーティ状況の取得に失敗しました';
+      setError(errorMessage);
+      
+      // エラー時のフォールバック状態
+      const fallbackStatus: PartyStatusState = {
         partyId: '',
-        status: 'closed' as const,
-        recruitmentStatus: 'full' as const,
+        status: 'closed',
+        recruitmentStatus: 'full',
         memberCount: 0,
         maxMembers: 0,
         isHost: false,
@@ -71,42 +74,23 @@ export function usePartyStatus(): UsePartyStatusReturn {
         canJoin: false,
         canLeave: false,
         canDisband: false,
-        canDelete: false,
         canStart: false,
         canEnd: false,
         lastUpdated: new Date().toISOString()
       };
-      setCachedStatus(fallbackStatus);
+      setStatus(fallbackStatus);
       return fallbackStatus;
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, user, setCachedStatus]);
-
-  useEffect(() => {
-    // キャッシュされたデータがあれば即座に使用
-    if (cachedStatus && !isInitialized) {
-      setStatus(cachedStatus);
-      markAsInitialized();
-      return;
-    }
-    
-    // 初回またはキャッシュがない場合のみAPI呼び出し
-    if (!isInitialized) {
-      checkPartyStatus();
-    }
-  }, [checkPartyStatus, cachedStatus, isInitialized, markAsInitialized]);
+  }, [isAuthenticated, user]);
 
   return {
-    status: status || cachedStatus, // キャッシュデータを優先
+    status,
     loading,
     error,
-    refresh: async () => {
-      return await checkPartyStatus();
-    },
-    refetch: async () => {
-      return await checkPartyStatus();
-    },
+    refresh: checkPartyStatus,
+    refetch: checkPartyStatus,
     updateStatus: (updates: Partial<PartyStatusState>) => {
       if (status) {
         setStatus({ ...status, ...updates });

@@ -91,7 +91,7 @@ export async function fetchGameMasterData(gameId: string) {
     modes: masterData.modes?.filter(m => m.gameId === gameId) ?? [],
     maxMembersRules: masterData.maxMembersRules?.filter(r => r.gameId === gameId) ?? [],
     styleTags: masterData.styleTags?.filter(st => st.gameId === gameId) ?? [],
-    ranks: masterData.ranks?.filter(r => r.gameId === gameId) ?? [],
+    ranks: masterData.ranks?.filter(r => r.gameId === gameId).sort((a, b) => a.order - b.order) ?? [],
     roles: masterData.roles?.filter(r => r.gameId === gameId) ?? [],
   };
 }

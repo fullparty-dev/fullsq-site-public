@@ -8,7 +8,6 @@ import { useAuth } from '@/hooks/useAuth';
 import { usePartyStatus } from '@/hooks/usePartyStatus';
 import { cn } from '@/lib/utils';
 import { useGameStore } from '@/store/useGameStore';
-import { usePartyStatusStore } from '@/store/usePartyStatusStore';
 
 import { AuthRequiredDialog } from './auth-required-dialog';
 import { Button } from './button';
@@ -23,10 +22,7 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { selectedGame } = useGameStore();
-  
-  // 🚀 最適化: キャッシュベースの参加状況チェック
-  const { isParticipating, isCacheValid } = usePartyStatusStore();
-  const { refetch } = usePartyStatus(); // バックグラウンド更新用
+  const { refetch } = usePartyStatus();
   
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [isPartyLimitDialogOpen, setIsPartyLimitDialogOpen] = useState(false);
@@ -40,44 +36,37 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
       return;
     }
 
-    // 🚀 最適化: キャッシュベースの高速チェック
-    // キャッシュが有効な場合は即座にチェック
-    if (isCacheValid()) {
-      if (isParticipating()) {
+    // 🔧 修正: 常に最新状態を確認してから判断（UXバグ対策）
+    setIsCheckingStatus(true);
+    
+    try {
+      // 最新のパーティ参加状況を取得
+      const latestStatus = await refetch();
+      
+      // 参加中の場合はモーダル表示して終了
+      if (latestStatus.isParticipating) {
         setIsPartyLimitDialogOpen(true);
         return;
       }
-    } else {
-      // キャッシュが古い場合は最新データでチェックしてから判定
-      setIsCheckingStatus(true);
-      try {
-        const latestStatus = await refetch();
-        if (latestStatus.isParticipating && latestStatus.partyId) {
-          setIsPartyLimitDialogOpen(true);
-          setIsCheckingStatus(false);
-          return;
-        }
-      } catch (_error) {
-        // エラーが発生した場合は安全のためフォームを開かない
-        // エラーログは既にUIで通知するためconsoleは不要
-        setIsCheckingStatus(false);
-        return;
-      } finally {
-        setIsCheckingStatus(false);
+      
+      // 参加していない場合のみ作成ページへ遷移
+      const targetGameId = gameId || selectedGame?.id;
+      
+      if (targetGameId) {
+        // 特定のゲームが指定されている場合はそのゲームの投稿ページに遷移
+        router.push(`/post/${targetGameId}`);
+      } else {
+        // ゲームが選択されていない場合はゲーム選択ページに遷移
+        router.push('/search');
       }
+      
+    } catch (_error) {
+      // エラーが発生した場合は安全のためフォームを開かない
+      // エラーログは既にUIで通知するためconsoleは不要
+    } finally {
+      setIsCheckingStatus(false);
     }
-
-    // ゲームIDの決定
-    const targetGameId = gameId || selectedGame?.id;
-    
-    if (targetGameId) {
-      // 特定のゲームが指定されている場合はそのゲームの投稿ページに遷移
-      router.push(`/post/${targetGameId}`);
-    } else {
-      // ゲームが選択されていない場合はゲーム選択ページに遷移
-      router.push('/search');
-    }
-  }, [isAuthenticated, router, selectedGame?.id, gameId, isParticipating, isCacheValid, refetch]);
+  }, [isAuthenticated, router, selectedGame?.id, gameId, refetch]);
 
 
   return (
