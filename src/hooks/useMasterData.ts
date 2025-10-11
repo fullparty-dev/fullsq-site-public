@@ -1,36 +1,10 @@
 import { useEffect } from 'react';
 
 import { useMasterDataStore } from '@/store/useMasterDataStore';
-import type { 
-  Game, Plan, Badge, VcTool, Device, AgeGroup,
-  PartyType, UserRole, RelationType, UserStatus
-} from '@prisma/client';
-import type {
-  GameRankInfoExtended,
-  RoleDefinitionExtended,
-  GameStyleTagsExtended,
-  GameModeExtended,
-  GameMaxMembersExtended
-} from '@/types/masterData';
+import type { MasterDataResponse } from '@/lib/api/masterData';
 
-interface MasterData {
-  games: Game[];
-  plans: Plan[];
-  badges: Badge[];
-  vcTools: VcTool[];
-  devices: Device[];
-  ageGroups: AgeGroup[];
-  partyStatuses: string[];
-  partyTypes: PartyType[];
-  userRoles: UserRole[];
-  relationTypes: RelationType[];
-  userStatuses: UserStatus[];
-  gameModes: GameModeExtended[];
-  gameMaxMembers: GameMaxMembersExtended[];
-  gameStyleTags: GameStyleTagsExtended[];
-  gameRankInfos: GameRankInfoExtended[];
-  roleDefinitions: RoleDefinitionExtended[];
-}
+// 新しい構造化型を使用（MasterDataResponseから直接インポート）
+type MasterData = MasterDataResponse;
 
 interface UseMasterDataReturn {
   data: MasterData | null;
