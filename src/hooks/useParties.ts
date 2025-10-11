@@ -1,13 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 
 import { useAuth } from '@/hooks/useAuth';
-import { getParties } from '@/lib/api/parties';
-import type { Party } from '@prisma/client';
+import { getParties, type PartyWithDetails } from '@/lib/api/parties';
 import type { UsePartiesOptions } from '@/types/schema';
 
 export function useParties(options: UsePartiesOptions = {}) {
   const { isAuthenticated, user } = useAuth();
-  const [parties, setParties] = useState<Party[]>([]);
+  const [parties, setParties] = useState<PartyWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -46,8 +45,9 @@ export function useParties(options: UsePartiesOptions = {}) {
 
 
   // 参加中のパーティのみをフィルタリング
-  // 注意: Party型にmembersプロパティが存在しないため、現在は空配列を返す
-  const participatingParties: Party[] = [];
+  const participatingParties: PartyWithDetails[] = parties.filter(party =>
+    party.members?.some(member => member.userId === user?.id && !member.leftAt)
+  );
 
   // ホストしているパーティのみをフィルタリング
   const hostingParties = parties.filter(party => 

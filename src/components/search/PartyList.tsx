@@ -38,8 +38,8 @@ export default function PartyList({
         <PartyCard
           key={party.id}
           party={party}
-          onJoinParty={onJoinParty}
-          currentUserId={currentUserId}
+          {...(onJoinParty && { onJoinParty })}
+          {...(currentUserId && { currentUserId })}
         />
       ))}
     </div>

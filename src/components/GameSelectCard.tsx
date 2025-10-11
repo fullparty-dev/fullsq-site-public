@@ -92,7 +92,7 @@ export default function GameSelectCard({
                       
                       // ストア更新は任意（必須ではない）
                       try {
-                        const modes = masterData?.gameModes.find((m) => m.gameId === game.id)?.modes ?? [];
+                        const modes = masterData?.modes?.filter((m) => m.gameId === game.id) ?? [];
                         useGameStore.getState().setGameAndModes(game, modes);
                       } catch {
                         // ストア更新エラーは無視

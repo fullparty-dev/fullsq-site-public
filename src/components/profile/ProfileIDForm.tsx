@@ -10,6 +10,7 @@ import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useMasterData } from "@/hooks/useMasterData";
 import { getAuthHeaders } from "@/lib/auth";
+import type { UserGameProfileWithIds } from "@/types/schema";
 
 export function ProfileIDForm() {
   const router = useRouter();
@@ -35,13 +36,12 @@ export function ProfileIDForm() {
   useEffect(() => {
     // ユーザーデータが読み込まれたら初期化
     if (userData?.gameProfile) {
-      const gameProfile = userData.gameProfile;
+      // APIから返されたgameProfileは既にgameIds/vcIdsがRecord型に変換済み
+      const gameProfile = userData.gameProfile as UserGameProfileWithIds;
       
       // 構造化データから初期化（APIで既にRecord型に変換済み）
-      const ingameIdData: Record<string, string> = 
-        (gameProfile.gameIds as Record<string, string> | undefined) || {};
-      const vcIdData: Record<string, string> = 
-        (gameProfile.vcIds as Record<string, string> | undefined) || {};
+      const ingameIdData: Record<string, string> = gameProfile.gameIds || {};
+      const vcIdData: Record<string, string> = gameProfile.vcIds || {};
       
       setIngameId(ingameIdData);
       setVcId(vcIdData);

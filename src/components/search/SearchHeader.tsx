@@ -54,7 +54,7 @@ export default function SearchHeader({
   
   // URLパラメータから直接取得（ストア依存を削除）
   const game = gameId ? (masterData?.games.find((g) => g.id === gameId) || null) : null;
-  const modes = game ? (masterData?.gameModes.find((m) => m.gameId === gameId)?.modes ?? []) : [];
+  const modes = game ? (masterData?.modes?.filter((m) => m.gameId === gameId) ?? []) : [];
   const modeId = propModeId || (modes[0]?.id ?? null);
 
   const router = useRouter();

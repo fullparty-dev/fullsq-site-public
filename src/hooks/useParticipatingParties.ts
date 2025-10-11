@@ -2,15 +2,14 @@ import { useState, useEffect, useCallback } from 'react';
 
 import { useAuth } from '@/hooks/useAuth';
 import { useApiDebounce } from '@/hooks/useDebounce';
-import { getParticipatingParties } from '@/lib/api/parties';
-import type { Party } from '@prisma/client';
+import { getParticipatingParties, type PartyWithDetails } from '@/lib/api/parties';
 
 /**
  * パーティ状態を管理するフック
  */
 export function useParties() {
   const { user, isAuthenticated } = useAuth();
-  const [parties, setParties] = useState<Party[]>([]);
+  const [parties, setParties] = useState<PartyWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 

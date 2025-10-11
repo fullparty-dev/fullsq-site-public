@@ -43,7 +43,7 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
   // URLパラメータから直接ゲーム情報を取得（ハイドレーション不要）
   const game = masterData?.games.find((g) => g.id === gameId) || null;
   const modes = useMemo(() => 
-    game ? (masterData?.gameModes.find((m) => m.gameId === gameId)?.modes ?? []) : [], 
+    game ? (masterData?.modes?.filter((m) => m.gameId === gameId) ?? []) : [],
     [game, gameId, masterData]
   );
   
@@ -102,7 +102,7 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     
     // ストアも更新（新しいゲームページで読み込まれる）
     const newGame = masterData?.games.find((g) => g.id === newGameId);
-    const newModes = newGame ? (masterData?.gameModes.find((m) => m.gameId === newGameId)?.modes ?? []) : [];
+    const newModes = newGame ? (masterData?.modes?.filter((m) => m.gameId === newGameId) ?? []) : [];
     if (newGame) {
       useGameStore.getState().setGameAndModes(newGame, newModes);
     }

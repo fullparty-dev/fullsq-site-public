@@ -7,6 +7,7 @@ import { useEffect, useState } from "react";
 import { ProfileLayout } from "@/components/profile/ProfileLayout";
 import { Button } from "@/components/ui/button";
 import type { User, UserGameProfile } from "@prisma/client";
+import type { UserGameProfileWithIds } from "@/types/schema";
 
 import { Card } from "@/components/ui/card";
 
@@ -14,7 +15,7 @@ import { useMasterData } from "@/hooks/useMasterData";
 
 type MyProfileViewProps = {
   user: User;
-  gameProfile?: UserGameProfile | null;
+  gameProfile?: UserGameProfileWithIds | null;
   isSelf?: boolean;
 };
 

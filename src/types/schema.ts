@@ -2,7 +2,14 @@
 // 注意: 基本的なエンティティ型（User, Party等）はPrisma型を直接使用
 // ここではフロントエンド専用の拡張型と変換関数のみを定義
 
-import type { Party } from '@prisma/client';
+import type { Party, UserGameProfile } from '@prisma/client';
+
+/* ----------------------------- APIレスポンス拡張型 ----------------------------- */
+// APIから返されるUserGameProfile（gameIds/vcIdsが変換済み）
+export type UserGameProfileWithIds = UserGameProfile & {
+  gameIds?: Record<string, string>;
+  vcIds?: Record<string, string>;
+};
 
 /* ----------------------------- 型変換ヘルパー ----------------------------- */
 // Prismaの型からDate型をstring型に変換する型
@@ -25,11 +32,16 @@ export type PartyWithStringDates = Omit<ConvertDatesToStrings<Party>, 'partyStat
   members: Array<{
     id: string;
     userId: string;
+    leftAt?: string | null;
     user: {
       id: string;
       name: string;
       displayID: string;
       avatarUrl?: string;
+      gameProfile?: {
+        gameIds: Record<string, string>;
+        vcIds: Record<string, string>;
+      } | null;
     };
   }>;
   memberCount: number;
@@ -134,6 +146,7 @@ export type UsePartyStatusReturn = {
 
 // パーティリストのプロパティ
 export type PartyListProps = {
+  currentUserId?: string;
   parties: Array<{
     id: string;
     gameTitle: string;

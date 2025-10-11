@@ -26,7 +26,6 @@ import { usePartyStatus } from '@/hooks/usePartyStatus';
 import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { getParties, joinParty, type PartyWithDetails } from '@/lib/api/parties';
 import { useGameStore } from '@/store/useGameStore';
-import type { Party } from '@prisma/client';
 
 export default function SearchPage({ params }: { params: Promise<{ title: string }> }) {
   const resolvedParams = use(params);
@@ -482,7 +481,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                       id: party.host?.id || party.hostId,
                       name: party.host?.name || 'Unknown',
                       displayID: party.host?.displayID || 'unknown',
-                      avatarUrl: party.host?.avatarUrl || undefined
+                      ...(party.host?.avatarUrl && { avatarUrl: party.host.avatarUrl })
                     },
                     members: (party.members || []).map(member => ({
                       id: member.id,
@@ -491,7 +490,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                         id: member.user?.id || member.userId,
                         name: member.user?.name || 'Unknown',
                         displayID: member.user?.displayID || 'unknown',
-                        avatarUrl: member.user?.avatarUrl || undefined
+                        ...(member.user?.avatarUrl && { avatarUrl: member.user.avatarUrl })
                       }
                     })),
                     partyStatus: party.partyStatus as 'open' | 'closed',
@@ -535,26 +534,26 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           {selectedParty && (
             <div className="-mx-2">
               <PartyCard
-                party={{
-                  id: selectedParty.id,
-                  gameTitle: selectedParty.gameTitle,
-                  hostId: selectedParty.hostId,
-                  host: {
-                    id: selectedParty.host?.id || selectedParty.hostId,
-                    name: selectedParty.host?.name || 'Unknown',
-                    displayID: selectedParty.host?.displayID || 'unknown',
-                    avatarUrl: selectedParty.host?.avatarUrl || undefined
-                  },
-                  members: (selectedParty.members || []).map(member => ({
-                    id: member.id,
-                    userId: member.userId,
-                    user: {
-                      id: member.user?.id || member.userId,
-                      name: member.user?.name || 'Unknown',
-                      displayID: member.user?.displayID || 'unknown',
-                      avatarUrl: member.user?.avatarUrl || undefined
-                    }
-                  })),
+                  party={{
+                   id: selectedParty.id,
+                   gameTitle: selectedParty.gameTitle,
+                   hostId: selectedParty.hostId,
+                   host: {
+                     id: selectedParty.host?.id || selectedParty.hostId,
+                     name: selectedParty.host?.name || 'Unknown',
+                     displayID: selectedParty.host?.displayID || 'unknown',
+                     ...(selectedParty.host?.avatarUrl && { avatarUrl: selectedParty.host.avatarUrl })
+                   },
+                   members: (selectedParty.members || []).map(member => ({
+                     id: member.id,
+                     userId: member.userId,
+                     user: {
+                       id: member.user?.id || member.userId,
+                       name: member.user?.name || 'Unknown',
+                       displayID: member.user?.displayID || 'unknown',
+                       ...(member.user?.avatarUrl && { avatarUrl: member.user.avatarUrl })
+                     }
+                   })),
                   partyStatus: selectedParty.partyStatus as 'open' | 'closed',
                   recruitmentStatus: selectedParty.recruitmentStatus as 'available' | 'full',
                   memberCount: selectedParty.members?.length || 0,
