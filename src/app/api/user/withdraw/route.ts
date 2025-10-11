@@ -94,7 +94,7 @@ export async function POST(request: NextRequest) {
 
     // アクティブなパーティから退出
     const activeParties = dbUser.partyMembers.filter(member => 
-      member.party.status === 'open' && !member.leftAt
+      member.party.partyStatus === 'open' && !member.leftAt
     );
 
     for (const member of activeParties) {
@@ -106,14 +106,16 @@ export async function POST(request: NextRequest) {
 
     // ホストしているパーティを閉じる
     const hostedParties = dbUser.hostedParties.filter(party => 
-      party.status === 'open'
+      party.partyStatus === 'open'
     );
 
     for (const party of hostedParties) {
       await prisma.party.update({
         where: { id: party.id },
         data: { 
-          status: 'cancelled',
+          partyStatus: 'closed',
+          recruitmentStatus: null,
+          terminationReason: 'cancelled',
           endedAt: withdrawDate
         }
       });

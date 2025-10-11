@@ -48,7 +48,6 @@ interface AdminUser {
   premiumStartAt?: string;
   premiumEndAt?: string;
   coinBalance: number;
-  accountRestrictionLevel: string;
   specialFlags: string[];
   promoCodeHistory: string[];
   // UserGameProfile fields
@@ -318,7 +317,6 @@ export default function AdminUserInfoPage() {
                           <div><span className="font-medium">評価スコア:</span> {user.reputationScore}</div>
                           <div><span className="font-medium">ホストパーティ:</span> {user.hostedPartyCount}</div>
                           <div><span className="font-medium">参加パーティ:</span> {user.joinedPartyCount}</div>
-                          <div><span className="font-medium">制限レベル:</span> {user.accountRestrictionLevel}</div>
                           <div><span className="font-medium">Discord連携:</span> {user.isDiscordLinked ? 'あり' : 'なし'}</div>
                         </div>
                       </div>

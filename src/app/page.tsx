@@ -168,11 +168,31 @@ export default function Home() {
         </div>
         
         {/* 2. メインタイトル */}
-        <h1 className="text-[hsl(var(--theme-foreground))] font-bold text-xl sm:text-3xl">フルパを当たり前に。FPSで最高のチームメイトを見つけよう</h1>
+        <h1 className="text-[hsl(var(--theme-foreground))] font-bold text-xl sm:text-3xl">3分でフルパ成立。もう1人ずつフレンド探しは不要。</h1>
         <p className="text-[hsl(var(--theme-foreground))] text-sm sm:text-base max-w-2xl leading-relaxed">
-          FullSqはFPS専用のパーティ結成サービス。<br />
-          ランクやプレイスタイルが合う仲間を瞬時に見つけて、一緒に勝利を目指しましょう。
+          <strong>FullSq = フルパを瞬時に結成</strong><br />
+          ランク・プレイスタイルが合う仲間を一度に集めて、全員のID交換。<br />
+          Discord募集より速く、確実に。今すぐゲームを始めよう。
         </p>
+        
+        {/* 差別化ポイント */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mt-6 text-left">
+          <div className="bg-[hsl(var(--card))] p-4 rounded-lg border border-[hsl(var(--border))]">
+            <div className="text-2xl mb-2">⚡</div>
+            <h3 className="font-bold mb-1 text-[hsl(var(--theme-foreground))]">3分で成立</h3>
+            <p className="text-xs text-[hsl(var(--muted-foreground))]">パーティ作成→参加→ID交換。ワンクリックで完結</p>
+          </div>
+          <div className="bg-[hsl(var(--card))] p-4 rounded-lg border border-[hsl(var(--border))]">
+            <div className="text-2xl mb-2">🎯</div>
+            <h3 className="font-bold mb-1 text-[hsl(var(--theme-foreground))]">ランク帯で絞込</h3>
+            <p className="text-xs text-[hsl(var(--muted-foreground))]">自分に合ったレベルの仲間が見つかる</p>
+          </div>
+          <div className="bg-[hsl(var(--card))] p-4 rounded-lg border border-[hsl(var(--border))]">
+            <div className="text-2xl mb-2">🤝</div>
+            <h3 className="font-bold mb-1 text-[hsl(var(--theme-foreground))]">一括ID交換</h3>
+            <p className="text-xs text-[hsl(var(--muted-foreground))]">もう1人ずつDMでやり取りしなくていい</p>
+          </div>
+        </div>
         
         {/* 3. ゲーム選択とWeb版CTA */}
         <div className="mt-8 flex flex-col sm:flex-row gap-3 items-center justify-center">

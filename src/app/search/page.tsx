@@ -18,7 +18,7 @@ export default function SearchIndexPage() {
   // 常に即座に表示（ハイドレーション不要）
   return (
     <div className="px-4 py-6">
-      <h1 className="text-white font-bold mb-4">ゲームを選んで検索</h1>
+      <h1 className="text-[hsl(var(--ui-white))] font-bold mb-4">ゲームを選んで検索</h1>
       <GameSelectCard onSelect={handleSelect} />
     </div>
   );

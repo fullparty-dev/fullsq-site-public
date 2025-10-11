@@ -28,53 +28,24 @@ export default function HistoryTab() {
   const [evaluations, setEvaluations] = useState<Record<string, 'up' | 'down' | null>>({});
   const [isEvaluating, setIsEvaluating] = useState(false);
 
-  // フラットなユーザーリストに変換
-  const flatUserList = useMemo(() => {
-    const users: Array<{
-      userId: string;
-      user: {
-        id: string;
-        name: string;
-        displayID: string;
-        avatarUrl?: string;
-      };
-      matchId: string;
-      gameTitle: string;
-      startAt: string;
-      endedAt: string;
-      joinedAt: string;
-      leftAt?: string;
-    }> = [];
-
-    matchHistory.forEach(match => {
-      if (match.party?.members) {
-        match.party.members.forEach(member => {
-          // 自分は除外
-          if (member.userId !== user?.id) {
-            users.push({
-              userId: member.userId,
-              user: member.user,
-              matchId: match.id,
-              gameTitle: match.gameTitle,
-              startAt: match.startAt,
-              endedAt: match.endedAt,
-              joinedAt: member.joinedAt,
-              ...(member.leftAt ? { leftAt: member.leftAt } : {})
-            });
-          }
-        });
-      }
-    });
-
-    // 遭遇した順（最新のマッチから、各マッチ内では参加順）でソート
-    return users.sort((a, b) => {
-      // まずマッチの開始時刻でソート（新しい順）
-      const matchComparison = new Date(b.startAt).getTime() - new Date(a.startAt).getTime();
-      if (matchComparison !== 0) return matchComparison;
+  // パーティごとにグループ化したリストに変換
+  const groupedMatches = useMemo(() => {
+    return matchHistory.map(match => {
+      if (!match.party?.members) return null;
       
-      // 同じマッチ内では参加順でソート
-      return new Date(a.joinedAt).getTime() - new Date(b.joinedAt).getTime();
-    });
+      // 自分以外のメンバーを遭遇順（参加順）でソート
+      const otherMembers = match.party.members
+        .filter(member => member.userId !== user?.id)
+        .sort((a, b) => new Date(a.joinedAt).getTime() - new Date(b.joinedAt).getTime());
+      
+      return {
+        matchId: match.id,
+        gameTitle: match.gameTitle,
+        startAt: match.startAt,
+        endedAt: match.endedAt,
+        members: otherMembers
+      };
+    }).filter(Boolean);
   }, [matchHistory, user?.id]);
 
   const toast = useToast();
@@ -151,13 +122,23 @@ export default function HistoryTab() {
     }
   }, [isAuthenticated, user, fetchMatchHistory]);
 
-  // フラットなユーザーリストが更新されたら過去の評価を読み込む
+  // 過去の評価を読み込む
   useEffect(() => {
-    if (flatUserList.length > 0) {
-      const allUserIds = flatUserList.map(user => user.userId);
+    const allUserIds: string[] = [];
+    groupedMatches.forEach(match => {
+      if (match) {
+        match.members.forEach(member => {
+          if (!allUserIds.includes(member.userId)) {
+            allUserIds.push(member.userId);
+          }
+        });
+      }
+    });
+    
+    if (allUserIds.length > 0) {
       loadPastEvaluations(allUserIds);
     }
-  }, [flatUserList, loadPastEvaluations]);
+  }, [groupedMatches, loadPastEvaluations]);
 
   // さらに読み込む
   const loadMore = () => {
@@ -210,13 +191,6 @@ export default function HistoryTab() {
     }
   };
 
-  const formatDate = (dateString: string) => {
-    return new Date(dateString).toLocaleDateString('ja-JP', {
-      year: 'numeric',
-      month: 'long',
-      day: 'numeric'
-    });
-  };
 
 
 
@@ -242,71 +216,96 @@ export default function HistoryTab() {
       <div className="p-4 space-y-4">
 
 
-      {/* フラットなユーザーリスト */}
-      {flatUserList.length === 0 && !loading ? (
+      {/* パーティごとにグループ化したリスト */}
+      {groupedMatches.length === 0 && !loading ? (
         <Card className="w-full">
           <CardContent className="p-6 text-center">
             <Users className="h-12 w-12 mx-auto mb-4 text-muted-foreground" />
-            <h3 className="text-lg font-semibold mb-2">出会ったユーザーがいません</h3>
+            <h3 className="text-lg font-semibold mb-2">マッチ履歴がありません</h3>
             <p className="text-muted-foreground">
-              パーティに参加すると、ここに出会ったユーザーが表示されます。
+              パーティに参加すると、ここにマッチ履歴が表示されます。
             </p>
           </CardContent>
         </Card>
       ) : (
-        <div className="space-y-2">
-          {flatUserList.map((userInfo) => {
-            const currentRating = evaluations[userInfo.userId] || null;
+        <div className="space-y-6">
+          {groupedMatches.map((match) => {
+            if (!match) return null;
             
             return (
-              <Card key={`${userInfo.matchId}-${userInfo.userId}`}>
-                <CardContent className="p-4">
-                  <div className="flex items-center justify-between">
-                    <div className="flex items-center space-x-3">
-                      <SmartAvatar 
-                        src={userInfo.user.avatarUrl || null} 
-                        alt={userInfo.user.name}
-                        className="h-10 w-10 cursor-pointer"
-                        size={40}
-                        onClick={() => window.location.href = `/profile/${userInfo.user.displayID}`}
-                      />
-                      <div>
-                        <div className="flex items-center space-x-2">
-                          <span 
-                            className="font-medium cursor-pointer"
-                            onClick={() => window.location.href = `/profile/${userInfo.user.displayID}`}
-                          >
-                            {userInfo.user.name}
-                          </span>
-                        </div>
-                        <div className="text-sm text-muted-foreground">
-                          @{userInfo.user.displayID}
-                        </div>
-                        <div className="text-xs text-muted-foreground">
-                          {userInfo.gameTitle} • {formatDate(userInfo.startAt)}
-                        </div>
-                      </div>
-                    </div>
-                    
-                    <div className="flex space-x-2">
-                      <Badge
-                        variant={currentRating === 'up' ? 'filterSelected' : 'filter'}
-                        className={`p-2 ${isEvaluating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
-                        onClick={isEvaluating ? undefined : () => handleEvaluation(userInfo.userId, 'up')}
-                      >
-                        <ThumbsUp className="h-4 w-4" />
-                      </Badge>
-                      <Badge
-                        variant={currentRating === 'down' ? 'filterSelected' : 'filter'}
-                        className={`p-2 ${isEvaluating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
-                        onClick={isEvaluating ? undefined : () => handleEvaluation(userInfo.userId, 'down')}
-                      >
-                        <ThumbsDown className="h-4 w-4" />
-                      </Badge>
-                    </div>
+              <div key={match.matchId} className="space-y-2">
+                {/* パーティヘッダー */}
+                <div className="flex items-center justify-between px-2 py-1 border-b border-border">
+                  <div className="flex items-center gap-2">
+                    <History className="h-4 w-4 text-muted-foreground" />
+                    <span className="font-semibold text-sm">{match.gameTitle}</span>
+                    <span className="text-xs text-muted-foreground">
+                      {new Date(match.startAt).toLocaleString('ja-JP', { 
+                        month: 'short', 
+                        day: 'numeric', 
+                        hour: '2-digit', 
+                        minute: '2-digit' 
+                      })}
+                    </span>
                   </div>
-                </CardContent>
-              </Card>
+                  <Badge variant="outline" className="text-xs pointer-events-none">
+                    {match.members.length}人
+                  </Badge>
+                </div>
+                
+                {/* メンバーリスト */}
+                {match.members.map((member) => {
+                  const currentRating = evaluations[member.userId] || null;
+                  
+                  return (
+                    <Card key={member.userId}>
+                      <CardContent className="p-3">
+                        <div className="flex items-center justify-between">
+                          <div className="flex items-center space-x-3">
+                            <SmartAvatar 
+                              src={member.user.avatarUrl || null} 
+                              alt={member.user.name}
+                              className="h-10 w-10 cursor-pointer"
+                              size={40}
+                              onClick={() => window.location.href = `/profile/${member.user.displayID}`}
+                            />
+                            <div>
+                              <div className="flex items-center space-x-2">
+                                <span 
+                                  className="font-medium cursor-pointer text-sm"
+                                  onClick={() => window.location.href = `/profile/${member.user.displayID}`}
+                                >
+                                  {member.user.name}
+                                </span>
+                              </div>
+                              <div className="text-xs text-muted-foreground">
+                                @{member.user.displayID}
+                              </div>
+                            </div>
+                          </div>
+                          
+                          <div className="flex space-x-2">
+                            <Badge
+                              variant={currentRating === 'up' ? 'filterSelected' : 'filter'}
+                              className={`p-2 ${isEvaluating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+                              onClick={isEvaluating ? undefined : () => handleEvaluation(member.userId, 'up')}
+                            >
+                              <ThumbsUp className="h-4 w-4" />
+                            </Badge>
+                            <Badge
+                              variant={currentRating === 'down' ? 'filterSelected' : 'filter'}
+                              className={`p-2 ${isEvaluating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
+                              onClick={isEvaluating ? undefined : () => handleEvaluation(member.userId, 'down')}
+                            >
+                              <ThumbsDown className="h-4 w-4" />
+                            </Badge>
+                          </div>
+                        </div>
+                      </CardContent>
+                    </Card>
+                  );
+                })}
+              </div>
             );
           })}
         </div>

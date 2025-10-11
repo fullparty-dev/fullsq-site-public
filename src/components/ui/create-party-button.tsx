@@ -22,9 +22,11 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { selectedGame } = useGameStore();
-  const { refetch: refetchPartyStatus } = usePartyStatus();
+  const { refetch } = usePartyStatus();
+  
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [isPartyLimitDialogOpen, setIsPartyLimitDialogOpen] = useState(false);
+  const [isCheckingStatus, setIsCheckingStatus] = useState(false);
 
 
 
@@ -34,43 +36,59 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
       return;
     }
 
-    // パーティ状況を最新に更新
-    const latestPartyStatus = await refetchPartyStatus();
+    // 🔧 修正: 常に最新状態を確認してから判断（UXバグ対策）
+    setIsCheckingStatus(true);
     
-    // 最新の状態を直接チェック
-    const currentIsParticipating = latestPartyStatus?.isParticipating && latestPartyStatus.party;
-    if (currentIsParticipating) {
-      setIsPartyLimitDialogOpen(true);
-      return;
+    try {
+      // 最新のパーティ参加状況を取得
+      const latestStatus = await refetch();
+      
+      // 参加中の場合はモーダル表示して終了
+      if (latestStatus.isParticipating) {
+        setIsPartyLimitDialogOpen(true);
+        return;
+      }
+      
+      // 参加していない場合のみ作成ページへ遷移
+      const targetGameId = gameId || selectedGame?.id;
+      
+      if (targetGameId) {
+        // 特定のゲームが指定されている場合はそのゲームの投稿ページに遷移
+        router.push(`/post/${targetGameId}`);
+      } else {
+        // ゲームが選択されていない場合はゲーム選択ページに遷移
+        router.push('/search');
+      }
+      
+    } catch (_error) {
+      // エラーが発生した場合は安全のためフォームを開かない
+      // エラーログは既にUIで通知するためconsoleは不要
+    } finally {
+      setIsCheckingStatus(false);
     }
-
-    // ゲームIDの決定
-    const targetGameId = gameId || selectedGame?.id;
-    
-    if (targetGameId) {
-      // 特定のゲームが指定されている場合はそのゲームの投稿ページに遷移
-      router.push(`/post/${targetGameId}`);
-    } else {
-      // ゲームが選択されていない場合はゲーム選択ページに遷移
-      router.push('/search');
-    }
-  }, [isAuthenticated, router, selectedGame?.id, gameId, refetchPartyStatus]);
+  }, [isAuthenticated, router, selectedGame?.id, gameId, refetch]);
 
 
   return (
     <>
       <Button
         onClick={handleCreateParty}
+        disabled={isCheckingStatus}
         className={cn(
           'fixed bottom-24 right-6 w-14 h-14 rounded-full z-50 transition-all duration-200',
           'bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-lg',
           'hover:scale-105 active:scale-95',
           'flex items-center justify-center',
           '[&_svg]:!size-6',
+          isCheckingStatus && 'opacity-50 cursor-not-allowed',
           className
         )}
       >
-        <Plus />
+        {isCheckingStatus ? (
+          <div className="w-6 h-6 border-2 border-current border-t-transparent rounded-full animate-spin" />
+        ) : (
+          <Plus />
+        )}
       </Button>
 
       {/* 認証ダイアログ */}

@@ -3,30 +3,10 @@ import { create } from 'zustand';
 import { CACHE, STORAGE_KEYS } from '@/lib/constants';
 import { requestJson } from '@/lib/http';
 import { getJsonFromStorage, setJsonToStorage } from '@/lib/json-utils';
-import type { 
-  Game, Plan, Badge, VcTool, Device, AgeGroup,
-  PartyStatus, PartyType, UserRole, RelationType, UserStatus,
-  GameMode, GameMaxMembers, GameStyleTags, GameRankInfo, RoleDefinition 
-} from '@/types/schema';
+import type { MasterDataResponse } from '@/lib/api/masterData';
 
-interface MasterData {
-  games: Game[];
-  plans: Plan[];
-  badges: Badge[];
-  vcTools: VcTool[];
-  devices: Device[];
-  ageGroups: AgeGroup[];
-  partyStatuses: PartyStatus[];
-  partyTypes: PartyType[];
-  userRoles: UserRole[];
-  relationTypes: RelationType[];
-  userStatuses: UserStatus[];
-  gameModes: GameMode[];
-  gameMaxMembers: GameMaxMembers[];
-  gameStyleTags: GameStyleTags[];
-  gameRankInfos: GameRankInfo[];
-  roleDefinitions: RoleDefinition[];
-}
+// 新しい構造化型を使用（MasterDataResponseから直接インポート）
+type MasterData = MasterDataResponse;
 
 interface MasterDataState {
   data: MasterData | null;

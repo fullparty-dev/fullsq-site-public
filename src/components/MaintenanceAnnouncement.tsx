@@ -43,7 +43,7 @@ export function MaintenanceAnnouncement() {
         {/* 一行目: メンテナンス状態と時刻 */}
         <div className="flex items-center justify-center gap-2">
           {maintenanceInfo?.status === 'emergency' ? (
-            <AlertTriangle className="h-4 w-4 text-red-500" />
+            <AlertTriangle className="h-4 w-4 text-[hsl(var(--ui-red-500))]" />
           ) : (
             <Wrench className="h-4 w-4 text-orange-500" />
           )}

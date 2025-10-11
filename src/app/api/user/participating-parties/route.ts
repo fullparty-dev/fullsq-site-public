@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { prisma } from '@/lib/prisma';
 import { createServerSupabaseClient } from '@/lib/supabase';
+import { convertGameIdsToRecord, convertVcIdsToRecord } from '@/types/schema';
 
 export async function GET(request: NextRequest) {
   try {
@@ -28,6 +29,7 @@ export async function GET(request: NextRequest) {
     }
 
     // ユーザーが現在参加しているパーティを取得（最適化済み）
+    // ホストとメンバーで分けて取得
     const participatingParties = await prisma.party.findMany({
       where: {
         OR: [
@@ -41,14 +43,11 @@ export async function GET(request: NextRequest) {
             }
           } // メンバーとして参加
         ],
-        status: 'open',
-        deletedAt: null
+        partyStatus: 'open'
       },
       include: {
         members: {
-          where: {
-            leftAt: null // 退出していないメンバーのみ
-          },
+          // 全メンバーを取得（フィルタリングは後で行う）
           include: {
             user: {
               select: {
@@ -86,10 +85,29 @@ export async function GET(request: NextRequest) {
         createdAt: 'desc'
       }
     });
+    
+    // ホストの場合も退出済みかチェック
+    const activeParties = participatingParties.filter(party => {
+      // メンバーとして参加している場合は既にleftAtでフィルタ済み
+      if (party.hostId !== user.id) {
+        return true; // メンバーとして参加 → OK
+      }
+      
+      // ホストの場合：membersテーブルに自分のレコードがあり、leftAt = null か確認
+      const myMemberRecord = party.members.find(m => m.userId === user.id);
+      
+      // memberレコードがない = ホストのみ = まだ誰も参加していない = アクティブ
+      if (!myMemberRecord) {
+        return true;
+      }
+      
+      // memberレコードがあり、leftAtがnull = アクティブ
+      return myMemberRecord.leftAt === null;
+    });
 
     return NextResponse.json({
       success: true,
-      parties: participatingParties.map(party => ({
+      parties: activeParties.map(party => ({
         id: party.id,
         hostId: party.hostId,
         gameTitle: party.gameTitle,
@@ -104,7 +122,9 @@ export async function GET(request: NextRequest) {
         createdAt: party.createdAt.toISOString(),
         updatedAt: party.updatedAt.toISOString(),
         isFullConfirmed: party.isFullConfirmed,
-        status: party.status,
+        partyStatus: party.partyStatus,
+        recruitmentStatus: party.recruitmentStatus,
+        terminationReason: party.terminationReason,
         endedAt: party.endedAt?.toISOString(),
         isRated: party.isRated,
         hasBeenEstablished: party.hasBeenEstablished,
@@ -114,6 +134,16 @@ export async function GET(request: NextRequest) {
         roles: party.roles,
         isHost: party.hostId === user.id,
         memberCount: party.members.length,
+        host: {
+          id: party.host.id,
+          displayID: party.host.displayID,
+          name: party.host.name,
+          avatarUrl: party.host.avatarUrl,
+          gameProfile: party.host.gameProfile ? {
+            gameIds: convertGameIdsToRecord(party.host.gameProfile.gameIds),
+            vcIds: convertVcIdsToRecord(party.host.gameProfile.vcIds)
+          } : null
+        },
         members: party.members.map(member => ({
           id: member.id,
           partyId: member.partyId,
@@ -127,8 +157,8 @@ export async function GET(request: NextRequest) {
             name: member.user.name,
             avatarUrl: member.user.avatarUrl,
             gameProfile: member.user.gameProfile ? {
-              gameIds: member.user.gameProfile.gameIds,
-              vcIds: member.user.gameProfile.vcIds
+              gameIds: convertGameIdsToRecord(member.user.gameProfile.gameIds),
+              vcIds: convertVcIdsToRecord(member.user.gameProfile.vcIds)
             } : null
           }
         }))

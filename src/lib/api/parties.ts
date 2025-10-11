@@ -2,7 +2,7 @@
 // Phase 2.4: API呼び出しの統一化
 
 import { requestJson, requestJsonWithAuth } from '@/lib/http';
-import type { Party } from '@/types/schema';
+import type { Party } from '@prisma/client';
 
 export interface GetPartiesParams {
   gameTitle?: string;
@@ -11,9 +11,46 @@ export interface GetPartiesParams {
   offset?: number;
 }
 
+// パーティレスポンスの拡張型（host/members情報を含む）
+export interface PartyWithDetails extends Omit<Party, 'startAt' | 'createdAt' | 'updatedAt' | 'endedAt' | 'deletedAt'> {
+  startAt: string;
+  createdAt: string;
+  updatedAt: string;
+  endedAt?: string | null;
+  deletedAt?: string | null;
+  host: {
+    id: string;
+    displayID: string;
+    name: string;
+    avatarUrl?: string | null;
+    gameProfile?: {
+      gameIds: Record<string, string>;
+      vcIds: Record<string, string>;
+    } | null;
+  };
+  members: Array<{
+    id: string;
+    partyId: string;
+    userId: string;
+    joinedAt: string;
+    leftAt?: string | null;
+    roles?: string[] | null;
+    user: {
+      id: string;
+      displayID: string;
+      name: string;
+      avatarUrl?: string | null;
+      gameProfile?: {
+        gameIds: Record<string, string>;
+        vcIds: Record<string, string>;
+      } | null;
+    };
+  }>;
+}
+
 export interface GetPartiesResponse {
   success: boolean;
-  parties: Party[];
+  parties: PartyWithDetails[];
   total?: number;
 }
 

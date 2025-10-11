@@ -26,10 +26,13 @@ import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
+import type { Party } from '@prisma/client';
+
 import { useAuth } from '@/hooks/useAuth';
 import { useMasterData } from '@/hooks/useMasterData';
+
+import { getImageUrl } from '@/lib/constants/defaultImages';
 import { supabase } from '@/lib/supabase';
-import type { Party, User, PartyMember } from '@/types/schema';
 
 interface PostFormProps {
   onSubmit: () => void;
@@ -50,11 +53,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   const getMaxMembersForGameMode = useCallback((gameId?: string, modeId?: string): number => {
     if (!gameId || !modeId || !masterData) return 6; // デフォルト値
 
-    const gameData = masterData.gameMaxMembers.find(game => game.gameId === gameId);
-    if (!gameData) return 6;
-
-    const modeData = gameData.modes.find(mode => mode.modeId === modeId);
-    return modeData?.maxMembers || 6;
+    // 新しい構造化データを使用（型アサーション不要）
+    const maxMemberRule = masterData.maxMembersRules?.find(
+      rule => rule.gameId === gameId && rule.modeId === modeId
+    );
+    return maxMemberRule?.maxMembers || 6;
   }, [masterData]);
 
   // 最大メンバー数の選択肢を生成
@@ -86,14 +89,14 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   // ゲームごとのプレイスタイルを取得
   const getPlayStylesForGame = (gameId?: string) => {
     if (!gameId || !masterData) return [];
-    const gameData = masterData.gameStyleTags.find(game => game.gameId === gameId);
-    return gameData?.styleTags || [];
+    // 新しい構造化データを使用
+    return masterData.styleTags?.filter(tag => tag.gameId === gameId) || [];
   };
 
   const playStyleOptions = getPlayStylesForGame(gameId);
 
   // ランク情報があるゲームかチェック
-  const hasRankInfo = gameId && masterData && masterData.gameRankInfos.some(game => game.gameId === gameId);
+  const hasRankInfo = gameId && masterData && masterData.ranks?.some(rank => rank.gameId === gameId);
   
   // ランクモードかチェック
   const isRankMode = modeId === 'rank';
@@ -101,7 +104,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   // ゲームに応じたランク範囲を取得する関数
   const getDefaultRankRange = useCallback((gameId?: string): [number, number] => {
     if (!gameId || !masterData) return [0, 7];
-    const gameRanks = masterData.gameRankInfos.find(game => game.gameId === gameId)?.ranks || [];
+    // 新しい構造化データを使用（order順にソート）
+    const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
     const maxRankIndex = gameRanks.length - 1;
     return [0, maxRankIndex];
   }, [masterData]);
@@ -143,7 +147,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
 
   // ゲーム別の役割定義を取得
   const gameRoles = gameId && masterData ? 
-    masterData.roleDefinitions.find(def => def.gameId === gameId)?.roles ?? [] : [];
+    masterData.roles?.filter(role => role.gameId === gameId) ?? [] : [];
 
   // 役割の追加/削除
   const toggleRole = (role: string) => {
@@ -193,9 +197,10 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     // ランクIDを取得（実際のカードと同じ形式）
     const getRankIds = (): string[] => {
       if (!hasRankInfo || !isRankMode || !masterData) return [];
-      const gameRanks = masterData.gameRankInfos.find(g => g.gameId === gameId)?.ranks;
+      // 新しい構造化データを使用（order順にソート）
+      const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
       if (!gameRanks) return [];
-      return formData.rankRange.map(index => gameRanks[index]?.id || '').filter(Boolean);
+      return formData.rankRange.map(index => gameRanks[index]?.rankId || '').filter(Boolean);
     };
     
     // ゲームタイプを適切に設定
@@ -206,60 +211,32 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     return {
       id: 'preview-party',
       hostId: user?.id || 'current-user',
+      creatorId: user?.id || 'current-user',
       gameTitle: gameId || 'apex',
       type: getGameType(),
-      startAt: getStartTime(),
+      startAt: new Date(getStartTime()),
       requireFull: formData.requireFull,
       maxMembers: formData.maxMembers,
       acceptedDevices: formData.acceptedDevices || [],
       rankRange: getRankIds(),
       vcTool: formData.vcTool || '',
       message: formData.message,
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
+      createdAt: new Date(),
+      updatedAt: new Date(),
+      deletedAt: null,
+      endedAt: null,
       isFullConfirmed: false,
-      status: 'open' as const,
+      partyStatus: 'open' as const,
+      recruitmentStatus: 'available' as const,
+      terminationReason: null,
       isRated: false,
       hasBeenEstablished: false,
       styleTags: formData.styleTags,
-      ...(formData.ageGroup ? { ageGroup: formData.ageGroup } : {}),
-      ...(formData.roles.length > 0 ? { roles: formData.roles } : {}),
-      members: [generatePreviewPartyMember()] // プレビュー時は自分を参加者として追加
+      ageGroup: formData.ageGroup || null,
+      roles: formData.roles.length > 0 ? formData.roles : []
     };
   };
 
-  // プレビュー用のパーティメンバーデータを生成
-  const generatePreviewPartyMember = (): PartyMember => {
-    const previewUser: User = {
-      id: user?.id || 'current-user',
-      email: user?.email || 'preview@example.com',
-      displayID: userData?.displayID || 'あなた',
-      name: userData?.name || 'あなたの名前',
-      ...(userData?.avatarUrl ? { avatarUrl: userData.avatarUrl } : {}),
-      ...(userData?.bannerUrl ? { bannerUrl: userData.bannerUrl } : {}),
-      ...(userData?.bio ? { bio: userData.bio } : {}),
-      ...(userData?.clipUrl ? { clipUrl: userData.clipUrl } : {}),
-      devices: userData?.devices || ['PC'],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-      createdBy: 'email',
-      termsAcceptedAt: new Date().toISOString(),
-      isFirstLoginComplete: true,
-      inviteCode: 'INVITE123',
-      ...(userData?.usedInviteCode ? { usedInviteCode: userData.usedInviteCode } : {}),
-      ...(userData?.deletedAt ? { deletedAt: userData.deletedAt } : {})
-    };
-
-    return {
-      id: 'preview-member',
-      partyId: 'preview-party',
-      userId: user?.id || 'current-user',
-      joinedAt: new Date().toISOString(),
-      // leftAt は未設定時はフィールド自体を持たない
-      roles: formData.roles,
-      user: previewUser
-    };
-  };
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -337,7 +314,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
         ageGroup: formData.ageGroup || undefined,
         message: formData.message,
         roles: formData.roles.length > 0 ? formData.roles : undefined,
-        rankRange: hasRankInfo && isRankMode && masterData ? formData.rankRange.map(index => masterData.gameRankInfos.find(g => g.gameId === gameId)?.ranks[index]?.id || '').filter(Boolean) : undefined,
+        rankRange: hasRankInfo && isRankMode && masterData ? formData.rankRange.map(index => {
+          // 新しい構造化データを使用（order順にソート）
+          const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
+          return gameRanks[index]?.rankId || '';
+        }).filter(Boolean) : undefined,
         startTime: startTime // 開始時間を追加
       };
 
@@ -534,25 +515,25 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                 <div className={`grid gap-2 ${gameRoles.length <= 3 ? `grid-cols-${gameRoles.length}` : 'grid-cols-2'} ${formData.roles.length === 0 && hasValidationError ? 'border border-[hsl(var(--state-error-border))] rounded-lg p-2 bg-[hsl(var(--state-error-bg))]' : ''}`}>
                   {gameRoles
                     .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
-                    .map(role => {
-                    const isSelected = formData.roles.includes(role.id);
+                    .map((role) => {
+                    const isSelected = formData.roles.includes(role.roleId);
                     return (
                       <Badge
                         key={role.id}
                         variant={isSelected ? "filterSelected" : "filter"}
                         className={`cursor-pointer ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'} flex items-center justify-center`}
-                        onClick={() => toggleRole(role.id)}
+                        onClick={() => toggleRole(role.roleId)}
                       >
                         {role.iconType === 'material' || role.iconType === 'svg' ? (
                           gameId === 'valorant' ? (
                             <ValorantRoleIcon 
-                              roleId={role.id} 
+                              roleId={role.roleId} 
                               size={16}
                               className="mr-1" 
                             />
                           ) : (
                             <RoleIcon 
-                              roleId={role.id} 
+                              roleId={role.roleId} 
                               size={16}
                               className="mr-1" 
                             />
@@ -704,8 +685,10 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                     <SelectValue placeholder={isMobile ? "スタイル選択" : "プレイスタイルを選択"} />
                   </SelectTrigger>
                   <SelectContent>
-                    {playStyleOptions.map(style => (
-                      <SelectItem key={style.id} value={style.id}>
+                    {playStyleOptions
+                      .sort((a, b) => (a.order || 999) - (b.order || 999))
+                      .map((style) => (
+                      <SelectItem key={style.id} value={style.tagId}>
                         {style.name}
                       </SelectItem>
                     ))}
@@ -791,11 +774,43 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
             
             {/* プレビュー内容 */}
             <div className="flex justify-center">
-              <PartyCard
-                party={generatePreviewParty()}
-                {...(user?.id ? { currentUserId: user.id } : {})}
-                showJoinButton={true}
-              />
+              {(() => {
+                const previewParty = generatePreviewParty();
+                return (
+                  <PartyCard
+                    party={{
+                      ...previewParty,
+                      startAt: typeof previewParty.startAt === 'string' 
+                        ? previewParty.startAt 
+                        : previewParty.startAt instanceof Date 
+                          ? previewParty.startAt.toISOString() 
+                          : String(previewParty.startAt),
+                      ageGroup: previewParty.ageGroup || undefined,
+                      roles: previewParty.roles || undefined,
+                      host: {
+                        id: user?.id || 'current-user',
+                        name: userData?.name || 'あなた',
+                        displayID: userData?.displayID || 'あなた'
+                      },
+                      members: [{
+                        id: 'preview-host-member',
+                        userId: user?.id || 'current-user',
+                        roles: formData.roles,
+                        user: {
+                          id: user?.id || 'current-user',
+                          name: userData?.name || 'あなた',
+                          displayID: userData?.displayID || 'あなた',
+                          avatarUrl: getImageUrl(userData?.avatarUrl, 'AVATAR')
+                        }
+                      }],
+                      memberCount: 1,
+                      partyStatus: 'open' as const,
+                      recruitmentStatus: 'available' as const
+                    }}
+                    currentUserId={user?.id || 'current-user'}
+                  />
+                );
+              })()}
             </div>
           </div>
 

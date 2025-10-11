@@ -1,5 +1,6 @@
 "use client";
 
+import type { User, UserGameProfile } from "@prisma/client";
 import { User as UserIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
@@ -11,9 +12,9 @@ import UserProfileView from "@/components/profile/UserProfileView";
 import { PublicAuthGuard } from "@/components/ui/auth-guard";
 import { Button } from "@/components/ui/button";
 import { UserSearchButton } from "@/components/ui/user-search-button";
+
 import { useAuth } from "@/hooks/useAuth";
 import { getAuthHeaders } from "@/lib/auth";
-import type { User, UserGameProfile } from "@/types/schema";
 
 
 

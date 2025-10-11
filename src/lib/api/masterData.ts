@@ -4,21 +4,28 @@
 
 import type { 
   Game, Plan, Badge, VcTool, Device, AgeGroup,
-  GameMode, GameMaxMembers, GameStyleTags, GameRankInfo, RoleDefinition 
-} from '@/types/schema';
+  Rank, Role, GameModeInfo, MaxMembersRule, StyleTag
+} from '@prisma/client';
 
 export interface MasterDataResponse {
-  games: Game[];
+  games: (Game & {
+    ranks: Rank[];
+    roles: Role[];
+    modes: GameModeInfo[];
+    styleTags: StyleTag[];
+    maxMembersRules: MaxMembersRule[];
+  })[];
   plans: Plan[];
   badges: Badge[];
   vcTools: VcTool[];
   devices: Device[];
   ageGroups: AgeGroup[];
-  gameModes: GameMode[];
-  gameMaxMembers: GameMaxMembers[];
-  gameStyleTags: GameStyleTags[];
-  gameRankInfos: GameRankInfo[];
-  roleDefinitions: RoleDefinition[];
+  // 新しい構造化データ
+  ranks: Rank[];
+  roles: Role[];
+  modes: GameModeInfo[];
+  maxMembersRules: MaxMembersRule[];
+  styleTags: StyleTag[];
   lastUpdated: string;
 }
 
@@ -81,11 +88,11 @@ export async function fetchGameMasterData(gameId: string) {
   
   return {
     game: masterData.games.find(g => g.id === gameId),
-    modes: masterData.gameModes.find(gm => gm.gameId === gameId),
-    maxMembers: masterData.gameMaxMembers.find(gmm => gmm.gameId === gameId),
-    styleTags: masterData.gameStyleTags.find(gst => gst.gameId === gameId),
-    rankInfo: masterData.gameRankInfos.find(gri => gri.gameId === gameId),
-    roleDefinitions: masterData.roleDefinitions.find(rd => rd.gameId === gameId),
+    modes: masterData.modes?.filter(m => m.gameId === gameId) ?? [],
+    maxMembersRules: masterData.maxMembersRules?.filter(r => r.gameId === gameId) ?? [],
+    styleTags: masterData.styleTags?.filter(st => st.gameId === gameId) ?? [],
+    ranks: masterData.ranks?.filter(r => r.gameId === gameId).sort((a, b) => a.order - b.order) ?? [],
+    roles: masterData.roles?.filter(r => r.gameId === gameId) ?? [],
   };
 }
 

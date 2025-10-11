@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { logger } from '@/lib/logger';
-import { isPartyEstablished, convertPrismaPartyToParty } from '@/lib/partyUtils';
+import { isPartyEstablished } from '@/lib/partyUtils';
 import { prisma } from '@/lib/prisma';
 import { supabase } from '@/lib/supabase';
 // import { checkMaintenanceStatus } from '@/lib/maintenance-check';
@@ -48,8 +48,10 @@ export async function POST(
     }
 
     // パーティの存在確認
-    const party = await prisma.party.findUnique({
-      where: { id: partyId },
+    const party = await prisma.party.findFirst({
+      where: { 
+        id: partyId
+      },
       include: {
         members: {
           include: {
@@ -73,7 +75,7 @@ export async function POST(
     }
 
     // パーティのステータスチェック
-    if (party.status !== 'open') {
+    if (party.partyStatus !== 'open') {
       return NextResponse.json(
         { error: 'このパーティは参加を受け付けていません' },
         { status: 400 }
@@ -98,9 +100,7 @@ export async function POST(
         userId: user.id,
         leftAt: null,
         party: {
-          status: {
-            not: 'ended'  // endedステータスのパーティは除外
-          }
+          partyStatus: 'open'  // アクティブなパーティのみ
         }
       },
       include: {
@@ -109,7 +109,9 @@ export async function POST(
             id: true,
             gameTitle: true,
             hostId: true,
-            status: true
+            partyStatus: true,
+            recruitmentStatus: true,
+            terminationReason: true
           }
         }
       }
@@ -211,9 +213,8 @@ export async function POST(
     );
     const newActiveMemberCount = currentActiveMembers.length + 1; // 新規参加者を含む
     
-    // 成立判定
-    const convertedParty = convertPrismaPartyToParty(party);
-    const partyEstablished = isPartyEstablished(convertedParty, newActiveMemberCount);
+    // 成立判定（変換前のParty型を使用）
+    const partyEstablished = isPartyEstablished(party, newActiveMemberCount);
     
     // 成立した場合はhasBeenEstablishedをtrueに設定
     if (partyEstablished && !party.hasBeenEstablished) {

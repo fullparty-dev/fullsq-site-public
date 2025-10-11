@@ -57,10 +57,15 @@ export default function Filter({
   };
 
   // 選択状態を即座に反映するためのヘルパー関数
-  const isSelected = (key: keyof FilterState, value: string | boolean) => {
+  const isSelected = (key: keyof FilterState, value: string | boolean): boolean => {
     const filterValue = localFilters[key];
     if (Array.isArray(filterValue)) {
-      return filterValue.includes(value as never);
+      // 型ガード: 配列の要素型とvalueの型が一致する場合のみチェック
+      if (typeof value === 'string') {
+        return (filterValue as string[]).includes(value);
+      } else if (typeof value === 'boolean') {
+        return (filterValue as boolean[]).includes(value);
+      }
     }
     return false;
   };
@@ -219,17 +224,17 @@ export default function Filter({
           プレイスタイル
         </Label>
         <div className="flex flex-wrap gap-2">
-          {(masterData.gameStyleTags.find(game => game.gameId === gameId)?.styleTags || []).map((style) => {
-            const selected = isSelected('styleTags', style.id);
+          {(masterData.styleTags?.filter(style => style.gameId === gameId) || []).map((style) => {
+            const selected = isSelected('styleTags', style.tagId);
             return (
               <Badge
-                key={style.id}
+                key={style.tagId}
                 variant={selected ? "filterSelected" : "filter"}
                 className="cursor-pointer"
                 onClick={() => {
                   const newStyleTags = selected
-                    ? localFilters.styleTags.filter(s => s !== style.id)
-                    : [...localFilters.styleTags, style.id];
+                    ? localFilters.styleTags.filter(s => s !== style.tagId)
+                    : [...localFilters.styleTags, style.tagId];
                   updateFilter('styleTags', newStyleTags);
                 }}
               >

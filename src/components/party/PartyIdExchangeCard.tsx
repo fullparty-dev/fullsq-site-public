@@ -7,9 +7,10 @@ import {
   User,
   Copy,
   Crown,
-  LogOut
+  LogOut,
+  RefreshCw
 } from 'lucide-react'
-import { useCallback } from 'react'
+import { useCallback, useState } from 'react'
 
 import { SmartAvatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -17,34 +18,14 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/components/ui/toast'
-import type { Party } from '@/types/schema'
-
-// APIレスポンス用の型定義
-interface UserWithGameProfile {
-  id: string;
-  displayID: string;
-  name: string;
-  avatarUrl?: string;
-  gameProfile?: {
-    gameIds?: Array<{
-      gameId: string;
-      value: string;
-    }>;
-    vcIds?: Array<{
-      vcToolId: string;
-      value: string;
-    }>;
-  } | null;
-}
-
-
+import type { PartyWithStringDates } from '@/types/schema'
 
 interface PartyIdExchangeCardProps {
-  party: Party
+  party: PartyWithStringDates
   currentUserId: string
-  onLeaveParty: (skipConfirmation?: boolean) => void
+  onLeaveParty: () => void
   partyCard?: React.ReactNode
-  isEvaluating?: boolean
+  onRefresh?: () => Promise<void>
 }
 
 export default function PartyIdExchangeCard({ 
@@ -52,103 +33,27 @@ export default function PartyIdExchangeCard({
   currentUserId, 
   onLeaveParty, 
   partyCard,
-  isEvaluating = false
+  onRefresh
 }: PartyIdExchangeCardProps) {
+  const [isRefreshing, setIsRefreshing] = useState(false);
   
   // プレイ終了ボタンのクリックハンドラーを安定化
   const handleLeaveClick = useCallback(() => {
-    onLeaveParty(true);
+    onLeaveParty();
   }, [onLeaveParty]);
-  const toast = useToast()
-
-
-
-  // アクティブメンバー数を計算（ホストを先頭にソート）
-  const activeMembers = party.members
-    ?.filter(member => 
-      member.leftAt === null || member.leftAt === undefined
-    )
-    .sort((a, b) => {
-      // ホストを先頭にソート
-      if (a.user?.id === party.hostId) return -1;
-      if (b.user?.id === party.hostId) return 1;
-      return 0;
-    }) || []
-  const activeMemberCount = activeMembers.length
-
-  // ホストのIDを取得
-  const hostId = party.hostId
-
-  // 表示用の成立判定（タイトル表示のみ）
-  const isFullParty = party.requireFull && activeMemberCount === party.maxMembers
-
-  // PartyStatusManagerで成立判定済みのため、ここでは常に表示する
-
-  // 全メンバーを取得（自分以外 + 自分の順で並べる）
-  const otherMembers = activeMembers
-    ?.filter((member) => {
-      return member.user?.id && member.user.id !== currentUserId
-    })
-    .map((member) => {
-      // APIレスポンスの型を考慮して型アサーションを使用
-      const userWithGameProfile = member.user as UserWithGameProfile;
-      
-      // 構造化データから ID を取得
-      const getGameId = (gameId: string) => {
-        return userWithGameProfile?.gameProfile?.gameIds?.find(
-          item => item.gameId === gameId
-        )?.value || '';
-      };
-
-      const getVcId = (vcToolId: string) => {
-        return userWithGameProfile?.gameProfile?.vcIds?.find(
-          item => item.vcToolId === vcToolId
-        )?.value || '';
-      };
-
-      return {
-        id: member.user?.id || '',
-        name: member.user?.name || `User ${member.user?.id?.slice(0, 8)}`,
-        displayID: member.user?.displayID || '',
-        avatarUrl: member.user?.avatarUrl,
-        devices: member.user?.devices || [],
-        isCurrentUser: false,
-        getGameId,
-        getVcId
-      }
-    }) || []
-
-  // 自分のデータを取得
-  const currentUserMember = activeMembers?.find((member) => {
-    return member.user?.id === currentUserId
-  })
-
-  const currentUser = currentUserMember ? (() => {
-    const userWithGameProfile = currentUserMember.user as UserWithGameProfile;
+  
+  const handleRefresh = async () => {
+    if (!onRefresh || isRefreshing) return;
     
-    const getGameId = (gameId: string) => {
-      return userWithGameProfile?.gameProfile?.gameIds?.find(
-        item => item.gameId === gameId
-      )?.value || '';
-    };
-
-    const getVcId = (vcToolId: string) => {
-      return userWithGameProfile?.gameProfile?.vcIds?.find(
-        item => item.vcToolId === vcToolId
-      )?.value || '';
-    };
-
-    return {
-      id: currentUserMember.user?.id || '',
-      name: currentUserMember.user?.name || `User ${currentUserMember.user?.id?.slice(0, 8)}`,
-      displayID: currentUserMember.user?.displayID || '',
-      avatarUrl: currentUserMember.user?.avatarUrl,
-      devices: currentUserMember.user?.devices || [],
-      isCurrentUser: true,
-      getGameId,
-      getVcId
-    };
-  })() : null
+    setIsRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+  
+  const toast = useToast()
 
   // メンバーの型定義
   type MemberType = {
@@ -161,6 +66,43 @@ export default function PartyIdExchangeCard({
     getGameId: (gameId: string) => string;
     getVcId: (vcToolId: string) => string;
   };
+
+  // アクティブメンバー数を計算（ホストを先頭にソート）
+  const activeMembers = (party.members || [])
+    .filter(member => !member.leftAt || member.leftAt === null)
+    .map(member => {
+      const user = member.user;
+      const gameProfile = user.gameProfile;
+      
+      // APIで既にRecord型に変換されているためそのまま使用
+      const gameIds = (gameProfile?.gameIds as Record<string, string> | undefined) || {};
+      const vcIds = (gameProfile?.vcIds as Record<string, string> | undefined) || {};
+      
+      return {
+        id: user.id,
+        name: user.name,
+        displayID: user.displayID,
+        avatarUrl: user.avatarUrl,
+        devices: [],
+        isCurrentUser: user.id === currentUserId,
+        getGameId: (gameId: string) => gameIds[gameId] || '',
+        getVcId: (vcToolId: string) => vcIds[vcToolId] || ''
+      } as MemberType;
+    });
+  
+  const activeMemberCount = activeMembers.length
+
+  // ホストのIDを取得
+  const hostId = party.hostId
+
+  // 表示用の成立判定（タイトル表示のみ）
+  const isFullParty = party.requireFull && activeMemberCount === party.maxMembers
+
+  // PartyStatusManagerで成立判定済みのため、ここでは常に表示する
+
+  // 全メンバーを取得（自分以外 + 自分の順で並べる）
+  const otherMembers = activeMembers.filter(member => !member.isCurrentUser);
+  const currentUser = activeMembers.find(member => member.isCurrentUser) || null;
 
   // メンバーの並び順を決定
   const sortMembers = (members: MemberType[]) => {
@@ -203,11 +145,26 @@ export default function PartyIdExchangeCard({
   return (
     <Card className="mb-4 border-0 shadow-lg bg-gradient-to-br from-[hsl(var(--state-success))]/10 to-[hsl(var(--state-success-light))]/10">
       <CardHeader className="pb-4">
-        <div className="flex items-center justify-center space-x-2 mb-2">
-          <CheckCircle2 className="h-5 w-5 text-[hsl(var(--state-success))]" />
-          <CardTitle className="text-lg font-semibold text-foreground">
-            {isFullParty ? "フルパーティ成立!" : "パーティ成立!"}
-          </CardTitle>
+        <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center space-x-2 flex-1 justify-center">
+            <CheckCircle2 className="h-5 w-5 text-[hsl(var(--state-success))]" />
+            <CardTitle className="text-lg font-semibold text-foreground">
+              {isFullParty ? "フルパーティ成立!" : "パーティ成立!"}
+            </CardTitle>
+          </div>
+          {/* 更新ボタン */}
+          {onRefresh && (
+            <Button
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              variant="secondary"
+              size="sm"
+              className="h-8 w-8 p-0 ml-2"
+              title="状態を更新"
+            >
+              <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            </Button>
+          )}
         </div>
 
         {party.requireFull && !isFullParty && (
@@ -347,16 +304,16 @@ export default function PartyIdExchangeCard({
         <div className="text-center pt-4 border-t border-border">
           <Button 
             onClick={handleLeaveClick}
-            disabled={isEvaluating}
+            disabled={isRefreshing}
             className="w-full"
-                          style={{ 
-                        backgroundColor: 'hsl(var(--theme-secondary))',
-        borderColor: 'hsl(var(--theme-secondary))',
-        color: 'hsl(var(--theme-secondary-foreground))'
-              }}
+            style={{ 
+              backgroundColor: 'hsl(var(--theme-secondary))',
+              borderColor: 'hsl(var(--theme-secondary))',
+              color: 'hsl(var(--theme-secondary-foreground))'
+            }}
           >
             <LogOut className="h-4 w-4 mr-2" />
-            {isEvaluating ? '処理中...' : 'プレイ終了'}
+            パーティから退出
           </Button>
         </div>
 

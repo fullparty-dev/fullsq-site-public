@@ -6,14 +6,16 @@ import { useEffect, useState } from "react";
 
 import { ProfileLayout } from "@/components/profile/ProfileLayout";
 import { Button } from "@/components/ui/button";
+import type { User, UserGameProfile } from "@prisma/client";
+import type { UserGameProfileWithIds } from "@/types/schema";
+
 import { Card } from "@/components/ui/card";
+
 import { useMasterData } from "@/hooks/useMasterData";
-import type { UserGameProfile } from "@/types/schema";
-import type { User } from "@/types/schema";
 
 type MyProfileViewProps = {
   user: User;
-  gameProfile?: UserGameProfile | null;
+  gameProfile?: UserGameProfileWithIds | null;
   isSelf?: boolean;
 };
 
@@ -31,9 +33,7 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
     joinedPartyCount: 0,
     reputationScore: 0,
     joinedPartyIds: [],
-    updatedAt: new Date().toISOString(),
-    gameIds: [],
-    vcIds: [],
+    updatedAt: new Date()
   };
 
   // gameProfileが変更されたときに状態を更新
@@ -58,15 +58,17 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
     );
   }
 
-  // 構造化データからIDを取得
+  // 構造化データからIDを取得（APIで既にRecord型に変換済み）
+  const gameIds = (currentGameProfile?.gameIds as unknown as Record<string, string>) || {};
+  const vcIds = (currentGameProfile?.vcIds as unknown as Record<string, string>) || {};
+
   const ingameEntries = masterData.games
     .map((g) => {
-      const value = currentGameProfile?.gameIds?.find(item => item.gameId === g.id)?.value;
-      
+      const value = gameIds[g.id];
       return {
         short: g.short,
         name: g.name,
-        value: value?.trim(),
+        value: value,
       };
     })
     .filter((e) => !!e.value);
@@ -74,11 +76,10 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
   const vcEntries = masterData.vcTools
     .filter(t => !['in_game', 'none'].includes(t.id)) // プロフィール用にフィルター
     .map((t) => {
-      const value = currentGameProfile?.vcIds?.find(item => item.vcToolId === t.id)?.value;
-      
+      const value = vcIds[t.id];
       return {
         name: t.name,
-        value: value?.trim(),
+        value: value,
       };
     })
     .filter((e) => !!e.value);

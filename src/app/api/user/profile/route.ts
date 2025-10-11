@@ -5,6 +5,7 @@ import { logger } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { profileUpdateSchema } from '@/lib/validation/auth'
+import { convertGameIdsToRecord, convertVcIdsToRecord } from '@/types/schema'
 
 async function handleGET(request: NextRequest) {
 
@@ -123,8 +124,18 @@ async function handleGET(request: NextRequest) {
     // データアクセスログ
     logger.database('SELECT', 'users', { userId: user.id, recordCount: 1 });
 
+    // gameProfileのgameIdsとvcIdsをRecord型に変換
+    const transformedUserData = {
+      ...userData,
+      gameProfile: userData.gameProfile ? {
+        ...userData.gameProfile,
+        gameIds: convertGameIdsToRecord(userData.gameProfile.gameIds),
+        vcIds: convertVcIdsToRecord(userData.gameProfile.vcIds)
+      } : null
+    };
+
     return NextResponse.json({
-      user: userData,
+      user: transformedUserData,
     })
     
   } catch (_error) {

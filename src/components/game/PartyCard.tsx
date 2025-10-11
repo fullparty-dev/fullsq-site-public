@@ -29,18 +29,16 @@ interface PartyCardUIProps extends PartyCardProps {
   className?: string;
   previewRoles?: string[]; // プレビュー用のロール選択
   isJoinPreview?: boolean; // 参加確認モーダル用のプレビューフラグ
+  currentUserId?: string; // 現在のユーザーID
 }
 
 const PartyCard = React.memo(function PartyCard({
   party,
-  users = [],
-  currentUserId,
-  onJoin,
-  showJoinButton = true,
+  onJoinParty,
   className = '',
-  isJoining = false,
-  previewRoles = [],
-  isJoinPreview = false
+  previewRoles: _previewRoles = [],
+  isJoinPreview = false,
+  currentUserId
 }: PartyCardUIProps) {
   const { data: masterData, loading: masterDataLoading } = useMasterData();
 
@@ -65,9 +63,8 @@ const PartyCard = React.memo(function PartyCard({
     );
   }
   
-  // 参加者データの取得（party.members > users > 空配列の順で優先）
-  const isPreview = party.id === 'preview-party';
-  const allMembers = party.members || users || [];
+  // 参加者データの取得（party.members > 空配列の順で優先）
+  const allMembers: Array<{ id: string; userId: string; user: { id: string; name: string; displayID: string; avatarUrl?: string } }> = party.members || [];
   
   // leftAtがnullまたはundefinedのメンバーのみをカウントし、ホストを先頭にソート
   const activeMembers = allMembers
@@ -83,10 +80,10 @@ const PartyCard = React.memo(function PartyCard({
       // leftAtフィールドが存在しない場合はアクティブとみなす（プレビュー用）
       return true;
     })
-    .sort((a, b) => {
+    .sort((a: { id: string; userId: string; user: { id: string; name: string; displayID: string; avatarUrl?: string } }, b: { id: string; userId: string; user: { id: string; name: string; displayID: string; avatarUrl?: string } }) => {
       // ホストを先頭にソート
-      const aUserId = 'user' in a ? a.user?.id : a.id;
-      const bUserId = 'user' in b ? b.user?.id : b.id;
+      const aUserId = a.user?.id || a.id;
+      const bUserId = b.user?.id || b.id;
       
       if (aUserId === party.hostId) return -1;
       if (bUserId === party.hostId) return 1;
@@ -94,46 +91,13 @@ const PartyCard = React.memo(function PartyCard({
     });
 
   // 参加確認モーダル用のプレビューメンバー
-  const previewMembers = isJoinPreview && currentUserId
-    ? [
-        ...activeMembers,
-        {
-          id: 'join-preview-member', // 参加確認モーダル用のユニークキー
-          partyId: party.id,
-          userId: currentUserId,
-          joinedAt: new Date().toISOString(),
-          leftAt: undefined,
-          roles: previewRoles,
-          user: {
-            id: currentUserId,
-            name: 'あなた',
-            displayID: 'you',
-            avatarUrl: undefined,
-            isOnline: true
-          }
-        } as unknown as typeof activeMembers[0]
-      ].slice(0, party.maxMembers) // 最大人数で制限
-    : activeMembers;
+  const previewMembers = activeMembers;
 
   const emptySlots = party.maxMembers - (isJoinPreview ? previewMembers.length : activeMembers.length);
-  const isCurrentUserInParty = currentUserId && (
-    isPreview || 
-    party.hostId === currentUserId || 
-    allMembers.some((member) => {
-      // APIレスポンスの構造に合わせて型チェック
-      if ('leftAt' in member && 'user' in member) {
-        // PartyMember型の場合
-        return member.user && 
-          member.user.id === currentUserId && 
-          (member.leftAt === null || member.leftAt === undefined);
-      } else if ('leftAt' in member && 'id' in member) {
-        // 古いAPIレスポンス形式の場合（直接Userプロパティを持つ）
-        return member.id === currentUserId && 
-          (member.leftAt === null || member.leftAt === undefined);
-      }
-      return false;
-    })
-  );
+  const isCurrentUserInParty = currentUserId ? activeMembers.some(member => {
+    const userId = member.user?.id || member.id;
+    return userId === currentUserId;
+  }) : false;
   const isPartyFull = activeMembers.length >= party.maxMembers;
 
   // 開始時刻のフォーマット（15分刻み）
@@ -193,9 +157,8 @@ const PartyCard = React.memo(function PartyCard({
   // ランク情報の取得
   const getRankInfo = (rankId: string) => {
     if (!masterData) return null;
-    const rankInfo = masterData.gameRankInfos
-      .flatMap(game => game.ranks)
-      .find(rank => rank.id === rankId);
+    // idまたはrankIdで検索（互換性のため両方対応）
+    const rankInfo = masterData.ranks?.find(rank => rank.id === rankId || rank.rankId === rankId);
     return rankInfo;
   };
 
@@ -216,9 +179,8 @@ const PartyCard = React.memo(function PartyCard({
   // プレイスタイル情報の取得
   const getStyleInfo = (styleId: string) => {
     if (!masterData) return null;
-    const styleInfo = masterData.gameStyleTags
-      .flatMap(game => game.styleTags)
-      .find(style => style.id === styleId);
+    // idまたはtagIdで検索（互換性のため両方対応）
+    const styleInfo = masterData.styleTags?.find(style => style.id === styleId || style.tagId === styleId);
     return styleInfo;
   };
 
@@ -261,9 +223,8 @@ const PartyCard = React.memo(function PartyCard({
   // ロール情報を取得
   const getRoleInfo = (roleId: string) => {
     if (!masterData) return null;
-    const roleInfo = masterData.roleDefinitions
-      .flatMap(game => game.roles)
-      .find(role => role.id === roleId);
+    // idまたはroleIdで検索（互換性のため両方対応）
+    const roleInfo = masterData.roles?.find(role => role.id === roleId || role.roleId === roleId);
     return roleInfo;
   };
 
@@ -281,15 +242,17 @@ const PartyCard = React.memo(function PartyCard({
   // ロールアイコンを表示する関数（バッジなし）
   const renderRoleIcon = (userRole: string) => {
     const roleInfo = getRoleInfo(userRole);
+    // roleIdを取得（cuidの場合はroleIdに変換）
+    const roleId = roleInfo?.roleId || userRole;
+    
     if (roleInfo?.iconType === 'material' || roleInfo?.iconType === 'svg') {
-      const gameId = masterData?.roleDefinitions.find(def => 
-        def.roles.some(role => role.id === userRole)
-      )?.gameId;
+      // 新しい構造化データからgameIdを取得
+      const gameId = roleInfo?.gameId;
       
       if (gameId === 'valorant') {
         return (
           <ValorantRoleIcon 
-            roleId={userRole} 
+            roleId={roleId} 
             size={12}
             className="text-foreground" 
           />
@@ -297,7 +260,7 @@ const PartyCard = React.memo(function PartyCard({
       } else {
         return (
           <RoleIcon 
-            roleId={userRole} 
+            roleId={roleId} 
             size={12}
             className="text-foreground" 
           />
@@ -324,19 +287,19 @@ const PartyCard = React.memo(function PartyCard({
             <Clock className="h-4 w-4" />
             <span className="font-medium">{formatStartTime(party.startAt)}</span>
           </div>
-          {party.requireFull && (
+          {false && ( // requireFullプロパティが存在しないため無効化
             <div className="flex items-center gap-1 text-sm text-foreground font-medium">
               <ShieldUser className="h-4 w-4" />
               <span>フルパで成立</span>
             </div>
           )}
-          <div className={`flex gap-2 ${!showJoinButton ? 'invisible' : ''}`}>
-            {(isCurrentUserInParty || (isJoinPreview && currentUserId)) ? (
+          <div className="flex gap-2">
+            {isCurrentUserInParty ? (
               <Button 
                 variant="outline" 
                 size="sm" 
                 disabled 
-                className="bg-card text-white border-secondary hover:bg-card relative overflow-hidden"
+                className="bg-card text-[hsl(var(--ui-white))] border-secondary hover:bg-card relative overflow-hidden"
                 style={{
                   backgroundImage: `repeating-linear-gradient(
                     45deg,
@@ -356,11 +319,11 @@ const PartyCard = React.memo(function PartyCard({
             ) : (
               <Button
                 size="sm"
-                onClick={() => onJoin?.(party)}
-                disabled={isJoining}
+                onClick={() => onJoinParty?.(party.id)}
+                disabled={!onJoinParty}
                 className="bg-secondary hover:bg-secondary/80"
               >
-                {isJoining ? '参加中...' : '参加する'}
+                参加する
               </Button>
             )}
           </div>
@@ -371,13 +334,13 @@ const PartyCard = React.memo(function PartyCard({
         {/* メンバー表示 */}
         <div className="flex items-center gap-2">
           <div className="flex gap-1">
-            {previewMembers.map((member) => {
+            {previewMembers.map((member: { id: string; userId: string; roles?: string[]; user: { id: string; name: string; displayID: string; avatarUrl?: string } }) => {
               // APIレスポンスの構造に合わせてプロパティアクセス
-              const userId = 'user' in member ? member.user?.id : member.id;
-              const userDisplayId = 'user' in member ? member.user?.displayID : member.displayID;
-              const userName = 'user' in member ? member.user?.name : member.name;
-              const userAvatarUrl = 'user' in member ? member.user?.avatarUrl : member.avatarUrl;
-              const userRoles = 'roles' in member ? (member.roles || []) : [];
+              const userId = member.user?.id || member.id;
+              const userDisplayId = member.user?.displayID || '';
+              const userName = member.user?.name || '';
+              const userAvatarUrl = member.user?.avatarUrl;
+              const userRoles: string[] = member.roles || [];
               
               if (!userId || !userName) return null;
               
@@ -391,7 +354,7 @@ const PartyCard = React.memo(function PartyCard({
                       <SmartAvatar 
                         src={userAvatarUrl || null} 
                         alt={userName} 
-                        className="h-10 w-10 border-2 border-white"
+                        className="h-10 w-10 border-2 border-[hsl(var(--ui-white))]"
                         size={40}
                       />
                       {userId === party.hostId && (
@@ -417,7 +380,7 @@ const PartyCard = React.memo(function PartyCard({
                           return (
                             // 2個の場合は横並び
                             <div className="flex items-center gap-1">
-                              {sortedRoles.map((userRole: string) => (
+                              {sortedRoles.map((userRole) => (
                                 <div key={`role-${userRole}`}>
                                   {renderRoleIcon(userRole)}
                                 </div>
@@ -430,7 +393,7 @@ const PartyCard = React.memo(function PartyCard({
                             <div className="flex flex-col gap-1">
                               {/* 1段目 */}
                               <div className="flex items-center gap-1 justify-center">
-                                {sortedRoles.slice(0, Math.ceil(sortedRoles.length / 2)).map((userRole: string) => (
+                                {sortedRoles.slice(0, Math.ceil(sortedRoles.length / 2)).map((userRole) => (
                                   <div key={`role-row1-${userRole}`}>
                                     {renderRoleIcon(userRole)}
                                   </div>
@@ -438,7 +401,7 @@ const PartyCard = React.memo(function PartyCard({
                               </div>
                               {/* 2段目 */}
                               <div className="flex items-center gap-1 justify-center">
-                                {sortedRoles.slice(Math.ceil(sortedRoles.length / 2)).map((userRole: string) => (
+                                {sortedRoles.slice(Math.ceil(sortedRoles.length / 2)).map((userRole) => (
                                   <div key={`role-row2-${userRole}`}>
                                     {renderRoleIcon(userRole)}
                                   </div>
@@ -475,7 +438,7 @@ const PartyCard = React.memo(function PartyCard({
           <div className="flex items-center justify-between">
             {/* ランクレンジ - 左寄せ */}
             <div className="flex-1">
-              {party.type === 'rank' && party.rankRange && party.rankRange.length > 0 && (
+              {party.rankRange && party.rankRange.length > 0 && (
                 <div className="flex items-center gap-1">
                   {party.rankRange.length === 1 || party.rankRange[0] === party.rankRange[1] ? (
                     // 単一ランクの場合

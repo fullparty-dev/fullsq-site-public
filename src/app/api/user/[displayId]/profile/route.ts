@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
+import { convertGameIdsToRecord, convertVcIdsToRecord } from '@/types/schema';
 
 /**
  * displayIDでユーザーの公開プロフィールを取得するAPI
@@ -72,6 +73,13 @@ export async function GET(
       userAgent: request.headers.get('user-agent') || 'unknown'
     });
 
+    // gameProfileのgameIdsとvcIdsをRecord型に変換
+    const transformedGameProfile = user.gameProfile ? {
+      ...user.gameProfile,
+      gameIds: convertGameIdsToRecord(user.gameProfile.gameIds),
+      vcIds: convertVcIdsToRecord(user.gameProfile.vcIds)
+    } : null;
+
     return NextResponse.json({
       success: true,
       data: {
@@ -84,7 +92,7 @@ export async function GET(
         devices: user.devices,
         clipUrl: user.clipUrl,
         role: user.account?.role || 'user',
-        gameProfile: user.gameProfile,
+        gameProfile: transformedGameProfile,
         settings: user.settings,
         profile: user.profile,
         createdAt: user.createdAt,

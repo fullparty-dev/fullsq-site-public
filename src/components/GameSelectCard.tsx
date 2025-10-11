@@ -5,7 +5,7 @@ import React, { useMemo, useCallback } from 'react';
 
 import { useMasterData } from '@/hooks/useMasterData';
 import { useGameStore } from '@/store/useGameStore';
-import type { Game } from '@/types/schema';
+import type { Game } from '@prisma/client';
 
 
 export default function GameSelectCard({
@@ -92,8 +92,10 @@ export default function GameSelectCard({
                       
                       // ストア更新は任意（必須ではない）
                       try {
-                        const modes = masterData?.gameModes.find((m) => m.gameId === game.id)?.modes ?? [];
-                        useGameStore.getState().setGameAndModes(game, modes);
+                        const modes = masterData?.modes?.filter((m) => m.gameId === game.id) ?? [];
+                        // modesをmodeIdベースに変換
+                        const mappedModes = modes.map(m => ({ id: m.modeId, name: m.name }));
+                        useGameStore.getState().setGameAndModes(game, mappedModes);
                       } catch {
                         // ストア更新エラーは無視
                       }

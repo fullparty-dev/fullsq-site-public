@@ -6,6 +6,7 @@ import { prisma } from '@/lib/prisma';
 import { createServerSupabaseClient } from '@/lib/supabase';
 
 const PARTY_STATUS_OPEN = 'open' as const;
+const RECRUITMENT_STATUS_AVAILABLE = 'available' as const;
 
 // パーティ作成リクエストの型定義
 const createPartySchema = z.object({
@@ -116,8 +117,7 @@ export async function POST(request: NextRequest) {
             }
           } // メンバーとして参加
         ],
-        status: PARTY_STATUS_OPEN,
-        deletedAt: null
+        partyStatus: PARTY_STATUS_OPEN
       },
       include: {
         members: {
@@ -174,8 +174,7 @@ export async function POST(request: NextRequest) {
       });
     }
 
-    // パーティIDの生成（一意性保証）
-    const partyId = `party_${user.id}_${Date.now()}`;
+    // パーティIDはPrismaのCUIDで自動生成されるため、手動生成は不要
 
 
     // 開始時間の処理
@@ -207,8 +206,8 @@ export async function POST(request: NextRequest) {
     
     const createdParty = await prisma.party.create({
       data: {
-        id: partyId,
         hostId: user.id,
+        creatorId: user.id,
         gameTitle: gameId,
         type: modeId, // 既にスキーマで正規化済み
         startAt: startAtDate,
@@ -218,7 +217,9 @@ export async function POST(request: NextRequest) {
         vcTool,
         message,
         isFullConfirmed: false,
-                        status: PARTY_STATUS_OPEN,
+        partyStatus: PARTY_STATUS_OPEN,
+        recruitmentStatus: RECRUITMENT_STATUS_AVAILABLE,
+        terminationReason: null,
         isRated: false,
         hasBeenEstablished: false,
         styleTags: styleTags || [],
@@ -245,7 +246,7 @@ export async function POST(request: NextRequest) {
           increment: 1
         },
         joinedPartyIds: {
-          push: partyId
+          push: createdParty.id
         },
         updatedAt: new Date().toISOString()
       }
@@ -278,7 +279,9 @@ export async function POST(request: NextRequest) {
         type: createdParty.type,
         maxMembers: createdParty.maxMembers,
         memberIds: partyMembers.map(member => member.userId),
-        status: createdParty.status
+        partyStatus: createdParty.partyStatus,
+        recruitmentStatus: createdParty.recruitmentStatus,
+        terminationReason: createdParty.terminationReason
       }
     });
 
