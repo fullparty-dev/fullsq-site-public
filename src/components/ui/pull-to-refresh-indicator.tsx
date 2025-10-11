@@ -26,7 +26,7 @@ export function PullToRefreshIndicator({
     >
       <div className="flex items-center justify-center w-8 h-8 bg-primary rounded-full shadow-md">
         <RotateCcw 
-          className={`h-4 w-4 text-white transition-all duration-200 ${
+          className={`h-4 w-4 text-[hsl(var(--ui-white))] transition-all duration-200 ${
             isRefreshing ? 'animate-spin' : ''
           }`}
           style={{

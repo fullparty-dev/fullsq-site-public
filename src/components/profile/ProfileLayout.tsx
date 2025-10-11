@@ -6,9 +6,11 @@ import { useRouter } from "next/navigation";
 import React from "react";
 
 import { Avatar } from "@/components/ui/avatar";
+import type { User, UserGameProfile } from "@prisma/client";
+
 import { Button } from "@/components/ui/button";
+
 import { getImageUrl } from "@/lib/constants/defaultImages";
-import type { User, UserGameProfile } from "@/types/schema";
 
 type ProfileLayoutProps = {
   user: User;
@@ -41,7 +43,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                 loading="lazy"
               />
             </div>
-            <Avatar className="w-16 h-16 border-2 border-white absolute left-4 -bottom-8">
+            <Avatar className="w-16 h-16 border-2 border-[hsl(var(--ui-white))] absolute left-4 -bottom-8">
               <Image
                 src={getImageUrl(user.avatarUrl, 'AVATAR')}
                 alt="Avatar"

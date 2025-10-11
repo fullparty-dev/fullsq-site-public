@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
+import { convertGameIdsToRecord, convertVcIdsToRecord } from '@/types/schema';
 
 export async function GET(request: NextRequest) {
   try {
@@ -13,13 +14,11 @@ export async function GET(request: NextRequest) {
     
     // 基本クエリ
     const whereClause: {
-      status: string;
-      deletedAt: null;
+      partyStatus: string;
       gameTitle?: string;
       type?: string;
     } = {
-      status: 'open',
-      deletedAt: null
+      partyStatus: 'open'
     };
     
     // ゲームタイトルでフィルタリング
@@ -61,7 +60,9 @@ export async function GET(request: NextRequest) {
         createdAt: true,
         updatedAt: true,
         isFullConfirmed: true,
-        status: true,
+        partyStatus: true,
+        recruitmentStatus: true,
+        terminationReason: true,
         endedAt: true,
         isRated: true,
         hasBeenEstablished: true,
@@ -135,7 +136,9 @@ export async function GET(request: NextRequest) {
       createdAt: party.createdAt.toISOString(),
       updatedAt: party.updatedAt.toISOString(),
       isFullConfirmed: party.isFullConfirmed,
-      status: party.status,
+      partyStatus: party.partyStatus,
+      recruitmentStatus: party.recruitmentStatus,
+      terminationReason: party.terminationReason,
       endedAt: party.endedAt?.toISOString(),
       isRated: party.isRated,
       hasBeenEstablished: party.hasBeenEstablished,
@@ -143,6 +146,16 @@ export async function GET(request: NextRequest) {
       styleTags: party.styleTags,
       ageGroup: party.ageGroup,
       roles: party.roles,
+      host: {
+        id: party.host.id,
+        displayID: party.host.displayID,
+        name: party.host.name,
+        avatarUrl: party.host.avatarUrl,
+        gameProfile: party.host.gameProfile ? {
+          gameIds: convertGameIdsToRecord(party.host.gameProfile.gameIds),
+          vcIds: convertVcIdsToRecord(party.host.gameProfile.vcIds)
+        } : null
+      },
       members: party.members.map(member => ({
         id: member.id,
         partyId: member.partyId,
@@ -156,8 +169,8 @@ export async function GET(request: NextRequest) {
           name: member.user.name,
           avatarUrl: member.user.avatarUrl,
           gameProfile: member.user.gameProfile ? {
-            gameIds: member.user.gameProfile.gameIds,
-            vcIds: member.user.gameProfile.vcIds
+            gameIds: convertGameIdsToRecord(member.user.gameProfile.gameIds),
+            vcIds: convertVcIdsToRecord(member.user.gameProfile.vcIds)
           } : null
         }
       }))

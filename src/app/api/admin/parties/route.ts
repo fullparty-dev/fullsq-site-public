@@ -56,7 +56,8 @@ export async function GET(request: NextRequest) {
     // クエリパラメータを取得
     const { searchParams } = new URL(request.url);
     const searchTerm = searchParams.get('search') || '';
-    const statusFilter = searchParams.get('status') || 'all';
+  const partyStatusFilter = searchParams.get('partyStatus') || 'all';
+  const terminationReasonFilter = searchParams.get('terminationReason') || 'all';
     const page = parseInt(searchParams.get('page') || '1');
     const limit = parseInt(searchParams.get('limit') || '20');
     const offset = (page - 1) * limit;
@@ -64,9 +65,15 @@ export async function GET(request: NextRequest) {
     // パーティ検索クエリを構築
     let whereClause: Record<string, unknown> = {};
 
-    // ステータスフィルターを追加
-    if (statusFilter !== 'all') {
-      whereClause.status = statusFilter;
+
+    // 新しいパーティステータスフィルターを追加
+    if (partyStatusFilter !== 'all') {
+      whereClause.partyStatus = partyStatusFilter;
+    }
+
+    // 終了理由フィルターを追加
+    if (terminationReasonFilter !== 'all') {
+      whereClause.terminationReason = terminationReasonFilter;
     }
 
     if (searchTerm) {
@@ -109,12 +116,33 @@ export async function GET(request: NextRequest) {
       }
     }
 
+
     // パーティ一覧を取得
     const [parties, totalCount] = await Promise.all([
       prisma.party.findMany({
         where: whereClause,
-        include: {
+        select: {
+          id: true,
+          gameTitle: true,
+          type: true,
+          startAt: true,
+          maxMembers: true,
+          partyStatus: true,
+          recruitmentStatus: true,
+          terminationReason: true,
+          createdAt: true,
+          endedAt: true,
+          deletedAt: true,
+          hasBeenEstablished: true,
           host: {
+            select: {
+              id: true,
+              displayID: true,
+              name: true,
+              avatarUrl: true
+            }
+          },
+          creator: {
             select: {
               id: true,
               displayID: true,
@@ -153,15 +181,24 @@ export async function GET(request: NextRequest) {
 
     logger.userAction('admin_parties_list', user.id, 'admin', {
       searchTerm,
-      statusFilter,
+      partyStatusFilter,
+      terminationReasonFilter,
       page,
       limit,
       totalCount,
       resultCount: parties.length
     });
 
+    // レスポンス用にデータを変換
+    const transformedParties = parties.map(party => ({
+      ...party,
+      partyStatus: party.partyStatus,
+      recruitmentStatus: party.recruitmentStatus,
+      terminationReason: party.terminationReason
+    }));
+
     return NextResponse.json({
-      parties,
+      parties: transformedParties,
       pagination: {
         page,
         limit,

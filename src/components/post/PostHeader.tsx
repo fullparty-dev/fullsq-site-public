@@ -69,8 +69,6 @@ export default function PostHeader({
     return arr;
   }, []);
 
-  const firstModeId = modes?.[0]?.id ?? null;
-
   return (
     <div className="fixed top-0 left-0 right-0 z-50 w-full bg-card border-b border-border shadow-sm">
       <div className="w-full max-w-full bg-card">
@@ -146,7 +144,7 @@ export default function PostHeader({
 
           {/* 下段：モード切替 */}
           <TabHeader
-            value={modeId ?? (firstModeId ?? "")}
+            value={modeId ?? (modes[0]?.id ?? "")}
             onValueChange={(v) => onModeChange?.(v)}
             tabs={modes ?? []}
           />

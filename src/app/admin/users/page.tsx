@@ -709,7 +709,7 @@ user.reputationScore < 0 ? 'text-[hsl(var(--state-error))]' : 'text-[hsl(var(--s
                           <Button
                             variant="default"
                             size="sm"
-                            className="bg-[hsl(var(--state-success))] text-white hover:bg-[hsl(var(--state-success))]/90"
+                            className="bg-[hsl(var(--state-success))] text-[hsl(var(--ui-white))] hover:bg-[hsl(var(--state-success))]/90"
                             onClick={() => handleCompleteVerification(user)}
                             disabled={completingVerification}
                           >

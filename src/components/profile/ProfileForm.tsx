@@ -204,7 +204,7 @@ export default function ProfileForm() {
                   変更
                 </Button>
               <div className="relative w-16 h-16 mt-2">
-                <Avatar className="w-16 h-16 border-2 border-white">
+                <Avatar className="w-16 h-16 border-2 border-[hsl(var(--ui-white))]">
                   <Image 
                     src={getImageUrl(avatarUrl, 'AVATAR')} 
                     alt="Avatar" 

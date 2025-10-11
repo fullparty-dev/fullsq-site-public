@@ -34,6 +34,7 @@ model User {
   matchHistory         MatchHistory[]
   notifications        Notification[]
   hostedParties        Party[]            @relation("HostedParties")
+  createdParties       Party[]            @relation("CreatedParties")
   partyChatMessages    PartyChatMessage[]
   partyMembers         PartyMember[]
   reports              ReportLog[]        @relation("Reporter")
@@ -134,6 +135,7 @@ model UserProfile {
 model Party {
   id                 String             @id @default(cuid())
   hostId             String
+  creatorId          String
   gameTitle          String
   type               String
   startAt            DateTime
@@ -146,7 +148,6 @@ model Party {
   createdAt          DateTime           @default(now())
   updatedAt          DateTime           @updatedAt
   isFullConfirmed    Boolean            @default(false)
-  status             String             @default("open")
   endedAt            DateTime?
   isRated            Boolean            @default(false)
   deletedAt          DateTime?
@@ -154,8 +155,12 @@ model Party {
   ageGroup           String?
   hasBeenEstablished Boolean            @default(false)
   roles              String[]           @default([])
+  partyStatus        String?            @default("open") @map("party_status") @db.VarChar(20)
+  recruitmentStatus  String?            @default("available") @map("recruitment_status") @db.VarChar(20)
+  terminationReason  String?            @map("termination_reason") @db.VarChar(20)
   matchHistory       MatchHistory[]
   host               User               @relation("HostedParties", fields: [hostId], references: [id], onDelete: Cascade)
+  creator            User               @relation("CreatedParties", fields: [creatorId], references: [id], onDelete: Cascade)
   chatMessages       PartyChatMessage[]
   members            PartyMember[]
 
@@ -333,19 +338,86 @@ model Notification {
 }
 
 model Game {
-  id      String @id @default(cuid())
-  name    String
-  short   String
-  iconUrl String
+  id              String           @id @default(cuid())
+  name            String
+  short           String
+  iconUrl         String
+  ranks           Rank[]
+  roles           Role[]
+  modes           GameModeInfo[]
+  styleTags       StyleTag[]
+  maxMembersRules MaxMembersRule[]
 
   @@map("games")
 }
 
-model GameRankInfo {
-  gameId String @id
-  ranks  Json
+model Rank {
+  id     String @id @default(cuid())
+  gameId String
+  rankId String // "bronze", "silver" など
+  name   String // "ブロンズ"
+  color  String
+  order  Int
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
 
-  @@map("game_rank_infos")
+  @@unique([gameId, rankId])
+  @@index([gameId])
+  @@map("ranks")
+}
+
+model Role {
+  id           String  @id @default(cuid())
+  gameId       String
+  roleId       String // "tank", "dps" など
+  name         String // "タンク"
+  displayOrder Int
+  iconType     String? // 'material' | 'svg' | 'url'
+  iconUrl      String?
+  game         Game    @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, roleId])
+  @@index([gameId])
+  @@map("roles")
+}
+
+model GameModeInfo {
+  id              String           @id @default(cuid())
+  gameId          String
+  modeId          String // "ranked", "casual" など
+  name            String // "ランクマッチ"
+  displayOrder    Int              @default(999)
+  game            Game             @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  maxMembersRules MaxMembersRule[]
+
+  @@unique([gameId, modeId])
+  @@index([gameId])
+  @@map("game_modes_info")
+}
+
+model MaxMembersRule {
+  id         String       @id @default(cuid())
+  gameId     String
+  modeId     String
+  maxMembers Int
+  game       Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
+  mode       GameModeInfo @relation(fields: [gameId, modeId], references: [gameId, modeId], onDelete: Cascade)
+
+  @@unique([gameId, modeId])
+  @@index([gameId])
+  @@map("max_members_rules")
+}
+
+model StyleTag {
+  id     String @id @default(cuid())
+  gameId String
+  tagId  String // "enjoy", "aggressive" など
+  name   String // "エンジョイ"
+  order  Int    @default(0)
+  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, tagId])
+  @@index([gameId])
+  @@map("style_tags")
 }
 
 model Plan {
@@ -365,40 +437,12 @@ model Badge {
   @@map("badges")
 }
 
-model RoleDefinition {
-  gameId String @id
-  roles  Json
-
-  @@map("role_definitions")
-}
-
 model VcTool {
   id      String @id @default(cuid())
   name    String
   iconUrl String
 
   @@map("vc_tools")
-}
-
-model GameMode {
-  gameId String @id
-  modes  Json
-
-  @@map("game_modes")
-}
-
-model GameMaxMembers {
-  gameId String @id
-  modes  Json
-
-  @@map("game_max_members")
-}
-
-model GameStyleTags {
-  gameId    String @id
-  styleTags Json
-
-  @@map("game_style_tags")
 }
 
 model Device {
@@ -494,16 +538,16 @@ model AdminLog {
 }
 
 model MaintenanceInfo {
-  id                String    @id @default(cuid())
-  isAnnouncement    Boolean   @default(false)
-  isMaintenance     Boolean   @default(false)
-  status            String?   // "emergency", "scheduled", "active"
-  startAt           DateTime?
-  endAt             DateTime?
-  message           String?
-  createdAt         DateTime  @default(now())
-  updatedAt         DateTime  @updatedAt
-  createdBy         String
+  id             String    @id @default(cuid())
+  isAnnouncement Boolean   @default(false)
+  isMaintenance  Boolean   @default(false)
+  startAt        DateTime?
+  endAt          DateTime?
+  message        String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+  createdBy      String
+  status         String?
 
   @@map("maintenance_info")
 }

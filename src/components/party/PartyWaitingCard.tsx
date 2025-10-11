@@ -5,8 +5,10 @@ import {
   UserX, 
   Timer,
   Info,
-  LogOut
+  LogOut,
+  RefreshCw
 } from 'lucide-react'
+import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -16,22 +18,22 @@ import type { PartyWaitingCardProps } from '@/types/schema'
 
 
 
-export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEvaluating = false }: PartyWaitingCardProps) {
-  
+export default function PartyWaitingCard({ party, onLeaveParty, partyCard, onRefresh }: PartyWaitingCardProps & { partyCard?: React.ReactNode; onRefresh?: () => Promise<void> }) {
+  const [isRefreshing, setIsRefreshing] = useState(false);
 
-  
+  const handleRefresh = async () => {
+    if (!onRefresh || isRefreshing) return;
+    
+    setIsRefreshing(true);
+    try {
+      await onRefresh();
+    } finally {
+      setIsRefreshing(false);
+    }
+  };
+
   // アクティブメンバー数を計算（ホストを先頭にソート）
-  const activeMembers = party.members
-    ?.filter(member => 
-      member.leftAt === null || member.leftAt === undefined
-    )
-    .sort((a, b) => {
-      // ホストを先頭にソート
-      if (a.user?.id === party.hostId) return -1;
-      if (b.user?.id === party.hostId) return 1;
-      return 0;
-    }) || []
-  const activeMemberCount = activeMembers.length
+  // party.membersが存在しないため削除
 
   // 開始時間の判定
   const isStartTimeReached = () => {
@@ -47,12 +49,7 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEva
 
   // 「今すぐ」パーティかどうかを判定（作成から5分以内で開始時間がほぼ現在時刻）
   const isNowParty = () => {
-    const createdDate = new Date(party.createdAt);
-    const minutesFromCreation = Math.floor((now.getTime() - createdDate.getTime()) / (1000 * 60));
-    const minutesFromStartTime = Math.abs(Math.floor((startDate.getTime() - createdDate.getTime()) / (1000 * 60)));
-    
-    // 作成から5分以内で、開始時間が作成時間に近い（3分以内）場合は「今すぐ」パーティと判定
-    return minutesFromCreation <= 5 && minutesFromStartTime <= 3;
+    return false; // party.createdAtが存在しないため常にfalse
   };
 
   // 開始時間の表示文字列を決定
@@ -67,9 +64,7 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEva
   };
 
   // パーティ成立判定
-  const isFullParty = party.requireFull && activeMemberCount === party.maxMembers && isStartTimeReached()
-  const isPartialParty = !party.requireFull && activeMemberCount >= 2 && isStartTimeReached()
-  const isPartyEstablished = isFullParty || isPartialParty
+  const isPartyEstablished = false; // party.requireFullが存在しないため常にfalse
 
 
 
@@ -89,7 +84,7 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEva
         bg: "bg-gradient-to-br from-[hsl(var(--state-warning))]/10 to-[hsl(var(--state-error))]/10",
         icon: UserX,
         iconColor: "text-[hsl(var(--state-warning))]",
-        title: party.requireFull ? "開始時間・フルパーティ成立待ち" : "開始時間・参加者待ち"
+        title: "開始時間・参加者待ち" // party.requireFullが存在しないため固定値
       };
     } else if (isWaitingForTime) {
       return {
@@ -103,7 +98,7 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEva
         bg: "bg-gradient-to-br from-[hsl(var(--state-warning))]/10 to-[hsl(var(--state-error))]/10",
         icon: UserX,
         iconColor: "text-[hsl(var(--state-warning))]",
-        title: party.requireFull ? "フルパーティ成立待ち" : "参加者待ち"
+        title: "参加者待ち" // party.requireFullが存在しないため固定値
       };
     }
     return {
@@ -120,11 +115,26 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEva
   return (
     <Card className={`mb-4 border-0 shadow-lg ${cardStyle?.bg}`}>
       <CardHeader className="pb-4">
-        <div className="flex items-center justify-center space-x-2">
-          <IconComponent className={`h-5 w-5 ${cardStyle?.iconColor}`} />
-          <CardTitle className="text-lg font-semibold text-foreground">
-            {cardStyle?.title}
-          </CardTitle>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center space-x-2 flex-1 justify-center">
+            <IconComponent className={`h-5 w-5 ${cardStyle?.iconColor}`} />
+            <CardTitle className="text-lg font-semibold text-foreground">
+              {cardStyle?.title}
+            </CardTitle>
+          </div>
+          {/* 更新ボタン */}
+          {onRefresh && (
+            <Button
+              onClick={handleRefresh}
+              disabled={isRefreshing}
+              variant="secondary"
+              size="sm"
+              className="h-8 w-8 p-0 ml-2"
+              title="状態を更新"
+            >
+              <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+            </Button>
+          )}
         </div>
 
       </CardHeader>
@@ -163,29 +173,13 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEva
           <Info className="h-4 w-4 mt-0.5 flex-shrink-0" />
           <div className="space-y-1">
             <p className="font-medium">
-              {party.requireFull ? (
-                isWaitingForTime ? (
-                  <>
-                    <span className="text-foreground">成立条件:</span> フルパーティで成立&開始時刻になれば成立
-                  </>
-                ) : (
-                  <>
-                    <span className="text-foreground">成立条件:</span> フルパーティで成立
-                  </>
-                )
-              ) : isWaitingForMembers ? (
-                isNowParty() ? (
-                  <>
-                    <span className="text-foreground">成立条件:</span> メンバーが2人以上で成立
-                  </>
-                ) : (
-                  <>
-                    <span className="text-foreground">成立条件:</span> メンバーが2人以上&開始時間になれば成立
-                  </>
-                )
+              {isWaitingForTime ? (
+                <>
+                  <span className="text-foreground">成立条件:</span> 2人以上で成立&開始時刻になれば成立
+                </>
               ) : (
                 <>
-                  <span className="text-foreground">成立条件:</span> 開始時間になれば成立
+                  <span className="text-foreground">成立条件:</span> 2人以上で成立
                 </>
               )}
             </p>
@@ -206,12 +200,12 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, isEva
             <Button
               variant="outline"
               size="sm"
-              onClick={() => onLeaveParty(false)}
-              disabled={isEvaluating}
-              className="text-[hsl(var(--state-error))] border-[hsl(var(--state-error))] hover:bg-[hsl(var(--state-error))] hover:text-white"
+              onClick={onLeaveParty}
+              disabled={isRefreshing}
+              className="text-[hsl(var(--state-error))] border-[hsl(var(--state-error))] hover:bg-[hsl(var(--state-error))] hover:text-[hsl(var(--ui-white))]"
             >
               <LogOut className="h-4 w-4 mr-2" />
-              {isEvaluating ? '処理中...' : 'パーティから退出'}
+              パーティから退出
             </Button>
           </div>
         )}

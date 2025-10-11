@@ -108,7 +108,7 @@ export async function POST(
           userId: targetUserId,
           leftAt: null, // まだ退出していない
           party: {
-            status: 'open' // アクティブなパーティのみ
+            partyStatus: 'open' // アクティブなパーティのみ
           }
         },
         include: {
@@ -127,7 +127,9 @@ export async function POST(
             prisma.party.update({
               where: { id: party.id },
               data: {
-                status: 'cancelled',
+                partyStatus: 'closed',
+                recruitmentStatus: null,
+                terminationReason: 'cancelled',
                 endedAt: new Date()
               }
             }),

@@ -1,12 +1,12 @@
 import { useState, useEffect, useCallback } from 'react';
 
 import { useAuth } from '@/hooks/useAuth';
-import { getParties } from '@/lib/api/parties';
-import type { Party, PartyMember, UsePartiesOptions } from '@/types/schema';
+import { getParties, type PartyWithDetails } from '@/lib/api/parties';
+import type { UsePartiesOptions } from '@/types/schema';
 
 export function useParties(options: UsePartiesOptions = {}) {
   const { isAuthenticated, user } = useAuth();
-  const [parties, setParties] = useState<Party[]>([]);
+  const [parties, setParties] = useState<PartyWithDetails[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -24,7 +24,6 @@ export function useParties(options: UsePartiesOptions = {}) {
 
       const result = await getParties({
         ...(options.gameTitle ? { gameTitle: options.gameTitle } : {}),
-        ...(options.mode ? { mode: options.mode } : {}),
         limit: options.limit || 50,
       });
       
@@ -37,7 +36,7 @@ export function useParties(options: UsePartiesOptions = {}) {
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, options.gameTitle, options.mode, options.limit]);
+  }, [isAuthenticated, options.gameTitle, options.limit]);
 
   // 初期データ取得
   useEffect(() => {
@@ -46,18 +45,13 @@ export function useParties(options: UsePartiesOptions = {}) {
 
 
   // 参加中のパーティのみをフィルタリング
-  const participatingParties = parties.filter(party => {
-    if (!user?.id) return false;
-    return party.members && party.members.some((member: PartyMember | { id: string }) => {
-      const memberUserId = (member as PartyMember).userId || (member as { id: string }).id;
-      return memberUserId === user.id && 
-        ((member as PartyMember).leftAt === null || (member as PartyMember).leftAt === undefined);
-    });
-  });
+  const participatingParties: PartyWithDetails[] = parties.filter(party =>
+    party.members?.some(member => member.userId === user?.id && !member.leftAt)
+  );
 
   // ホストしているパーティのみをフィルタリング
   const hostingParties = parties.filter(party => 
-    party.hostId === user?.id && party.status !== 'ended'
+    party.hostId === user?.id && party.partyStatus === 'open'
   );
 
   return {

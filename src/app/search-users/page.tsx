@@ -2,15 +2,16 @@
 
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
+import type { User } from '@prisma/client';
 import { useState, useEffect, useCallback } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
 import { Avatar } from '@/components/ui/avatar';
 import { Input } from '@/components/ui/input';
+
 import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { searchUsers } from '@/lib/api/users';
 import { getImageUrl } from '@/lib/constants/defaultImages';
-import type { User } from '@/types/schema';
 
 export default function UserSearchPage() {
   const router = useRouter();

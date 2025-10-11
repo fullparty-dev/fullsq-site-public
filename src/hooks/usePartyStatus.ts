@@ -1,10 +1,14 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 
 import { getAuthToken } from '@/lib/auth';
 import type { PartyStatusState, UsePartyStatusReturn } from '@/types/schema';
 
 import { useAuth } from './useAuth';
 
+/**
+ * パーティ参加状況を管理するフック
+ * キャッシュなしのシンプル実装（常にバックエンドから取得）
+ */
 export function usePartyStatus(): UsePartyStatusReturn {
   const { isAuthenticated, user } = useAuth();
   const [status, setStatus] = useState<PartyStatusState | null>(null);
@@ -12,8 +16,24 @@ export function usePartyStatus(): UsePartyStatusReturn {
   const [error, setError] = useState<string | null>(null);
 
   const checkPartyStatus = useCallback(async (): Promise<PartyStatusState> => {
+    // 未認証の場合はデフォルト状態を返す
     if (!isAuthenticated || !user) {
-      const defaultStatus = { isParticipating: false, party: null };
+      const defaultStatus: PartyStatusState = {
+        partyId: '',
+        status: 'closed',
+        recruitmentStatus: 'full',
+        memberCount: 0,
+        maxMembers: 0,
+        isHost: false,
+        isMember: false,
+        isParticipating: false,
+        canJoin: false,
+        canLeave: false,
+        canDisband: false,
+        canStart: false,
+        canEnd: false,
+        lastUpdated: new Date().toISOString()
+      };
       setStatus(defaultStatus);
       return defaultStatus;
     }
@@ -34,25 +54,47 @@ export function usePartyStatus(): UsePartyStatusReturn {
       }
 
       const data = await response.json();
-      setStatus(data.data);
-      return data.data;
+      const statusData = data.data as PartyStatusState;
+      setStatus(statusData);
+      return statusData;
     } catch (err) {
-      // エラーログは既にUIで通知するためconsoleは不要
-      setError(err instanceof Error ? err.message : 'パーティ状況の取得に失敗しました');
-      return { isParticipating: false, party: null };
+      const errorMessage = err instanceof Error ? err.message : 'パーティ状況の取得に失敗しました';
+      setError(errorMessage);
+      
+      // エラー時のフォールバック状態
+      const fallbackStatus: PartyStatusState = {
+        partyId: '',
+        status: 'closed',
+        recruitmentStatus: 'full',
+        memberCount: 0,
+        maxMembers: 0,
+        isHost: false,
+        isMember: false,
+        isParticipating: false,
+        canJoin: false,
+        canLeave: false,
+        canDisband: false,
+        canStart: false,
+        canEnd: false,
+        lastUpdated: new Date().toISOString()
+      };
+      setStatus(fallbackStatus);
+      return fallbackStatus;
     } finally {
       setLoading(false);
     }
   }, [isAuthenticated, user]);
 
-  useEffect(() => {
-    checkPartyStatus();
-  }, [checkPartyStatus]);
-
   return {
     status,
     loading,
     error,
-    refetch: checkPartyStatus
+    refresh: checkPartyStatus,
+    refetch: checkPartyStatus,
+    updateStatus: (updates: Partial<PartyStatusState>) => {
+      if (status) {
+        setStatus({ ...status, ...updates });
+      }
+    }
   };
 }

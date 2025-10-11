@@ -72,7 +72,6 @@ export async function GET(request: NextRequest) {
             premiumStartAt: true,
             premiumEndAt: true,
             coinBalance: true,
-            accountRestrictionLevel: true,
             specialFlags: true,
             promoCodeHistory: true,
             updatedAt: true
@@ -129,7 +128,6 @@ export async function GET(request: NextRequest) {
         premiumStartAt: user.account?.premiumStartAt?.toISOString(),
         premiumEndAt: user.account?.premiumEndAt?.toISOString(),
         coinBalance: user.account?.coinBalance || 0,
-        accountRestrictionLevel: user.account?.accountRestrictionLevel || 'none',
         specialFlags: user.account?.specialFlags || [],
         promoCodeHistory: user.account?.promoCodeHistory || [],
         // UserGameProfile fields

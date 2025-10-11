@@ -4,7 +4,6 @@ import { logger } from '@/lib/logger'
 import { getEncounteredMembers } from '@/lib/partyUtils'
 import { prisma } from '@/lib/prisma'
 import { createServerSupabaseClient } from '@/lib/supabase'
-import type { Party } from '@/types/schema'
 
 export async function POST(request: NextRequest) {
   try {
@@ -145,7 +144,9 @@ export async function POST(request: NextRequest) {
             await prisma.party.update({
               where: { id: partyId },
               data: {
-                status: 'ended',
+                partyStatus: 'closed',
+                recruitmentStatus: null,
+                terminationReason: 'ended',
                 endedAt: new Date(),
                 updatedAt: new Date()
               }
@@ -165,7 +166,7 @@ export async function POST(request: NextRequest) {
           });
 
           // マッチ履歴を作成（1ユーザー1パーティにつき1つ）
-          if (getEncounteredMembers(party as unknown as Party, currentUserId).length > 0) {
+          if (getEncounteredMembers(party, currentUserId).length > 0) {
             await prisma.matchHistory.upsert({
               where: {
                 partyId_userId: {
@@ -188,7 +189,7 @@ export async function POST(request: NextRequest) {
           }
 
           // 退出通知を送信（遭遇した人にのみ）
-          const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
+          const encounteredMembers = getEncounteredMembers(party, currentUserId);
           const activeEncounteredMembers = encounteredMembers.filter(member => 
             (member.leftAt === null || member.leftAt === undefined)
           );
@@ -449,7 +450,7 @@ export async function POST(request: NextRequest) {
       // 最後のメンバーが退出する場合はパーティを終了
       if (activeMemberCount === 1) {
         // 自分のマッチ履歴を作成（1ユーザー1パーティにつき1つ）
-        if (getEncounteredMembers(party as unknown as Party, currentUserId).length > 0) {
+        if (getEncounteredMembers(party, currentUserId).length > 0) {
           await prisma.matchHistory.upsert({
             where: {
               partyId_userId: {
@@ -475,7 +476,9 @@ export async function POST(request: NextRequest) {
         await prisma.party.update({
           where: { id: partyId },
           data: {
-            status: 'ended',
+            partyStatus: 'closed',
+            recruitmentStatus: null,
+            terminationReason: 'ended',
             endedAt: new Date(),
             updatedAt: new Date()
           }
@@ -527,7 +530,7 @@ export async function POST(request: NextRequest) {
           ]);
 
           // ホスト退出通知を送信（遭遇した人にのみ）
-          const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
+          const encounteredMembers = getEncounteredMembers(party, currentUserId);
           const activeEncounteredMembers = encounteredMembers.filter(member => 
             (member.leftAt === null || member.leftAt === undefined)
           );
@@ -561,7 +564,7 @@ export async function POST(request: NextRequest) {
           }
 
           // 自分のマッチ履歴を作成（1ユーザー1パーティにつき1つ）
-          if (getEncounteredMembers(party as unknown as Party, currentUserId).length > 0) {
+          if (getEncounteredMembers(party, currentUserId).length > 0) {
             await prisma.matchHistory.upsert({
               where: {
                 partyId_userId: {
@@ -585,7 +588,7 @@ export async function POST(request: NextRequest) {
         } else {
           // 新しいホストが存在しない場合（最後のメンバー）はパーティを終了
           // 自分のマッチ履歴を作成（1ユーザー1パーティにつき1つ）
-          if (getEncounteredMembers(party as unknown as Party, currentUserId).length > 0) {
+          if (getEncounteredMembers(party, currentUserId).length > 0) {
             await prisma.matchHistory.upsert({
               where: {
                 partyId_userId: {
@@ -610,11 +613,13 @@ export async function POST(request: NextRequest) {
           // パーティを終了状態に更新（削除しない）
           await prisma.party.update({
             where: { id: partyId },
-            data: {
-              status: 'ended',
-              endedAt: new Date(),
-              updatedAt: new Date()
-            }
+             data: {
+               partyStatus: 'closed',
+               recruitmentStatus: null,
+               terminationReason: 'ended',
+               endedAt: new Date(),
+               updatedAt: new Date()
+             }
           });
 
           return NextResponse.json({ 
@@ -632,7 +637,7 @@ export async function POST(request: NextRequest) {
         });
 
         // 自分のマッチ履歴を作成（1ユーザー1パーティにつき1つ）
-        if (getEncounteredMembers(party as unknown as Party, currentUserId).length > 0) {
+        if (getEncounteredMembers(party, currentUserId).length > 0) {
           await prisma.matchHistory.upsert({
             where: {
               partyId_userId: {
@@ -655,7 +660,7 @@ export async function POST(request: NextRequest) {
         }
 
         // 退出通知を送信（遭遇した人にのみ）
-        const encounteredMembers = getEncounteredMembers(party as unknown as Party, currentUserId);
+        const encounteredMembers = getEncounteredMembers(party, currentUserId);
         const activeEncounteredMembers = encounteredMembers.filter(member => 
           (member.leftAt === null || member.leftAt === undefined)
         );

@@ -1,8 +1,10 @@
 // ユーザー関連API呼び出しの統一化
 // Phase 2.4: API呼び出しの統一化
 
+import type { User, UserGameProfile } from '@prisma/client';
+
 import { requestJson, requestJsonWithAuth } from '@/lib/http';
-import type { User, UserGameProfile, MatchHistoryResponse } from '@/types/schema';
+import type { MatchHistoryResponse } from '@/types/schema';
 
 export interface GetUserProfileResponse {
   success: boolean;

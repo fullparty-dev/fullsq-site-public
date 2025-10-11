@@ -61,8 +61,7 @@ export function useThrottle<T extends (...args: unknown[]) => unknown>(
  * API呼び出し専用のデバウンス
  * レスポンス中は新しい呼び出しを無視
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function useApiDebounce<T extends (...args: unknown[]) => Promise<any>>(
+export function useApiDebounce<T extends (...args: unknown[]) => Promise<unknown>>(
   apiCall: T,
   delay: number = 300
 ): [(...args: Parameters<T>) => Promise<ReturnType<T> | null>, boolean] {
@@ -75,7 +74,7 @@ export function useApiDebounce<T extends (...args: unknown[]) => Promise<any>>(
       return null;
     }
 
-    return new Promise((resolve) => {
+    return new Promise<ReturnType<T> | null>((resolve) => {
       // 前のタイマーをクリア
       if (timeoutRef.current) {
         clearTimeout(timeoutRef.current);
@@ -86,7 +85,7 @@ export function useApiDebounce<T extends (...args: unknown[]) => Promise<any>>(
         try {
           pendingRef.current = true;
           const result = await apiCall(...args);
-          resolve(result);
+          resolve(result as ReturnType<T>);
         } catch {
           resolve(null);
         } finally {
