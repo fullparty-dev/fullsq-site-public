@@ -4,16 +4,30 @@
 
 import type { 
   Game, Plan, Badge, VcTool, Device, AgeGroup,
+  Rank, Role, GameModeInfo, MaxMembersRule, StyleTag,
   GameMode, GameMaxMembers, GameStyleTags, GameRankInfo, RoleDefinition 
 } from '@prisma/client';
 
 export interface MasterDataResponse {
-  games: Game[];
+  games: (Game & {
+    ranks: Rank[];
+    roles: Role[];
+    modes: GameModeInfo[];
+    styleTags: StyleTag[];
+    maxMembersRules: MaxMembersRule[];
+  })[];
   plans: Plan[];
   badges: Badge[];
   vcTools: VcTool[];
   devices: Device[];
   ageGroups: AgeGroup[];
+  // 新しい構造化データ
+  ranks: Rank[];
+  roles: Role[];
+  modes: GameModeInfo[];
+  maxMembersRules: MaxMembersRule[];
+  styleTags: StyleTag[];
+  // 旧データ（後方互換性のため一時的に保持）
   gameModes: GameMode[];
   gameMaxMembers: GameMaxMembers[];
   gameStyleTags: GameStyleTags[];
