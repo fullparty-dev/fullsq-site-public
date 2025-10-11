@@ -1,7 +1,7 @@
 'use client';
 
 
-import { Shapes } from 'lucide-react';
+import { Shapes, RefreshCw } from 'lucide-react';
 import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { use } from 'react';
@@ -48,6 +48,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const toast = useToast();
   const [isJoining, setIsJoining] = useState(false); // 参加処理中の状態を追加
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]); // 選択されたロール（複数）
+  const [isRefreshing, setIsRefreshing] = useState(false); // 手動更新中の状態
 
   // パーティデータを再取得する関数
   const refetchParties = useCallback(async (fromPullRefresh = false) => {
@@ -84,6 +85,13 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     },
     enabled: true // モバイルでのみ有効化したい場合は条件を追加
   });
+
+  // 手動更新ハンドラー
+  const handleManualRefresh = async () => {
+    setIsRefreshing(true);
+    await refetchParties();
+    setIsRefreshing(false);
+  };
 
   
   // URLパラメータが変更された場合に状態を更新
@@ -465,6 +473,22 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           pullDistance={pullToRefresh.pullDistance}
         />
         <div className="w-full max-w-2xl px-2 pt-20">
+          {/* 更新ボタン */}
+          {!loading && !error && (
+            <div className="flex justify-center mb-4">
+              <Button
+                variant="secondary"
+                size="sm"
+                onClick={handleManualRefresh}
+                disabled={isRefreshing}
+                className="text-xs"
+              >
+                <RefreshCw className={`h-3 w-3 mr-1 ${isRefreshing ? 'animate-spin' : ''}`} />
+                状態を更新
+              </Button>
+            </div>
+          )}
+
           <div className="flex justify-center">
             {loading && (
               <div className="text-muted-foreground py-8">パーティを読み込み中...</div>
