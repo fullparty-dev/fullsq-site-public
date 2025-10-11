@@ -2,6 +2,46 @@
 // 注意: 基本的なエンティティ型（User, Party等）はPrisma型を直接使用
 // ここではフロントエンド専用の拡張型と変換関数のみを定義
 
+import type { Party } from '@prisma/client';
+
+/* ----------------------------- 型変換ヘルパー ----------------------------- */
+// Prismaの型からDate型をstring型に変換する型
+export type ConvertDatesToStrings<T> = {
+  [K in keyof T]: T[K] extends Date | null 
+    ? string | null 
+    : T[K] extends Date 
+      ? string 
+      : T[K];
+};
+
+// フロントエンド用のParty型（Date型がstring型に変換されている）
+export type PartyWithStringDates = Omit<ConvertDatesToStrings<Party>, 'partyStatus' | 'recruitmentStatus' | 'startAt' | 'createdAt' | 'updatedAt' | 'ageGroup' | 'roles'> & {
+  host: {
+    id: string;
+    name: string;
+    displayID: string;
+    avatarUrl?: string;
+  };
+  members: Array<{
+    id: string;
+    userId: string;
+    user: {
+      id: string;
+      name: string;
+      displayID: string;
+      avatarUrl?: string;
+    };
+  }>;
+  memberCount: number;
+  partyStatus: 'open' | 'closed';
+  recruitmentStatus: 'available' | 'full';
+  startAt: string;
+  createdAt: string;
+  updatedAt: string;
+  ageGroup?: string;
+  roles?: string[];
+};
+
 /* ----------------------------- パーティ関連 ----------------------------- */
 // パーティ状態
 export const PARTY_STATUS = ['open', 'closed'] as const;
@@ -87,8 +127,8 @@ export type UsePartyStatusReturn = {
   status: PartyStatusState | null;
   loading: boolean;
   error: string | null;
-  refresh: () => Promise<void>;
-  refetch: () => Promise<void>; // refreshのエイリアス
+  refresh: () => Promise<PartyStatusState>;
+  refetch: () => Promise<PartyStatusState>; // refreshのエイリアス
   updateStatus: (updates: Partial<PartyStatusState>) => void;
 };
 

@@ -1,7 +1,8 @@
 import type { Party, PartyMember } from '@prisma/client'
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function transformPartyFromPrisma(prismaParty: any): Party {
+// Note: この関数はDate型をstring型に変換するため、戻り値の型は実際には異なります
+// 返り値の型は保守性のため型推論に任せています
+export function transformPartyFromPrisma(prismaParty: Party) {
   return {
     id: prismaParty.id,
     hostId: prismaParty.hostId,
@@ -31,8 +32,8 @@ export function transformPartyFromPrisma(prismaParty: any): Party {
   }
 }
 
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function transformPartyMemberFromPrisma(prismaMember: any): PartyMember {
+// Note: この関数はDate型をstring型に変換するため、戻り値の型は実際には異なります
+export function transformPartyMemberFromPrisma(prismaMember: PartyMember) {
   return {
     id: prismaMember.id,
     partyId: prismaMember.partyId,
@@ -45,22 +46,22 @@ export function transformPartyMemberFromPrisma(prismaMember: any): PartyMember {
 
 /**
  * 自分が遭遇した人全員を取得する
- * @param party パーティ情報
- * @param currentUserId 現在のユーザーID
+ * @param _party パーティ情報（未使用 - 将来の実装のため引数を保持）
+ * @param _currentUserId 現在のユーザーID（未使用 - 将来の実装のため引数を保持）
  * @returns 遭遇した人全員のリスト
  */
-export function getEncounteredMembers(_party: Party, _currentUserId: string): PartyMember[] {
+export function getEncounteredMembers(_party: unknown, _currentUserId: string): PartyMember[] {
   // 注意: Party型にmembersプロパティが存在しないため、現在は空配列を返す
+  // 引数の型はunknownとして、呼び出し側での型アサーションを不要にしている
   return [];
 }
 
 /**
  * PrismaのParty型をフロントエンドのParty型に変換する
  * @param prismaParty Prismaから取得したパーティデータ
- * @returns フロントエンド用のParty型
+ * @returns フロントエンド用のParty型（Date型がstring型に変換されている）
  */
-// eslint-disable-next-line @typescript-eslint/no-explicit-any
-export function convertPrismaPartyToParty(prismaParty: any): Party {
+export function convertPrismaPartyToParty(prismaParty: Party) {
   return {
     ...prismaParty,
     startAt: prismaParty.startAt instanceof Date ? prismaParty.startAt.toISOString() : prismaParty.startAt,

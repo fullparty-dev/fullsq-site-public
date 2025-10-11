@@ -57,10 +57,15 @@ export default function Filter({
   };
 
   // 選択状態を即座に反映するためのヘルパー関数
-  const isSelected = (key: keyof FilterState, value: string | boolean) => {
+  const isSelected = (key: keyof FilterState, value: string | boolean): boolean => {
     const filterValue = localFilters[key];
     if (Array.isArray(filterValue)) {
-      return filterValue.includes(value as never);
+      // 型ガード: 配列の要素型とvalueの型が一致する場合のみチェック
+      if (typeof value === 'string') {
+        return (filterValue as string[]).includes(value);
+      } else if (typeof value === 'boolean') {
+        return (filterValue as boolean[]).includes(value);
+      }
     }
     return false;
   };
@@ -219,7 +224,7 @@ export default function Filter({
           プレイスタイル
         </Label>
         <div className="flex flex-wrap gap-2">
-          {((masterData.gameStyleTags.find(game => game.gameId === gameId)?.styleTags || []) as { id: string; name: string }[]).map((style: { id: string; name: string }) => {
+          {(masterData.gameStyleTags.find(game => game.gameId === gameId)?.styleTags || []).map((style) => {
             const selected = isSelected('styleTags', style.id);
             return (
               <Badge

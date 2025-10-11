@@ -18,7 +18,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
   const { data: masterData, loading: masterDataLoading } = useMasterData();
   
   // 指定されたゲームのランク情報を取得
-  const GAME_RANKS = (masterData?.gameRankInfos.find(game => game.gameId === gameId)?.ranks as { id: string; name: string; color: string }[]) || [];
+  const GAME_RANKS = masterData?.gameRankInfos.find(game => game.gameId === gameId)?.ranks || [];
 
   // 全てのフックを最初に定義（条件付きリターンの前）
   const handleMouseMove = useCallback((e: MouseEvent) => {
@@ -209,7 +209,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
         >
           {/* ランクマーカー（色のみ表示） */}
           <div className="absolute inset-0 flex justify-between items-center">
-            {GAME_RANKS.map((rank: { id: string; name: string; color: string }, index: number) => (
+            {GAME_RANKS.map((rank, index) => (
               <div
                 key={rank.id}
                 className="flex flex-col items-center absolute"

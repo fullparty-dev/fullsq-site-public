@@ -29,6 +29,7 @@ interface PartyCardUIProps extends PartyCardProps {
   className?: string;
   previewRoles?: string[]; // プレビュー用のロール選択
   isJoinPreview?: boolean; // 参加確認モーダル用のプレビューフラグ
+  currentUserId?: string; // 現在のユーザーID
 }
 
 const PartyCard = React.memo(function PartyCard({
@@ -36,7 +37,8 @@ const PartyCard = React.memo(function PartyCard({
   onJoinParty: _onJoinParty,
   className = '',
   previewRoles: _previewRoles = [],
-  isJoinPreview = false
+  isJoinPreview = false,
+  currentUserId
 }: PartyCardUIProps) {
   const { data: masterData, loading: masterDataLoading } = useMasterData();
 
@@ -92,7 +94,10 @@ const PartyCard = React.memo(function PartyCard({
   const previewMembers = activeMembers;
 
   const emptySlots = party.maxMembers - (isJoinPreview ? previewMembers.length : activeMembers.length);
-  const isCurrentUserInParty = false; // currentUserIdが削除されたため、常にfalse
+  const isCurrentUserInParty = currentUserId ? activeMembers.some(member => {
+    const userId = member.user?.id || member.id;
+    return userId === currentUserId;
+  }) : false;
   const isPartyFull = activeMembers.length >= party.maxMembers;
 
   // 開始時刻のフォーマット（15分刻み）
@@ -146,14 +151,14 @@ const PartyCard = React.memo(function PartyCard({
   // ランク色の取得
   const getRankColor = (rank: string) => {
     const rankInfo = getRankInfo(rank);
-    return (rankInfo as { color?: string } | undefined)?.color || 'hsl(var(--theme-muted-foreground))';
+    return rankInfo?.color || 'hsl(var(--theme-muted-foreground))';
   };
 
   // ランク情報の取得
   const getRankInfo = (rankId: string) => {
     if (!masterData) return null;
     const rankInfo = masterData.gameRankInfos
-      .flatMap(game => (game.ranks as { id: string; name: string; color: string }[]))
+      .flatMap(game => game.ranks)
       .find(rank => rank.id === rankId);
     return rankInfo;
   };
@@ -176,7 +181,7 @@ const PartyCard = React.memo(function PartyCard({
   const getStyleInfo = (styleId: string) => {
     if (!masterData) return null;
     const styleInfo = masterData.gameStyleTags
-      .flatMap(game => (game.styleTags as { id: string; name: string }[]))
+      .flatMap(game => game.styleTags)
       .find(style => style.id === styleId);
     return styleInfo;
   };
@@ -221,7 +226,7 @@ const PartyCard = React.memo(function PartyCard({
   const getRoleInfo = (roleId: string) => {
     if (!masterData) return null;
     const roleInfo = masterData.roleDefinitions
-      .flatMap(game => (game.roles as { id: string; name: string; displayOrder?: number; iconType?: string; iconUrl?: string }[]))
+      .flatMap(game => game.roles)
       .find(role => role.id === roleId);
     return roleInfo;
   };
@@ -242,7 +247,7 @@ const PartyCard = React.memo(function PartyCard({
     const roleInfo = getRoleInfo(userRole);
     if (roleInfo?.iconType === 'material' || roleInfo?.iconType === 'svg') {
       const gameId = masterData?.roleDefinitions.find(def => 
-        (def.roles as { id: string; name: string }[])?.some((role: { id: string; name: string }) => role.id === userRole)
+        def.roles?.some(role => role.id === userRole)
       )?.gameId;
       
       if (gameId === 'valorant') {
@@ -376,7 +381,7 @@ const PartyCard = React.memo(function PartyCard({
                           return (
                             // 2個の場合は横並び
                             <div className="flex items-center gap-1">
-                              {sortedRoles.map((userRole: string) => (
+                              {sortedRoles.map((userRole) => (
                                 <div key={`role-${userRole}`}>
                                   {renderRoleIcon(userRole)}
                                 </div>
@@ -389,7 +394,7 @@ const PartyCard = React.memo(function PartyCard({
                             <div className="flex flex-col gap-1">
                               {/* 1段目 */}
                               <div className="flex items-center gap-1 justify-center">
-                                {sortedRoles.slice(0, Math.ceil(sortedRoles.length / 2)).map((userRole: string) => (
+                                {sortedRoles.slice(0, Math.ceil(sortedRoles.length / 2)).map((userRole) => (
                                   <div key={`role-row1-${userRole}`}>
                                     {renderRoleIcon(userRole)}
                                   </div>
@@ -397,7 +402,7 @@ const PartyCard = React.memo(function PartyCard({
                               </div>
                               {/* 2段目 */}
                               <div className="flex items-center gap-1 justify-center">
-                                {sortedRoles.slice(Math.ceil(sortedRoles.length / 2)).map((userRole: string) => (
+                                {sortedRoles.slice(Math.ceil(sortedRoles.length / 2)).map((userRole) => (
                                   <div key={`role-row2-${userRole}`}>
                                     {renderRoleIcon(userRole)}
                                   </div>

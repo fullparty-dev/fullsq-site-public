@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 
 import { logger } from '@/lib/logger';
-import { isPartyEstablished, convertPrismaPartyToParty } from '@/lib/partyUtils';
+import { isPartyEstablished } from '@/lib/partyUtils';
 import { prisma } from '@/lib/prisma';
 import { supabase } from '@/lib/supabase';
 // import { checkMaintenanceStatus } from '@/lib/maintenance-check';
@@ -213,9 +213,8 @@ export async function POST(
     );
     const newActiveMemberCount = currentActiveMembers.length + 1; // 新規参加者を含む
     
-    // 成立判定
-    const convertedParty = convertPrismaPartyToParty(party);
-    const partyEstablished = isPartyEstablished(convertedParty, newActiveMemberCount);
+    // 成立判定（変換前のParty型を使用）
+    const partyEstablished = isPartyEstablished(party, newActiveMemberCount);
     
     // 成立した場合はhasBeenEstablishedをtrueに設定
     if (partyEstablished && !party.hasBeenEstablished) {

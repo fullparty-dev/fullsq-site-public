@@ -52,7 +52,7 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
       setIsCheckingStatus(true);
       try {
         const latestStatus = await refetch();
-        if ((latestStatus as unknown as { isParticipating?: boolean; party?: unknown })?.isParticipating && (latestStatus as unknown as { isParticipating?: boolean; party?: unknown }).party) {
+        if (latestStatus.isParticipating && latestStatus.partyId) {
           setIsPartyLimitDialogOpen(true);
           setIsCheckingStatus(false);
           return;

@@ -13,7 +13,7 @@ export function usePartyStatus(): UsePartyStatusReturn {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const checkPartyStatus = useCallback(async (): Promise<{ isParticipating: boolean; party: unknown }> => {
+  const checkPartyStatus = useCallback(async (): Promise<PartyStatusState> => {
     if (!isAuthenticated || !user) {
       const defaultStatus = {
         partyId: '',
@@ -34,7 +34,7 @@ export function usePartyStatus(): UsePartyStatusReturn {
       };
       setStatus(defaultStatus);
       setCachedStatus(defaultStatus);
-      return { isParticipating: false, party: null };
+      return defaultStatus;
     }
 
     setLoading(true);
@@ -77,7 +77,7 @@ export function usePartyStatus(): UsePartyStatusReturn {
         lastUpdated: new Date().toISOString()
       };
       setCachedStatus(fallbackStatus);
-      return { isParticipating: false, party: null };
+      return fallbackStatus;
     } finally {
       setLoading(false);
     }
@@ -102,10 +102,10 @@ export function usePartyStatus(): UsePartyStatusReturn {
     loading,
     error,
     refresh: async () => {
-      await checkPartyStatus();
+      return await checkPartyStatus();
     },
     refetch: async () => {
-      await checkPartyStatus();
+      return await checkPartyStatus();
     },
     updateStatus: (updates: Partial<PartyStatusState>) => {
       if (status) {

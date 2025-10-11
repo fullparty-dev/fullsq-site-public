@@ -17,14 +17,10 @@ import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/components/ui/toast'
-import type { Party } from '@prisma/client'
-
-// APIレスポンス用の型定義（使用されていないため削除）
-
-
+import type { PartyWithStringDates } from '@/types/schema'
 
 interface PartyIdExchangeCardProps {
-  party: Party
+  party: PartyWithStringDates
   currentUserId: string
   onLeaveParty: (skipConfirmation?: boolean) => void
   partyCard?: React.ReactNode
