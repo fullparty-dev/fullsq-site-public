@@ -73,15 +73,15 @@ export default function SearchHeader({
 
   // ゲームに応じたランク範囲を取得する関数
   const getDefaultRankRange = useCallback((gameId?: string): [number, number] => {
-    const gameRanks = masterData?.gameRankInfos.find(game => game.gameId === gameId)?.ranks || [];
+    const gameRanks = masterData?.ranks?.filter(rank => rank.gameId === gameId) || [];
     const maxRankIndex = gameRanks.length - 1;
     return [0, maxRankIndex];
   }, [masterData]);
 
   // ゲームに応じたプレイスタイルを取得する関数
   const getDefaultStyleTags = useCallback((gameId?: string): string[] => {
-    const gameStyles = masterData?.gameStyleTags.find(game => game.gameId === gameId)?.styleTags || [];
-    return gameStyles.map(style => style.id);
+    const gameStyles = masterData?.styleTags?.filter(tag => tag.gameId === gameId) || [];
+    return gameStyles.map(style => style.tagId);
   }, [masterData]);
 
   // URLクエリを書き換えるユーティリティ（メモ化）

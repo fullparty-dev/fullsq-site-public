@@ -18,7 +18,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
   const { data: masterData, loading: masterDataLoading } = useMasterData();
   
   // 指定されたゲームのランク情報を取得
-  const GAME_RANKS = masterData?.gameRankInfos.find(game => game.gameId === gameId)?.ranks || [];
+  const GAME_RANKS = masterData?.ranks?.filter(rank => rank.gameId === gameId) || [];
 
   // 全てのフックを最初に定義（条件付きリターンの前）
   const handleMouseMove = useCallback((e: MouseEvent) => {

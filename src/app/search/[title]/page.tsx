@@ -94,15 +94,15 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   
   // ゲームに応じたランク範囲を取得する関数
   const getDefaultRankRange = useCallback((gameId: string): [number, number] => {
-    const gameRanks = masterData?.gameRankInfos.find(game => game.gameId === gameId)?.ranks || [];
+    const gameRanks = masterData?.ranks?.filter(rank => rank.gameId === gameId) || [];
     const maxRankIndex = gameRanks.length - 1;
     return [0, maxRankIndex];
   }, [masterData]);
 
   // ゲームに応じたプレイスタイルを取得する関数
   const getDefaultStyleTags = useCallback((gameId: string): string[] => {
-    const gameStyles = masterData?.gameStyleTags.find(game => game.gameId === gameId)?.styleTags || [];
-    return gameStyles.map(style => style.id);
+    const gameStyles = masterData?.styleTags?.filter(tag => tag.gameId === gameId) || [];
+    return gameStyles.map(style => style.tagId);
   }, [masterData]);
 
   // フィルター状態管理
@@ -143,7 +143,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     if (!selectedParty) return;
 
     // ロールが必須のゲームでロールが選択されていない場合はエラー
-    const gameRoles = masterData?.roleDefinitions.find(def => def.gameId === title)?.roles || [];
+    const gameRoles = masterData?.roles?.filter(role => role.gameId === title) || [];
     if (gameRoles.length > 0 && selectedRoles.length === 0) {
       toast.error('希望ロールを最低1つ選択してください');
       return;
@@ -289,7 +289,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     // ランク範囲フィルター
     if (party.rankRange && party.rankRange.length > 0) {
       const hasMatchingRank = party.rankRange.some((rank) => {
-        const gameRanks = (masterData?.gameRankInfos.find(game => game.gameId === title)?.ranks || []).map(rank => rank.id);
+        const gameRanks = (masterData?.ranks?.filter(rank => rank.gameId === title) || []).map(rank => rank.rankId);
         const rankIndex = gameRanks.indexOf(rank);
         return rankIndex >= filters.rankRange[0] && rankIndex <= filters.rankRange[1];
       });
@@ -576,7 +576,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           
           {/* 希望ロール選択 - ロールがあるゲームのみ表示 */}
           {(() => {
-            const gameRoles = masterData?.roleDefinitions.find(def => def.gameId === title)?.roles || [];
+            const gameRoles = masterData?.roles?.filter(role => role.gameId === title) || [];
             if (gameRoles.length === 0) return null;
             
             return (

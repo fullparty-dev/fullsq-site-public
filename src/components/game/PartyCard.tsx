@@ -243,9 +243,8 @@ const PartyCard = React.memo(function PartyCard({
   const renderRoleIcon = (userRole: string) => {
     const roleInfo = getRoleInfo(userRole);
     if (roleInfo?.iconType === 'material' || roleInfo?.iconType === 'svg') {
-      const gameId = masterData?.roleDefinitions.find(def => 
-        def.roles?.some(role => role.id === userRole)
-      )?.gameId;
+      // 新しい構造化データからgameIdを取得
+      const gameId = roleInfo?.gameId;
       
       if (gameId === 'valorant') {
         return (
