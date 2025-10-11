@@ -201,7 +201,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     
     const found = masterData.games.find((g) => g.id === title);
     if (found) {
-      const modes = masterData.gameModes.find((m) => m.gameId === title)?.modes ?? [];
+      // 新しい構造化データを使用
+      const modes = masterData.modes?.filter((m) => m.gameId === title) ?? [];
       const state = useGameStore.getState();
       if (state.selectedGame?.id !== found.id || JSON.stringify(state.selectedModes) !== JSON.stringify(modes)) {
         state.setGameAndModes(found, modes);

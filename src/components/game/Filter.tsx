@@ -224,17 +224,17 @@ export default function Filter({
           プレイスタイル
         </Label>
         <div className="flex flex-wrap gap-2">
-          {(masterData.gameStyleTags.find(game => game.gameId === gameId)?.styleTags || []).map((style) => {
-            const selected = isSelected('styleTags', style.id);
+          {(masterData.styleTags?.filter(style => style.gameId === gameId) || []).map((style) => {
+            const selected = isSelected('styleTags', style.tagId);
             return (
               <Badge
-                key={style.id}
+                key={style.tagId}
                 variant={selected ? "filterSelected" : "filter"}
                 className="cursor-pointer"
                 onClick={() => {
                   const newStyleTags = selected
-                    ? localFilters.styleTags.filter(s => s !== style.id)
-                    : [...localFilters.styleTags, style.id];
+                    ? localFilters.styleTags.filter(s => s !== style.tagId)
+                    : [...localFilters.styleTags, style.tagId];
                   updateFilter('styleTags', newStyleTags);
                 }}
               >

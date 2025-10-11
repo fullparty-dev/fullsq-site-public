@@ -54,11 +54,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   const getMaxMembersForGameMode = useCallback((gameId?: string, modeId?: string): number => {
     if (!gameId || !modeId || !masterData) return 6; // デフォルト値
 
-    const gameData = masterData.gameMaxMembers.find(game => game.gameId === gameId);
-    if (!gameData || !gameData.modes) return 6;
-
-    const modeData = gameData.modes.find(mode => mode.modeId === modeId);
-    return modeData?.maxMembers || 6;
+    // 新しい構造化データを使用（型アサーション不要）
+    const maxMemberRule = masterData.maxMembersRules?.find(
+      rule => rule.gameId === gameId && rule.modeId === modeId
+    );
+    return maxMemberRule?.maxMembers || 6;
   }, [masterData]);
 
   // 最大メンバー数の選択肢を生成
@@ -90,14 +90,14 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   // ゲームごとのプレイスタイルを取得
   const getPlayStylesForGame = (gameId?: string) => {
     if (!gameId || !masterData) return [];
-    const gameData = masterData.gameStyleTags.find(game => game.gameId === gameId);
-    return gameData?.styleTags || [];
+    // 新しい構造化データを使用
+    return masterData.styleTags?.filter(tag => tag.gameId === gameId) || [];
   };
 
   const playStyleOptions = getPlayStylesForGame(gameId);
 
   // ランク情報があるゲームかチェック
-  const hasRankInfo = gameId && masterData && masterData.gameRankInfos.some(game => game.gameId === gameId);
+  const hasRankInfo = gameId && masterData && masterData.ranks?.some(rank => rank.gameId === gameId);
   
   // ランクモードかチェック
   const isRankMode = modeId === 'rank';
@@ -105,7 +105,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   // ゲームに応じたランク範囲を取得する関数
   const getDefaultRankRange = useCallback((gameId?: string): [number, number] => {
     if (!gameId || !masterData) return [0, 7];
-    const gameRanks = masterData.gameRankInfos.find(game => game.gameId === gameId)?.ranks || [];
+    // 新しい構造化データを使用
+    const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId) || [];
     const maxRankIndex = gameRanks.length - 1;
     return [0, maxRankIndex];
   }, [masterData]);
@@ -147,7 +148,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
 
   // ゲーム別の役割定義を取得
   const gameRoles = gameId && masterData ? 
-    masterData.roleDefinitions.find(def => def.gameId === gameId)?.roles ?? [] : [];
+    masterData.roles?.filter(role => role.gameId === gameId) ?? [] : [];
 
   // 役割の追加/削除
   const toggleRole = (role: string) => {
@@ -197,9 +198,10 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     // ランクIDを取得（実際のカードと同じ形式）
     const getRankIds = (): string[] => {
       if (!hasRankInfo || !isRankMode || !masterData) return [];
-      const gameRanks = masterData.gameRankInfos.find(g => g.gameId === gameId)?.ranks;
+      // 新しい構造化データを使用
+      const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId) || [];
       if (!gameRanks) return [];
-      return formData.rankRange.map(index => gameRanks[index]?.id || '').filter(Boolean);
+      return formData.rankRange.map(index => gameRanks[index]?.rankId || '').filter(Boolean);
     };
     
     // ゲームタイプを適切に設定
@@ -314,8 +316,9 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
         message: formData.message,
         roles: formData.roles.length > 0 ? formData.roles : undefined,
         rankRange: hasRankInfo && isRankMode && masterData ? formData.rankRange.map(index => {
-          const gameRanks = masterData.gameRankInfos.find(g => g.gameId === gameId)?.ranks;
-          return gameRanks?.[index]?.id || '';
+          // 新しい構造化データを使用
+          const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId) || [];
+          return gameRanks[index]?.rankId || '';
         }).filter(Boolean) : undefined,
         startTime: startTime // 開始時間を追加
       };

@@ -95,11 +95,18 @@ export async function fetchGameMasterData(gameId: string) {
   
   return {
     game: masterData.games.find(g => g.id === gameId),
-    modes: masterData.gameModes.find(gm => gm.gameId === gameId),
-    maxMembers: masterData.gameMaxMembers.find(gmm => gmm.gameId === gameId),
-    styleTags: masterData.gameStyleTags.find(gst => gst.gameId === gameId),
-    rankInfo: masterData.gameRankInfos.find(gri => gri.gameId === gameId),
-    roleDefinitions: masterData.roleDefinitions.find(rd => rd.gameId === gameId),
+    // 新しい構造化データを使用
+    modes: masterData.modes?.filter(m => m.gameId === gameId) ?? [],
+    maxMembersRules: masterData.maxMembersRules?.filter(r => r.gameId === gameId) ?? [],
+    styleTags: masterData.styleTags?.filter(st => st.gameId === gameId) ?? [],
+    ranks: masterData.ranks?.filter(r => r.gameId === gameId) ?? [],
+    roles: masterData.roles?.filter(r => r.gameId === gameId) ?? [],
+    // 後方互換性のため旧データも保持
+    oldModes: masterData.gameModes.find(gm => gm.gameId === gameId),
+    oldMaxMembers: masterData.gameMaxMembers.find(gmm => gmm.gameId === gameId),
+    oldStyleTags: masterData.gameStyleTags.find(gst => gst.gameId === gameId),
+    oldRankInfo: masterData.gameRankInfos.find(gri => gri.gameId === gameId),
+    oldRoleDefinitions: masterData.roleDefinitions.find(rd => rd.gameId === gameId),
   };
 }
 
