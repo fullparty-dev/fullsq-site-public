@@ -188,8 +188,8 @@ export default function Home() {
         
         <p className="text-[hsl(var(--theme-foreground))] text-sm sm:text-base max-w-2xl leading-relaxed">
           <strong>FullSq（フルスク）= フルパを瞬時に結成</strong><br />
-          ランク・プレイスタイルが合う仲間を一度に集めて、全員のID交換。<br />
-          Discord募集より速く、確実に。今すぐゲームを始めよう。
+          ランク・プレイスタイルが合う仲間を一度に集めてのID交換<br />
+          掲示板募集より速く、確実に。今すぐゲームを始めよう !!
         </p>
         
         {/* 3. ゲーム選択とWeb版CTA */}
