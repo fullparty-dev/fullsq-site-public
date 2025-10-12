@@ -80,8 +80,7 @@ export default function AuthProvider({
       '/auth/verify-email-change', // メール変更認証ページ
       '/privacy',    // プライバシーポリシー
       '/terms',      // 利用規約
-      '/faq',        // FAQ
-      '/support',    // サポート
+      '/support',    // お問い合わせ
       '/how-to-ios', // iOS設定方法
       '/how-to-android', // Android設定方法
     ];

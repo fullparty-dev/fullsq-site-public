@@ -118,7 +118,7 @@ export default function Home() {
     } catch {
       window.location.replace('/home/participating');
     }
-  }, [hasMounted, router]);
+  }, [hasMounted]); // routerを依存配列から削除（初回のみ実行）
 
   return (
     <div
