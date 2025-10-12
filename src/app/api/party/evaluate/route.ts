@@ -319,6 +319,18 @@ export async function POST(request: NextRequest) {
             updatedAt: new Date().toISOString()
           }
         })
+        
+        logger.info('評価カウント更新成功（マッチ履歴）', {
+          targetUserId,
+          rating,
+          newGoodEvaluations,
+          newBadEvaluations
+        });
+      } else {
+        logger.warn('評価対象のUserGameProfileが存在しません', {
+          targetUserId,
+          rating
+        });
       }
 
       return NextResponse.json({ 
