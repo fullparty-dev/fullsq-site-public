@@ -1,6 +1,6 @@
 'use client';
 
-import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, RectangleEllipsis, Shield, ChevronLeft, MessageCircle, UserPlus } from 'lucide-react';
+import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, RectangleEllipsis, Shield, ChevronLeft, MessageCircle, UserPlus, Info } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { TabHeader } from '@/components/ui/tab-header';
+import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from '@/components/ui/tooltip';
 import { useAuth } from '@/hooks/useAuth';
 
 import { NotificationBell } from '../ui/notification-bell';
@@ -284,14 +285,32 @@ export function HomeHeader({ activeTab: externalActiveTab, onTabChange }: Header
 
       {/* 下段: 参加中、マッチ履歴 */}
       <div className="w-full overflow-x-hidden px-3">
-        <TabHeader
-          value={activeTab}
-          onValueChange={handleTabChange}
-          tabs={[
-            { id: 'participating', name: '参加中', icon: <Users className="h-5 w-5" /> },
-            { id: 'history', name: 'マッチ履歴', icon: <History className="h-5 w-5" /> }
-          ]}
-        />
+        <TooltipProvider>
+          <TabHeader
+            value={activeTab}
+            onValueChange={handleTabChange}
+            tabs={[
+              { id: 'participating', name: '参加中', icon: <Users className="h-5 w-5" /> },
+              { 
+                id: 'history', 
+                name: (
+                  <span className="flex items-center gap-1">
+                    マッチ履歴
+                    <Tooltip>
+                      <TooltipTrigger asChild>
+                        <Info className="h-3.5 w-3.5 text-muted-foreground" />
+                      </TooltipTrigger>
+                      <TooltipContent className="max-w-xs">
+                        <p className="text-xs">この評価は相手に通知されず、マッチングの最適化に使用されます</p>
+                      </TooltipContent>
+                    </Tooltip>
+                  </span>
+                ), 
+                icon: <History className="h-5 w-5" /> 
+              }
+            ]}
+          />
+        </TooltipProvider>
       </div>
       
       {/* タブ部分の下の区切り線 */}

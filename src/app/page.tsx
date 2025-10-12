@@ -118,7 +118,8 @@ export default function Home() {
     } catch {
       window.location.replace('/home/participating');
     }
-  }, [hasMounted]); // routerを依存配列から削除（初回のみ実行）
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [hasMounted]); // routerを依存配列から削除（pathname check追加により安全）
 
   return (
     <div
