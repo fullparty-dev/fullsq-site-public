@@ -42,7 +42,7 @@ export default function SupportPage() {
           </a>
 
           <p className="text-sm text-muted-foreground mt-6">
-            サーバー参加後、開発者「plas9」にDMを送ってください
+            サーバー参加後、開発者「たすく」（@plas9）にDMを送ってください
           </p>
         </div>
       </main>
