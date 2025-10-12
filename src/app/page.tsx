@@ -1,5 +1,5 @@
 'use client';
-import { Download, ExternalLink, SquarePlus, Zap, Target, Copy, FlaskConical } from "lucide-react";
+import { Download, ExternalLink, SquarePlus, FlaskConical } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, lazy, Suspense } from "react";
@@ -186,37 +186,11 @@ export default function Home() {
           ワンタッチでフルパ成立。<br className="sm:hidden" />IDをすぐに交換し戦場へ!!
         </h1>
         
-        {/* 開発者実績 */}
-        <div className="bg-primary/10 border border-primary/20 rounded-lg px-4 py-2 inline-block">
-          <p className="text-xs sm:text-sm font-semibold text-primary">
-            元APEXプレデターが開発 - ゲーマーが本当に欲しい機能だけ
-          </p>
-        </div>
-        
         <p className="text-[hsl(var(--theme-foreground))] text-sm sm:text-base max-w-2xl leading-relaxed">
-          <strong>FullSq = フルパを瞬時に結成</strong><br />
+          <strong>FullSq（フルスク）= フルパを瞬時に結成</strong><br />
           ランク・プレイスタイルが合う仲間を一度に集めて、全員のID交換。<br />
           Discord募集より速く、確実に。今すぐゲームを始めよう。
         </p>
-        
-        {/* 差別化ポイント */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mt-6 text-left">
-          <div className="bg-[hsl(var(--card))] p-4 rounded-lg border border-[hsl(var(--border))]">
-            <Zap className="h-6 w-6 mb-2 text-primary" />
-            <h3 className="font-bold mb-1 text-[hsl(var(--theme-foreground))]">3分で成立</h3>
-            <p className="text-xs text-[hsl(var(--muted-foreground))]">パーティ作成→参加→ID交換。ワンクリックで完結</p>
-          </div>
-          <div className="bg-[hsl(var(--card))] p-4 rounded-lg border border-[hsl(var(--border))]">
-            <Target className="h-6 w-6 mb-2 text-primary" />
-            <h3 className="font-bold mb-1 text-[hsl(var(--theme-foreground))]">ランク帯で絞込</h3>
-            <p className="text-xs text-[hsl(var(--muted-foreground))]">自分に合ったレベルの仲間が見つかる</p>
-          </div>
-          <div className="bg-[hsl(var(--card))] p-4 rounded-lg border border-[hsl(var(--border))]">
-            <Copy className="h-6 w-6 mb-2 text-primary" />
-            <h3 className="font-bold mb-1 text-[hsl(var(--theme-foreground))]">一括ID交換</h3>
-            <p className="text-xs text-[hsl(var(--muted-foreground))]">もう1人ずつDMでやり取りしなくていい</p>
-          </div>
-        </div>
         
         {/* 3. ゲーム選択とWeb版CTA */}
         <div className="mt-8 flex flex-col sm:flex-row gap-3 items-center justify-center">
