@@ -5,7 +5,7 @@
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 
-import { CommonHeader } from '@/components/home/HomeHeader';
+import { BackButton } from '@/components/ui/back-button';
 
 function TermsContent() {
   const searchParams = useSearchParams();
@@ -13,14 +13,8 @@ function TermsContent() {
   
   return (
     <div className="min-h-screen bg-background">
-      <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-        <CommonHeader 
-          showBackButton={fromRegister} 
-          backTo={fromRegister ? '/auth/register' : null}
-          showBorder={true}
-        />
-      </header>
-      <main className="max-w-screen-md mx-auto px-4 py-12 text-foreground pt-20">
+      <BackButton href={fromRegister ? '/auth/register' : '/'} />
+      <main className="max-w-screen-md mx-auto px-4 py-12 text-foreground">
         <h1 className="text-2xl font-bold mb-6 text-foreground">利用規約</h1>
       <p className="mb-4">
         この利用規約（以下、「本規約」といいます。）は、FullSq（以下、「本サービス」といいます。）の利用に関する条件を定めるものです。

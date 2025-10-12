@@ -15,30 +15,30 @@ import { ToastProvider } from "@/components/ui/toast";
 
 export const metadata: Metadata = {
   metadataBase: new URL("https://fullsq.gg"),
-  title: "FullSq（フルスク）- フルパを当たり前に。FPSで最高のチームメイトを見つけよう",
-  description: "FullSqはFPS専用のパーティ結成サービス。ランクやプレイスタイルが合う仲間を瞬時に見つけて、一緒に勝利を目指しましょう。",
-  keywords: ["FPS", "パーティ", "マッチング", "チームメイト", "ゲーム", "Valorant", "Apex", "Overwatch"],
+  title: "FullSq - ワンタッチでフルパ成立。IDをすぐに交換し戦場へ!!",
+  description: "FPS専用パーティマッチングサービス誕生。ランク・プレイスタイルが合う仲間を一度に集めて全員のID交換。Apex、VALORANT、OW2対応。【βテスト中】",
+  keywords: ["FPS", "パーティ", "マッチング", "フルパ", "ID交換", "ゲーム", "Valorant", "Apex", "Overwatch", "ベータ"],
   openGraph: {
-    title: "FullSq（フルスク）- フルパを当たり前に。FPSで最高のチームメイトを見つけよう",
-    description: "FullSqはFPS専用のパーティ結成サービス。ランクやプレイスタイルが合う仲間を瞬時に見つけて、一緒に勝利を目指しましょう。",
+    title: "FullSq - ワンタッチでフルパ成立。IDをすぐに交換し戦場へ!!",
+    description: "FPS専用パーティマッチングサービス誕生。ランク・プレイスタイルが合う仲間を一度に集めて全員のID交換。Apex、VALORANT、OW2対応。【βテスト中】",
     url: "https://fullsq.gg",
     siteName: "FullSq",
     locale: "ja_JP",
     type: "website",
     images: [
       {
-        url: "/og.png?v=1.00-beta",
+        url: "/og.png?v=2.00-beta",
         width: 1200,
         height: 630,
-        alt: "FullSq - FPS専用パーティ結成サービス",
+        alt: "FullSq - FPS専用パーティマッチングサービス",
       },
     ],
   },
   twitter: {
     card: "summary_large_image",
-    title: "FullSq（フルスク）- フルパを当たり前に。FPSで最高のチームメイトを見つけよう",
-    description: "FullSqはFPS専用のパーティ結成サービス。ランクやプレイスタイルが合う仲間を瞬時に見つけて、一緒に勝利を目指しましょう。",
-    images: ["/og.png?v=1.00-beta"],
+    title: "FullSq - ワンタッチでフルパ成立。IDをすぐに交換し戦場へ!!",
+    description: "FPS専用パーティマッチングサービス誕生。ランク・プレイスタイルが合う仲間を一度に集めて全員のID交換。Apex、VALORANT、OW2対応。【βテスト中】",
+    images: ["/og.png?v=2.00-beta"],
   },
 };
 

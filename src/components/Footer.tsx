@@ -39,6 +39,10 @@ export default function Footer() {
     pathname === '/how-to-android' ||
     pathname === '/maintenance' ||
     pathname === '/banned' ||
+    pathname === '/terms' ||
+    pathname === '/privacy-policy' ||
+    pathname === '/cookies' ||
+    pathname === '/support' ||
     pathname.startsWith('/auth/')
   ) return null
 

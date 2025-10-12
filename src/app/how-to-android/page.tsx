@@ -1,8 +1,11 @@
 import { Smartphone, Menu, Download, Check } from "lucide-react";
 
+import { BackButton } from "@/components/ui/back-button";
+
 export default function HowToAndroidPage() {
   return (
     <main className="max-w-screen-md mx-auto px-4 py-12 text-[var(--foreground)]">
+      <BackButton href="/" />
       <div className="text-center mb-8">
         <Smartphone className="w-16 h-16 mx-auto mb-4 text-primary" />
         <h1 className="text-2xl font-bold mb-2">Androidでのインストール方法</h1>
