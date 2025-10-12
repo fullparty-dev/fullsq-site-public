@@ -8,33 +8,33 @@ export default function SupportPage() {
       <BackButton href="/" />
       <main className="px-4 py-12 max-w-2xl mx-auto">
         <div className="text-center mb-8">
-          <h1 className="text-3xl font-bold text-foreground mb-4">お問い合わせ</h1>
-          <p className="text-lg text-foreground mb-2">
-            バグ報告・機能要望・質問など、お気軽にどうぞ
-          </p>
-          <p className="text-muted-foreground">
-            Discordで開発者に直接連絡できます
+          <h1 className="text-3xl font-bold text-foreground mb-6">お問い合わせ</h1>
+          <p className="text-xl font-semibold text-foreground mb-4">
+            バグ報告・機能要望・質問など、<br />お気軽にどうぞ
           </p>
         </div>
 
         <div className="bg-card border border-border rounded-lg p-8 text-center">
-          <MessageCircle className="h-12 w-12 mx-auto mb-4 text-primary" />
+          <MessageCircle className="h-16 w-16 mx-auto mb-6 text-primary" />
+          
+          <h2 className="text-xl font-bold text-foreground mb-6">
+            Discordで開発者に直接連絡
+          </h2>
 
-          <div className="bg-muted/50 p-4 rounded-lg mb-6 inline-block">
-            <p className="text-sm text-muted-foreground mb-1">開発者 Discord ID</p>
-            <code className="text-2xl font-bold text-primary">@plas9</code>
-            <p className="text-xs text-muted-foreground mt-1">（名前: たすく）</p>
+          <div className="bg-muted p-4 rounded-lg mb-6 inline-block">
+            <p className="text-sm text-muted-foreground mb-2">開発者 Discord ID</p>
+            <code className="text-2xl font-bold text-foreground">@plas9</code>
+            <p className="text-sm text-muted-foreground mt-2">（名前: たすく）</p>
           </div>
 
           <a
             href="https://discord.gg/aETGfuBgFy"
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-2 bg-primary text-primary-foreground px-8 py-4 rounded-lg font-bold text-lg hover:opacity-90 transition-opacity shadow-lg"
+            className="btn-cta no-underline font-semibold py-2 px-4 text-xs rounded-full text-center shadow min-w-[180px] hover:opacity-90 transition-opacity inline-flex items-center justify-center gap-2"
           >
-            <MessageCircle className="h-6 w-6" />
-            Discordサーバーに参加
-            <ExternalLink className="h-5 w-5" />
+            <ExternalLink className="w-3 h-3" />
+            Discordコミュニティに参加
           </a>
         </div>
       </main>
