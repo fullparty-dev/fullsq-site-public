@@ -1,5 +1,5 @@
 'use client';
-import { Download, ExternalLink, SquarePlus } from "lucide-react";
+import { Download, ExternalLink, SquarePlus, Zap, Target, Copy, FlaskConical } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, lazy, Suspense } from "react";
@@ -126,12 +126,21 @@ export default function Home() {
       className="font-sans text-[hsl(var(--theme-foreground))] bg-[var(--primary)] flex flex-col min-h-screen h-screen"
       style={{ margin: 0, padding: 0 }}
     >
-      <header className="fixed top-0 left-0 right-0 bg-[var(--header-color)] z-50">
-        <Suspense fallback={null}>
-          <MaintenanceAnnouncement />
-        </Suspense>
-        {/* メインヘッダー */}
-        <div className="flex items-center gap-4 p-4">
+      <header className="fixed top-0 left-0 right-0 z-50">
+        {/* ベータバナー */}
+        <div className="bg-primary text-primary-foreground py-2 px-4">
+          <div className="flex items-center justify-center gap-2">
+            <FlaskConical className="h-4 w-4" />
+            <p className="text-sm font-bold">先行アクセス開始 - ベータテスト中</p>
+          </div>
+        </div>
+        
+        <div className="bg-[var(--header-color)]">
+          <Suspense fallback={null}>
+            <MaintenanceAnnouncement />
+          </Suspense>
+          {/* メインヘッダー */}
+          <div className="flex items-center gap-4 p-4">
           <Image
             src="/icon.svg"
             alt="FullSq icon"
@@ -156,9 +165,10 @@ export default function Home() {
               </a>
             </div>
           )}
+          </div>
         </div>
       </header>
-      <main className="flex flex-col items-center justify-center gap-6 text-center p-8 sm:p-20 flex-1 pt-32">
+      <main className="flex flex-col items-center justify-center gap-6 text-center p-8 sm:p-20 flex-1 pt-40 sm:pt-48">
         {/* 1. 補助的な画像 */}
         <div className="mb-6">
           <Image
@@ -172,7 +182,17 @@ export default function Home() {
         </div>
         
         {/* 2. メインタイトル */}
-        <h1 className="text-[hsl(var(--theme-foreground))] font-bold text-xl sm:text-3xl">3分でフルパ成立。もう1人ずつフレンド探しは不要。</h1>
+        <h1 className="text-[hsl(var(--theme-foreground))] font-bold text-xl sm:text-3xl">
+          ワンタッチでフルパ成立。<br className="sm:hidden" />IDをすぐに交換し戦場へ!!
+        </h1>
+        
+        {/* 開発者実績 */}
+        <div className="bg-primary/10 border border-primary/20 rounded-lg px-4 py-2 inline-block">
+          <p className="text-xs sm:text-sm font-semibold text-primary">
+            元APEXプレデターが開発 - ゲーマーが本当に欲しい機能だけ
+          </p>
+        </div>
+        
         <p className="text-[hsl(var(--theme-foreground))] text-sm sm:text-base max-w-2xl leading-relaxed">
           <strong>FullSq = フルパを瞬時に結成</strong><br />
           ランク・プレイスタイルが合う仲間を一度に集めて、全員のID交換。<br />
@@ -182,17 +202,17 @@ export default function Home() {
         {/* 差別化ポイント */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mt-6 text-left">
           <div className="bg-[hsl(var(--card))] p-4 rounded-lg border border-[hsl(var(--border))]">
-            <div className="text-2xl mb-2">⚡</div>
+            <Zap className="h-6 w-6 mb-2 text-primary" />
             <h3 className="font-bold mb-1 text-[hsl(var(--theme-foreground))]">3分で成立</h3>
             <p className="text-xs text-[hsl(var(--muted-foreground))]">パーティ作成→参加→ID交換。ワンクリックで完結</p>
           </div>
           <div className="bg-[hsl(var(--card))] p-4 rounded-lg border border-[hsl(var(--border))]">
-            <div className="text-2xl mb-2">🎯</div>
+            <Target className="h-6 w-6 mb-2 text-primary" />
             <h3 className="font-bold mb-1 text-[hsl(var(--theme-foreground))]">ランク帯で絞込</h3>
             <p className="text-xs text-[hsl(var(--muted-foreground))]">自分に合ったレベルの仲間が見つかる</p>
           </div>
           <div className="bg-[hsl(var(--card))] p-4 rounded-lg border border-[hsl(var(--border))]">
-            <div className="text-2xl mb-2">🤝</div>
+            <Copy className="h-6 w-6 mb-2 text-primary" />
             <h3 className="font-bold mb-1 text-[hsl(var(--theme-foreground))]">一括ID交換</h3>
             <p className="text-xs text-[hsl(var(--muted-foreground))]">もう1人ずつDMでやり取りしなくていい</p>
           </div>
