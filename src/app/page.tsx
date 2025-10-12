@@ -39,6 +39,9 @@ export default function Home() {
   useEffect(() => {
     if (!hasMounted) return;
     
+    // LPページ以外では実行しない（他のページに遷移した後に実行されないようにする）
+    if (window.location.pathname !== '/') return;
+    
     const url = new URL(window.location.href);
     const searchParams = url.searchParams;
     const hash = url.hash;
