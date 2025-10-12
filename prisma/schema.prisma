@@ -82,6 +82,8 @@ model UserGameProfile {
   hostedPartyCount   Int          @default(0)
   joinedPartyCount   Int          @default(0)
   reputationScore    Int          @default(0)
+  goodEvaluations    Int          @default(0)
+  badEvaluations     Int          @default(0)
   joinedPartyIds     String[]     @default([])
   updatedAt          DateTime     @updatedAt
   gameIds            UserGameId[] @relation("UserGameIds")
