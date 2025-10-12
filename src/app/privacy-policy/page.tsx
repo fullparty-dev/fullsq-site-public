@@ -1,9 +1,9 @@
 'use client';
 
-import { ArrowLeft } from 'lucide-react';
-import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
+
+import { BackButton } from '@/components/ui/back-button';
 
 function PrivacyPolicyContent() {
   const searchParams = useSearchParams();
@@ -11,17 +11,8 @@ function PrivacyPolicyContent() {
   
   return (
     <div className="min-h-screen bg-background">
+      <BackButton href={fromRegister ? '/auth/register' : '/'} />
       <main className="max-w-screen-md mx-auto px-4 py-12 text-foreground">
-        {/* 戻るリンク */}
-        <div className="mb-6">
-          <Link 
-            href={fromRegister ? '/auth/register' : '/'} 
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            {fromRegister ? '登録画面に戻る' : 'トップページに戻る'}
-          </Link>
-        </div>
         <h1 className="text-2xl font-bold mb-6 text-foreground">プライバシーポリシー</h1>
       <p className="mb-4">
         本プライバシーポリシーは、FullSq（以下、「本サービス」といいます。）における個人情報の取り扱いについて定めるものです。

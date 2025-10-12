@@ -1,22 +1,13 @@
-import { MessageCircle, ExternalLink, Mail, ArrowLeft } from "lucide-react";
+import { MessageCircle, ExternalLink, Mail } from "lucide-react";
 import Image from "next/image";
-import Link from "next/link";
+
+import { BackButton } from "@/components/ui/back-button";
 
 export default function SupportPage() {
   return (
     <div className="min-h-screen bg-background">
+      <BackButton href="/" />
       <main className="px-4 py-12 max-w-3xl mx-auto">
-        {/* 戻るリンク */}
-        <div className="mb-6">
-          <Link 
-            href="/" 
-            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
-          >
-            <ArrowLeft className="h-4 w-4" />
-            トップページに戻る
-          </Link>
-        </div>
-        
         <div className="text-center mb-12">
           <h1 className="text-3xl font-bold text-foreground mb-4">お問い合わせ</h1>
           <p className="text-muted-foreground">
