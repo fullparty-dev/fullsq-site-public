@@ -214,7 +214,10 @@ export default function HistoryTab() {
   return (
     <ProtectedAuthGuard fallback={fallback}>
       <div className="p-4 space-y-4">
-
+        {/* 評価についての説明 */}
+        <p className="text-xs text-center text-muted-foreground pb-2">
+          ※この評価は相手に通知されず、マッチングの最適化に使用されます
+        </p>
 
       {/* パーティごとにグループ化したリスト */}
       {groupedMatches.length === 0 && !loading ? (

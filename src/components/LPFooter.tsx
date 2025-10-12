@@ -64,10 +64,7 @@ export default function LPFooter() {
               Cookieポリシー
             </a>
             <a href="/support" className="hover:text-[hsl(var(--ui-white))] transition-colors">
-              サポート
-            </a>
-            <a href="/faq" className="hover:text-[hsl(var(--ui-white))] transition-colors">
-              よくある質問
+              お問い合わせ
             </a>
           </div>
         </div>
