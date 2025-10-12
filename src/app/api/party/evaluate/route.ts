@@ -279,14 +279,26 @@ export async function POST(request: NextRequest) {
       // 既存の評価を取得してスコアの差分を計算
       const existingReview = userRelation.partyReview as { rating?: 'up' | 'down' } | null
       let scoreChange = 0
+      let goodChange = 0
+      let badChange = 0
       
       if (existingReview && existingReview.rating) {
         // 既存の評価を差し引く
         scoreChange -= existingReview.rating === 'up' ? 1 : -1
+        if (existingReview.rating === 'up') {
+          goodChange -= 1
+        } else {
+          badChange -= 1
+        }
       }
       
       // 新しい評価を加算
       scoreChange += rating === 'up' ? 1 : -1
+      if (rating === 'up') {
+        goodChange += 1
+      } else {
+        badChange += 1
+      }
 
       // 対象ユーザーの評価スコアを更新
       const targetUser = await prisma.userGameProfile.findUnique({
@@ -295,11 +307,15 @@ export async function POST(request: NextRequest) {
 
       if (targetUser) {
         const newScore = Math.max(0, (targetUser.reputationScore || 0) + scoreChange)
+        const newGoodEvaluations = Math.max(0, (targetUser.goodEvaluations || 0) + goodChange)
+        const newBadEvaluations = Math.max(0, (targetUser.badEvaluations || 0) + badChange)
 
         await prisma.userGameProfile.update({
           where: { userId: targetUserId },
           data: {
             reputationScore: newScore,
+            goodEvaluations: newGoodEvaluations,
+            badEvaluations: newBadEvaluations,
             updatedAt: new Date().toISOString()
           }
         })
@@ -400,14 +416,26 @@ export async function POST(request: NextRequest) {
     // 既存の評価を取得してスコアの差分を計算
     const existingReview = userRelation.partyReview as { rating?: 'up' | 'down' } | null
     let scoreChange = 0
+    let goodChange = 0
+    let badChange = 0
     
     if (existingReview && existingReview.rating) {
       // 既存の評価を差し引く
       scoreChange -= existingReview.rating === 'up' ? 1 : -1
+      if (existingReview.rating === 'up') {
+        goodChange -= 1
+      } else {
+        badChange -= 1
+      }
     }
     
     // 新しい評価を加算
     scoreChange += rating === 'up' ? 1 : -1
+    if (rating === 'up') {
+      goodChange += 1
+    } else {
+      badChange += 1
+    }
 
     // 対象ユーザーの評価スコアを更新
     const targetUser = await prisma.userGameProfile.findUnique({
@@ -416,11 +444,15 @@ export async function POST(request: NextRequest) {
 
     if (targetUser) {
       const newScore = Math.max(0, (targetUser.reputationScore || 0) + scoreChange)
+      const newGoodEvaluations = Math.max(0, (targetUser.goodEvaluations || 0) + goodChange)
+      const newBadEvaluations = Math.max(0, (targetUser.badEvaluations || 0) + badChange)
 
       await prisma.userGameProfile.update({
         where: { userId: targetUserId },
         data: {
           reputationScore: newScore,
+          goodEvaluations: newGoodEvaluations,
+          badEvaluations: newBadEvaluations,
           updatedAt: new Date().toISOString()
         }
       })

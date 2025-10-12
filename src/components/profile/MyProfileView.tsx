@@ -32,6 +32,8 @@ export default function MyProfileView({ user, gameProfile, isSelf }: MyProfileVi
     hostedPartyCount: 0,
     joinedPartyCount: 0,
     reputationScore: 0,
+    goodEvaluations: 0,
+    badEvaluations: 0,
     joinedPartyIds: [],
     updatedAt: new Date()
   };
