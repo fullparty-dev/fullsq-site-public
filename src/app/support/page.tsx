@@ -1,4 +1,4 @@
-import { MessageCircle, ExternalLink, Mail } from "lucide-react";
+import { MessageCircle, ExternalLink } from "lucide-react";
 import Image from "next/image";
 
 import { BackButton } from "@/components/ui/back-button";
@@ -60,68 +60,6 @@ export default function SupportPage() {
                   Discordコミュニティに参加
                   <ExternalLink className="h-4 w-4" />
                 </a>
-              </div>
-            </div>
-          </div>
-
-          {/* メールでのお問い合わせ */}
-          <div className="bg-card border border-border rounded-lg p-6">
-            <div className="flex items-start gap-4">
-              <div className="bg-muted p-3 rounded-lg">
-                <Mail className="h-6 w-6 text-muted-foreground" />
-              </div>
-              <div className="flex-1">
-                <h2 className="text-xl font-bold text-foreground mb-2">
-                  メールでのお問い合わせ
-                </h2>
-                <p className="text-muted-foreground text-sm mb-4">
-                  緊急性が低い場合や、詳細な情報を送りたい場合はメールをご利用ください。
-                </p>
-                <a
-                  href="mailto:support@fullsq.gg"
-                  className="inline-flex items-center gap-2 text-primary hover:underline font-medium"
-                >
-                  support@fullsq.gg
-                  <ExternalLink className="h-4 w-4" />
-                </a>
-                <p className="text-xs text-muted-foreground mt-2">
-                  ※回答までに1-2営業日かかる場合があります
-                </p>
-              </div>
-            </div>
-          </div>
-
-          {/* よくあるご質問 */}
-          <div className="bg-card border border-border rounded-lg p-6">
-            <h2 className="text-xl font-bold text-foreground mb-4">
-              よくあるご質問
-            </h2>
-            <div className="space-y-4">
-              <div>
-                <h3 className="font-semibold text-foreground mb-2">Q. FullSqとは何ですか？</h3>
-                <p className="text-muted-foreground text-sm">
-                  A. FPS専用のパーティマッチングサービスです。ランクやプレイスタイルが合う仲間を一度に集めて、すぐにゲームを始められます。
-                </p>
-              </div>
-              
-              <div>
-                <h3 className="font-semibold text-foreground mb-2">Q. パーティが成立しない場合はどうなりますか？</h3>
-                <p className="text-muted-foreground text-sm">
-                  A. 開始時刻を過ぎてもメンバーが集まらない場合、パーティは自動的に解散されます。ペナルティはありません。
-                </p>
-              </div>
-
-              <div>
-                <h3 className="font-semibold text-foreground mb-2">Q. 評価システムはどう機能しますか？</h3>
-                <p className="text-muted-foreground text-sm">
-                  A. パーティでプレイした後、マッチ履歴から一緒にプレイしたメンバーを評価できます。Good評価（👍）またはBad評価（👎）を送信できます。
-                </p>
-              </div>
-
-              <div className="pt-4 border-t border-border">
-                <p className="text-sm text-muted-foreground">
-                  その他のご質問は、<a href="https://discord.gg/aETGfuBgFy" target="_blank" rel="noopener noreferrer" className="text-primary hover:underline">Discordコミュニティ</a>でお気軽にご質問ください。
-                </p>
               </div>
             </div>
           </div>
