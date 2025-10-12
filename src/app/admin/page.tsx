@@ -126,8 +126,7 @@ export default function AdminPage() {
       href: '/admin/reports',
       color: 'text-[hsl(var(--state-warning))]',
       bgColor: 'bg-[hsl(var(--state-warning-bg))]',
-      borderColor: 'border-[hsl(var(--state-warning-border))]',
-      disabled: true
+      borderColor: 'border-[hsl(var(--state-warning-border))]'
     }
   ];
 
