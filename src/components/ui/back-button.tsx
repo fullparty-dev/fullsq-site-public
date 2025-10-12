@@ -27,7 +27,7 @@ export function BackButton({ href, className }: BackButtonProps) {
     <Button
       onClick={handleClick}
       className={cn(
-        'fixed top-24 left-6 w-14 h-14 rounded-full z-50 transition-all duration-200',
+        'fixed bottom-24 left-6 w-14 h-14 rounded-full z-50 transition-all duration-200',
         'bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-lg',
         'hover:scale-105 active:scale-95',
         className
