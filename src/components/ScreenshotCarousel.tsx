@@ -37,11 +37,6 @@ const screenshots: ScreenshotData[] = [
     description: 'IDを交換しゲームをプレイ'
   },
   {
-    src: '/image6.PNG',
-    alt: '評価機能',
-    description: 'パーティメンバーを評価'
-  },
-  {
     src: '/image7.PNG',
     alt: 'プロフィール画面',
     description: 'クリップで自分をアピール'
