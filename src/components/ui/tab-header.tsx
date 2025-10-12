@@ -7,7 +7,7 @@ import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 interface TabHeaderProps {
   value: string;
   onValueChange: (value: string) => void;
-  tabs: { id: string; name: string | React.ReactNode; icon?: React.ReactNode }[];
+  tabs: { id: string; name: string; icon?: React.ReactNode }[];
   className?: string;
 }
 
