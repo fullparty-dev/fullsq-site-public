@@ -1,9 +1,9 @@
 'use client';
 
+import { ArrowLeft } from 'lucide-react';
+import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
-
-import { CommonHeader } from '@/components/home/HomeHeader';
 
 function CookiesContent() {
   const searchParams = useSearchParams();
@@ -11,14 +11,17 @@ function CookiesContent() {
   
   return (
     <div className="min-h-screen bg-background">
-      <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-        <CommonHeader 
-          showBackButton={fromRegister} 
-          backTo={fromRegister ? '/auth/register' : null}
-          showBorder={true}
-        />
-      </header>
-      <main className="max-w-screen-md mx-auto px-4 py-12 text-foreground pt-20">
+      <main className="max-w-screen-md mx-auto px-4 py-12 text-foreground">
+        {/* 戻るリンク */}
+        <div className="mb-6">
+          <Link 
+            href={fromRegister ? '/auth/register' : '/'} 
+            className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+          >
+            <ArrowLeft className="h-4 w-4" />
+            {fromRegister ? '登録画面に戻る' : 'トップページに戻る'}
+          </Link>
+        </div>
         <h1 className="text-2xl font-bold mb-6 text-foreground">Cookieポリシー</h1>
       <p className="mb-4">
         本Cookieポリシーは、FullSq（以下、「本サービス」といいます。）におけるCookie（クッキー）の使用について定めるものです。
