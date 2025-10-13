@@ -16,8 +16,9 @@ export default function SupportPage() {
 
           <div className="pt-4">
             <p className="text-muted-foreground mb-6">
-              以下リンクからサーバーに参加し<br />
-              開発者: <strong className="text-foreground">たすく（@plas9）</strong>にDMお願いします
+              Discordサーバーに参加して、<br />
+              開発者DM（<strong className="text-foreground">たすく / @plas9</strong>）<br />
+              または各チャンネルでお知らせください
             </p>
 
             <a

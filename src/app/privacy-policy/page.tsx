@@ -41,6 +41,7 @@ function PrivacyPolicyContent() {
         <li>ユーザー認証・セキュリティ確保</li>
         <li>カスタマーサポート</li>
         <li>サービス改善・新機能開発</li>
+        <li>ユーザーへの連絡・通知（β版フィードバック依頼、サービス更新情報等）</li>
         <li>不正利用の防止</li>
       </ul>
 
@@ -126,7 +127,7 @@ function PrivacyPolicyContent() {
         これらの機能を導入する際は、事前にお知らせし、適切な同意を取得いたします。また、ユーザーはこれらの機能を無効化するオプションを提供いたします。
       </p>
 
-        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年8月17日</p>
+        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年10月13日</p>
       </main>
     </div>
   );
