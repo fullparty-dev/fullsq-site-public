@@ -11,6 +11,7 @@ import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
 import { useToast } from '@/components/ui/toast';
 import { useAuthStore } from '@/store/authStore';
+import { analytics } from '@/lib/analytics';
 
 
 export default function RegisterPage() {
@@ -249,6 +250,9 @@ export default function RegisterPage() {
       const error = await signup(formData.email, formData.password, formData.displayID);
       
       if (!error) {
+        // Google Analytics 4 イベント追跡
+        analytics.trackUserRegistration('temp_user_id', 'email');
+        
         toast.success('登録成功', '確認メールを送信しました。メールボックスをご確認ください。');
         router.push(`/auth/verify?email=${encodeURIComponent(formData.email)}`);
       } else {

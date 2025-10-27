@@ -33,6 +33,7 @@ import { useMasterData } from '@/hooks/useMasterData';
 
 import { getImageUrl } from '@/lib/constants/defaultImages';
 import { supabase } from '@/lib/supabase';
+import { analytics } from '@/lib/analytics';
 
 interface PostFormProps {
   onSubmit: () => void;
@@ -340,6 +341,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
 
       // 成功時の処理
       setSubmitStatus({ type: 'success', message: 'パーティを作成しました！募集が開始されました。' });
+      
+      // Google Analytics 4 イベント追跡
+      if (user?.id) {
+        analytics.trackPartyCreated(user.id, gameId || 'unknown', modeId || 'unknown');
+      }
       
       // 1.5秒後にモーダルを閉じてリダイレクト
       setTimeout(() => {

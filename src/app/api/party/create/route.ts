@@ -265,6 +265,10 @@ export async function POST(request: NextRequest) {
       maxMembers: createdParty.maxMembers
     });
 
+    // Google Analytics 4 イベント追跡
+    // 注意: サーバーサイドでは直接gtagを呼べないため、
+    // フロントエンドで追跡する必要があります
+
     // 作成されたパーティのメンバー情報を取得
     const partyMembers = await prisma.partyMember.findMany({
       where: { partyId: createdParty.id },
