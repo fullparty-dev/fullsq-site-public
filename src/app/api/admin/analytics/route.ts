@@ -196,16 +196,12 @@ export async function GET(request: NextRequest) {
         goodRate: goodRate,
         todayTotal: todayEvaluations
       },
-      // アクセス統計（簡易版 - 現在はダミーデータ）
+      // アクセス統計（現在は実データなし）
       access: {
-        totalPageViews: Math.floor(Math.random() * 1000) + 100, // ダミーデータ
-        uniqueVisitors: Math.floor(Math.random() * 500) + 50, // ダミーデータ
-        todayPageViews: Math.floor(Math.random() * 100) + 10, // ダミーデータ
-        topPages: [
-          { page: '/', views: Math.floor(Math.random() * 200) + 50 },
-          { page: '/home/participating', views: Math.floor(Math.random() * 150) + 30 },
-          { page: '/post/apex', views: Math.floor(Math.random() * 100) + 20 }
-        ]
+        totalPageViews: 0,
+        uniqueVisitors: 0,
+        todayPageViews: 0,
+        topPages: []
       }
     };
 
