@@ -79,11 +79,6 @@ export default function RootLayout({
                     tracesSampleRate: 1.0,
                     environment: 'production',
                     release: 'fullsq@1.0.0',
-                    integrations: [
-                      Sentry.consoleLoggingIntegration({
-                        levels: ['log', 'warn', 'error']
-                      })
-                    ],
                     enableLogs: true,
                     beforeSend(event) {
                       console.log('Sentry capturing event:', event);
