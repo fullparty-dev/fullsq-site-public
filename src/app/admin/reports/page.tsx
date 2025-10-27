@@ -231,7 +231,7 @@ export default function ReportsPage() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-3xl font-bold text-foreground">{analytics.access.totalPageViews.toLocaleString()}</div>
+                    <div className="text-3xl font-bold text-blue-600">{analytics.access.totalPageViews.toLocaleString()}</div>
                     <p className="text-xs text-muted-foreground mt-1">
                       累計
                     </p>
@@ -245,7 +245,7 @@ export default function ReportsPage() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-3xl font-bold text-foreground">{analytics.access.uniqueVisitors.toLocaleString()}</div>
+                    <div className="text-3xl font-bold text-green-600">{analytics.access.uniqueVisitors.toLocaleString()}</div>
                     <p className="text-xs text-muted-foreground mt-1">
                       累計
                     </p>
@@ -259,7 +259,7 @@ export default function ReportsPage() {
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-3xl font-bold text-foreground">{analytics.access.todayPageViews.toLocaleString()}</div>
+                    <div className="text-3xl font-bold text-orange-600">{analytics.access.todayPageViews.toLocaleString()}</div>
                     <p className="text-xs text-muted-foreground mt-1">
                       本日
                     </p>
@@ -286,6 +286,40 @@ export default function ReportsPage() {
                   </CardContent>
                 </Card>
               </div>
+              
+              {/* 人気ページ一覧 */}
+              {analytics.access.topPages.length > 0 && (
+                <div className="mt-6">
+                  <h3 className="text-lg font-semibold mb-3 text-foreground">人気ページ TOP3</h3>
+                  <div className="grid gap-3">
+                    {analytics.access.topPages.map((page, index) => (
+                      <Card key={page.page} className="hover:shadow-md transition-shadow">
+                        <CardContent className="p-4">
+                          <div className="flex items-center justify-between">
+                            <div className="flex items-center gap-3">
+                              <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
+                                <span className="text-sm font-bold text-primary">{index + 1}</span>
+                              </div>
+                              <div>
+                                <div className="font-medium text-foreground">{page.page}</div>
+                                <div className="text-sm text-muted-foreground">
+                                  {page.page === '/' ? 'ホームページ' :
+                                   page.page === '/home/participating' ? '参加中パーティ' :
+                                   page.page === '/post/apex' ? 'Apex募集' : page.page}
+                                </div>
+                              </div>
+                            </div>
+                            <div className="text-right">
+                              <div className="text-lg font-bold text-primary">{page.views.toLocaleString()}</div>
+                              <div className="text-xs text-muted-foreground">ページビュー</div>
+                            </div>
+                          </div>
+                        </CardContent>
+                      </Card>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
 
             {/* パーティ統計 */}
