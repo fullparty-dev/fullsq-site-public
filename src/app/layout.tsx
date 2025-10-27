@@ -65,19 +65,26 @@ export default function RootLayout({
           <Script
             src="https://browser.sentry-cdn.com/8.40.0/bundle.min.js"
             crossOrigin="anonymous"
-            strategy="afterInteractive"
+            strategy="beforeInteractive"
+            onLoad={() => {
+              console.log('Sentry script loaded');
+            }}
           />
           <Script
             id="sentry-init"
             strategy="afterInteractive"
             dangerouslySetInnerHTML={{
               __html: `
-                Sentry.init({
-                  dsn: 'https://641bfee66038d7523eceecb47a12ed46@o4510259699253248.ingest.us.sentry.io/4510259716882432',
-                  debug: true,
-                  tracesSampleRate: 1.0,
-                });
-                console.log('Sentry initialized');
+                if (typeof Sentry !== 'undefined') {
+                  Sentry.init({
+                    dsn: 'https://641bfee66038d7523eceecb47a12ed46@o4510259699253248.ingest.us.sentry.io/4510259716882432',
+                    debug: true,
+                    tracesSampleRate: 1.0,
+                  });
+                  console.log('Sentry initialized');
+                } else {
+                  console.error('Sentry not available');
+                }
               `,
             }}
           />
