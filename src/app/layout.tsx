@@ -82,7 +82,12 @@ export default function RootLayout({
                     enableLogs: true,
                     beforeSend(event) {
                       console.log('Sentry capturing event:', event);
+                      console.log('Event level:', event.level);
+                      console.log('Event environment:', event.environment);
                       return event;
+                    },
+                    afterSend(event, sendResult) {
+                      console.log('Sentry afterSend:', sendResult);
                     },
                   });
                   console.log('Sentry initialized');
