@@ -11,6 +11,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
   const id = measurementId || GA_MEASUREMENT_ID;
 
   if (!id) {
+    // eslint-disable-next-line no-console
     console.warn('Google Analytics measurement ID is not set');
     return null;
   }

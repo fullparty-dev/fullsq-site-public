@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Suspense } from "react";
 import { Analytics } from '@vercel/analytics/react';
+import Script from 'next/script';
 
 import "./globals.css";
 
@@ -57,6 +58,26 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="theme-color" content="hsl(var(--browser-theme))" />
+        {/* Sentryスクリプト */}
+        <Script
+          src="https://browser.sentry-cdn.com/8.40.0/bundle.min.js"
+          crossOrigin="anonymous"
+          strategy="afterInteractive"
+        />
+        <Script
+          id="sentry-init"
+          strategy="afterInteractive"
+          dangerouslySetInnerHTML={{
+            __html: `
+              Sentry.init({
+                dsn: 'https://641bfee66038d7523eceecb47a12ed46@o4510259699253248.ingest.us.sentry.io/4510259716882432',
+                debug: true,
+                tracesSampleRate: 1.0,
+              });
+              console.log('Sentry initialized');
+            `,
+          }}
+        />
         {/* Material Symbolsフォントは必要に応じて読み込み */}
       </head>
       <body className={inter.className}>

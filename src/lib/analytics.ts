@@ -4,8 +4,8 @@ declare global {
   interface Window {
     gtag: (
       command: 'config' | 'event' | 'js' | 'set',
-      targetId: string,
-      config?: Record<string, any>
+      targetId: string | Record<string, unknown>,
+      config?: Record<string, unknown>
     ) => void;
   }
 }
@@ -31,7 +31,7 @@ export const trackPageView = (url: string, title?: string) => {
 // カスタムイベントを追跡
 export const trackEvent = (
   eventName: string,
-  parameters?: Record<string, any>
+  parameters?: Record<string, unknown>
 ) => {
   if (!isGAEnabled()) return;
 
@@ -103,7 +103,7 @@ export const analytics = {
   },
 
   // 検索実行
-  trackSearch: (userId: string, gameTitle: string, filters: Record<string, any>) => {
+  trackSearch: (userId: string, gameTitle: string, filters: Record<string, unknown>) => {
     trackEvent('search', {
       user_id: userId,
       game_title: gameTitle,
@@ -122,7 +122,7 @@ export const analytics = {
 };
 
 // ユーザープロパティを設定
-export const setUserProperties = (userId: string, properties: Record<string, any>) => {
+export const setUserProperties = (userId: string, properties: Record<string, unknown>) => {
   if (!isGAEnabled()) return;
 
   window.gtag('set', {
