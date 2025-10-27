@@ -75,7 +75,7 @@ export default function RootLayout({
                 if (typeof Sentry !== 'undefined') {
                   Sentry.init({
                     dsn: 'https://641bfee66038d7523eceecb47a12ed46@o4510259699253248.ingest.us.sentry.io/4510259716882432',
-                    debug: true,
+                    debug: false,
                     tracesSampleRate: 1.0,
                   });
                   console.log('Sentry initialized');
