@@ -195,6 +195,13 @@ export async function GET(request: NextRequest) {
         bad: badEvaluations,
         goodRate: goodRate,
         todayTotal: todayEvaluations
+      },
+      // アクセス統計（簡易版 - Vercel Analyticsを使用するため、現在は0で初期化）
+      access: {
+        totalPageViews: 0, // Vercel Analyticsから取得予定
+        uniqueVisitors: 0, // Vercel Analyticsから取得予定
+        todayPageViews: 0, // Vercel Analyticsから取得予定
+        topPages: [] // Vercel Analyticsから取得予定
       }
     };
 

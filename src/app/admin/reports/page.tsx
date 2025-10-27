@@ -1,6 +1,6 @@
 'use client';
 
-import { BarChart3, Users, Gamepad2, TrendingUp, Star, Activity } from 'lucide-react';
+import { BarChart3, Users, Gamepad2, TrendingUp, Star, Activity, Eye } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -37,6 +37,12 @@ interface Analytics {
     bad: number;
     goodRate: number;
     todayTotal: number;
+  };
+  access: {
+    totalPageViews: number;
+    uniqueVisitors: number;
+    todayPageViews: number;
+    topPages: Array<{ page: string; views: number }>;
   };
 }
 
@@ -205,6 +211,77 @@ export default function ReportsPage() {
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
                       {analytics.parties.todayEstablished}/{analytics.parties.todayCreated}件
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+
+            {/* アクセス統計 */}
+            <div>
+              <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center gap-2">
+                <Eye className="h-5 w-5" />
+                アクセス統計
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      総ページビュー
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-foreground">{analytics.access.totalPageViews.toLocaleString()}</div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      累計
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      ユニークビジター
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-foreground">{analytics.access.uniqueVisitors.toLocaleString()}</div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      累計
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      今日のページビュー
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-foreground">{analytics.access.todayPageViews.toLocaleString()}</div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      本日
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      人気ページ
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-sm text-foreground">
+                      {analytics.access.topPages.length > 0 ? (
+                        analytics.access.topPages[0]?.page || 'データなし'
+                      ) : 'データなし'}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      {analytics.access.topPages.length > 0 ? (
+                        `${analytics.access.topPages[0]?.views || 0}回`
+                      ) : ''}
                     </p>
                   </CardContent>
                 </Card>

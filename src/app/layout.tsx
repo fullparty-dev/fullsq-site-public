@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Suspense } from "react";
+import { Analytics } from '@vercel/analytics/react';
 
 import "./globals.css";
 
@@ -71,6 +72,7 @@ export default function RootLayout({
               </ConfirmModalProvider>
             </ToastProvider>
           </AuthProvider>
+          <Analytics />
       </body>
     </html>
   );
