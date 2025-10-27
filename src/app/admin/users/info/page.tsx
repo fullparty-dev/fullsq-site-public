@@ -355,18 +355,10 @@ export default function AdminUserInfoPage() {
                     {/* ゲーム情報 */}
                     <div className="pt-4 border-t border-border">
                       <h4 className="font-medium text-foreground mb-2">ゲーム情報</h4>
-                      <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-sm">
-                        <div>
-                          <span className="font-medium text-foreground">所有ゲーム:</span>
-                        </div>
-                        <div>
-                          <span className="font-medium text-foreground">所有VCツール:</span>
-                        </div>
-                      </div>
                       
                       {/* UserGameId情報 */}
-                      {user.gameIds.length > 0 && (
-                        <div className="mt-4">
+                      {user.gameIds.length > 0 ? (
+                        <div>
                           <span className="font-medium text-foreground">ゲームID:</span>
                           <div className="mt-2 space-y-2">
                             {user.gameIds.map((gameId) => (
@@ -380,6 +372,8 @@ export default function AdminUserInfoPage() {
                             ))}
                           </div>
                         </div>
+                      ) : (
+                        <div className="text-muted-foreground">ゲームIDは登録されていません</div>
                       )}
                     </div>
                     
