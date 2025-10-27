@@ -16,10 +16,11 @@ interface AccessAnalytics {
   uniqueVisitors: number;
   todayPageViews: number;
   topPages: Array<{ page: string; views: number }>;
-  // 将来的に追加予定
-  dailyStats?: Array<{ date: string; views: number; visitors: number }>;
-  hourlyStats?: Array<{ hour: number; views: number }>;
-  referrers?: Array<{ source: string; count: number }>;
+  // 将来の機能用データ
+  dailyStats: Array<{ date: string; views: number; visitors: number }>;
+  hourlyStats: Array<{ hour: number; views: number }>;
+  referrers: Array<{ source: string; count: number }>;
+  deviceStats: Array<{ device: string; count: number }>;
 }
 
 export default function AccessAnalyticsPage() {
@@ -233,11 +234,15 @@ export default function AccessAnalyticsPage() {
                 <Card>
                   <CardContent className="p-8 text-center">
                     <Eye className="h-16 w-16 mx-auto mb-4 opacity-50 text-muted-foreground" />
-                    <h3 className="text-lg font-semibold mb-2 text-foreground">データがありません</h3>
-                    <p className="text-muted-foreground">
-                      アクセス統計データが収集されていません。<br />
-                      Vercel Analyticsの設定を確認してください。
+                    <h3 className="text-lg font-semibold mb-2 text-foreground">ベースライン測定中</h3>
+                    <p className="text-muted-foreground mb-4">
+                      YouTuber案件前のベースラインを測定中です。<br />
+                      Vercel Analyticsがデータを収集するまでお待ちください。
                     </p>
+                    <div className="text-sm text-muted-foreground">
+                      <p>📊 現在の状況: データ収集中</p>
+                      <p>🎯 YouTuber案件後の効果測定準備完了</p>
+                    </div>
                   </CardContent>
                 </Card>
               )}
