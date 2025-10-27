@@ -84,9 +84,7 @@ export default function RootLayout({
                         levels: ['log', 'warn', 'error']
                       })
                     ],
-                    _experiments: {
-                      enableLogs: true
-                    },
+                    enableLogs: true,
                     beforeSend(event) {
                       console.log('Sentry capturing event:', event);
                       return event;
