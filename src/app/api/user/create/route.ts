@@ -213,6 +213,10 @@ export async function POST(request: NextRequest) {
     logger.userAction('user_creation', user.id, 'user', requestInfo);
     logger.database('INSERT', 'users', { userId: user.id, recordCount: 1 });
 
+    // Google Analytics 4 イベント追跡
+    // 注意: サーバーサイドでは直接gtagを呼べないため、
+    // フロントエンドで追跡する必要があります
+
     return NextResponse.json({
       success: true,
       message: 'ユーザーが正常に作成されました',

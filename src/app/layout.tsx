@@ -8,6 +8,7 @@ import "./globals.css";
 import AuthProvider from "@/components/AuthProvider";
 // GlobalErrorコンポーネントは削除されました
 import { ConditionalFooter } from "@/components/ConditionalFooter";
+import { GoogleAnalytics } from "@/components/GoogleAnalytics";
 import { ConfirmModalProvider } from "@/components/ui/confirm-modal";
 import { ToastProvider } from "@/components/ui/toast";
 // ColorProviderは削除されました
@@ -59,6 +60,7 @@ export default function RootLayout({
         {/* Material Symbolsフォントは必要に応じて読み込み */}
       </head>
       <body className={inter.className}>
+          <GoogleAnalytics />
           <AuthProvider>
             <ToastProvider>
               <ConfirmModalProvider>
