@@ -1,6 +1,6 @@
 'use client';
 
-import { BarChart3, Users, Gamepad2, TrendingUp, Star, Activity, Eye } from 'lucide-react';
+import { BarChart3, Users, Gamepad2, TrendingUp, Star, Activity } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';

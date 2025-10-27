@@ -196,12 +196,17 @@ export async function GET(request: NextRequest) {
         goodRate: goodRate,
         todayTotal: todayEvaluations
       },
-      // アクセス統計（現在は実データなし）
+      // アクセス統計（現在は実データなし - YouTuber案件前のベースライン）
       access: {
-        totalPageViews: 0,
-        uniqueVisitors: 0,
-        todayPageViews: 0,
-        topPages: []
+        totalPageViews: 0, // YouTuber案件前のベースライン
+        uniqueVisitors: 0, // YouTuber案件前のベースライン
+        todayPageViews: 0, // YouTuber案件前のベースライン
+        topPages: [], // YouTuber案件前のベースライン
+        // 将来の機能用データ
+        dailyStats: [],
+        hourlyStats: [],
+        referrers: [],
+        deviceStats: []
       }
     };
 
