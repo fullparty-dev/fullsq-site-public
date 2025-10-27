@@ -77,6 +77,12 @@ export default function RootLayout({
                     dsn: 'https://641bfee66038d7523eceecb47a12ed46@o4510259699253248.ingest.us.sentry.io/4510259716882432',
                     debug: false,
                     tracesSampleRate: 1.0,
+                    environment: 'production',
+                    release: 'fullsq@1.0.0',
+                    beforeSend(event) {
+                      console.log('Sentry capturing event:', event);
+                      return event;
+                    },
                   });
                   console.log('Sentry initialized');
                 } else {
