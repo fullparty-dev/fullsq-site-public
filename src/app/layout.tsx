@@ -66,9 +66,6 @@ export default function RootLayout({
             src="https://browser.sentry-cdn.com/8.40.0/bundle.min.js"
             crossOrigin="anonymous"
             strategy="beforeInteractive"
-            onLoad={() => {
-              console.log('Sentry script loaded');
-            }}
           />
           <Script
             id="sentry-init"
