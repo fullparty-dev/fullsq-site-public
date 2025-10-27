@@ -91,6 +91,18 @@ export default function RootLayout({
                     },
                   });
                   console.log('Sentry initialized');
+                  
+                  // 手動でエラーをキャプチャする関数を追加
+                  window.testSentry = function() {
+                    console.log('Testing Sentry...');
+                    try {
+                      throw new Error('手動Sentryテスト');
+                    } catch (error) {
+                      console.log('Caught error:', error);
+                      Sentry.captureException(error);
+                      console.log('Error sent to Sentry');
+                    }
+                  };
                 } else {
                   console.error('Sentry not available');
                 }
