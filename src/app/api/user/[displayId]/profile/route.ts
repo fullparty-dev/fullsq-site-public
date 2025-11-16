@@ -39,7 +39,8 @@ export async function GET(
       include: {
         account: {
           select: {
-            role: true
+            role: true,
+            specialFlags: true,
           }
         },
         gameProfile: {
@@ -92,6 +93,10 @@ export async function GET(
         devices: user.devices,
         clipUrl: user.clipUrl,
         role: user.account?.role || 'user',
+        account: {
+          role: user.account?.role || 'user',
+          specialFlags: user.account?.specialFlags || [],
+        },
         gameProfile: transformedGameProfile,
         settings: user.settings,
         profile: user.profile,

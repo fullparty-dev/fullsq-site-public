@@ -220,6 +220,27 @@ export default function Home() {
             <span className="flex-1 text-center">Web版を開く</span>
           </button>
         </div>
+
+        {/* βテスター・招待インセンティブ */}
+        <div className="text-[hsl(var(--theme-foreground))] text-xs sm:text-sm max-w-2xl leading-relaxed bg-black/30 sm:bg-black/20 rounded-lg px-3 py-2 space-y-1">
+          <p className="font-semibold">
+            友達を紹介して、βテスター特典を受け取りましょう!
+          </p>
+          <p>
+            今ならあなたの招待コードを<strong>2人</strong>が登録すると
+            <br />
+            <span className="font-semibold text-amber-300">有料プラン永年無料</span>
+            と
+            <span className="font-semibold text-amber-300"> βテスタータグ</span>
+            をプレゼント!!
+          </p>
+          <div className="flex items-center justify-center pt-1">
+            <div className="inline-flex items-center gap-1 rounded-full border border-amber-400/70 bg-amber-900/60 px-3 py-1 text-[11px] text-amber-200 backdrop-blur-[2px]">
+              <FlaskConical className="h-3 w-3 text-amber-300" />
+              <span className="font-medium tracking-wide">βテスター</span>
+            </div>
+          </div>
+        </div>
         
         {/* 5. スクリーンショットカルーセル（機能説明） */}
         <div className="mt-12 w-full">
