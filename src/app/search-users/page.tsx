@@ -69,20 +69,25 @@ export default function UserSearchPage() {
     }
   }, [searchQuery, debouncedQuery]);
 
-  const handleUserClick = (displayID: string) => {
-    router.push(`/profile/${displayID}`);
+  const handleUserClick = (userId: string) => {
+    // プロフィールではなく、すぐにDM画面を開く
+    router.push(`/dm/${userId}`);
   };
 
   return (
-    <div className="min-h-screen bg-background">
+    <div className="bg-background">
       <header className="fixed top-0 left-0 right-0 z-50 bg-card">
-        <CommonHeader showBackButton={true} backTo="/profile/me" showBorder={true} />
+        <CommonHeader
+          showBackButton={true}
+          showBorder={true}
+        />
       </header>
-      
-      <main className="pt-16">
-        <div className="p-4">
-          <div className="max-w-2xl mx-auto">
-            <div className="mb-6">
+
+      {/* ヘッダーの下からフッターの上までを検索画面レイアウトとして固定し、その中だけスクロールさせる */}
+      <main className="fixed inset-x-0 top-16 bottom-20 overflow-hidden">
+        <div className="h-full p-4">
+          <div className="max-w-2xl mx-auto h-full flex flex-col">
+            <div className="mb-4">
               <Input
                 type="text"
                 placeholder="サービスIDで検索..."
@@ -93,7 +98,7 @@ export default function UserSearchPage() {
               />
             </div>
 
-            <div className="space-y-1">
+            <div className="flex-1 overflow-y-auto space-y-1">
               {loading ? (
                 <div className="p-4 text-center text-muted-foreground">
                   検索中...
@@ -106,12 +111,12 @@ export default function UserSearchPage() {
                 users.map((user) => (
                   <button
                     key={user.id}
-                    onClick={() => handleUserClick(user.displayID)}
+                    onClick={() => handleUserClick(user.id)}
                     className="w-full p-3 text-left hover:bg-accent hover:text-accent-foreground transition-colors flex items-center gap-3 rounded-lg border border-transparent hover:border-border"
                   >
                     <Avatar className="w-12 h-12">
                       <Image
-                        src={getImageUrl(user.avatarUrl, 'AVATAR')}
+                        src={getImageUrl(user.avatarUrl, "AVATAR")}
                         alt={`${user.name}のアバター`}
                         fill
                         sizes="48px"

@@ -84,7 +84,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                     <Button 
                       variant="default" 
                       size="sm"
-                      onClick={() => router.push("/dm")}
+                      onClick={() => router.push(`/dm/${user.id}`)}
                     >
                       <Mail className="w-5 h-5" />
                     </Button>

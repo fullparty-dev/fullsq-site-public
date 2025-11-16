@@ -1,0 +1,144 @@
+import { NextRequest, NextResponse } from "next/server";
+
+import { logger } from "@/lib/logger";
+import { prisma } from "@/lib/prisma";
+import { supabase } from "@/lib/supabase";
+
+export async function GET(request: NextRequest) {
+  try {
+    const authHeader = request.headers.get("authorization");
+    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+      return NextResponse.json(
+        { error: "認証が必要です" },
+        { status: 401 }
+      );
+    }
+
+    const token = authHeader.substring(7);
+    const {
+      data: { user },
+      error: authError,
+    } = await supabase.auth.getUser(token);
+
+    if (authError || !user) {
+      logger.security("Invalid token for DM inbox", {
+        error: authError?.message,
+        userAgent: request.headers.get("user-agent"),
+      });
+      return NextResponse.json(
+        { error: "Invalid token", details: authError?.message },
+        { status: 401 }
+      );
+    }
+
+    const { searchParams } = new URL(request.url);
+    const limit = parseInt(searchParams.get("limit") || "30");
+
+    const inboxEntries = await prisma.dMLog.findMany({
+      where: {
+        OR: [{ userId1: user.id }, { userId2: user.id }],
+      },
+      orderBy: {
+        lastSentAt: "desc",
+      },
+      take: limit,
+      include: {
+        user1: {
+          select: {
+            id: true,
+            name: true,
+            displayID: true,
+            avatarUrl: true,
+          },
+        },
+        user2: {
+          select: {
+            id: true,
+            name: true,
+            displayID: true,
+            avatarUrl: true,
+          },
+        },
+      },
+    });
+
+    const now = new Date();
+
+    // DMLog は会話全体の lastSentAt / lastReadAt しか持っていないため、
+    // 「最後のメッセージが自分か相手か」を directMessage から補完して、
+    // 自分が送ったメッセージでは新着扱いにしないようにする
+    const threads = await Promise.all(
+      inboxEntries.map(async (log) => {
+        const isUser1 = log.userId1 === user.id;
+        const partner = isUser1 ? log.user2 : log.user1;
+
+        const lastMessage = await prisma.directMessage.findFirst({
+          where: {
+            OR: [
+              { senderId: user.id, receiverId: partner.id },
+              { senderId: partner.id, receiverId: user.id },
+            ],
+            isRevoked: false,
+          },
+          orderBy: {
+            sentAt: "desc",
+          },
+          select: {
+            senderId: true,
+            sentAt: true,
+          },
+        });
+
+        const lastSentAt = log.lastSentAt;
+        const lastReadAt = log.lastReadAt ?? null;
+
+        const hasUnread =
+          !!lastSentAt &&
+          !!lastMessage &&
+          // 相手が送った最後のメッセージが、自分の既読より新しいときだけ新着扱い
+          lastMessage.senderId === partner.id &&
+          (!lastReadAt || lastReadAt.getTime() < lastSentAt.getTime());
+
+        return {
+          threadKey: `${log.userId1}-${log.userId2}`,
+          partner: {
+            id: partner.id,
+            name: partner.name,
+            displayID: partner.displayID,
+            avatarUrl: partner.avatarUrl,
+          },
+          lastSentAt: lastSentAt.toISOString(),
+          lastReadAt: lastReadAt?.toISOString() ?? null,
+          hasUnread,
+        };
+      })
+    );
+
+    logger.database("SELECT", "dm_logs", {
+      userId: user.id,
+      recordCount: threads.length,
+    });
+    logger.userAction("dm_inbox_listed", user.id, "dm", {
+      count: threads.length,
+    });
+
+    return NextResponse.json({
+      success: true,
+      threads,
+      fetchedAt: now.toISOString(),
+    });
+  } catch (_error) {
+    logger.error("Failed to fetch DM inbox", _error as Error);
+
+    return NextResponse.json(
+      {
+        error: "Internal server error",
+        details:
+          _error instanceof Error ? _error.message : "Unknown error",
+      },
+      { status: 500 }
+    );
+  }
+}
+
+
