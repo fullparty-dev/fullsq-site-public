@@ -171,29 +171,31 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
 
 
 
+  // 開始時刻をISO文字列として計算（プレビュー表示とAPI送信で共通利用）
+  const getStartTimeIso = useCallback(() => {
+    // 「今すぐ」または未指定の場合は現在時刻
+    if (!startTime || startTime === 'now') {
+      return new Date().toISOString();
+    }
+    
+    // "HH:MM"形式の時間を現在の日付（クライアントローカル）に適用
+    const [hStr, mStr] = startTime.split(':');
+    const hours = Number(hStr ?? 0);
+    const minutes = Number(mStr ?? 0);
+    const startDate = new Date();
+    startDate.setHours(hours, minutes, 0, 0);
+    
+    // 過去の時間の場合は翌日に設定
+    if (startDate <= new Date()) {
+      startDate.setDate(startDate.getDate() + 1);
+    }
+    
+    // ローカル時間で指定した時刻をISO(UTC)に変換して返す
+    return startDate.toISOString();
+  }, [startTime]);
+
   // プレビュー用のパーティデータを生成
   const generatePreviewParty = (): Party => {
-    
-    // 開始時刻を計算
-    const getStartTime = () => {
-      if (!startTime || startTime === 'now') {
-        return new Date().toISOString();
-      }
-      
-      // "HH:MM"形式の時間を現在の日付に適用
-      const [hStr, mStr] = startTime.split(':');
-      const hours = Number(hStr ?? 0);
-      const minutes = Number(mStr ?? 0);
-      const startDate = new Date();
-      startDate.setHours(hours, minutes, 0, 0);
-      
-      // 過去の時間の場合は翌日に設定
-      if (startDate <= new Date()) {
-        startDate.setDate(startDate.getDate() + 1);
-      }
-      
-      return startDate.toISOString();
-    };
     
     // ランクIDを取得（実際のカードと同じ形式）
     const getRankIds = (): string[] => {
@@ -215,7 +217,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       creatorId: user?.id || 'current-user',
       gameTitle: gameId || 'apex',
       type: getGameType(),
-      startAt: new Date(getStartTime()),
+      startAt: new Date(getStartTimeIso()),
       requireFull: formData.requireFull,
       maxMembers: formData.maxMembers,
       acceptedDevices: formData.acceptedDevices || [],
@@ -304,6 +306,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       }
 
       // API呼び出し用のデータを準備
+      // startTime には「投稿ヘッダーで選択した開始時刻」を
+      // クライアントローカル時間に基づくISO文字列として渡す
       const postData = {
         gameId,
         modeId,
@@ -320,7 +324,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
           const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
           return gameRanks[index]?.rankId || '';
         }).filter(Boolean) : undefined,
-        startTime: startTime // 開始時間を追加
+        startTime: getStartTimeIso() // ISO形式の開始時間をAPIに送信
       };
 
       // パーティ作成APIを呼び出し
