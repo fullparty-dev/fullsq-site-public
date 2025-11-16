@@ -150,7 +150,8 @@ export function DMInbox() {
 
       <div className="px-3 py-2 border-t bg-card flex items-center justify-end">
         <Button asChild variant="ghost" size="sm" className="text-xs px-2 h-7">
-          <Link href="/search-users">ユーザーを探す</Link>
+          {/* DM専用のユーザー検索画面へ遷移 */}
+          <Link href="/dm/search-users">ユーザーを探す</Link>
         </Button>
       </div>
     </div>

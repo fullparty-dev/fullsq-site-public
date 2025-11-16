@@ -82,23 +82,30 @@ export async function GET(request: NextRequest, context: { params: Promise<{ use
     const userId1 = user.id < targetUserId ? user.id : targetUserId;
     const userId2 = user.id < targetUserId ? targetUserId : user.id;
 
-    await prisma.dMLog.upsert({
-      where: {
-        userId1_userId2: {
+    // まだ一度もDMを送っていない状態で相手の画面だけ開いた場合、
+    // ここで新しく受信トレイ（DMLog）を作らないようにする。
+    // 何かメッセージが存在する場合のみ、既読情報を更新 or 初回ログを作成する。
+    if (messages.length > 0) {
+      const lastMessage = messages[messages.length - 1]!;
+
+      await prisma.dMLog.upsert({
+        where: {
+          userId1_userId2: {
+            userId1,
+            userId2,
+          },
+        },
+        create: {
           userId1,
           userId2,
+          lastSentAt: lastMessage.sentAt,
+          lastReadAt: new Date(),
         },
-      },
-      create: {
-        userId1,
-        userId2,
-        lastSentAt: messages[messages.length - 1]?.sentAt ?? new Date(),
-        lastReadAt: new Date(),
-      },
-      update: {
-        lastReadAt: new Date(),
-      },
-    });
+        update: {
+          lastReadAt: new Date(),
+        },
+      });
+    }
 
     return NextResponse.json({ messages: dto });
   } catch (error) {

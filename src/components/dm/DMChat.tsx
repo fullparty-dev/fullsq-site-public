@@ -110,6 +110,9 @@ export function DMChat({ targetUser }: DMChatProps) {
   };
 
   const myUserId = userData?.id;
+  const goToProfile = () => {
+    router.push(`/profile/${targetUser.displayID}`);
+  };
 
   return (
     <div className="flex flex-col h-full w-full bg-background">
@@ -122,14 +125,18 @@ export function DMChat({ targetUser }: DMChatProps) {
         >
           <ArrowLeft className="w-4 h-4" />
         </button>
-        <div className="flex flex-col">
+        <button
+          type="button"
+          onClick={goToProfile}
+          className="flex flex-col text-left"
+        >
           <span className="text-sm font-semibold">
             {targetUser.name}
           </span>
           <span className="text-xs text-muted-foreground">
             @{targetUser.displayID}
           </span>
-        </div>
+        </button>
         <div className="ml-auto">
           <Button
             type="button"
@@ -187,13 +194,20 @@ export function DMChat({ targetUser }: DMChatProps) {
           // 相手のメッセージ（左側・アイコン付き）
           return (
             <div key={m.id} className="flex justify-start gap-2 items-end">
-              <Avatar className="w-7 h-7">
-                <img
-                  src={getImageUrl(targetUser.avatarUrl, "AVATAR")}
-                  alt={targetUser.name}
-                  className="w-full h-full object-cover rounded-full"
-                />
-              </Avatar>
+              <button
+                type="button"
+                onClick={goToProfile}
+                className="shrink-0"
+                aria-label={`${targetUser.name}のプロフィールを開く`}
+              >
+                <Avatar className="w-7 h-7">
+                  <img
+                    src={getImageUrl(targetUser.avatarUrl, "AVATAR")}
+                    alt={targetUser.name}
+                    className="w-full h-full object-cover rounded-full"
+                  />
+                </Avatar>
+              </button>
               <div className="max-w-[75%] rounded-2xl px-3 py-2 text-xs leading-relaxed bg-muted text-foreground rounded-bl-sm">
                 <div className="whitespace-pre-wrap break-words">
                   {m.content}

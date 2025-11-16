@@ -19,6 +19,7 @@ export default function UserSearchPage() {
   const [users, setUsers] = useState<User[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  
 
   // 検索クエリをデバウンス
   const debouncedQuery = useDebouncedValue(searchQuery, 300);
@@ -69,9 +70,9 @@ export default function UserSearchPage() {
     }
   }, [searchQuery, debouncedQuery]);
 
-  const handleUserClick = (userId: string) => {
-    // プロフィールではなく、すぐにDM画面を開く
-    router.push(`/dm/${userId}`);
+  const handleUserClick = (user: User) => {
+    // 通常のユーザー検索（プロフィール検索）ではプロフィールに遷移
+    router.push(`/profile/${user.displayID}`);
   };
 
   return (
@@ -111,7 +112,7 @@ export default function UserSearchPage() {
                 users.map((user) => (
                   <button
                     key={user.id}
-                    onClick={() => handleUserClick(user.id)}
+                    onClick={() => handleUserClick(user)}
                     className="w-full p-3 text-left hover:bg-accent hover:text-accent-foreground transition-colors flex items-center gap-3 rounded-lg border border-transparent hover:border-border"
                   >
                     <Avatar className="w-12 h-12">
