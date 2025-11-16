@@ -1,6 +1,6 @@
 "use client";
 
-import { UserPlus, Mail, UserRoundPen } from "lucide-react";
+import { UserPlus, Mail, UserRoundPen, FlaskConical } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React from "react";
@@ -12,8 +12,14 @@ import { Button } from "@/components/ui/button";
 
 import { getImageUrl } from "@/lib/constants/defaultImages";
 
+type UserWithFlags = User & {
+  account?: {
+    specialFlags?: string[];
+  } | null;
+};
+
 type ProfileLayoutProps = {
-  user: User;
+  user: UserWithFlags;
   userGameProfile?: UserGameProfile | null;
   isSelf?: boolean;
   children?: React.ReactNode;
@@ -25,6 +31,9 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
   if (!user) {
     return <div className="p-4">ユーザー情報を取得できませんでした。</div>;
   }
+
+  const specialFlags = user.account?.specialFlags ?? [];
+  const isBetaTester = specialFlags.includes("beta_tester");
 
   return (
     <div className="min-h-screen bg-background">
@@ -54,6 +63,15 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                 loading="eager"
               />
             </Avatar>
+            {/* βテスターバッジ（バナー下・プロフィールエリアにまたがる位置） */}
+            {isBetaTester && (
+              <div className="absolute inset-x-0 -bottom-8 flex justify-center">
+                <div className="inline-flex items-center gap-1 rounded-full border border-amber-400/70 bg-amber-900/60 px-3 py-1 text-[11px] text-amber-200 backdrop-blur-[2px]">
+                  <FlaskConical className="h-3 w-3 text-amber-300" />
+                  <span className="font-medium tracking-wide">βテスター</span>
+                </div>
+              </div>
+            )}
           </div>
 
           {/* 名前とひとこと */}
