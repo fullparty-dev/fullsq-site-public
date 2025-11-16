@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from "next/server";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { createServerSupabaseClient } from "@/lib/supabase";
+import { NotificationPriority } from "@/types/schema";
 
 export async function POST(request: NextRequest) {
   try {
@@ -99,6 +100,41 @@ export async function POST(request: NextRequest) {
         },
         update: {
           lastSentAt: now,
+        },
+      });
+
+      // 受信側ユーザー向けのDM通知を作成
+      // 文言例: 「XXX(@YYY)からメッセージが届いています」
+      const senderRecord = await tx.user.findUnique({
+        where: { id: user.id },
+        select: {
+          name: true,
+          displayID: true,
+        },
+      });
+
+      const senderName = senderRecord?.name || "ユーザー";
+      const senderDisplayId = senderRecord?.displayID || "";
+
+      const bodyText =
+        senderDisplayId && senderDisplayId.length > 0
+          ? `${senderName} (@${senderDisplayId}) からメッセージが届いています`
+          : `${senderName} からメッセージが届いています`;
+
+      await tx.notification.create({
+        data: {
+          userId: receiverId,
+          type: "dm_received",
+          title: "DMが届きました",
+          body: bodyText,
+          linkUrl: `/dm/${user.id}`,
+          priority: NotificationPriority.NORMAL,
+          category: "dm",
+          metadata: {
+            senderId: user.id,
+            senderDisplayId,
+          },
+          expiresAt: null,
         },
       });
 

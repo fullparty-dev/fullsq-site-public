@@ -11,6 +11,10 @@ import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 
+// 認証が必要な管理画面のため、ビルド時の静的プリレンダリングを無効化し、
+// リクエストごとにサーバーで動的レンダリングする
+export const dynamic = 'force-dynamic';
+
 interface Analytics {
   users: {
     total: number;

@@ -86,18 +86,27 @@ export async function GET(request: NextRequest) {
           select: {
             senderId: true,
             sentAt: true,
+            content: true,
           },
         });
 
         const lastSentAt = log.lastSentAt;
         const lastReadAt = log.lastReadAt ?? null;
 
-        const hasUnread =
-          !!lastSentAt &&
-          !!lastMessage &&
-          // 相手が送った最後のメッセージが、自分の既読より新しいときだけ新着扱い
-          lastMessage.senderId === partner.id &&
-          (!lastReadAt || lastReadAt.getTime() < lastSentAt.getTime());
+        // 未読件数: 相手から自分宛に送られたメッセージのうち、
+        // 自分の既読時刻より後に送信されたものの数
+        const unreadCount = await prisma.directMessage.count({
+          where: {
+            senderId: partner.id,
+            receiverId: user.id,
+            isRevoked: false,
+            sentAt: {
+              gt: lastReadAt ?? new Date(0),
+            },
+          },
+        });
+
+        const hasUnread = unreadCount > 0;
 
         return {
           threadKey: `${log.userId1}-${log.userId2}`,
@@ -110,6 +119,8 @@ export async function GET(request: NextRequest) {
           lastSentAt: lastSentAt.toISOString(),
           lastReadAt: lastReadAt?.toISOString() ?? null,
           hasUnread,
+          unreadCount,
+          lastMessagePreview: lastMessage?.content ?? "",
         };
       })
     );

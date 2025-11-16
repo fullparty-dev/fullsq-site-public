@@ -6,6 +6,7 @@ import { useCallback, useEffect, useState } from "react";
 import { Mail, RefreshCw } from "lucide-react";
 
 import { Avatar } from "@/components/ui/avatar";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { useAuth } from "@/hooks/useAuth";
 import { authFetch } from "@/lib/auth";
@@ -22,6 +23,8 @@ type InboxThread = {
   lastSentAt: string;
   lastReadAt: string | null;
   hasUnread: boolean;
+  unreadCount: number;
+  lastMessagePreview: string;
 };
 
 export function DMInbox() {
@@ -129,7 +132,7 @@ export function DMInbox() {
                   </span>
                 </div>
                 <div className="mt-0.5 flex items-center justify-between gap-2">
-                  <span className="text-[10px] text-muted-foreground">
+                  <span className="text-[10px] text-muted-foreground whitespace-nowrap">
                     {new Date(thread.lastSentAt).toLocaleString("ja-JP", {
                       month: "numeric",
                       day: "numeric",
@@ -137,12 +140,20 @@ export function DMInbox() {
                       minute: "2-digit",
                     })}
                   </span>
-                  {thread.hasUnread && (
-                    <span className="inline-flex items-center justify-center rounded-full bg-primary text-primary-foreground text-[10px] min-w-[18px] h-[18px] px-1">
-                      新着
-                    </span>
+                  {thread.unreadCount > 0 && (
+                    <Badge
+                      variant="destructive"
+                      className="inline-flex items-center justify-center rounded-full text-[10px] min-w-[18px] h-[18px] px-1"
+                    >
+                      {thread.unreadCount > 99 ? "99+" : thread.unreadCount}
+                    </Badge>
                   )}
                 </div>
+                {thread.lastMessagePreview && (
+                  <div className="mt-0.5 text-[11px] text-muted-foreground truncate">
+                    {thread.lastMessagePreview}
+                  </div>
+                )}
               </div>
             </Link>
           ))}
