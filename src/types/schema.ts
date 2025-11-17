@@ -65,7 +65,7 @@ export const RECRUITMENT_STATUS = ['available', 'full'] as const;
 export type RecruitmentStatus = typeof RECRUITMENT_STATUS[number];
 
 // 終了理由（パーティ終了の理由）
-export const TERMINATION_REASON = ['ended', 'cancelled', 'disbanded'] as const;
+export const TERMINATION_REASON = ['ended', 'cancelled', 'disbanded', 'auto_cleanup'] as const;
 export type TerminationReason = typeof TERMINATION_REASON[number];
 
 /* ----------------------------- フロントエンド表示用拡張型 ----------------------------- */

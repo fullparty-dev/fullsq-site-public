@@ -276,8 +276,15 @@ export default function ReportsPage() {
                       {analytics.parties.byTerminationReason.map((reason) => (
                         <div key={reason.terminationReason} className="flex justify-between items-center">
                           <span className="text-sm text-muted-foreground">
-                            {reason.terminationReason === 'established' ? '成立' : 
-                             reason.terminationReason === 'disbanded' ? '解散' : reason.terminationReason}
+                            {reason.terminationReason === 'established'
+                              ? '成立'
+                              : reason.terminationReason === 'disbanded'
+                                ? '解散'
+                                : reason.terminationReason === 'cancelled'
+                                  ? 'キャンセル'
+                                  : reason.terminationReason === 'auto_cleanup'
+                                    ? '自動解散'
+                                    : reason.terminationReason}
                           </span>
                           <Badge variant="outline">{reason._count.toLocaleString()}件</Badge>
                         </div>
