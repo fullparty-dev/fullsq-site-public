@@ -9,6 +9,6 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["scripts/**/*"],
+  "include": ["scripts/**/*", "src/lib/**/*"],
   "exclude": ["node_modules"]
 }
