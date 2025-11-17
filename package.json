@@ -13,7 +13,8 @@
     "check:all": "npm run lint && npm run check:types && npm run check:security",
     "backup:db": "ts-node --project tsconfig.scripts.json scripts/backup-database.ts",
     "validate:backup": "ts-node --project tsconfig.scripts.json scripts/validate-backup.ts",
-    "cleanup:parties": "ts-node --project tsconfig.scripts.json scripts/cleanup-now-parties.ts"
+    "cleanup:parties": "ts-node --project tsconfig.scripts.json scripts/cleanup-now-parties.ts",
+    "preview:cleanup": "ts-node --project tsconfig.scripts.json scripts/preview-cleanup.ts"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",

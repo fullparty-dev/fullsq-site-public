@@ -21,6 +21,26 @@ export interface AutoCleanupSummary {
   };
 }
 
+export interface AutoCleanupPreview {
+  systemAdminId: string;
+  nowParties: Array<{
+    id: string;
+    gameTitle: string;
+    startAt: Date;
+    createdAt: Date;
+    hoursAgo: number;
+  }>;
+  establishedParties: Array<{
+    id: string;
+    gameTitle: string;
+    startAt: Date;
+    createdAt: Date;
+    hoursAgo: number;
+  }>;
+  threeHoursAgo: Date;
+  twelveHoursAgo: Date;
+}
+
 export async function runAutoCleanup(): Promise<AutoCleanupSummary> {
   const now = new Date();
   const threeHoursAgo = new Date(now.getTime() - HOURS.NOW_PARTY_LIMIT * 60 * 60 * 1000);
@@ -120,6 +140,70 @@ async function closeParties(
   });
 
   return { updated: updated.count, members: members.count };
+}
+
+export async function previewAutoCleanup(): Promise<AutoCleanupPreview> {
+  const now = new Date();
+  const threeHoursAgo = new Date(now.getTime() - HOURS.NOW_PARTY_LIMIT * 60 * 60 * 1000);
+  const twelveHoursAgo = new Date(now.getTime() - HOURS.ESTABLISHED_LIMIT * 60 * 60 * 1000);
+  const systemAdminId = await resolveSystemAdminId();
+
+  const [nowParties, establishedParties] = await Promise.all([
+    prisma.party.findMany({
+      where: {
+        deletedAt: null,
+        partyStatus: 'open',
+        recruitmentStatus: 'available',
+        terminationReason: null,
+        startAt: { lte: threeHoursAgo },
+      },
+      select: {
+        id: true,
+        gameTitle: true,
+        startAt: true,
+        createdAt: true,
+      },
+    }),
+    prisma.party.findMany({
+      where: {
+        deletedAt: null,
+        partyStatus: 'open',
+        terminationReason: null,
+        hasBeenEstablished: true,
+        createdAt: { lte: twelveHoursAgo },
+      },
+      select: {
+        id: true,
+        gameTitle: true,
+        startAt: true,
+        createdAt: true,
+      },
+    }),
+  ]);
+
+  const nowPartyIds = nowParties.map((p) => p.id);
+
+  return {
+    systemAdminId,
+    nowParties: nowParties.map((p) => ({
+      id: p.id,
+      gameTitle: p.gameTitle,
+      startAt: p.startAt,
+      createdAt: p.createdAt,
+      hoursAgo: Math.round((now.getTime() - p.startAt.getTime()) / (1000 * 60 * 60) * 10) / 10,
+    })),
+    establishedParties: establishedParties
+      .filter((p) => !nowPartyIds.includes(p.id))
+      .map((p) => ({
+        id: p.id,
+        gameTitle: p.gameTitle,
+        startAt: p.startAt,
+        createdAt: p.createdAt,
+        hoursAgo: Math.round((now.getTime() - p.createdAt.getTime()) / (1000 * 60 * 60) * 10) / 10,
+      })),
+    threeHoursAgo,
+    twelveHoursAgo,
+  };
 }
 
 async function resolveSystemAdminId() {
