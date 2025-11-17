@@ -32,9 +32,20 @@ jobs:
           fi
 
       - name: Test DB connection
+        env:
+          POOL_HOST: ${{ secrets.POOL_HOST }}
+          POOL_PORT: ${{ secrets.POOL_PORT }}
+          POOL_USER: ${{ secrets.POOL_USER }}
+          POOL_PASSWORD: ${{ secrets.POOL_PASSWORD }}
         run: |
           sudo apt-get update && sudo apt-get install -y postgresql-client
-          psql "${{ secrets.DATABASE_URL }}" -c 'select 1;'
+          PGPASSWORD="$POOL_PASSWORD" psql \
+            --host="$POOL_HOST" \
+            --port="$POOL_PORT" \
+            --username="$POOL_USER" \
+            --dbname=postgres \
+            --set=sslmode=require \
+            -c 'select 1;'
 
       - name: Run auto cleanup
         run: npm run cleanup:parties
