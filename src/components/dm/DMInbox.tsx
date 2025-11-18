@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 
 import { Mail, RefreshCw } from "lucide-react";
@@ -116,10 +117,13 @@ export function DMInbox() {
               className="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-muted/60 transition-colors"
             >
               <Avatar className="w-9 h-9">
-                <img
+                <Image
                   src={getImageUrl(thread.partner.avatarUrl, "AVATAR")}
                   alt={thread.partner.name}
-                  className="w-full h-full object-cover rounded-full"
+                  width={36}
+                  height={36}
+                  className="h-full w-full rounded-full object-cover"
+                  sizes="36px"
                 />
               </Avatar>
               <div className="flex-1 min-w-0">

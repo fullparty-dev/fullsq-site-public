@@ -208,15 +208,17 @@ export default function Home() {
       </header>
       <main className="flex flex-col items-center justify-center gap-6 text-center px-4 py-8 sm:p-20 flex-1 pt-40 sm:pt-48">
         {/* 1. 補助的な画像 */}
-        <div className="mb-6">
-          <Image
-            src="/og.png"
-            alt="FullSq - FPS専用パーティ結成サービス"
-            width={400}
-            height={200}
-            className="rounded-lg shadow-lg max-w-full h-auto"
-            priority
-          />
+        <div className="mb-6 w-full flex justify-center">
+          <div className="w-full max-w-[280px] sm:max-w-[360px] lg:max-w-[460px] xl:max-w-[520px]">
+            <Image
+              src="/og.png"
+              alt="FullSq - FPS専用パーティ結成サービス"
+              width={400}
+              height={200}
+              className="rounded-lg shadow-lg w-full h-auto"
+              priority
+            />
+          </div>
         </div>
         
         {/* 2. メインタイトル */}
@@ -258,7 +260,7 @@ export default function Home() {
         </div>
         
         {/* 3ステップの流れ */}
-        <div className="mt-8 w-full max-w-6xl mx-auto">
+        <div className="mt-8 w-full max-w-4xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4 overflow-hidden">
             <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
               <CheckCheck className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -272,7 +274,7 @@ export default function Home() {
                 { label: '投稿or参加', text: '投稿or参加' },
                 { label: 'ID交換', text: 'ID交換' }
               ].map((step, index) => (
-                <div key={index} className="flex items-center gap-1.5 sm:gap-4">
+                <div key={step.label} className="flex items-center gap-1.5 sm:gap-4">
                   <div className="flex flex-col items-center gap-2">
                     <button
                       onClick={() => handleStepChange(index)}
@@ -396,7 +398,7 @@ export default function Home() {
         </div>
         
         {/* 全デバイス対応セクション */}
-        <div className="mt-8 w-full max-w-6xl mx-auto">
+        <div className="mt-8 w-full max-w-4xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
               <Gamepad2 className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -440,7 +442,7 @@ export default function Home() {
         </div>
         
         {/* SoloSq機能セクション */}
-        <div className="mt-8 w-full max-w-6xl mx-auto">
+        <div className="mt-8 w-full max-w-4xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <div className="flex flex-col gap-4">
               <div>
@@ -454,7 +456,7 @@ export default function Home() {
                 </p>
               </div>
               {/* 画像予定 */}
-              <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden border border-[hsl(var(--theme-secondary))]">
+              <div className="rounded-lg flex items-center justify-center w-full max-w-[500px] sm:max-w-[560px] lg:max-w-[620px] mx-auto aspect-[3/2] overflow-hidden border border-[hsl(var(--theme-secondary))]">
                 <p className="text-[hsl(var(--theme-foreground))] text-base sm:text-lg font-bold">
                   近日登場!!
                 </p>
@@ -464,7 +466,7 @@ export default function Home() {
         </div>
         
         {/* マイクリップ機能セクション */}
-        <div className="mt-8 w-full max-w-6xl mx-auto">
+        <div className="mt-8 w-full max-w-4xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <div className="flex flex-col gap-4">
               <div>
@@ -478,7 +480,7 @@ export default function Home() {
                 </p>
               </div>
               {/* マイクリップ機能画像 */}
-              <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden">
+              <div className="rounded-lg flex items-center justify-center w-full max-w-[500px] sm:max-w-[560px] lg:max-w-[620px] mx-auto aspect-[3/2] overflow-hidden">
                 <Image
                   src="/LP画像/1.png"
                   alt="マイクリップ機能"
@@ -492,7 +494,7 @@ export default function Home() {
         </div>
         
         {/* フルパで成立機能セクション */}
-        <div className="mt-8 w-full max-w-6xl mx-auto">
+        <div className="mt-8 w-full max-w-4xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <div className="flex flex-col gap-4">
               <div>
@@ -507,7 +509,7 @@ export default function Home() {
                 </p>
               </div>
               {/* フルパで成立機能画像 */}
-              <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden">
+              <div className="rounded-lg flex items-center justify-center w-full max-w-[500px] sm:max-w-[560px] lg:max-w-[620px] mx-auto aspect-[3/2] overflow-hidden">
                 <Image
                   src="/LP画像/7.png"
                   alt="フルパで成立機能"
@@ -521,7 +523,7 @@ export default function Home() {
         </div>
         
         {/* 予約でマッチ機能セクション */}
-        <div className="mt-8 w-full max-w-6xl mx-auto">
+        <div className="mt-8 w-full max-w-4xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <div className="flex flex-col gap-4">
               <div>
@@ -535,7 +537,7 @@ export default function Home() {
                 </p>
               </div>
               {/* 予約でマッチ機能画像 */}
-              <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden">
+              <div className="rounded-lg flex items-center justify-center w-full max-w-[500px] sm:max-w-[560px] lg:max-w-[620px] mx-auto aspect-[3/2] overflow-hidden">
                 <Image
                   src="/LP画像/5.png"
                   alt="予約でマッチ機能"
@@ -549,7 +551,7 @@ export default function Home() {
         </div>
         
         {/* 希望ロールを表示機能セクション */}
-        <div className="mt-8 w-full max-w-6xl mx-auto">
+        <div className="mt-8 w-full max-w-4xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <div className="flex flex-col gap-4">
               <div>
@@ -562,7 +564,7 @@ export default function Home() {
                 </p>
               </div>
               {/* 希望ロールを表示機能画像 */}
-              <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden">
+              <div className="rounded-lg flex items-center justify-center w-full max-w-[500px] sm:max-w-[560px] lg:max-w-[620px] mx-auto aspect-[3/2] overflow-hidden">
                 <Image
                   src="/LP画像/4.png"
                   alt="希望ロールを表示機能"

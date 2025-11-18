@@ -4,7 +4,7 @@ import type { User, UserGameProfile } from "@prisma/client";
 import { User as UserIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 
 import { CommonHeader } from "@/components/home/HomeHeader";
 import MyProfileView from "@/components/profile/MyProfileView";
@@ -37,6 +37,13 @@ export default function UserProfilePage() {
 
   // 前回のdisplayIdを追跡（不要な再読み込みを防ぐため）
   const prevDisplayIdRef = useRef<string | null>(null);
+  const loadedDisplayIdRef = useRef<string | null>(null);
+  const hasUserDataForMe = useMemo(() => {
+    if (!isMeRoute || !userData || !meUid) {
+      return false;
+    }
+    return userData.id === meUid;
+  }, [isMeRoute, meUid, userData]);
 
   // /profile/me の場合のみ userData を監視するuseEffect
   useEffect(() => {
@@ -70,7 +77,7 @@ export default function UserProfilePage() {
           }
           
           // userDataがある場合は上のuseEffectで処理されるので、ここではスキップ
-          if (userData && userData.id === meUid) {
+          if (hasUserDataForMe) {
             return;
           }
           
@@ -118,7 +125,10 @@ export default function UserProfilePage() {
 
         // /profile/[displayId] → 公開プロフィール
         // 同じdisplayIdの場合は再読み込みをスキップ
-        if (prevDisplayIdRef.current === displayId && user && user.displayID?.toLowerCase() === displayId) {
+        if (
+          prevDisplayIdRef.current === displayId &&
+          loadedDisplayIdRef.current === displayId
+        ) {
           setLoading(false);
           return;
         }
@@ -128,6 +138,7 @@ export default function UserProfilePage() {
           setLoading(true);
           setError(null);
           prevDisplayIdRef.current = displayId;
+          loadedDisplayIdRef.current = null;
         }
 
         try {
@@ -139,6 +150,8 @@ export default function UserProfilePage() {
             const data = await response.json();
             setUser(data.data);
             setGameProfile(data.data?.gameProfile || null);
+            loadedDisplayIdRef.current =
+              data.data?.displayID?.toLowerCase() ?? displayId;
           } else if (response.status === 404) {
             throw new Error('ユーザーが見つかりません');
           } else {
@@ -165,7 +178,7 @@ export default function UserProfilePage() {
     };
     // userDataを依存配列から削除（他のユーザーのプロフィールでは不要な再実行を防ぐ）
     // isMeRouteの場合は上のuseEffectでuserDataを処理
-  }, [displayId, isMeRoute, meUid, isAuthenticated, isInitialized]);
+  }, [displayId, isMeRoute, isAuthenticated, isInitialized, hasUserDataForMe]);
 
   // /profile/meで未認証の場合はCTA画面を表示
   if (isMeRoute && isInitialized && !isAuthenticated) {

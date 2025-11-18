@@ -77,8 +77,11 @@ export default function SearchHeader({
 
   // ゲームに応じたランク範囲を取得する関数
   const getDefaultRankRange = useCallback((gameId?: string): [number, number] => {
+    if (!gameId) {
+      return [0, 7];
+    }
     const gameRanks = masterData?.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
-    const maxRankIndex = gameRanks.length - 1;
+    const maxRankIndex = gameRanks.length > 0 ? gameRanks.length - 1 : 7;
     return [0, maxRankIndex];
   }, [masterData]);
 
@@ -86,6 +89,27 @@ export default function SearchHeader({
   const getDefaultStyleTags = useCallback((gameId?: string): string[] => {
     const gameStyles = masterData?.styleTags?.filter(tag => tag.gameId === gameId) || [];
     return gameStyles.map(style => style.tagId);
+  }, [masterData]);
+
+  const getDefaultDevices = useCallback((): string[] => {
+    if (masterData?.devices?.length) {
+      return masterData.devices.map((device) => device.id);
+    }
+    return ['pc', 'ps', 'xbox', 'switch'];
+  }, [masterData]);
+
+  const getDefaultVcTools = useCallback((): string[] => {
+    if (masterData?.vcTools?.length) {
+      return masterData.vcTools.map((tool) => tool.id);
+    }
+    return ['discord', 'in_game', 'ps_party', 'xbox_party', 'switch', 'none'];
+  }, [masterData]);
+
+  const getDefaultAgeGroups = useCallback((): string[] => {
+    if (masterData?.ageGroups?.length) {
+      return masterData.ageGroups.map((group) => group.id);
+    }
+    return ['10s', '20s', '30s', 'any'];
   }, [masterData]);
 
   // URLクエリを書き換えるユーティリティ（メモ化）
@@ -137,6 +161,17 @@ export default function SearchHeader({
 
   // masterDataが読み込まれた後にフィルタを更新
   useEffect(() => {
+    if (masterData) {
+      setInternalFilters(prev => ({
+        ...prev,
+        devices: prev.devices.length ? prev.devices : getDefaultDevices(),
+        vcTool: prev.vcTool.length ? prev.vcTool : getDefaultVcTools(),
+        ageGroup: prev.ageGroup.length ? prev.ageGroup : getDefaultAgeGroups(),
+      }));
+    }
+  }, [masterData, getDefaultDevices, getDefaultVcTools, getDefaultAgeGroups]);
+
+  useEffect(() => {
     if (masterData && gameId) {
       const newRankRange = getDefaultRankRange(gameId);
       const newStyleTags = getDefaultStyleTags(gameId);
@@ -173,10 +208,10 @@ export default function SearchHeader({
   const resetFilters = () => {
     const resetFilters: FilterState = {
       rankRange: getDefaultRankRange(gameId),
-      devices: ['PC', 'PS', 'XBOX', 'SWITCH'],
-      vcTool: ['DISCORD', 'IN_GAME', 'PS_PARTY', 'SWITCH', 'NONE'],
+      devices: getDefaultDevices(),
+      vcTool: getDefaultVcTools(),
       styleTags: getDefaultStyleTags(gameId),
-      ageGroup: ['10s', '20s', '30s', 'any'],
+      ageGroup: getDefaultAgeGroups(),
       requireFull: []
     };
     handleFiltersChange(resetFilters);

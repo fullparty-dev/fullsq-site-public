@@ -75,7 +75,16 @@ export const profileUpdateSchema = z.object({
     .max(100, '名前は100文字以下で入力してください')
     .transform(val => sanitizedUserName.parse(val)),
   bio: z.string()
-    .max(1000, '自己紹介は1000文字以下で入力してください')
+    .max(150, '自己紹介は150文字以下で入力してください')
+    .superRefine((value, ctx) => {
+      const lineCount = value.replace(/\r\n/g, '\n').split('\n').length
+      if (lineCount > 4) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: '自己紹介は4行以内で入力してください'
+        })
+      }
+    })
     .transform(val => sanitizedBio.parse(val))
     .optional(),
   devices: z.array(z.string()).optional(),

@@ -13,6 +13,7 @@ import { TabHeader } from '@/components/ui/tab-header';
 import { useAuth } from '@/hooks/useAuth';
 import { getJsonFromStorage } from '@/lib/json-utils';
 import { STORAGE_KEYS } from '@/lib/constants';
+import { useConfirmModal } from '@/components/ui/confirm-modal';
 
 import { NotificationBell } from '../ui/notification-bell';
 // colors.tsは削除され、globals.cssで一元管理
@@ -32,6 +33,7 @@ export function CommonHeader({
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const router = useRouter();
+  const { showConfirm } = useConfirmModal();
   
   const { 
     userData, 
@@ -97,6 +99,22 @@ export function CommonHeader({
     } finally {
       setIsLoggingOut(false);
     }
+  };
+
+  const handleLogoutWithConfirm = async () => {
+    const confirmed = await showConfirm({
+      title: 'ログアウトしますか？',
+      message: '再度ログインが必要になります。続行しますか？',
+      confirmText: 'ログアウト',
+      cancelText: 'キャンセル',
+      variant: 'destructive',
+    });
+
+    if (!confirmed) {
+      return;
+    }
+
+    await handleLogout();
   };
 
 
@@ -187,7 +205,7 @@ export function CommonHeader({
                   <Button 
                     variant="ghost" 
                     className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10" 
-                    onClick={handleLogout}
+                    onClick={handleLogoutWithConfirm}
                     disabled={isLoggingOut}
                   >
                     <LogOut className="h-5 w-5 mr-2" />

@@ -18,6 +18,32 @@ type UserWithFlags = User & {
   } | null;
 };
 
+const BIO_MAX_LINES = 4;
+const BIO_MAX_LENGTH = 150;
+
+const clampBioForDisplay = (bio?: string | null) => {
+  if (!bio) return "";
+  const normalized = bio.replace(/\r\n/g, "\n");
+  const lines = normalized.split("\n");
+  const limitedLines = lines.slice(0, BIO_MAX_LINES);
+  let result = limitedLines.join("\n");
+  let wasTruncated = lines.length > BIO_MAX_LINES;
+
+  if (result.length > BIO_MAX_LENGTH) {
+    result = result.slice(0, BIO_MAX_LENGTH);
+    wasTruncated = true;
+  } else if (normalized.length > result.length) {
+    wasTruncated = true;
+  }
+
+  if (wasTruncated) {
+    const trimmed = result.replace(/\s+$/g, "");
+    return `${trimmed}…`;
+  }
+
+  return result;
+};
+
 type ProfileLayoutProps = {
   user: UserWithFlags;
   userGameProfile?: UserGameProfile | null;
@@ -106,8 +132,8 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
               </div>
             </div>
             {user.bio && (
-              <p className="text-muted-foreground text-sm whitespace-pre-wrap break-words mt-2">
-                {user.bio}
+              <p className="text-muted-foreground text-xs sm:text-sm whitespace-pre-line break-words mt-2">
+                {clampBioForDisplay(user.bio)}
               </p>
             )}
           </div>
