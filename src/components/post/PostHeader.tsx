@@ -135,7 +135,7 @@ export default function PostHeader({
                 variant="default" 
                 onClick={onSubmitHost}
                 disabled={isSubmitting}
-                className="ml-auto"
+                className="ml-auto border border-amber-400/80 bg-secondary text-secondary-foreground hover:bg-secondary/80"
               >
                 {isSubmitting ? '投稿中...' : '投稿'}
               </Button>

@@ -188,10 +188,10 @@ export function CommonHeader({
                     </Link>
                   </Button>
                   <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
-                    <a href="https://discord.gg/aETGfuBgFy" target="_blank" rel="noopener noreferrer">
+                    <Link href="/community/discord">
                       <MessageCircle className="h-5 w-5 mr-2" />
-                      Discordコミュニティ
-                    </a>
+                      コミュニティ・サポート
+                    </Link>
                   </Button>
                   {userData?.account?.role === 'admin' && (
                     <Button variant="ghost" className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10" asChild>
@@ -251,10 +251,10 @@ export function CommonHeader({
                   <Separator />
 
                   <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
-                    <a href="https://discord.gg/aETGfuBgFy" target="_blank" rel="noopener noreferrer">
+                    <Link href="/community/discord">
                       <MessageCircle className="h-5 w-5 mr-2" />
-                      Discordコミュニティ
-                    </a>
+                      コミュニティ・サポート
+                    </Link>
                   </Button>
                 </div>
               </div>

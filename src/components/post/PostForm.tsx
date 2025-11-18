@@ -873,7 +873,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
             </Button>
             <Button 
               onClick={handleConfirmPost} 
-              className="bg-secondary text-secondary-foreground hover:bg-secondary/80"
+              className="bg-secondary text-secondary-foreground hover:bg-secondary/80 border border-amber-400/80"
               disabled={isSubmitting || submitStatus?.type === 'success'}
             >
               {isSubmitting ? '投稿中...' : '投稿'}
