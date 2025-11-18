@@ -321,7 +321,7 @@ const PartyCard = React.memo(function PartyCard({
                 size="sm"
                 onClick={() => onJoinParty?.(party.id)}
                 disabled={!onJoinParty}
-                className="bg-secondary hover:bg-secondary/80"
+                className="bg-secondary hover:bg-secondary/80 border border-amber-400/80"
               >
                 参加する
               </Button>

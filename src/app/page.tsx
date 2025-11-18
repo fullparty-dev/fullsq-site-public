@@ -1,5 +1,5 @@
 'use client';
-import { ExternalLink, FlaskConical, ChevronLeft, ChevronRight, Gamepad2, Paperclip, ShieldUser, ClipboardClock, UserCheck, Users, CheckCheck } from "lucide-react";
+import { ExternalLink, FlaskConical, ChevronLeft, ChevronRight, Gamepad2, Paperclip, ShieldUser, ClipboardClock, UserCheck, Users, CheckCheck, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef, lazy, Suspense } from "react";
@@ -191,13 +191,13 @@ export default function Home() {
             <div className="flex flex-col gap-2 ml-auto">
               <a
                 href="/auth/login"
-                className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
+                className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px] border border-amber-400/80"
               >
                 ログイン/新規登録
               </a>
               <button
                 onClick={() => router.push('/search')}
-                className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
+                className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px] border border-amber-400/80"
               >
                 今すぐ見る
               </button>
@@ -451,7 +451,7 @@ export default function Home() {
                   SoloSq機能
                 </h3>
                 <p className="text-[hsl(var(--theme-foreground))] text-xs sm:text-sm text-center leading-relaxed mt-2">
-                  ソロ同士を自動マッチング<br />
+                  ソロ勢を自動マッチング<br />
                   ランク・プレイスタイルが合う仲間を自動で見つけます
                 </p>
               </div>
@@ -550,24 +550,25 @@ export default function Home() {
           </div>
         </div>
         
-        {/* 希望ロールを表示機能セクション */}
+        {/* ロール別に検索機能セクション */}
         <div className="mt-8 w-full max-w-4xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <div className="flex flex-col gap-4">
               <div>
                 <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
                   <UserCheck className="w-5 h-5 sm:w-6 sm:h-6" />
-                  希望ロールを表示
+                  ロール別に検索
                 </h3>
                 <p className="text-[hsl(var(--theme-foreground))] text-xs sm:text-sm text-center leading-relaxed mt-2">
-                  予めロールがあったプレイヤーを探せます
+                  希望するロールでマッチング<br />
+                  面倒な譲り合いなしに、スムーズにパーティを組めます
                 </p>
               </div>
-              {/* 希望ロールを表示機能画像 */}
+              {/* ロール別に検索機能画像 */}
               <div className="rounded-lg flex items-center justify-center w-full max-w-[500px] sm:max-w-[560px] lg:max-w-[620px] mx-auto aspect-[3/2] overflow-hidden">
                 <Image
                   src="/LP画像/4.png"
-                  alt="希望ロールを表示機能"
+                  alt="ロール別に検索機能"
                   width={300}
                   height={200}
                   className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
@@ -579,25 +580,51 @@ export default function Home() {
         
         {/* 5. Discord CTA（小さめ、補完的） */}
         <div className="mt-12 w-full max-w-2xl mx-auto mb-16">
-          <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-amber-400/70 px-4 py-6 text-center">
-          <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg mb-3 flex items-center justify-center gap-2">
-            <Users className="w-5 h-5 sm:w-6 sm:h-6" />
-            コミュニティに参加
-          </h3>
-          <p className="text-[hsl(var(--theme-foreground))] text-xs mb-4">
-            開発者と直接つながる<br />
-            フィードバックや質問、新機能の要望など<br />
-            コミュニティで一緒にサービスを育てませんか？
-          </p>
-          <a
-            href="https://discord.gg/aETGfuBgFy"
-            target="_blank"
-            rel="noopener noreferrer"
-              className="btn-cta no-underline font-semibold py-2 px-4 text-xs rounded-full text-center shadow min-w-[180px] hover:opacity-90 transition-opacity flex items-center justify-center gap-2 mx-auto"
-          >
-            <ExternalLink className="w-3 h-3" />
-            Discordコミュニティに参加
-          </a>
+          <div className="bg-black/30 sm:bg-black/20 rounded-2xl border border-amber-400/70 px-5 py-8 text-center space-y-6">
+            <div className="space-y-2">
+              <h3 className="text-[hsl(var(--theme-foreground))] text-2xl font-bold flex items-center justify-center gap-2">
+                <Users className="w-6 h-6" />
+                コミュニティに参加
+              </h3>
+              <p className="text-sm text-[hsl(var(--theme-foreground))]/90 font-semibold">開発者と直接つながる</p>
+              <p className="text-xs text-[hsl(var(--theme-foreground))]/80 leading-relaxed">
+                フィードバックや質問、新機能の要望など、コミュニティで一緒にサービスを育てませんか？
+              </p>
+            </div>
+            <div className="space-y-4 text-left">
+              <div className="rounded-2xl border border-[hsl(var(--theme-secondary))]/60 bg-black/40 p-4 space-y-3">
+                <div className="flex items-center gap-2 text-sm font-semibold text-[hsl(var(--theme-foreground))]">
+                  <MessageCircle className="w-4 h-4 text-secondary" />
+                  いつでも相談OK
+                </div>
+                <p className="text-xs text-[hsl(var(--theme-foreground))]/80 leading-relaxed">
+                  サービスの使い方から細かな不具合まで、開発チームに直接声を届けられます。
+                </p>
+                <div className="border-t border-white/10 pt-3 space-y-2">
+                  <div className="flex items-center gap-2 text-sm font-semibold text-[hsl(var(--theme-foreground))]">
+                    <ExternalLink className="w-4 h-4 text-secondary" />
+                    サポートも充実
+                  </div>
+                  <p className="text-xs text-[hsl(var(--theme-foreground))]/80 leading-relaxed">
+                    困りごとがあれば Discord 内で <strong className="text-amber-200">たすく / @plas9</strong> にDMするか、投稿フォームへお気軽にご連絡ください。
+                  </p>
+                </div>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <a
+                href="https://discord.gg/aETGfuBgFy"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="btn-cta border border-amber-400/80 no-underline font-semibold py-3 px-6 text-base rounded-full text-center shadow-lg hover:shadow-xl transition-shadow inline-flex items-center justify-center gap-2 min-w-[220px]"
+              >
+                <ExternalLink className="w-4 h-4" />
+                Discordコミュニティに参加
+              </a>
+              <p className="text-[10px] text-[hsl(var(--theme-foreground))]/70">
+                ボタンを押すとDiscordが新しいタブで開きます
+              </p>
+            </div>
           </div>
         </div>
       </main>

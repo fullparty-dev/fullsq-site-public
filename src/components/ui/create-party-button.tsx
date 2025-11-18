@@ -76,7 +76,7 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
         disabled={isCheckingStatus}
         className={cn(
           'fixed bottom-24 right-6 w-14 h-14 rounded-full z-50 transition-all duration-200',
-          'bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-lg',
+          'bg-secondary text-secondary-foreground hover:bg-secondary/80 shadow-lg border border-amber-400/80',
           'hover:scale-105 active:scale-95',
           'flex items-center justify-center',
           '[&_svg]:!size-6',
