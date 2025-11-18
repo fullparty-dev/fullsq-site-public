@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState } from "react";
 
@@ -205,10 +206,13 @@ export function DMChat({ targetUser }: DMChatProps) {
                 aria-label={`${targetUser.name}のプロフィールを開く`}
               >
                 <Avatar className="w-7 h-7">
-                  <img
+                  <Image
                     src={getImageUrl(targetUser.avatarUrl, "AVATAR")}
                     alt={targetUser.name}
-                    className="w-full h-full object-cover rounded-full"
+                    width={28}
+                    height={28}
+                    className="h-full w-full rounded-full object-cover"
+                    sizes="28px"
                   />
                 </Avatar>
               </button>

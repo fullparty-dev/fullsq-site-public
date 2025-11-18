@@ -10,6 +10,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ImageCropModal } from "@/components/ui/image-crop-modal";
+import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/useAuth";
 import { getImageUrl } from "@/lib/constants/defaultImages";
@@ -18,6 +19,22 @@ import { uploadProfileImage, uploadProfileVideo } from "@/lib/storage";
 
 
 
+
+const BIO_MAX_LINES = 4;
+const BIO_MAX_LENGTH = 150;
+
+const enforceBioConstraints = (value: string) => {
+  if (!value) return "";
+  const normalized = value.replace(/\r\n/g, "\n");
+  const limitedLines = normalized.split("\n").slice(0, BIO_MAX_LINES);
+  let processed = limitedLines.join("\n");
+
+  if (processed.length > BIO_MAX_LENGTH) {
+    processed = processed.slice(0, BIO_MAX_LENGTH);
+  }
+
+  return processed;
+};
 
 export default function ProfileForm() {
   const router = useRouter();
@@ -47,7 +64,7 @@ export default function ProfileForm() {
     // ユーザーデータが読み込まれたら初期化
     if (userData) {
       setName(userData.name || "");
-      setBio(userData.bio || "");
+      setBio(enforceBioConstraints(userData.bio || ""));
       setDevices(userData.devices || []);
       setAvatarUrl(userData.avatarUrl || "");
       setBannerUrl(userData.bannerUrl || "");
@@ -129,9 +146,11 @@ export default function ProfileForm() {
         }
       }
 
+      const normalizedBio = enforceBioConstraints(bio);
+
       const profileData = {
         name: (name || "").trim(),
-        ...(bio && bio.trim() ? { bio: bio.trim() } : {}),
+        ...(bio !== undefined ? { bio: normalizedBio } : {}),
         ...(devices.length > 0 ? { devices } : {}),
         ...(finalAvatarUrl ? { avatarUrl: finalAvatarUrl } : {}),
         ...(finalBannerUrl ? { bannerUrl: finalBannerUrl } : {}),
@@ -296,22 +315,27 @@ export default function ProfileForm() {
 
 
         <div className="flex justify-between items-start bg-card border border-border rounded p-3">
-          <label className="text-xs font-medium text-foreground w-24 pt-1">名前</label>
+          <label className="text-[11px] sm:text-xs font-medium text-foreground w-24 pt-1">名前</label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full border border-border rounded px-2 py-1 text-foreground text-sm bg-background"
+            className="w-full border border-border rounded px-2 py-1 text-foreground text-xs sm:text-sm bg-background"
           />
         </div>
 
-        <div className="flex justify-between items-start bg-card border border-border rounded p-3">
-          <label className="text-xs font-medium text-foreground w-24 pt-1">自己紹介</label>
-          <textarea
+        <div className="bg-card border border-border rounded p-3 space-y-2">
+          <div className="flex justify-between items-center">
+            <label className="text-[11px] sm:text-xs font-medium text-foreground">自己紹介</label>
+            <span className="text-[10px] text-muted-foreground">{bio.length}/{BIO_MAX_LENGTH}字</span>
+          </div>
+          <Textarea
             value={bio}
-            onChange={(e) => setBio(e.target.value)}
-            className="w-full border border-border rounded px-2 py-1 text-foreground text-sm bg-background"
-            rows={3}
+            onChange={(e) => setBio(enforceBioConstraints(e.target.value))}
+            placeholder="自分をアピールしよう"
+            rows={BIO_MAX_LINES}
+            maxLength={BIO_MAX_LENGTH}
+            className="text-xs sm:text-sm bg-background resize-none"
           />
         </div>
 

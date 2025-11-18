@@ -8,12 +8,14 @@ export interface SanitizeOptions {
   maxLength?: number
   allowHTML?: boolean
   normalizeWhitespace?: boolean
+  preserveNewlines?: boolean
 }
 
 const DEFAULT_OPTIONS: SanitizeOptions = {
   maxLength: 1000,
   allowHTML: false,
-  normalizeWhitespace: true
+  normalizeWhitespace: true,
+  preserveNewlines: false
 }
 
 // 基本的な危険パターン（最小限）
@@ -35,7 +37,11 @@ export class Sanitizer {
 
     // 1. 基本的な正規化
     sanitized = sanitized.normalize('NFKC')
-    sanitized = sanitized.replace(/[\x00-\x1F\x7F-\x9F]/g, '') // 制御文字除去
+    if (opts.preserveNewlines) {
+      sanitized = sanitized.replace(/[\x00-\x09\x0B\x0C\x0E-\x1F\x7F-\x9F]/g, '')
+    } else {
+      sanitized = sanitized.replace(/[\x00-\x1F\x7F-\x9F]/g, '') // 制御文字除去
+    }
 
     // 2. 危険なパターンの除去
     for (const pattern of DANGEROUS_PATTERNS) {
@@ -92,10 +98,15 @@ export class Sanitizer {
    * バイオグラフィのサニタイゼーション
    */
   static sanitizeBio(bio: string): string {
-    return this.sanitizeText(bio, {
-      maxLength: 500,
-      normalizeWhitespace: true
+    const sanitized = this.sanitizeText(bio, {
+      maxLength: 150,
+      normalizeWhitespace: false,
+      preserveNewlines: true
     })
+    const normalized = sanitized.replace(/\r\n/g, '\n')
+    const lines = normalized.split('\n').slice(0, 4)
+    const result = lines.join('\n')
+    return result.length > 150 ? result.slice(0, 150) : result
   }
 
   /**
@@ -178,9 +189,8 @@ export const sanitizedUserName = createSanitizedString({
   normalizeWhitespace: true
 })
 
-export const sanitizedBio = createSanitizedString({
-  maxLength: 500,
-  normalizeWhitespace: true
+export const sanitizedBio = z.string().transform((val) => {
+  return Sanitizer.sanitizeBio(val)
 })
 
 export const sanitizedMessage = createSanitizedString({

@@ -14,6 +14,8 @@ interface RankRangeSliderProps {
 
 export default function RankRangeSlider({ gameId, value, onChange, className = '' }: RankRangeSliderProps) {
   const [isDragging, setIsDragging] = useState<'min' | 'max' | null>(null);
+  const pendingOverlapRef = useRef(false);
+  const dragStartXRef = useRef<number | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
   const { data: masterData, loading: masterDataLoading } = useMasterData();
   
@@ -23,61 +25,69 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
     .sort((a, b) => a.order - b.order) || [];
 
   // 全てのフックを最初に定義（条件付きリターンの前）
+  const resolveOverlapHandle = useCallback((clientX: number, currentHandle: 'min' | 'max' | null): 'min' | 'max' | null => {
+    if (!pendingOverlapRef.current || dragStartXRef.current === null) return currentHandle;
+    const delta = clientX - dragStartXRef.current;
+    if (Math.abs(delta) < 3) {
+      return currentHandle;
+    }
+    const nextHandle = delta > 0 ? 'max' : 'min';
+    setIsDragging(nextHandle);
+    pendingOverlapRef.current = false;
+    return nextHandle;
+  }, []);
+
   const handleMouseMove = useCallback((e: MouseEvent) => {
     if (!isDragging || !sliderRef.current) return;
 
-    // スライダー外をクリックした場合はドラッグを終了
     const rect = sliderRef.current.getBoundingClientRect();
-    
-    if (e.clientX < rect.left || e.clientX > rect.right ||
-        e.clientY < rect.top || e.clientY > rect.bottom) {
-      setIsDragging(null);
-      return;
-    }
+    const clampedX = Math.min(Math.max(e.clientX, rect.left), rect.right);
 
-    const percentage = Math.max(0, Math.min(100, ((e.clientX - rect.left) / rect.width) * 100));
+    const activeHandle = resolveOverlapHandle(clampedX, isDragging);
+    if (!activeHandle) return;
+
+    const percentage = Math.max(0, Math.min(100, ((clampedX - rect.left) / rect.width) * 100));
     const rankIndex = Math.round((percentage / 100) * (GAME_RANKS.length - 1));
     const clampedIndex = Math.max(0, Math.min(GAME_RANKS.length - 1, rankIndex));
 
-    if (isDragging === 'min' && clampedIndex <= value[1]) {
+    if (activeHandle === 'min' && clampedIndex <= value[1]) {
       onChange([clampedIndex, value[1]]);
-    } else if (isDragging === 'max' && clampedIndex >= value[0]) {
+    } else if (activeHandle === 'max' && clampedIndex >= value[0]) {
       onChange([value[0], clampedIndex]);
     }
-  }, [isDragging, value, onChange, GAME_RANKS.length]);
+  }, [isDragging, value, onChange, GAME_RANKS.length, resolveOverlapHandle]);
 
   const handleTouchMove = useCallback((e: TouchEvent) => {
     if (!isDragging || !sliderRef.current) return;
 
-    // スライダー外をタッチした場合はドラッグを終了
     const rect = sliderRef.current.getBoundingClientRect();
     const touch = e.touches[0];
     if (!touch) return;
     
-    if (touch.clientX < rect.left || touch.clientX > rect.right ||
-        touch.clientY < rect.top || touch.clientY > rect.bottom) {
-      setIsDragging(null);
-      return;
-    }
-
-    // cancelableがtrueの場合のみpreventDefaultを実行
     if (e.cancelable) {
       e.preventDefault(); // タッチイベントでスクロールを防ぐ
     }
 
-    const percentage = Math.max(0, Math.min(100, ((touch.clientX - rect.left) / rect.width) * 100));
+    const clampedX = Math.min(Math.max(touch.clientX, rect.left), rect.right);
+
+    const activeHandle = resolveOverlapHandle(clampedX, isDragging);
+    if (!activeHandle) return;
+
+    const percentage = Math.max(0, Math.min(100, ((clampedX - rect.left) / rect.width) * 100));
     const rankIndex = Math.round((percentage / 100) * (GAME_RANKS.length - 1));
     const clampedIndex = Math.max(0, Math.min(GAME_RANKS.length - 1, rankIndex));
 
-    if (isDragging === 'min' && clampedIndex <= value[1]) {
+    if (activeHandle === 'min' && clampedIndex <= value[1]) {
       onChange([clampedIndex, value[1]]);
-    } else if (isDragging === 'max' && clampedIndex >= value[0]) {
+    } else if (activeHandle === 'max' && clampedIndex >= value[0]) {
       onChange([value[0], clampedIndex]);
     }
-  }, [isDragging, value, onChange, GAME_RANKS.length]);
+  }, [isDragging, value, onChange, GAME_RANKS.length, resolveOverlapHandle]);
 
   const handleMouseUp = useCallback(() => {
     setIsDragging(null);
+    pendingOverlapRef.current = false;
+    dragStartXRef.current = null;
   }, []);
 
   useEffect(() => {
@@ -113,17 +123,6 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
     );
   }
 
-  // イベントハンドラー関数
-  const handleMouseDown = (e: React.MouseEvent, handle: 'min' | 'max') => {
-    e.preventDefault();
-    setIsDragging(handle);
-  };
-
-  const handleTouchStart = (_e: React.TouchEvent, handle: 'min' | 'max') => {
-    // タッチイベントではpreventDefaultを呼ばない
-    setIsDragging(handle);
-  };
-
   const getPosition = (index: number) => {
     // 両端の余白をなくし、正確にランクマーカーに合わせる
     if (index === 0) return 0;
@@ -137,6 +136,58 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
 
   const getRankColor = (index: number) => {
     return GAME_RANKS[index]?.color || 'hsl(var(--theme-muted-foreground))';
+  };
+
+  const HITBOX_PX = 18;
+
+  const getHandleAtPoint = (clientX: number): 'min' | 'max' | 'both' | null => {
+    if (!sliderRef.current) return null;
+    const rect = sliderRef.current.getBoundingClientRect();
+    const minPos = rect.left + (getPosition(value[0]) / 100) * rect.width;
+    const maxPos = rect.left + (getPosition(value[1]) / 100) * rect.width;
+
+    const withinMin = Math.abs(clientX - minPos) <= HITBOX_PX;
+    const withinMax = Math.abs(clientX - maxPos) <= HITBOX_PX;
+
+    if (withinMin && withinMax) return 'both';
+    if (withinMin) return 'min';
+    if (withinMax) return 'max';
+    return null;
+  };
+
+  const startDragFromPoint = (clientX: number) => {
+    const handle = getHandleAtPoint(clientX);
+    if (!handle) return false;
+
+    dragStartXRef.current = clientX;
+
+    if (handle === 'both') {
+      pendingOverlapRef.current = true;
+      setIsDragging('min');
+    } else {
+      pendingOverlapRef.current = false;
+      setIsDragging(handle);
+    }
+    return true;
+  };
+
+  const handleTrackMouseDownCapture = (e: React.MouseEvent<HTMLDivElement>) => {
+    if (startDragFromPoint(e.clientX)) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
+  };
+
+  const handleTrackTouchStartCapture = (e: React.TouchEvent<HTMLDivElement>) => {
+    const touch = e.touches[0];
+    if (!touch) return;
+
+    if (startDragFromPoint(touch.clientX)) {
+      if (e.cancelable) {
+        e.preventDefault();
+      }
+      e.stopPropagation();
+    }
   };
 
   return (
@@ -186,28 +237,9 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
       <div className="relative">
         <div
           ref={sliderRef}
-          className="relative h-8 bg-muted rounded-lg cursor-pointer"
-          onMouseDown={(e) => {
-            if (!isDragging) {
-              const rect = sliderRef.current?.getBoundingClientRect();
-              if (rect) {
-                const percentage = ((e.clientX - rect.left) / rect.width) * 100;
-                // 最も近いランクインデックスを計算
-                const rankIndex = Math.round((percentage / 100) * (GAME_RANKS.length - 1));
-                const clampedIndex = Math.max(0, Math.min(GAME_RANKS.length - 1, rankIndex));
-                
-                // どちらのハンドルに近いか判定
-                const minDistance = Math.abs(clampedIndex - value[0]);
-                const maxDistance = Math.abs(clampedIndex - value[1]);
-                
-                if (minDistance <= maxDistance) {
-                  onChange([clampedIndex, value[1]]);
-                } else {
-                  onChange([value[0], clampedIndex]);
-                }
-              }
-            }
-          }}
+          className="relative h-8 bg-muted rounded-lg cursor-default select-none"
+          onMouseDownCapture={handleTrackMouseDownCapture}
+          onTouchStartCapture={handleTrackTouchStartCapture}
         >
           {/* ランクマーカー（色のみ表示） */}
           <div className="absolute inset-0 flex justify-between items-center">
@@ -235,11 +267,11 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
           />
 
           {/* 最小値ハンドル */}
-          <div
-            className="absolute top-1/2 w-6 h-6 bg-card border-2 border-secondary rounded-full cursor-pointer transform -translate-y-1/2 -translate-x-1/2 shadow-lg hover:shadow-xl transition-shadow"
+          <button
+            type="button"
+            className="absolute top-1/2 w-8 h-8 bg-card border-2 border-secondary rounded-full cursor-grab active:cursor-grabbing transform -translate-y-1/2 -translate-x-1/2 shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all"
             style={{ left: `${getPosition(value[0])}%` }}
-            onMouseDown={(e) => handleMouseDown(e, 'min')}
-            onTouchStart={(e) => handleTouchStart(e, 'min')}
+            aria-label={`最低ランク ${getRankLabel(value[0])}`}
           >
             <div className="w-full h-full flex items-center justify-center">
               <div
@@ -247,14 +279,14 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
                 style={{ backgroundColor: getRankColor(value[0]) }}
               />
             </div>
-          </div>
+          </button>
 
           {/* 最大値ハンドル */}
-          <div
-            className="absolute top-1/2 w-6 h-6 bg-card border-2 border-secondary rounded-full cursor-pointer transform -translate-y-1/2 -translate-x-1/2 shadow-lg hover:shadow-xl transition-shadow"
+          <button
+            type="button"
+            className="absolute top-1/2 w-8 h-8 bg-card border-2 border-secondary rounded-full cursor-grab active:cursor-grabbing transform -translate-y-1/2 -translate-x-1/2 shadow-lg focus:outline-none focus-visible:ring-2 focus-visible:ring-ring transition-all"
             style={{ left: `${getPosition(value[1])}%` }}
-            onMouseDown={(e) => handleMouseDown(e, 'max')}
-            onTouchStart={(e) => handleTouchStart(e, 'max')}
+            aria-label={`最高ランク ${getRankLabel(value[1])}`}
           >
             <div className="w-full h-full flex items-center justify-center">
               <div
@@ -262,7 +294,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
                 style={{ backgroundColor: getRankColor(value[1]) }}
               />
             </div>
-          </div>
+          </button>
         </div>
 
 
