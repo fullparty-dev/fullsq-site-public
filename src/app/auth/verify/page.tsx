@@ -315,6 +315,9 @@ function VerifyPageContent() {
                   <br />
                   メール内のリンクをクリックして認証を完了してください。
                   <br />
+                  <br />
+                  メールが届かない場合は、迷惑メールフォルダもご確認ください。
+                  <br />
                   <span className="text-xs text-muted-foreground mt-2 block">
                     メールが届かない場合は、下のボタンから再送信できます。
                   </span>

@@ -1,6 +1,6 @@
 "use client";
 
-import { UserPlus, Mail, UserRoundPen, FlaskConical } from "lucide-react";
+import { MailPlus, UserRoundPen, FlaskConical } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import React from "react";
@@ -91,22 +91,17 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                     <UserRoundPen className="w-5 h-5" />
                   </Button>
                 ) : (
-                  <>
-                    <Button 
-                      variant="default" 
-                      size="sm"
-                      onClick={() => router.push("/friends")}
-                    >
-                      <UserPlus className="w-5 h-5" />
-                    </Button>
-                    <Button 
-                      variant="default" 
-                      size="sm"
-                      onClick={() => router.push("/dm")}
-                    >
-                      <Mail className="w-5 h-5" />
-                    </Button>
-                  </>
+                  <Button 
+                    variant="default" 
+                    size="sm"
+                    onClick={(e) => {
+                      e.preventDefault();
+                      e.stopPropagation();
+                      router.push(`/dm/${user.id}`);
+                    }}
+                  >
+                    <MailPlus className="w-5 h-5" />
+                  </Button>
                 )}
               </div>
             </div>

@@ -96,6 +96,9 @@ export default function ForgotPasswordPage() {
                   <span className="font-medium">{email}</span> にパスワードリセットメールを送信しました。
                   <br />
                   メール内のリンクをクリックしてパスワードを再設定してください。
+                  <br />
+                  <br />
+                  メールが届かない場合は、迷惑メールフォルダもご確認ください。
                 </p>
               </div>
             </div>

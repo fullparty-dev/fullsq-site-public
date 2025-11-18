@@ -31,7 +31,7 @@ export default function ShopPage() {
         <div className="pt-16 flex items-center justify-center p-4">
           <DevelopmentCard 
             title="ショップ" 
-            description="ショップ機能は現在開発中です。"
+            description="ショップ機能は近日公開予定です。"
             icon={ShoppingBag}
           />
         </div>

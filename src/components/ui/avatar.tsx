@@ -55,7 +55,7 @@ interface SmartAvatarProps {
   fallback?: React.ReactNode
   className?: string
   size?: number
-  onClick?: () => void
+  onClick?: (e?: React.MouseEvent) => void
 }
 
 const SmartAvatar = React.forwardRef<
@@ -68,7 +68,7 @@ const SmartAvatar = React.forwardRef<
     <Avatar 
       className={cn("relative flex shrink-0 overflow-hidden rounded-full", className)} 
       ref={ref} 
-      onClick={onClick}
+      onClick={(e) => onClick?.(e)}
       {...props}
     >
       {hasValidAvatar ? (

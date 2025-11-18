@@ -7,7 +7,7 @@ import {
   ThumbsUp,
   ThumbsDown
 } from 'lucide-react';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 
 import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
 import { SmartAvatar } from '@/components/ui/avatar';
@@ -27,6 +27,9 @@ export default function HistoryTab() {
   const [currentPage, setCurrentPage] = useState(1);
   const [evaluations, setEvaluations] = useState<Record<string, 'up' | 'down' | null>>({});
   const [isEvaluating, setIsEvaluating] = useState(false);
+  
+  // 既に読み込んだユーザーIDを追跡（無駄な再読み込みを防ぐ）
+  const loadedUserIdsRef = useRef<Set<string>>(new Set());
 
   // パーティごとにグループ化したリストに変換
   const groupedMatches = useMemo(() => {
@@ -122,7 +125,7 @@ export default function HistoryTab() {
     }
   }, [isAuthenticated, user, fetchMatchHistory]);
 
-  // 過去の評価を読み込む
+  // 過去の評価を読み込む（新しいユーザーIDがある場合のみ）
   useEffect(() => {
     const allUserIds: string[] = [];
     groupedMatches.forEach(match => {
@@ -135,8 +138,13 @@ export default function HistoryTab() {
       }
     });
     
-    if (allUserIds.length > 0) {
-      loadPastEvaluations(allUserIds);
+    // まだ読み込んでいないユーザーIDのみを抽出
+    const newUserIds = allUserIds.filter(userId => !loadedUserIdsRef.current.has(userId));
+    
+    if (newUserIds.length > 0) {
+      // 新しいユーザーIDを追跡に追加
+      newUserIds.forEach(userId => loadedUserIdsRef.current.add(userId));
+      loadPastEvaluations(newUserIds);
     }
   }, [groupedMatches, loadPastEvaluations]);
 

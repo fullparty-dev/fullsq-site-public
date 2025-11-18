@@ -527,7 +527,7 @@ const PartyCard = React.memo(function PartyCard({
         {/* メッセージ */}
         {party.message && (
           <div className="bg-muted rounded-lg p-3">
-            <p className="text-xs sm:text-sm text-foreground leading-relaxed">{party.message}</p>
+            <p className="text-xs sm:text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words">{party.message}</p>
           </div>
         )}
       </CardContent>
