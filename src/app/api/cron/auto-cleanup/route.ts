@@ -2,6 +2,8 @@
 import { NextResponse } from 'next/server';
 import { runAutoCleanup } from '@/lib/auto-cleanup';
 
+export const dynamic = 'force-dynamic';
+
 const CRON_HEADER = 'x-vercel-cron';
 
 function isAuthorized(request: Request) {
