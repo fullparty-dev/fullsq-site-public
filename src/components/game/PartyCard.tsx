@@ -287,7 +287,7 @@ const PartyCard = React.memo(function PartyCard({
             <Clock className="h-4 w-4" />
             <span className="font-medium">{formatStartTime(party.startAt)}</span>
           </div>
-          {false && ( // requireFullプロパティが存在しないため無効化
+          {party.requireFull && (
             <div className="flex items-center gap-1 text-sm text-foreground font-medium">
               <ShieldUser className="h-4 w-4" />
               <span>フルパで成立</span>

@@ -26,6 +26,9 @@ export default function Home() {
   // スワイプ用のref
   const touchStartX = useRef<number | null>(null);
   const touchEndX = useRef<number | null>(null);
+  
+  // 自動カルーセル用のref
+  const autoCarouselInterval = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     setHasMounted(true);
@@ -117,6 +120,39 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasMounted]); // routerを依存配列から削除（pathname check追加により安全）
 
+  // 5秒ごとに自動でカルーセルを流す
+  useEffect(() => {
+    // タイマーをクリア
+    if (autoCarouselInterval.current) {
+      clearInterval(autoCarouselInterval.current);
+    }
+
+    // 5秒ごとに次のステップに進む
+    autoCarouselInterval.current = setInterval(() => {
+      setCurrentStep((prev) => (prev === 2 ? 0 : prev + 1));
+    }, 5000);
+
+    // クリーンアップ
+    return () => {
+      if (autoCarouselInterval.current) {
+        clearInterval(autoCarouselInterval.current);
+      }
+    };
+  }, []); // 初回マウント時のみ実行
+
+  // 手動操作時にタイマーをリセット
+  const handleStepChange = (newStep: number) => {
+    setCurrentStep(newStep);
+    // タイマーをリセット
+    if (autoCarouselInterval.current) {
+      clearInterval(autoCarouselInterval.current);
+    }
+    // 新しいタイマーを開始
+    autoCarouselInterval.current = setInterval(() => {
+      setCurrentStep((prev) => (prev === 2 ? 0 : prev + 1));
+    }, 5000);
+  };
+
   return (
     <div
       className="font-sans text-[hsl(var(--theme-foreground))] bg-[var(--primary)] flex flex-col min-h-screen h-screen"
@@ -170,7 +206,7 @@ export default function Home() {
           </div>
         </div>
       </header>
-      <main className="flex flex-col items-center justify-center gap-6 text-center p-8 sm:p-20 flex-1 pt-40 sm:pt-48">
+      <main className="flex flex-col items-center justify-center gap-6 text-center px-4 py-8 sm:p-20 flex-1 pt-40 sm:pt-48">
         {/* 1. 補助的な画像 */}
         <div className="mb-6">
           <Image
@@ -222,7 +258,7 @@ export default function Home() {
         </div>
         
         {/* 3ステップの流れ */}
-        <div className="mt-8 w-full max-w-2xl mx-auto">
+        <div className="mt-8 w-full max-w-6xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4 overflow-hidden">
             <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
               <CheckCheck className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -230,26 +266,26 @@ export default function Home() {
             </h3>
             
             {/* ステップインジケーター */}
-            <div className="flex items-center justify-center gap-1 sm:gap-4 w-full scale-90 sm:scale-100">
+            <div className="flex items-center justify-center gap-1.5 sm:gap-4 w-full scale-95 sm:scale-100">
               {[
                 { label: 'ゲームを選択', text: 'ゲームを選択' },
                 { label: '投稿or参加', text: '投稿or参加' },
                 { label: 'ID交換', text: 'ID交換' }
               ].map((step, index) => (
-                <div key={index} className="flex items-center gap-1 sm:gap-4">
+                <div key={index} className="flex items-center gap-1.5 sm:gap-4">
                   <div className="flex flex-col items-center gap-2">
                     <button
-                      onClick={() => setCurrentStep(index)}
-                      className={`rounded-lg w-20 sm:w-32 h-9 sm:h-12 flex items-center justify-center transition-all cursor-pointer hover:opacity-80 ${
+                      onClick={() => handleStepChange(index)}
+                      className={`rounded-lg w-[88px] sm:w-36 h-10 sm:h-[52px] flex items-center justify-center transition-all cursor-pointer hover:opacity-80 ${
                         currentStep === index
-                          ? 'bg-[hsl(var(--theme-card))] sm:scale-110'
+                          ? 'bg-secondary sm:scale-110'
                           : 'bg-[hsl(var(--theme-card))]/30 opacity-50'
                       }`}
                     >
                       <p 
-                        className={`text-[10px] sm:text-xs text-center whitespace-nowrap ${
+                        className={`text-[11px] sm:text-[13px] text-center whitespace-nowrap ${
                           currentStep === index
-                            ? 'text-[hsl(var(--theme-foreground))]'
+                            ? 'text-secondary-foreground'
                             : 'text-[hsl(var(--theme-foreground))]/50'
                         }`}
                       >
@@ -258,7 +294,7 @@ export default function Home() {
                     </button>
                   </div>
                   {index < 2 && (
-                    <div className={`text-xs sm:text-lg transition-all flex-shrink-0 ${
+                    <div className={`text-sm sm:text-lg transition-all flex-shrink-0 ${
                       currentStep === index
                         ? 'text-[hsl(var(--theme-foreground))]'
                         : 'text-[hsl(var(--theme-foreground))]/30'
@@ -290,10 +326,12 @@ export default function Home() {
                 if (Math.abs(distance) > minSwipeDistance) {
                   if (distance > 0) {
                     // 左にスワイプ（次のステップ）
-                    setCurrentStep((prev) => (prev === 2 ? 0 : prev + 1));
+                    const nextStep = currentStep === 2 ? 0 : currentStep + 1;
+                    handleStepChange(nextStep);
                   } else {
                     // 右にスワイプ（前のステップ）
-                    setCurrentStep((prev) => (prev === 0 ? 2 : prev - 1));
+                    const prevStep = currentStep === 0 ? 2 : currentStep - 1;
+                    handleStepChange(prevStep);
                   }
                 }
                 
@@ -303,25 +341,51 @@ export default function Home() {
             >
               {/* 前のステップボタン */}
               <button
-                onClick={() => setCurrentStep((prev) => (prev === 0 ? 2 : prev - 1))}
+                onClick={() => {
+                  const prevStep = currentStep === 0 ? 2 : currentStep - 1;
+                  handleStepChange(prevStep);
+                }}
                 className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-[hsl(var(--theme-foreground))]/50 hover:bg-[hsl(var(--theme-foreground))]/70 text-[hsl(var(--theme-background))] rounded-full p-2 transition-colors"
                 aria-label="前のステップ"
               >
                 <ChevronLeft className="w-5 h-5" />
               </button>
               
-              {/* 画像予定 */}
-              <Image
-                src="/1.png"
-                alt={`${currentStep + 1}ステップ目の図`}
-                width={300}
-                height={200}
-                className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
-              />
+              {/* ステップ画像 */}
+              {currentStep === 0 && (
+                <Image
+                  src="/LP画像/2.png"
+                  alt="ステップ1: ゲームを選択"
+                  width={300}
+                  height={200}
+                  className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
+                />
+              )}
+              {currentStep === 1 && (
+                <Image
+                  src="/LP画像/6.png"
+                  alt="ステップ2: 投稿or参加"
+                  width={300}
+                  height={200}
+                  className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
+                />
+              )}
+              {currentStep === 2 && (
+                <Image
+                  src="/LP画像/3.png"
+                  alt="ステップ3: ID交換"
+                  width={300}
+                  height={200}
+                  className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
+                />
+              )}
               
               {/* 次のステップボタン */}
           <button
-                onClick={() => setCurrentStep((prev) => (prev === 2 ? 0 : prev + 1))}
+                onClick={() => {
+                  const nextStep = currentStep === 2 ? 0 : currentStep + 1;
+                  handleStepChange(nextStep);
+                }}
                 className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-[hsl(var(--theme-foreground))]/50 hover:bg-[hsl(var(--theme-foreground))]/70 text-[hsl(var(--theme-background))] rounded-full p-2 transition-colors"
                 aria-label="次のステップ"
           >
@@ -332,7 +396,7 @@ export default function Home() {
         </div>
         
         {/* 全デバイス対応セクション */}
-        <div className="mt-8 w-full max-w-2xl mx-auto">
+        <div className="mt-8 w-full max-w-6xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
               <Gamepad2 className="w-5 h-5 sm:w-6 sm:h-6" />
@@ -376,7 +440,7 @@ export default function Home() {
         </div>
         
         {/* SoloSq機能セクション */}
-        <div className="mt-8 w-full max-w-2xl mx-auto">
+        <div className="mt-8 w-full max-w-6xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <div className="flex flex-col gap-4">
               <div>
@@ -400,7 +464,7 @@ export default function Home() {
         </div>
         
         {/* マイクリップ機能セクション */}
-        <div className="mt-8 w-full max-w-2xl mx-auto">
+        <div className="mt-8 w-full max-w-6xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <div className="flex flex-col gap-4">
               <div>
@@ -413,10 +477,10 @@ export default function Home() {
                   自分の実力を動画でアピールできます
                 </p>
               </div>
-              {/* 画像予定 */}
+              {/* マイクリップ機能画像 */}
               <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden">
                 <Image
-                  src="/1.png"
+                  src="/LP画像/1.png"
                   alt="マイクリップ機能"
                   width={300}
                   height={200}
@@ -428,7 +492,7 @@ export default function Home() {
         </div>
         
         {/* フルパで成立機能セクション */}
-        <div className="mt-8 w-full max-w-2xl mx-auto">
+        <div className="mt-8 w-full max-w-6xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <div className="flex flex-col gap-4">
               <div>
@@ -437,14 +501,15 @@ export default function Home() {
                   フルパで成立機能
                 </h3>
                 <p className="text-[hsl(var(--theme-foreground))] text-xs sm:text-sm text-center leading-relaxed mt-2">
+                  この機能をオンにすると、<br />
                   フルパになるまでID交換を待機<br />
                   気まずい待ち時間をカット。確実にフルパで始められます
                 </p>
               </div>
-              {/* 画像予定 */}
+              {/* フルパで成立機能画像 */}
               <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden">
                 <Image
-                  src="/1.png"
+                  src="/LP画像/7.png"
                   alt="フルパで成立機能"
                   width={300}
                   height={200}
@@ -456,7 +521,7 @@ export default function Home() {
         </div>
         
         {/* 予約でマッチ機能セクション */}
-        <div className="mt-8 w-full max-w-2xl mx-auto">
+        <div className="mt-8 w-full max-w-6xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <div className="flex flex-col gap-4">
               <div>
@@ -469,10 +534,10 @@ export default function Home() {
                   学校帰り・仕事帰りに合わせて先にマッチング
                 </p>
               </div>
-              {/* 画像予定 */}
+              {/* 予約でマッチ機能画像 */}
               <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden">
                 <Image
-                  src="/1.png"
+                  src="/LP画像/5.png"
                   alt="予約でマッチ機能"
                   width={300}
                   height={200}
@@ -484,7 +549,7 @@ export default function Home() {
         </div>
         
         {/* 希望ロールを表示機能セクション */}
-        <div className="mt-8 w-full max-w-2xl mx-auto">
+        <div className="mt-8 w-full max-w-6xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <div className="flex flex-col gap-4">
               <div>
@@ -496,10 +561,10 @@ export default function Home() {
                   予めロールがあったプレイヤーを探せます
                 </p>
               </div>
-              {/* 画像予定 */}
+              {/* 希望ロールを表示機能画像 */}
               <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden">
                 <Image
-                  src="/1.png"
+                  src="/LP画像/4.png"
                   alt="希望ロールを表示機能"
                   width={300}
                   height={200}
