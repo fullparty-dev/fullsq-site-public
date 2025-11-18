@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 
+import { fetchRealtimeActiveUsers } from '@/lib/ga4';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 
@@ -52,6 +53,9 @@ export async function GET(request: NextRequest) {
         { status: 403 }
       );
     }
+
+    const refreshRealtime = request.nextUrl.searchParams.get('refreshRealtime') === 'true';
+    const realtimeActiveUsers = refreshRealtime ? await fetchRealtimeActiveUsers() : null;
 
     // 現在時刻
     const now = new Date();
@@ -199,7 +203,7 @@ export async function GET(request: NextRequest) {
       // アクセス統計（現在は実データなし - YouTuber案件前のベースライン）
       access: {
         totalPageViews: 0, // YouTuber案件前のベースライン
-        uniqueVisitors: 0, // YouTuber案件前のベースライン
+        uniqueVisitors: realtimeActiveUsers ?? 0,
         todayPageViews: 0, // YouTuber案件前のベースライン
         topPages: [], // YouTuber案件前のベースライン
         // 将来の機能用データ

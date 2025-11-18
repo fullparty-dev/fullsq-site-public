@@ -1,5 +1,5 @@
 'use client';
-import { Construction } from 'lucide-react';
+import { Construction, Loader2 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import React, { useMemo, useCallback } from 'react';
 
@@ -45,21 +45,33 @@ export default function GameSelectCard({
 
   if (masterDataLoading) {
     return (
-      <div className="space-y-6">
-        <div>
-          <div className="h-4 bg-muted rounded w-16 mb-3 animate-pulse"></div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="animate-pulse bg-muted rounded-lg h-20"></div>
-            <div className="animate-pulse bg-muted rounded-lg h-20"></div>
-            <div className="animate-pulse bg-muted rounded-lg h-20"></div>
+      <div className="relative rounded-2xl border border-border/80 bg-card/60 p-6">
+        <div className="space-y-6 opacity-40 blur-[1px]" aria-hidden="true">
+          <div>
+            <div className="h-4 bg-muted rounded w-16 mb-3 animate-pulse"></div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="animate-pulse bg-muted rounded-lg h-20"></div>
+              <div className="animate-pulse bg-muted rounded-lg h-20"></div>
+              <div className="animate-pulse bg-muted rounded-lg h-20"></div>
+            </div>
+          </div>
+          <div>
+            <div className="h-4 bg-muted rounded w-12 mb-3 animate-pulse"></div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="animate-pulse bg-muted rounded-lg h-20"></div>
+              <div className="animate-pulse bg-muted rounded-lg h-20"></div>
+            </div>
           </div>
         </div>
-        <div>
-          <div className="h-4 bg-muted rounded w-12 mb-3 animate-pulse"></div>
-          <div className="grid grid-cols-2 gap-4">
-            <div className="animate-pulse bg-muted rounded-lg h-20"></div>
-            <div className="animate-pulse bg-muted rounded-lg h-20"></div>
+
+        <div className="absolute inset-0 flex flex-col items-center justify-center text-center px-6">
+          <div className="flex items-center justify-center">
+            <Loader2 className="h-6 w-6 animate-spin text-secondary" />
           </div>
+          <p className="mt-3 text-sm font-medium text-foreground">ゲームを読み込み中</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            未キャッシュの場合は数秒お待ちください
+          </p>
         </div>
       </div>
     );

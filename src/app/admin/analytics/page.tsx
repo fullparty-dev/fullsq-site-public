@@ -29,7 +29,7 @@ export default function AccessAnalyticsPage() {
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
-  const fetchAnalytics = async () => {
+  const fetchAnalytics = async (withRealtime = false) => {
     try {
       setLoading(true);
       const token = (await supabase.auth.getSession()).data.session?.access_token;
@@ -38,11 +38,14 @@ export default function AccessAnalyticsPage() {
         return;
       }
 
-      const response = await fetch('/api/admin/analytics', {
+      const response = await fetch(
+        withRealtime ? '/api/admin/analytics?refreshRealtime=true' : '/api/admin/analytics',
+        {
         headers: {
           'Authorization': `Bearer ${token}`
         }
-      });
+        }
+      );
 
       if (response.ok) {
         const data = await response.json();
@@ -119,7 +122,7 @@ export default function AccessAnalyticsPage() {
               <h1 className="text-3xl font-bold text-foreground mb-2">アクセス統計</h1>
               <p className="text-muted-foreground">サイト全体のアクセス分析とページ別統計</p>
             </div>
-            <Button onClick={fetchAnalytics} disabled={loading} variant="outline">
+            <Button onClick={() => fetchAnalytics(true)} disabled={loading} variant="outline">
               <TrendingUp className="h-4 w-4 mr-2" />
               更新
             </Button>
@@ -163,7 +166,7 @@ export default function AccessAnalyticsPage() {
                   <CardContent>
                     <div className="text-3xl font-bold text-green-600">{analytics.uniqueVisitors.toLocaleString()}</div>
                     <p className="text-xs text-muted-foreground mt-1">
-                      累計
+                      過去30分（GA4）
                     </p>
                   </CardContent>
                 </Card>
