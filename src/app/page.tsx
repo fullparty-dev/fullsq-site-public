@@ -1,15 +1,15 @@
 'use client';
-import { Download, ExternalLink, SquarePlus, FlaskConical } from "lucide-react";
+import { ExternalLink, FlaskConical, ChevronLeft, ChevronRight, Gamepad2, Paperclip, ShieldUser, ClipboardClock, UserCheck, Users, CheckCheck } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useEffect, useState, lazy, Suspense } from "react";
+import { useEffect, useState, useRef, lazy, Suspense } from "react";
 
 import { isNavigatorStandalone, isStringOrNull } from "@/types/schema";
+import { SoloSqIcon } from "@/components/ui/solosq-icon";
 
 // 動的インポート：初回表示に不要なコンポーネントを遅延読み込み
 const MaintenanceAnnouncement = lazy(() => import("@/components/MaintenanceAnnouncement").then(m => ({ default: m.MaintenanceAnnouncement })));
 const LPFooter = lazy(() => import("@/components/LPFooter"));
-const ScreenshotCarousel = lazy(() => import("@/components/ScreenshotCarousel"));
 
 // iOS Safari PWA flag typing
 declare global {
@@ -19,20 +19,19 @@ declare global {
 }
 
 export default function Home() {
-  const [os, setOs] = useState<"ios" | "android" | "other">("other");
   const [hasMounted, setHasMounted] = useState(false);
+  const [currentStep, setCurrentStep] = useState(0);
   const router = useRouter();
+  
+  // スワイプ用のref
+  const touchStartX = useRef<number | null>(null);
+  const touchEndX = useRef<number | null>(null);
+  
+  // 自動カルーセル用のref
+  const autoCarouselInterval = useRef<NodeJS.Timeout | null>(null);
 
   useEffect(() => {
     setHasMounted(true);
-    if (typeof window !== "undefined") {
-      const ua = window.navigator.userAgent;
-      if (/iPad|iPhone|iPod/.test(ua) || (ua.includes("Mac") && "ontouchend" in document)) {
-        setOs("ios");
-      } else if (/Android/.test(ua)) {
-        setOs("android");
-      }
-    }
   }, []);
 
   // 初回マウント時の処理を統合（メール変更検出 + PWAリダイレクト）
@@ -121,6 +120,39 @@ export default function Home() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [hasMounted]); // routerを依存配列から削除（pathname check追加により安全）
 
+  // 5秒ごとに自動でカルーセルを流す
+  useEffect(() => {
+    // タイマーをクリア
+    if (autoCarouselInterval.current) {
+      clearInterval(autoCarouselInterval.current);
+    }
+
+    // 5秒ごとに次のステップに進む
+    autoCarouselInterval.current = setInterval(() => {
+      setCurrentStep((prev) => (prev === 2 ? 0 : prev + 1));
+    }, 5000);
+
+    // クリーンアップ
+    return () => {
+      if (autoCarouselInterval.current) {
+        clearInterval(autoCarouselInterval.current);
+      }
+    };
+  }, []); // 初回マウント時のみ実行
+
+  // 手動操作時にタイマーをリセット
+  const handleStepChange = (newStep: number) => {
+    setCurrentStep(newStep);
+    // タイマーをリセット
+    if (autoCarouselInterval.current) {
+      clearInterval(autoCarouselInterval.current);
+    }
+    // 新しいタイマーを開始
+    autoCarouselInterval.current = setInterval(() => {
+      setCurrentStep((prev) => (prev === 2 ? 0 : prev + 1));
+    }, 5000);
+  };
+
   return (
     <div
       className="font-sans text-[hsl(var(--theme-foreground))] bg-[var(--primary)] flex flex-col min-h-screen h-screen"
@@ -156,19 +188,25 @@ export default function Home() {
             style={{ height: "auto" }}
           />
           {hasMounted && (
-            <div className="flex flex-col sm:flex-row gap-2 ml-auto">
+            <div className="flex flex-col gap-2 ml-auto">
               <a
                 href="/auth/login"
                 className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
               >
-                ログイン
+                ログイン/新規登録
               </a>
+              <button
+                onClick={() => router.push('/search')}
+                className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px]"
+              >
+                今すぐ見る
+              </button>
             </div>
           )}
           </div>
         </div>
       </header>
-      <main className="flex flex-col items-center justify-center gap-6 text-center p-8 sm:p-20 flex-1 pt-40 sm:pt-48">
+      <main className="flex flex-col items-center justify-center gap-6 text-center px-4 py-8 sm:p-20 flex-1 pt-40 sm:pt-48">
         {/* 1. 補助的な画像 */}
         <div className="mb-6">
           <Image
@@ -186,43 +224,20 @@ export default function Home() {
           ワンタッチでフルパ成立。<br className="sm:hidden" />IDをすぐに交換し戦場へ!!
         </h1>
         
-        <p className="text-[hsl(var(--theme-foreground))] text-sm sm:text-base max-w-2xl leading-relaxed">
-          <strong>FullSq（フルスク）= フルパを瞬時に結成</strong><br />
-          ランク・プレイスタイルが合う仲間を一度に集めてのID交換<br />
+        <div className="text-[hsl(var(--theme-foreground))] max-w-2xl leading-relaxed">
+          <p className="text-[10px] sm:text-sm md:text-base">
+            <strong>FullSq（フルスク）= フルパを瞬時に結成</strong>
+          </p>
+          <p className="text-[10px] sm:text-sm md:text-base">
+            ランク・プレイスタイルが合う仲間を一度に集めてのID交換
+          </p>
+          <p className="text-[10px] sm:text-sm md:text-base">
           掲示板募集より速く、確実に。今すぐゲームを始めよう !!
         </p>
-        
-        {/* 3. ゲーム選択とWeb版CTA */}
-        <div className="mt-8 flex flex-col sm:flex-row gap-3 items-center justify-center">
-          {os === "ios" && (
-            <a
-              href="/how-to-ios"
-              className="btn-cta no-underline font-bold py-3 px-6 text-sm rounded-full text-center shadow-lg w-[250px] flex items-center gap-2"
-            >
-              <SquarePlus className="w-5 h-5 flex-shrink-0" />
-              <span className="flex-1 text-center">iOS版をホームに追加</span>
-            </a>
-          )}
-          {os === "android" && (
-            <a
-              href="/how-to-android"
-              className="btn-cta no-underline font-bold py-3 px-6 text-sm rounded-full text-center shadow-lg w-[250px] flex items-center gap-2"
-            >
-              <Download className="w-5 h-5 flex-shrink-0" />
-              <span className="flex-1 text-center">Android版をホームに追加</span>
-            </a>
-          )}
-          <button
-            onClick={() => router.push('/search')}
-            className="btn-cta no-underline font-bold py-3 px-6 text-sm rounded-full text-center shadow-lg w-[250px] flex items-center gap-2"
-          >
-            <ExternalLink className="w-5 h-5 flex-shrink-0" />
-            <span className="flex-1 text-center">Web版を開く</span>
-          </button>
         </div>
-
+        
         {/* βテスター・招待インセンティブ */}
-        <div className="text-[hsl(var(--theme-foreground))] text-xs sm:text-sm max-w-2xl leading-relaxed bg-black/30 sm:bg-black/20 rounded-lg px-3 py-2 space-y-1">
+        <div className="mt-8 text-[hsl(var(--theme-foreground))] text-xs sm:text-sm max-w-2xl mx-auto leading-relaxed bg-black/30 sm:bg-black/20 rounded-lg border border-amber-400/70 px-3 py-2 space-y-1">
           <p className="font-semibold">
             友達を紹介して、βテスター特典を受け取りましょう!
           </p>
@@ -242,16 +257,331 @@ export default function Home() {
           </div>
         </div>
         
-        {/* 5. スクリーンショットカルーセル（機能説明） */}
-        <div className="mt-12 w-full">
-          <Suspense fallback={<div className="h-96 flex items-center justify-center"><div className="animate-pulse text-muted-foreground">読み込み中...</div></div>}>
-            <ScreenshotCarousel />
-          </Suspense>
+        {/* 3ステップの流れ */}
+        <div className="mt-8 w-full max-w-6xl mx-auto">
+          <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4 overflow-hidden">
+            <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
+              <CheckCheck className="w-5 h-5 sm:w-6 sm:h-6" />
+              簡単3ステップ
+            </h3>
+            
+            {/* ステップインジケーター */}
+            <div className="flex items-center justify-center gap-1.5 sm:gap-4 w-full scale-95 sm:scale-100">
+              {[
+                { label: 'ゲームを選択', text: 'ゲームを選択' },
+                { label: '投稿or参加', text: '投稿or参加' },
+                { label: 'ID交換', text: 'ID交換' }
+              ].map((step, index) => (
+                <div key={index} className="flex items-center gap-1.5 sm:gap-4">
+                  <div className="flex flex-col items-center gap-2">
+                    <button
+                      onClick={() => handleStepChange(index)}
+                      className={`rounded-lg w-[88px] sm:w-36 h-10 sm:h-[52px] flex items-center justify-center transition-all cursor-pointer hover:opacity-80 ${
+                        currentStep === index
+                          ? 'bg-secondary sm:scale-110'
+                          : 'bg-[hsl(var(--theme-card))]/30 opacity-50'
+                      }`}
+                    >
+                      <p 
+                        className={`text-[11px] sm:text-[13px] text-center whitespace-nowrap ${
+                          currentStep === index
+                            ? 'text-secondary-foreground'
+                            : 'text-[hsl(var(--theme-foreground))]/50'
+                        }`}
+                      >
+                        {step.text}
+                      </p>
+                    </button>
+                  </div>
+                  {index < 2 && (
+                    <div className={`text-sm sm:text-lg transition-all flex-shrink-0 ${
+                      currentStep === index
+                        ? 'text-[hsl(var(--theme-foreground))]'
+                        : 'text-[hsl(var(--theme-foreground))]/30'
+                    }`}>→</div>
+                  )}
+                </div>
+              ))}
+            </div>
+            
+            {/* メイン画像表示エリア */}
+            <div 
+              className="relative rounded-lg flex items-center justify-center w-full aspect-[3/2] mx-auto mt-4 touch-pan-y"
+              onTouchStart={(e) => {
+                if (e.touches[0]) {
+                  touchStartX.current = e.touches[0].clientX;
+                }
+              }}
+              onTouchMove={(e) => {
+                if (e.touches[0]) {
+                  touchEndX.current = e.touches[0].clientX;
+                }
+              }}
+              onTouchEnd={() => {
+                if (!touchStartX.current || !touchEndX.current) return;
+                
+                const distance = touchStartX.current - touchEndX.current;
+                const minSwipeDistance = 50; // 最小スワイプ距離
+                
+                if (Math.abs(distance) > minSwipeDistance) {
+                  if (distance > 0) {
+                    // 左にスワイプ（次のステップ）
+                    const nextStep = currentStep === 2 ? 0 : currentStep + 1;
+                    handleStepChange(nextStep);
+                  } else {
+                    // 右にスワイプ（前のステップ）
+                    const prevStep = currentStep === 0 ? 2 : currentStep - 1;
+                    handleStepChange(prevStep);
+                  }
+                }
+                
+                touchStartX.current = null;
+                touchEndX.current = null;
+              }}
+            >
+              {/* 前のステップボタン */}
+              <button
+                onClick={() => {
+                  const prevStep = currentStep === 0 ? 2 : currentStep - 1;
+                  handleStepChange(prevStep);
+                }}
+                className="absolute left-2 top-1/2 transform -translate-y-1/2 bg-[hsl(var(--theme-foreground))]/50 hover:bg-[hsl(var(--theme-foreground))]/70 text-[hsl(var(--theme-background))] rounded-full p-2 transition-colors"
+                aria-label="前のステップ"
+              >
+                <ChevronLeft className="w-5 h-5" />
+              </button>
+              
+              {/* ステップ画像 */}
+              {currentStep === 0 && (
+                <Image
+                  src="/LP画像/2.png"
+                  alt="ステップ1: ゲームを選択"
+                  width={300}
+                  height={200}
+                  className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
+                />
+              )}
+              {currentStep === 1 && (
+                <Image
+                  src="/LP画像/6.png"
+                  alt="ステップ2: 投稿or参加"
+                  width={300}
+                  height={200}
+                  className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
+                />
+              )}
+              {currentStep === 2 && (
+                <Image
+                  src="/LP画像/3.png"
+                  alt="ステップ3: ID交換"
+                  width={300}
+                  height={200}
+                  className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
+                />
+              )}
+              
+              {/* 次のステップボタン */}
+          <button
+                onClick={() => {
+                  const nextStep = currentStep === 2 ? 0 : currentStep + 1;
+                  handleStepChange(nextStep);
+                }}
+                className="absolute right-2 top-1/2 transform -translate-y-1/2 bg-[hsl(var(--theme-foreground))]/50 hover:bg-[hsl(var(--theme-foreground))]/70 text-[hsl(var(--theme-background))] rounded-full p-2 transition-colors"
+                aria-label="次のステップ"
+          >
+                <ChevronRight className="w-5 h-5" />
+          </button>
+            </div>
+          </div>
         </div>
         
-        {/* 6. Discord CTA（小さめ、補完的） */}
-        <div className="text-center mb-16">
-          <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg mb-3">コミュニティに参加</h3>
+        {/* 全デバイス対応セクション */}
+        <div className="mt-8 w-full max-w-6xl mx-auto">
+          <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
+            <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
+              <Gamepad2 className="w-5 h-5 sm:w-6 sm:h-6" />
+              全デバイス対応
+            </h3>
+            
+            {/* デバイスアイコン */}
+            <div className="flex justify-center items-start gap-2 sm:gap-6 overflow-hidden scale-90 sm:scale-100">
+              {['PC', 'PS', 'Xbox', 'Switch'].map((device) => (
+                <div key={device} className="flex flex-col items-center gap-2 flex-1 max-w-[120px] min-w-0">
+                  <div className="bg-[hsl(var(--theme-card))] rounded-lg p-2 sm:p-3 shadow-md w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center">
+                    <Image
+                      src={`/assets/icons/devices/${device}.png`}
+                      alt={device}
+                      width={40}
+                      height={40}
+                      className="w-8 h-8 sm:w-12 sm:h-12 object-contain"
+                    />
+                  </div>
+                  <span className="text-[hsl(var(--theme-foreground))] text-[10px] sm:text-xs font-medium text-center">
+                    {device === 'PS' ? 'PlayStation' : device === 'Switch' ? 'Nintendo Switch' : device}
+                  </span>
+                </div>
+              ))}
+            </div>
+            
+            {/* 機能説明 */}
+            <div className="mt-6 space-y-2 text-[hsl(var(--theme-foreground))] text-xs sm:text-sm">
+              <p className="text-center font-semibold">
+                ✓ 募集するデバイスで絞り込み可能
+              </p>
+              <p className="text-center font-semibold">
+                ✓ 検索条件でデバイスを合わせられる
+              </p>
+              <p className="text-center text-xs text-[hsl(var(--theme-foreground))]/80 mt-2">
+                同じデバイス同士でマッチングできるから、<br />
+                クロスプレイ対応ゲームでも安心
+              </p>
+            </div>
+          </div>
+        </div>
+        
+        {/* SoloSq機能セクション */}
+        <div className="mt-8 w-full max-w-6xl mx-auto">
+          <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
+            <div className="flex flex-col gap-4">
+              <div>
+                <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
+                  <SoloSqIcon scale={0.8} />
+                  SoloSq機能
+                </h3>
+                <p className="text-[hsl(var(--theme-foreground))] text-xs sm:text-sm text-center leading-relaxed mt-2">
+                  ソロ同士を自動マッチング<br />
+                  ランク・プレイスタイルが合う仲間を自動で見つけます
+                </p>
+              </div>
+              {/* 画像予定 */}
+              <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden border border-[hsl(var(--theme-secondary))]">
+                <p className="text-[hsl(var(--theme-foreground))] text-base sm:text-lg font-bold">
+                  近日登場!!
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {/* マイクリップ機能セクション */}
+        <div className="mt-8 w-full max-w-6xl mx-auto">
+          <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
+            <div className="flex flex-col gap-4">
+              <div>
+                <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
+                  <Paperclip className="w-5 h-5 sm:w-6 sm:h-6" />
+                  マイクリップ機能
+                </h3>
+                <p className="text-[hsl(var(--theme-foreground))] text-xs sm:text-sm text-center leading-relaxed mt-2">
+                  プロフィールにクリップを追加<br />
+                  自分の実力を動画でアピールできます
+                </p>
+              </div>
+              {/* マイクリップ機能画像 */}
+              <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden">
+                <Image
+                  src="/LP画像/1.png"
+                  alt="マイクリップ機能"
+                  width={300}
+                  height={200}
+                  className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {/* フルパで成立機能セクション */}
+        <div className="mt-8 w-full max-w-6xl mx-auto">
+          <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
+            <div className="flex flex-col gap-4">
+              <div>
+                <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
+                  <ShieldUser className="w-5 h-5 sm:w-6 sm:h-6" />
+                  フルパで成立機能
+                </h3>
+                <p className="text-[hsl(var(--theme-foreground))] text-xs sm:text-sm text-center leading-relaxed mt-2">
+                  この機能をオンにすると、<br />
+                  フルパになるまでID交換を待機<br />
+                  気まずい待ち時間をカット。確実にフルパで始められます
+                </p>
+              </div>
+              {/* フルパで成立機能画像 */}
+              <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden">
+                <Image
+                  src="/LP画像/7.png"
+                  alt="フルパで成立機能"
+                  width={300}
+                  height={200}
+                  className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {/* 予約でマッチ機能セクション */}
+        <div className="mt-8 w-full max-w-6xl mx-auto">
+          <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
+            <div className="flex flex-col gap-4">
+              <div>
+                <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
+                  <ClipboardClock className="w-5 h-5 sm:w-6 sm:h-6" />
+                  予約でマッチ
+                </h3>
+                <p className="text-[hsl(var(--theme-foreground))] text-xs sm:text-sm text-center leading-relaxed mt-2">
+                  開始時間を指定して事前募集<br />
+                  学校帰り・仕事帰りに合わせて先にマッチング
+                </p>
+              </div>
+              {/* 予約でマッチ機能画像 */}
+              <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden">
+                <Image
+                  src="/LP画像/5.png"
+                  alt="予約でマッチ機能"
+                  width={300}
+                  height={200}
+                  className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {/* 希望ロールを表示機能セクション */}
+        <div className="mt-8 w-full max-w-6xl mx-auto">
+          <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
+            <div className="flex flex-col gap-4">
+              <div>
+                <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
+                  <UserCheck className="w-5 h-5 sm:w-6 sm:h-6" />
+                  希望ロールを表示
+                </h3>
+                <p className="text-[hsl(var(--theme-foreground))] text-xs sm:text-sm text-center leading-relaxed mt-2">
+                  予めロールがあったプレイヤーを探せます
+                </p>
+              </div>
+              {/* 希望ロールを表示機能画像 */}
+              <div className="rounded-lg flex items-center justify-center w-full aspect-[3/2] overflow-hidden">
+                <Image
+                  src="/LP画像/4.png"
+                  alt="希望ロールを表示機能"
+                  width={300}
+                  height={200}
+                  className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        {/* 5. Discord CTA（小さめ、補完的） */}
+        <div className="mt-12 w-full max-w-2xl mx-auto mb-16">
+          <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-amber-400/70 px-4 py-6 text-center">
+          <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg mb-3 flex items-center justify-center gap-2">
+            <Users className="w-5 h-5 sm:w-6 sm:h-6" />
+            コミュニティに参加
+          </h3>
           <p className="text-[hsl(var(--theme-foreground))] text-xs mb-4">
             開発者と直接つながる<br />
             フィードバックや質問、新機能の要望など<br />
@@ -261,11 +591,12 @@ export default function Home() {
             href="https://discord.gg/aETGfuBgFy"
             target="_blank"
             rel="noopener noreferrer"
-            className="btn-cta no-underline font-semibold py-2 px-4 text-xs rounded-full text-center shadow min-w-[180px] hover:opacity-90 transition-opacity flex items-center justify-center gap-2"
+              className="btn-cta no-underline font-semibold py-2 px-4 text-xs rounded-full text-center shadow min-w-[180px] hover:opacity-90 transition-opacity flex items-center justify-center gap-2 mx-auto"
           >
             <ExternalLink className="w-3 h-3" />
             Discordコミュニティに参加
           </a>
+          </div>
         </div>
       </main>
       <Suspense fallback={null}>

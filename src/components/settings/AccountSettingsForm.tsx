@@ -458,7 +458,7 @@ export default function AccountSettingsForm() {
       const data = await response.json();
 
       if (response.ok) {
-        toast.success('確認メール送信完了', data.message);
+        toast.success('確認メール送信完了', `${data.message} メールが届かない場合は、迷惑メールフォルダもご確認ください。`);
         setEmailDialogOpen(false);
         setNewEmail('');
         setCurrentPassword('');

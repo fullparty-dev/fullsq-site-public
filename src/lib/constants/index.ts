@@ -49,6 +49,7 @@ export const STORAGE_KEYS = {
   masterDataCache: 'master-data-cache-v1',
   lastSearchPath: 'lastSearchPath',
   pendingEmail: 'pendingEmail',
+  cachedDisplayID: 'cached-display-id',
 } as const;
 
 

@@ -99,6 +99,9 @@ export default function ResendEmailPage() {
                   <span className="font-medium">{email}</span> に確認メールを再送信しました。
                   <br />
                   メール内のリンクをクリックして認証を完了してください。
+                  <br />
+                  <br />
+                  メールが届かない場合は、迷惑メールフォルダもご確認ください。
                 </p>
               </div>
             </div>

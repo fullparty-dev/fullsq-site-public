@@ -110,7 +110,11 @@ export function DMChat({ targetUser }: DMChatProps) {
   };
 
   const myUserId = userData?.id;
-  const goToProfile = () => {
+  const goToProfile = (e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     router.push(`/profile/${targetUser.displayID}`);
   };
 
@@ -127,7 +131,7 @@ export function DMChat({ targetUser }: DMChatProps) {
         </button>
         <button
           type="button"
-          onClick={goToProfile}
+          onClick={(e) => goToProfile(e)}
           className="flex flex-col text-left"
         >
           <span className="text-sm font-semibold">

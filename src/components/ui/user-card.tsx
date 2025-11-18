@@ -27,7 +27,11 @@ export default function UserCard({
   const isHost = false // partyが削除されたため常にfalse
   const isCurrentUser = false // currentUserIdが削除されたため常にfalse
 
-  const handleUserClick = () => {
+  const handleUserClick = (e?: React.MouseEvent) => {
+    if (e) {
+      e.preventDefault();
+      e.stopPropagation();
+    }
     router.push(`/profile/${member.user.displayID}`)
   }
 
@@ -45,13 +49,13 @@ export default function UserCard({
               alt={member.user.name}
               className="h-10 w-10 cursor-pointer"
               size={40}
-              onClick={handleUserClick}
+              onClick={(e) => handleUserClick(e)}
             />
             <div>
               <div className="flex items-center space-x-2">
                 <span 
                   className="font-medium cursor-pointer"
-                  onClick={handleUserClick}
+                  onClick={(e) => handleUserClick(e)}
                 >
                   {member.user.name}
                   {isCurrentUser && <span className="text-xs text-muted-foreground">(あなた)</span>}

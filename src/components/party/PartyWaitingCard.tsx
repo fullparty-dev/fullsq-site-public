@@ -32,8 +32,8 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, onRef
     }
   };
 
-  // アクティブメンバー数を計算（ホストを先頭にソート）
-  // party.membersが存在しないため削除
+  // アクティブメンバー数を計算（party.memberCountを使用）
+  const activeMemberCount = party.memberCount || (party.members || []).length;
 
   // 開始時間の判定
   const isStartTimeReached = () => {
@@ -63,8 +63,10 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, onRef
     });
   };
 
-  // パーティ成立判定
-  const isPartyEstablished = false; // party.requireFullが存在しないため常にfalse
+  // パーティ成立判定（requireFullに応じて判定）
+  const isPartyEstablished = party.requireFull 
+    ? activeMemberCount === party.maxMembers && isStartTimeReached()
+    : activeMemberCount >= 2 && isStartTimeReached();
 
 
 
@@ -79,12 +81,14 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, onRef
 
   // カードの色とアイコンを決定
   const getCardStyle = () => {
+    const requireFullText = party.requireFull ? `（${party.maxMembers}人必要）` : '';
+    
     if (isWaitingForTime && isWaitingForMembers) {
       return {
         bg: "bg-gradient-to-br from-[hsl(var(--state-warning))]/10 to-[hsl(var(--state-error))]/10",
         icon: UserX,
         iconColor: "text-[hsl(var(--state-warning))]",
-        title: "開始時間・参加者待ち" // party.requireFullが存在しないため固定値
+        title: `開始時間・参加者待ち${requireFullText}`
       };
     } else if (isWaitingForTime) {
       return {
@@ -98,7 +102,7 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, onRef
         bg: "bg-gradient-to-br from-[hsl(var(--state-warning))]/10 to-[hsl(var(--state-error))]/10",
         icon: UserX,
         iconColor: "text-[hsl(var(--state-warning))]",
-        title: "参加者待ち" // party.requireFullが存在しないため固定値
+        title: `参加者待ち${requireFullText}`
       };
     }
     return {
@@ -175,11 +179,15 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, onRef
             <p className="font-medium">
               {isWaitingForTime ? (
                 <>
-                  <span className="text-foreground">成立条件:</span> 2人以上で成立&開始時刻になれば成立
+                  <span className="text-foreground">成立条件:</span> {party.requireFull 
+                    ? `${party.maxMembers}人で成立&開始時刻になれば成立`
+                    : '2人以上で成立&開始時刻になれば成立'}
                 </>
               ) : (
                 <>
-                  <span className="text-foreground">成立条件:</span> 2人以上で成立
+                  <span className="text-foreground">成立条件:</span> {party.requireFull 
+                    ? `${party.maxMembers}人で成立`
+                    : '2人以上で成立'}
                 </>
               )}
             </p>
@@ -188,6 +196,8 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, onRef
                 ? "開始時間と成立条件の両方を満たすまでID交換は開始されません"
                 : isWaitingForTime
                 ? "5分前からID交換が開始されます"
+                : party.requireFull
+                ? `最大人数（${party.maxMembers}人）に達するまでID交換は開始されません`
                 : "成立条件を満たすまでID交換は開始されません"
               }
             </p>

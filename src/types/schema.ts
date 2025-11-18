@@ -180,6 +180,7 @@ export type PartyListProps = {
     styleTags: string[];
     ageGroup?: string | undefined;
     roles?: string[] | undefined;
+    requireFull?: boolean;
   }>;
   loading?: boolean;
   error?: string;
@@ -222,6 +223,7 @@ export type PartyWaitingCardProps = {
     styleTags: string[];
     ageGroup?: string;
     roles?: string[];
+    requireFull?: boolean;
   };
   onJoinParty?: (partyId: string) => void;
   onLeaveParty?: () => void;
@@ -272,6 +274,7 @@ export type PartyCardProps = {
     styleTags: string[];
     ageGroup?: string | undefined;
     roles?: string[] | undefined;
+    requireFull?: boolean;
   };
   onJoinParty?: (partyId: string) => void;
   onLeaveParty?: (partyId: string) => void;

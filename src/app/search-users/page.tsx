@@ -70,7 +70,9 @@ export default function UserSearchPage() {
     }
   }, [searchQuery, debouncedQuery]);
 
-  const handleUserClick = (user: User) => {
+  const handleUserClick = (e: React.MouseEvent<HTMLButtonElement>, user: User) => {
+    e.preventDefault();
+    e.stopPropagation();
     // 通常のユーザー検索（プロフィール検索）ではプロフィールに遷移
     router.push(`/profile/${user.displayID}`);
   };
@@ -112,7 +114,7 @@ export default function UserSearchPage() {
                 users.map((user) => (
                   <button
                     key={user.id}
-                    onClick={() => handleUserClick(user)}
+                    onClick={(e) => handleUserClick(e, user)}
                     className="w-full p-3 text-left hover:bg-accent hover:text-accent-foreground transition-colors flex items-center gap-3 rounded-lg border border-transparent hover:border-border"
                   >
                     <Avatar className="w-12 h-12">

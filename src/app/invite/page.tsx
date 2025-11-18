@@ -200,7 +200,7 @@ export default function InvitePage() {
                             placeholder="友達の招待コードを入力"
                             value={inputCode}
                             onChange={(e) => setInputCode(e.target.value)}
-                          />
+        />
                           <Button
                             type="button"
                             variant="default"
@@ -221,7 +221,7 @@ export default function InvitePage() {
                       </>
                     )}
                   </section>
-                </div>
+      </div>
                 {globalError && <p className="text-xs text-destructive">{globalError}</p>}
               </>
             )}

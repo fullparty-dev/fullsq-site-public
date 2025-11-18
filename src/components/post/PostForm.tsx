@@ -274,6 +274,15 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
         validationErrors.push('募集ランク帯が選択されていません');
       }
     }
+
+    // メッセージのバリデーション
+    const lines = formData.message.split('\n');
+    if (lines.length > 4) {
+      validationErrors.push('募集メッセージは4行以内で入力してください');
+    }
+    if (formData.message.length > 100) {
+      validationErrors.push('募集メッセージは100字以内で入力してください');
+    }
     
     if (validationErrors.length > 0) {
       setErrorToastMessage(validationErrors.join('\n'));
@@ -427,6 +436,15 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
         if (!formData.rankRange || formData.rankRange[0] === undefined || formData.rankRange[1] === undefined) {
           validationErrors.push('募集ランク帯が選択されていません');
         }
+      }
+
+      // メッセージのバリデーション
+      const lines = formData.message.split('\n');
+      if (lines.length > 4) {
+        validationErrors.push('募集メッセージは4行以内で入力してください');
+      }
+      if (formData.message.length > 100) {
+        validationErrors.push('募集メッセージは100字以内で入力してください');
       }
       
       if (validationErrors.length > 0) {
@@ -746,13 +764,34 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
               <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
                 <MessageSquareText className="h-4 w-4" />
                 募集メッセージ
+                <span className="text-muted-foreground text-xs ml-auto">
+                  {formData.message.length}/100字
+                </span>
               </Label>
               <Textarea
                 placeholder="募集内容や条件を詳しく書いてください..."
                 value={formData.message}
-                onChange={(e) => setFormData(prev => ({ ...prev, message: e.target.value }))}
+                onChange={(e) => {
+                  const value = e.target.value;
+                  const lines = value.split('\n');
+                  
+                  // 4行を超える場合は4行目までで切り詰め
+                  let processedValue = value;
+                  if (lines.length > 4) {
+                    processedValue = lines.slice(0, 4).join('\n');
+                  }
+                  
+                  // 100字を超える場合は100字までで切り詰め
+                  if (processedValue.length > 100) {
+                    processedValue = processedValue.slice(0, 100);
+                  }
+                  
+                  setFormData(prev => ({ ...prev, message: processedValue }));
+                }}
                 rows={4}
-                className={isMobile ? 'text-xs' : ''}
+                maxLength={100}
+                className={`${isMobile ? 'text-xs' : ''} resize-none overflow-y-auto`}
+                style={{ maxHeight: 'calc(1.5rem * 4 + 1rem)' }}
               />
             </div>
 

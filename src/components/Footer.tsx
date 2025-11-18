@@ -1,12 +1,14 @@
 'use client'
 
-import { Home, Search, User, ShoppingBag, Mail } from 'lucide-react'
+import { Home, Search, User, Mail, type LucideIcon } from 'lucide-react'
 import { usePathname, useRouter, useSearchParams } from 'next/navigation'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type ReactElement } from 'react'
 
 import { Button } from '@/components/ui/button'
+import { SoloSqIcon } from '@/components/ui/solosq-icon'
 
-type FooterTab = 'home' | 'search' | 'profile' | 'shop' | 'message'
+type FooterTab = 'home' | 'search' | 'solosq' | 'profile' | 'message'
+type IconType = LucideIcon | (() => ReactElement)
 
 export default function Footer() {
   const pathname = usePathname()
@@ -67,7 +69,12 @@ export default function Footer() {
     return lastSearchPath;
   };
 
-  const tabs = [
+  const tabs: Array<{
+    id: FooterTab;
+    icon: IconType;
+    label: string;
+    path: string;
+  }> = [
     {
       id: 'home' as FooterTab,
       icon: Home,
@@ -81,16 +88,16 @@ export default function Footer() {
       path: getSearchPath()
     },
     {
+      id: 'solosq' as FooterTab,
+      icon: () => <SoloSqIcon />,
+      label: 'ソロスク',
+      path: '/solosq'
+    },
+    {
       id: 'profile' as FooterTab,
       icon: User,
       label: 'プロフィール',
       path: '/profile/me'
-    },
-    {
-      id: 'shop' as FooterTab,
-      icon: ShoppingBag,
-      label: 'ショップ',
-      path: '/shop'
     },
     {
       id: 'message' as FooterTab,
@@ -110,8 +117,19 @@ export default function Footer() {
             (tab.id === 'profile' && pathname.startsWith('/profile')) ||
             (tab.id === 'search' && pathname.startsWith('/search')) ||
             (tab.id === 'home' && (pathname.startsWith('/home') || pathname === '/home')) ||
-            (tab.id === 'shop' && pathname.startsWith('/shop')) ||
+            (tab.id === 'solosq' && pathname.startsWith('/solosq')) ||
             (tab.id === 'message' && pathname.startsWith('/dm'))
+
+          const renderIcon = () => {
+            if (typeof Icon === 'function' && Icon.prototype === undefined) {
+              // Reactコンポーネント関数の場合（SoloSqIconなど）
+              const Component = Icon as () => ReactElement;
+              return <Component />;
+            }
+            // LucideIconの場合
+            const LucideIcon = Icon as LucideIcon;
+            return <LucideIcon className="!h-5 !w-5" style={{ height: '20px', width: '20px' }} />;
+          };
 
           return (
             <Button
@@ -125,7 +143,7 @@ export default function Footer() {
                 router.push(tab.path)
               }}
             >
-              <Icon className="!h-5 !w-5" style={{ height: '20px', width: '20px' }} />
+              {renderIcon()}
             </Button>
           )
         })}

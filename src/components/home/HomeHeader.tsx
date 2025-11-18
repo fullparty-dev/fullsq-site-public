@@ -4,13 +4,15 @@ import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, RectangleElli
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, usePathname } from 'next/navigation';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { TabHeader } from '@/components/ui/tab-header';
 import { useAuth } from '@/hooks/useAuth';
+import { getJsonFromStorage } from '@/lib/json-utils';
+import { STORAGE_KEYS } from '@/lib/constants';
 
 import { NotificationBell } from '../ui/notification-bell';
 // colors.tsは削除され、globals.cssで一元管理
@@ -39,15 +41,48 @@ export function CommonHeader({
     isLoading
   } = useAuth();
 
+  // キャッシュからdisplayIDを取得
+  const [cachedDisplayID, setCachedDisplayID] = useState<string | null>(null);
+  
+  useEffect(() => {
+    if (typeof window !== 'undefined') {
+      const cached = getJsonFromStorage<string>(STORAGE_KEYS.cachedDisplayID, '');
+      if (cached) {
+        setCachedDisplayID(cached);
+      }
+    }
+  }, []);
+
+  // userDataが更新されたらキャッシュも更新
+  useEffect(() => {
+    if (userData?.displayID) {
+      setCachedDisplayID(userData.displayID);
+    }
+  }, [userData?.displayID]);
 
   // 表示名を生成（displayIdまたは一時的な表示名のみ）
-  const displayName = isAuthenticated && userData?.displayID 
-    ? `@${userData.displayID}` 
-    : isAuthenticated && userData?.name
-    ? userData.name
-    : isAuthenticated
-    ? 'ユーザー' // メールアドレスは表示しない
-    : null;
+  const displayName = (() => {
+    // 読み込み中の場合
+    if (isLoading && isAuthenticated) {
+      // キャッシュがあれば表示、なければ「読み込み中...」
+      return cachedDisplayID ? `@${cachedDisplayID}` : '読み込み中...';
+    }
+    
+    // 通常の表示ロジック
+    if (isAuthenticated && userData?.displayID) {
+      return `@${userData.displayID}`;
+    }
+    if (isAuthenticated && cachedDisplayID) {
+      return `@${cachedDisplayID}`;
+    }
+    if (isAuthenticated && userData?.name) {
+      return userData.name;
+    }
+    if (isAuthenticated) {
+      return '読み込み中...';
+    }
+    return null;
+  })();
 
   const handleLogout = async () => {
     try {

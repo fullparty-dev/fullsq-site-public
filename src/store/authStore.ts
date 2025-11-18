@@ -10,6 +10,8 @@ import type {
 
 import { getAuthToken, formatAuthError } from '../lib/auth'
 import { supabase } from '../lib/supabase'
+import { setJsonToStorage } from '../lib/json-utils'
+import { STORAGE_KEYS } from '../lib/constants'
 
 // プライベートブラウジングモードを検出する関数
 const detectPrivateMode = async (): Promise<boolean> => {
@@ -509,6 +511,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       if (response.ok) {
         const data = await response.json()
         set({ userData: data.user })
+        
+        // displayIDをlocalStorageにキャッシュ
+        if (data.user?.displayID && typeof window !== 'undefined') {
+          setJsonToStorage(STORAGE_KEYS.cachedDisplayID, data.user.displayID)
+        }
+        
         return null
       } else if (response.status === 404) {
         // メール認証が完了しているかチェック
@@ -534,6 +542,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         if (createResponse.ok) {
           const createData = await createResponse.json()
           set({ userData: createData.user })
+          
+          // displayIDをlocalStorageにキャッシュ
+          if (createData.user?.displayID && typeof window !== 'undefined') {
+            setJsonToStorage(STORAGE_KEYS.cachedDisplayID, createData.user.displayID)
+          }
+          
           return null
         } else {
           const errorData = await createResponse.json()
@@ -669,6 +683,8 @@ export const useAuthStore = create<AuthState>((set, get) => ({
             sessionStorage.removeItem(key)
           }
         })
+        // displayIDキャッシュも削除
+        localStorage.removeItem(STORAGE_KEYS.cachedDisplayID)
       }
       
       // ストア状態をリセット

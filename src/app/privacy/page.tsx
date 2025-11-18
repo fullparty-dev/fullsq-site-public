@@ -12,7 +12,7 @@ export default function PrivacyPage() {
       <div className="pt-16 flex items-center justify-center p-4">
         <DevelopmentCard 
           title="プライバシー設定" 
-          description="プライバシー設定機能は現在開発中です。"
+          description="プライバシー設定機能は近日公開予定です。"
           icon={Shield}
         />
       </div>

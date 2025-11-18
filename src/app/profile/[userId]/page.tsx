@@ -4,7 +4,7 @@ import type { User, UserGameProfile } from "@prisma/client";
 import { User as UserIcon } from "lucide-react";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 import { CommonHeader } from "@/components/home/HomeHeader";
 import MyProfileView from "@/components/profile/MyProfileView";
@@ -35,17 +35,26 @@ export default function UserProfilePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
+  // 前回のdisplayIdを追跡（不要な再読み込みを防ぐため）
+  const prevDisplayIdRef = useRef<string | null>(null);
 
+  // /profile/me の場合のみ userData を監視するuseEffect
+  useEffect(() => {
+    if (!isMeRoute || !isInitialized || !isAuthenticated) return;
+    if (!userData || userData.id !== meUid) return;
+    
+    // userDataがある場合はそれを使用（再読み込み不要）
+    setUser(userData);
+    setGameProfile(userData.gameProfile || null);
+    setLoading(false);
+  }, [isMeRoute, isInitialized, isAuthenticated, userData, meUid]);
 
-
+  // プロフィールデータ取得のメインuseEffect
   useEffect(() => {
     let mounted = true;
 
     async function load() {
       try {
-        setLoading(true);
-        setError(null);
-        
         // /profile/me → 自分のプロフィール
         if (isMeRoute) {
           // 認証が完了していない場合は待機
@@ -59,15 +68,15 @@ export default function UserProfilePage() {
             setLoading(false);
             return;
           }
-          // useRequireAuthで認証チェック済み、userDataがあればそれを使用
+          
+          // userDataがある場合は上のuseEffectで処理されるので、ここではスキップ
           if (userData && userData.id === meUid) {
-            setUser(userData);
-            setGameProfile(userData.gameProfile || null);
-            setLoading(false);
             return;
           }
           
           // userDataがない場合はAPIから取得
+          setLoading(true);
+          setError(null);
           try {
             const headers = await getAuthHeaders();
             
@@ -108,6 +117,19 @@ export default function UserProfilePage() {
         }
 
         // /profile/[displayId] → 公開プロフィール
+        // 同じdisplayIdの場合は再読み込みをスキップ
+        if (prevDisplayIdRef.current === displayId && user && user.displayID?.toLowerCase() === displayId) {
+          setLoading(false);
+          return;
+        }
+
+        // displayIdが変わった場合のみ読み込み状態を表示
+        if (prevDisplayIdRef.current !== displayId) {
+          setLoading(true);
+          setError(null);
+          prevDisplayIdRef.current = displayId;
+        }
+
         try {
           const response = await fetch(`/api/user/${displayId}/profile`);
           
@@ -141,7 +163,9 @@ export default function UserProfilePage() {
     return () => {
       mounted = false;
     };
-  }, [displayId, isMeRoute, meUid, userData, isAuthenticated, isInitialized]);
+    // userDataを依存配列から削除（他のユーザーのプロフィールでは不要な再実行を防ぐ）
+    // isMeRouteの場合は上のuseEffectでuserDataを処理
+  }, [displayId, isMeRoute, meUid, isAuthenticated, isInitialized]);
 
   // /profile/meで未認証の場合はCTA画面を表示
   if (isMeRoute && isInitialized && !isAuthenticated) {
