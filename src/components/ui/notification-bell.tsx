@@ -157,6 +157,7 @@ export function NotificationBell() {
       case 'party_established':
       case 'party_started':
       case 'party_ended':
+      case 'party_auto_closed':
         return <Users className="h-5 w-5" />;
       case 'dm_received':
       case 'party_chat_message':

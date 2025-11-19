@@ -125,6 +125,7 @@ export default function AdminLogsPage() {
 
   const getActionBadgeVariant = (action: string) => {
     if (action.includes('delete')) return 'destructive';
+    if (action.includes('auto_cleanup')) return 'secondary';
     if (action.includes('cancel')) return 'secondary';
     if (action.includes('create') || action.includes('update')) return 'default';
     if (action.includes('list') || action.includes('view')) return 'secondary';
@@ -133,6 +134,8 @@ export default function AdminLogsPage() {
 
   const getActionDisplayName = (action: string) => {
     switch (action) {
+      case 'party_auto_cleanup':
+        return '自動解散';
       case 'party_cancel':
         return 'パーティキャンセル';
       case 'party_delete':
@@ -231,6 +234,7 @@ export default function AdminLogsPage() {
               </SelectTrigger>
               <SelectContent>
                 <SelectItem value="all">全て</SelectItem>
+                <SelectItem value="party_auto_cleanup">自動解散</SelectItem>
                 <SelectItem value="party_cancel">パーティキャンセル</SelectItem>
                 <SelectItem value="party_delete">パーティ物理削除</SelectItem>
                 <SelectItem value="admin_user_delete">DBユーザー削除</SelectItem>
@@ -315,6 +319,7 @@ export default function AdminLogsPage() {
                           <h4 className="text-sm font-medium text-[hsl(var(--state-warning-dark))] mb-1">
                             {log.action.includes('unban') ? '解除理由' : 
                              log.action.includes('ban') ? 'BAN理由' : 
+                             log.action.includes('auto_cleanup') ? '自動解散理由' :
                              log.action.includes('cancel') ? 'キャンセル理由' :
                              log.action.includes('delete') ? '削除理由' : '理由'}
                           </h4>
