@@ -1,6 +1,11 @@
 import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
+import dotenv from 'dotenv';
+
+// .envファイルから環境変数を読み込む
+dotenv.config({ path: '.env.local' });
+dotenv.config({ path: '.env' });
 
 function createBackup() {
   try {
@@ -88,14 +93,71 @@ function createBackup() {
     
     console.log('📦 pg_dumpでデータベース全体をバックアップ中...');
     
-    // pg_dumpでSQLダンプを取得し、gzipで圧縮して保存（シェルで直接パイプ）
-    execSync(
-      `pg_dump "${cleanDatabaseUrl}" --no-owner --no-acl --format=plain | gzip > "${backupPath}"`,
-      { stdio: 'inherit', maxBuffer: 1024 * 1024 * 100 } // 100MB buffer
-    );
+    // PostgreSQL 17のpg_dumpを優先的に使用（サーバーが17.4のため）
+    // Homebrewでインストールした場合のパスを確認
+    let pgDumpCmd = 'pg_dump';
+    const possiblePaths = [
+      '/opt/homebrew/opt/postgresql@17/bin/pg_dump', // Apple Silicon (M1/M2/M3)
+      '/usr/local/opt/postgresql@17/bin/pg_dump',    // Intel Mac
+      'pg_dump'                                       // デフォルト（PATH経由）
+    ];
     
+    for (const path of possiblePaths) {
+      try {
+        if (path === 'pg_dump') {
+          // PATH経由のpg_dumpのバージョンを確認
+          const versionOutput = execSync(`pg_dump --version`, { encoding: 'utf-8', stdio: 'pipe' });
+          if (versionOutput.includes('17.')) {
+            pgDumpCmd = path;
+            break;
+          }
+        } else {
+          // 特定のパスのpg_dumpが存在するか確認
+          if (fs.existsSync(path)) {
+            const versionOutput = execSync(`"${path}" --version`, { encoding: 'utf-8', stdio: 'pipe' });
+            if (versionOutput.includes('17.')) {
+              pgDumpCmd = path;
+              break;
+            }
+          }
+        }
+      } catch {
+        // このパスでは見つからない、次を試す
+        continue;
+      }
+    }
+    
+    try {
+      // pg_dumpでSQLダンプを取得し、gzipで圧縮して保存（シェルで直接パイプ）
+      // set -o pipefail を使用して、パイプのいずれかのコマンドが失敗した場合にエラーを検出
+      execSync(
+        `set -o pipefail && "${pgDumpCmd}" "${cleanDatabaseUrl}" --no-owner --no-acl --format=plain | gzip > "${backupPath}"`,
+        { stdio: 'inherit', maxBuffer: 1024 * 1024 * 100, shell: '/bin/bash' } // bashを使用してpipefailを有効化
+      );
+    } catch (execError) {
+      // pg_dumpエラーが発生した場合、ファイルを削除してからエラーを再スロー
+      if (fs.existsSync(backupPath)) {
+        fs.unlinkSync(backupPath);
+      }
+      throw execError;
+    }
+    
+    // ファイルサイズをチェック
     const fileStats = fs.statSync(backupPath);
-    const fileSizeMB = (fileStats.size / (1024 * 1024)).toFixed(2);
+    const fileSizeBytes = fileStats.size;
+    const fileSizeMB = (fileSizeBytes / (1024 * 1024)).toFixed(2);
+    
+    // ファイルサイズが0バイトまたは異常に小さい場合はエラー
+    if (fileSizeBytes === 0) {
+      fs.unlinkSync(backupPath);
+      throw new Error('バックアップファイルが0バイトです。pg_dumpが正常に完了しなかった可能性があります。');
+    }
+    
+    if (fileSizeBytes < 100) {
+      // 100バイト未満は異常（通常のバックアップはもっと大きいはず）
+      fs.unlinkSync(backupPath);
+      throw new Error(`バックアップファイルサイズが異常に小さいです（${fileSizeBytes}バイト）。バックアップが正常に完了しなかった可能性があります。`);
+    }
     
     console.log(`\\n✅ バックアップが完了しました！`);
     console.log(`📁 ファイル: ${backupPath}`);
