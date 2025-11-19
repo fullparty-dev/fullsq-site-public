@@ -11,8 +11,19 @@ function createBackup() {
       throw new Error('DATABASE_URL環境変数が設定されていません');
     }
     
+    // Supabaseの接続プール形式を直接接続形式に変換
+    let cleanDatabaseUrl = databaseUrl;
+    
     // pgbouncerパラメータを削除（pg_dumpが認識できないため）
-    const cleanDatabaseUrl = databaseUrl.replace(/[?&]pgbouncer=[^&]*/gi, '').replace(/[?&]$/, '');
+    cleanDatabaseUrl = cleanDatabaseUrl.replace(/[?&]pgbouncer=[^&]*/gi, '').replace(/[?&]$/, '');
+    
+    // Supabase接続プーラー（*.pooler.supabase.com）を直接接続用に変換
+    // pooler経由の場合は、poolerを削除して直接接続用ホストに変換
+    // 例: aws-0-ap-northeast-1.pooler.supabase.com → aws-0-ap-northeast-1.supabase.co
+    cleanDatabaseUrl = cleanDatabaseUrl.replace(/\.pooler\.supabase\.com/g, '.supabase.co');
+    
+    // 接続プール用のポート（6543）を直接接続用ポート（5432）に変換
+    cleanDatabaseUrl = cleanDatabaseUrl.replace(/:6543\//g, ':5432/').replace(/:6543$/g, ':5432');
     
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const backupFileName = `backup-${timestamp}.sql.gz`;
