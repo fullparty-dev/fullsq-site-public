@@ -2,10 +2,15 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
+import { runOnDemandCleanup } from '@/lib/auto-cleanup';
 import { convertGameIdsToRecord, convertVcIdsToRecord } from '@/types/schema';
 
 export async function GET(request: NextRequest) {
   try {
+    // オンデマンドクリーンアップを実行（非同期、エラーは無視）
+    runOnDemandCleanup().catch(() => {
+      // エラーは無視（ログは内部で出力される）
+    });
     // クエリパラメータを取得
     const { searchParams } = new URL(request.url);
     const gameTitle = searchParams.get('gameTitle');
