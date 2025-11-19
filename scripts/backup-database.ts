@@ -41,6 +41,11 @@ function createBackup() {
             }
           }
           
+          // プロジェクト参照IDが見つからない場合は、画面から確認済みの値を使用
+          if (!projectRef) {
+            projectRef = 'ipiihjvyizmhbssctcny'; // 画面から確認済みのプロジェクト参照ID
+          }
+          
           if (projectRef && !user.includes('.')) {
             // ユーザー名がプロジェクト参照IDを含んでいない場合、追加
             // 例: postgres → postgres.ipiihjvyizmhbssctcny
@@ -53,6 +58,9 @@ function createBackup() {
         
         // pgbouncerパラメータを削除（pg_dumpが認識できないため）
         cleanDatabaseUrl = cleanDatabaseUrl.replace(/[?&]pgbouncer=[^&]*/gi, '').replace(/[?&]$/, '');
+        
+        // デバッグ情報（パスワードは表示しない）
+        console.log(`🔍 接続情報: ${sessionUser}@${host}:${port}/${database}`);
         
         // 接続プール経由のURLでない場合（直接接続URLの場合）は警告
         if (!host.includes('.pooler.supabase.com') && host.includes('.supabase.co')) {
