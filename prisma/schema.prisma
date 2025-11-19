@@ -553,3 +553,13 @@ model MaintenanceInfo {
 
   @@map("maintenance_info")
 }
+
+model AppCache {
+  key        String    @id
+  value      String
+  updatedAt  DateTime  @default(now()) @updatedAt
+  expiresAt  DateTime
+
+  @@index([expiresAt])
+  @@map("app_cache")
+}

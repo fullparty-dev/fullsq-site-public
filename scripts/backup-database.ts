@@ -1,15 +1,18 @@
-import { PrismaClient } from '@prisma/client';
+import { execSync } from 'child_process';
 import fs from 'fs';
 import path from 'path';
 
-const prisma = new PrismaClient();
-
-async function createBackup() {
+function createBackup() {
   try {
     console.log('🔄 データベースのバックアップを作成中...');
     
+    const databaseUrl = process.env.DATABASE_URL;
+    if (!databaseUrl) {
+      throw new Error('DATABASE_URL環境変数が設定されていません');
+    }
+    
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
-    const backupFileName = `backup-${timestamp}.json`;
+    const backupFileName = `backup-${timestamp}.sql.gz`;
     const backupPath = path.join('backups', backupFileName);
     
     // バックアップディレクトリが存在しない場合は作成
@@ -17,60 +20,31 @@ async function createBackup() {
       fs.mkdirSync('backups');
     }
     
-    const backupData: {
-      timestamp: string;
-      description: string;
-      counts: Record<string, number>;
-      data: Record<string, unknown>;
-    } = {
-      timestamp: new Date().toISOString(),
-      description: 'Database backup created by script',
-      counts: {},
-      data: {}
-    };
+    console.log('📦 pg_dumpでデータベース全体をバックアップ中...');
     
-    // 全テーブルのデータを取得
-    const modelNames = [
-      'user', 'userAccount', 'userSettings', 'userGameProfile', 'userGameId', 'userVcId',
-      'userRelation', 'userProfile', 'userItem', 'userItemEquipped',
-      'party', 'partyMember', 'partyChatMessage',
-      'directMessage', 'dMLog', 'reportLog', 'matchHistory',
-      'notification', 'coinTransaction',
-      'shopItemUser', 'shopItemGlobal', 'item',
-      'game', 'gameRankInfo', 'gameMode', 'gameMaxMembers', 'gameStyleTags', 'roleDefinition',
-      'plan', 'badge', 'vcTool', 'device', 'ageGroup',
-      'partyStatus', 'partyType', 'userRole', 'relationType', 'userStatus',
-      'adminLog'
-    ];
+    // pg_dumpでSQLダンプを取得し、gzipで圧縮して保存（シェルで直接パイプ）
+    execSync(
+      `pg_dump "${databaseUrl}" --no-owner --no-acl --format=plain | gzip > "${backupPath}"`,
+      { stdio: 'inherit', maxBuffer: 1024 * 1024 * 100 } // 100MB buffer
+    );
     
-    for (const modelName of modelNames) {
-      try {
-        const data = await (prisma as any)[modelName].findMany();
-        backupData.data[modelName + 's'] = data;
-        backupData.counts[modelName + 's'] = data.length;
-        console.log(`   ✅ ${modelName}: ${data.length}件`);
-      } catch (error: unknown) {
-        console.log(`   ❌ ${modelName}: エラー (${error instanceof Error ? error.message : String(error)})`);
-        backupData.data[modelName + 's'] = [];
-        backupData.counts[modelName + 's'] = 0;
-      }
-    }
-    
-    // バックアップファイルを保存
-    fs.writeFileSync(backupPath, JSON.stringify(backupData, null, 2));
+    const fileStats = fs.statSync(backupPath);
+    const fileSizeMB = (fileStats.size / (1024 * 1024)).toFixed(2);
     
     console.log(`\\n✅ バックアップが完了しました！`);
     console.log(`📁 ファイル: ${backupPath}`);
+    console.log(`📊 ファイルサイズ: ${fileSizeMB} MB`);
+    console.log(`🕐 作成時刻: ${new Date().toISOString()}`);
     
-    const totalTables = Object.keys(backupData.counts).length;
-    const totalRecords = Object.values(backupData.counts).reduce((sum: number, count: unknown) => sum + (count as number), 0);
-    
-    console.log(`📊 総計: ${totalTables}テーブル, ${totalRecords}レコード`);
-    
-    await prisma.$disconnect();
   } catch (error) {
     console.error('❌ バックアップ作成中にエラーが発生しました:', error);
-    await prisma.$disconnect();
+    
+    if (error instanceof Error) {
+      if (error.message.includes('pg_dump') || error.message.includes('command not found')) {
+        console.error('💡 pg_dumpまたはgzipが見つかりません。postgresql-clientとgzipがインストールされているか確認してください。');
+      }
+    }
+    
     process.exit(1);
   }
 }

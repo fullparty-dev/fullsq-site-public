@@ -314,6 +314,7 @@ export default function AdminPartiesPage() {
             <SelectItem value="ended">ended</SelectItem>
             <SelectItem value="cancelled">cancelled</SelectItem>
             <SelectItem value="disbanded">disbanded</SelectItem>
+            <SelectItem value="auto_cleanup">auto_cleanup</SelectItem>
           </SelectContent>
         </Select>
         

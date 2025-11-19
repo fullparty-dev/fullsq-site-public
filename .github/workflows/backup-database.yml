@@ -2,8 +2,8 @@ name: Database Backup
 
 on:
   schedule:
-    # 毎日午前3時（JST）= 午後6時（UTC）に実行
-    - cron: '0 18 * * *'
+    # JST 0時、6時、12時、18時に実行（UTC 15時、21時、3時、9時）
+    - cron: '0 3,9,15,21 * * *'
   workflow_dispatch: # 手動実行も可能
 
 jobs:
@@ -20,11 +20,13 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
+      - name: Install PostgreSQL client
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y postgresql-client
+
       - name: Install dependencies
         run: npm ci
-
-      - name: Generate Prisma Client
-        run: npx prisma generate
 
       - name: Run database backup
         env:
@@ -35,7 +37,7 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: database-backup-${{ github.run_number }}-${{ github.run_attempt }}
-          path: backups/*.json
+          path: backups/*.sql.gz
           retention-days: 90 # 90日間保持
 
       - name: Backup status notification

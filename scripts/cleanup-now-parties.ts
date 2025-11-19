@@ -4,7 +4,7 @@ async function main() {
   console.log('--- Auto cleanup job started ---');
   const result = await runAutoCleanup();
   console.log(
-    `Closed ${result.closedNow.updated} now-parties (3h) and ${result.closedEstablished.updated} established-parties (12h).`
+    `Closed ${result.closedNow.updated} now-parties (6h) and ${result.closedEstablished.updated} established-parties (12h).`
   );
   console.log('--- Auto cleanup job finished ---');
 }
