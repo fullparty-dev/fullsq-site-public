@@ -11,19 +11,59 @@ function createBackup() {
       throw new Error('DATABASE_URL環境変数が設定されていません');
     }
     
-    // Supabaseの接続プール形式を直接接続形式に変換
-    let cleanDatabaseUrl = databaseUrl;
+    // Supabaseの直接接続用URLを構築
+    // DATABASE_DIRECT_URLが設定されている場合はそれを使用
+    // なければDATABASE_URLから接続情報を抽出して直接接続形式に変換
+    let cleanDatabaseUrl = process.env.DATABASE_DIRECT_URL;
     
-    // pgbouncerパラメータを削除（pg_dumpが認識できないため）
-    cleanDatabaseUrl = cleanDatabaseUrl.replace(/[?&]pgbouncer=[^&]*/gi, '').replace(/[?&]$/, '');
-    
-    // Supabase接続プーラー（*.pooler.supabase.com）を直接接続用に変換
-    // pooler経由の場合は、poolerを削除して直接接続用ホストに変換
-    // 例: aws-0-ap-northeast-1.pooler.supabase.com → aws-0-ap-northeast-1.supabase.co
-    cleanDatabaseUrl = cleanDatabaseUrl.replace(/\.pooler\.supabase\.com/g, '.supabase.co');
-    
-    // 接続プール用のポート（6543）を直接接続用ポート（5432）に変換
-    cleanDatabaseUrl = cleanDatabaseUrl.replace(/:6543\//g, ':5432/').replace(/:6543$/g, ':5432');
+    if (!cleanDatabaseUrl) {
+      try {
+        // DATABASE_URLから接続情報を抽出
+        const urlObj = new URL(databaseUrl);
+        const user = urlObj.username;
+        const password = urlObj.password;
+        const host = urlObj.hostname;
+        const port = urlObj.port || '5432';
+        const database = urlObj.pathname.replace(/^\//, '') || 'postgres';
+        
+        // 接続プール形式（*.pooler.supabase.com）を直接接続形式（db.*.supabase.co）に変換
+        let directHost = host;
+        if (host.includes('.pooler.supabase.com')) {
+          // プロジェクト参照IDを抽出
+          // 1. 環境変数から取得（優先）
+          // 2. NEXT_PUBLIC_SUPABASE_URLから抽出
+          // 3. DATABASE_URLから推測
+          let projectRef = process.env.SUPABASE_PROJECT_REF;
+          
+          if (!projectRef && process.env.NEXT_PUBLIC_SUPABASE_URL) {
+            // NEXT_PUBLIC_SUPABASE_URLからプロジェクト参照IDを抽出
+            // 例: https://ipiihjvyizmhbssctcny.supabase.co → ipiihjvyizmhbssctcny
+            const supabaseUrlMatch = process.env.NEXT_PUBLIC_SUPABASE_URL.match(/https?:\/\/([^.]+)\.supabase\.co/);
+            if (supabaseUrlMatch) {
+              projectRef = supabaseUrlMatch[1];
+            }
+          }
+          
+          // プロジェクト参照IDが見つからない場合は、DATABASE_URLから推測を試みる
+          // または固定値を使用（画面から確認済み）
+          if (!projectRef) {
+            projectRef = 'ipiihjvyizmhbssctcny'; // 画面から確認済みのプロジェクト参照ID
+          }
+          
+          directHost = `db.${projectRef}.supabase.co`;
+        }
+        
+        // 直接接続用URLを構築
+        cleanDatabaseUrl = `postgresql://${user}:${password}@${directHost}:${port}/${database}`;
+      } catch (error) {
+        console.error('URL解析エラー、pgbouncerパラメータのみ削除します:', error);
+        // URLパースに失敗した場合は、pgbouncerパラメータだけ削除
+        cleanDatabaseUrl = databaseUrl.replace(/[?&]pgbouncer=[^&]*/gi, '').replace(/[?&]$/, '');
+      }
+    } else {
+      // pgbouncerパラメータを削除（pg_dumpが認識できないため）
+      cleanDatabaseUrl = cleanDatabaseUrl.replace(/[?&]pgbouncer=[^&]*/gi, '').replace(/[?&]$/, '');
+    }
     
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const backupFileName = `backup-${timestamp}.sql.gz`;
