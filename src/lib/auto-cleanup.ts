@@ -1,7 +1,7 @@
 import { prisma } from './prisma';
 
 const HOURS = {
-  NOW_PARTY_LIMIT: 3,
+  NOW_PARTY_LIMIT: 6,
   ESTABLISHED_LIMIT: 12,
 };
 
@@ -43,13 +43,13 @@ export interface AutoCleanupPreview {
     createdAt: Date;
     hoursAgo: number;
   }>;
-  threeHoursAgo: Date;
+  sixHoursAgo: Date;
   twelveHoursAgo: Date;
 }
 
 export async function runAutoCleanup(): Promise<AutoCleanupSummary> {
   const now = new Date();
-  const threeHoursAgo = new Date(now.getTime() - HOURS.NOW_PARTY_LIMIT * 60 * 60 * 1000);
+  const sixHoursAgo = new Date(now.getTime() - HOURS.NOW_PARTY_LIMIT * 60 * 60 * 1000);
   const twelveHoursAgo = new Date(now.getTime() - HOURS.ESTABLISHED_LIMIT * 60 * 60 * 1000);
   const systemAdminId = await resolveSystemAdminId();
 
@@ -60,7 +60,7 @@ export async function runAutoCleanup(): Promise<AutoCleanupSummary> {
         partyStatus: 'open',
         recruitmentStatus: 'available',
         terminationReason: null,
-        startAt: { lte: threeHoursAgo },
+        startAt: { lte: sixHoursAgo },
       },
       select: { id: true },
     }),
@@ -161,7 +161,7 @@ async function closeParties(
   for (const party of parties) {
     const activeMemberIds = party.members.map((m) => m.userId);
     const reasonText = reason === 'auto_cleanup_now' 
-      ? '開始時刻から3時間が経過したため自動的に閉じられました'
+      ? '開始時刻から6時間が経過したため自動的に閉じられました'
       : '成立から12時間が経過したため自動的に閉じられました';
     
     for (const memberId of activeMemberIds) {
@@ -222,7 +222,7 @@ async function closeParties(
         cleanupReason: reason,
         closedAt: now.toISOString(),
       },
-      reason: reason === 'auto_cleanup_now' ? '自動解散 (今すぐ3h)' : '自動解散 (成立12h)',
+      reason: reason === 'auto_cleanup_now' ? '自動解散 (今すぐ6h)' : '自動解散 (成立12h)',
       ipAddress: 'auto-cleanup',
       userAgent: 'auto-cleanup-script',
     })),
@@ -234,7 +234,7 @@ async function closeParties(
 
 export async function previewAutoCleanup(): Promise<AutoCleanupPreview> {
   const now = new Date();
-  const threeHoursAgo = new Date(now.getTime() - HOURS.NOW_PARTY_LIMIT * 60 * 60 * 1000);
+  const sixHoursAgo = new Date(now.getTime() - HOURS.NOW_PARTY_LIMIT * 60 * 60 * 1000);
   const twelveHoursAgo = new Date(now.getTime() - HOURS.ESTABLISHED_LIMIT * 60 * 60 * 1000);
   const systemAdminId = await resolveSystemAdminId();
 
@@ -245,7 +245,7 @@ export async function previewAutoCleanup(): Promise<AutoCleanupPreview> {
         partyStatus: 'open',
         recruitmentStatus: 'available',
         terminationReason: null,
-        startAt: { lte: threeHoursAgo },
+        startAt: { lte: sixHoursAgo },
       },
       select: {
         id: true,
@@ -291,7 +291,7 @@ export async function previewAutoCleanup(): Promise<AutoCleanupPreview> {
         createdAt: p.createdAt,
         hoursAgo: Math.round((now.getTime() - p.createdAt.getTime()) / (1000 * 60 * 60) * 10) / 10,
       })),
-    threeHoursAgo,
+    sixHoursAgo,
     twelveHoursAgo,
   };
 }
