@@ -31,6 +31,8 @@ jobs:
       - name: Run database backup
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_DIRECT_URL: ${{ secrets.DATABASE_DIRECT_URL }}
+          NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
         run: npm run backup:db
 
       - name: Upload backup to artifacts
