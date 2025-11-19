@@ -11,6 +11,9 @@ function createBackup() {
       throw new Error('DATABASE_URL環境変数が設定されていません');
     }
     
+    // pgbouncerパラメータを削除（pg_dumpが認識できないため）
+    const cleanDatabaseUrl = databaseUrl.replace(/[?&]pgbouncer=[^&]*/gi, '').replace(/[?&]$/, '');
+    
     const timestamp = new Date().toISOString().replace(/[:.]/g, '-');
     const backupFileName = `backup-${timestamp}.sql.gz`;
     const backupPath = path.join('backups', backupFileName);
@@ -24,7 +27,7 @@ function createBackup() {
     
     // pg_dumpでSQLダンプを取得し、gzipで圧縮して保存（シェルで直接パイプ）
     execSync(
-      `pg_dump "${databaseUrl}" --no-owner --no-acl --format=plain | gzip > "${backupPath}"`,
+      `pg_dump "${cleanDatabaseUrl}" --no-owner --no-acl --format=plain | gzip > "${backupPath}"`,
       { stdio: 'inherit', maxBuffer: 1024 * 1024 * 100 } // 100MB buffer
     );
     
