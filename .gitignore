@@ -140,4 +140,4 @@ pnpm-debug.log*
 *.pem
 
 /src/generated/prisma
-backups/*.json
+backups/
