@@ -1,30 +1,59 @@
 'use client';
 
-import { Eye, TrendingUp, BarChart3, Calendar, Globe } from 'lucide-react';
+export const dynamic = 'force-dynamic';
+
+import { TrendingUp, BarChart3, MousePointerClick } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
 
-interface AccessAnalytics {
-  totalPageViews: number;
-  uniqueVisitors: number;
-  todayPageViews: number;
-  topPages: Array<{ page: string; views: number }>;
-  // 将来の機能用データ
-  dailyStats: Array<{ date: string; views: number; visitors: number }>;
-  hourlyStats: Array<{ hour: number; views: number }>;
-  referrers: Array<{ source: string; count: number }>;
-  deviceStats: Array<{ device: string; count: number }>;
+interface UIEventSummary {
+  totalEvents: number;
+  totalUniqueUsers: number;
+  averageEventsPerDay: number;
+  averageUsersPerDay: number;
+}
+
+interface RawUIEvent {
+  id: string;
+  eventName: string;
+  eventData: Record<string, unknown>;
+  location: string | null;
+  userId: string | null;
+  createdAt: string;
+  count: number;
+}
+
+interface UIAnalytics {
+  eventData: Record<string, Array<{
+    eventName: string;
+    eventCount: number;
+    uniqueUsers: number;
+    date: string;
+  }>>;
+  eventSummaries: Record<string, UIEventSummary>;
+  rawEvents?: RawUIEvent[];
+  totalCount?: number;
+  limit?: number;
+  offset?: number;
+}
+
+interface AnalyticsData {
+  totalPageViews: number; // 累積ページビュー数
+  uniqueVisitors: number; // 過去30分のアクティブユーザー数（GA4）
+  todayPageViews: number; // 本日のページビュー数
+  todaySessions: number; // 本日のセッション数
+  medianSessionDuration: number; // 中央値セッション時間（秒）
+  uiEvents: UIAnalytics;
 }
 
 export default function AccessAnalyticsPage() {
-  const [analytics, setAnalytics] = useState<AccessAnalytics | null>(null);
+  const [analytics, setAnalytics] = useState<AnalyticsData | null>(null);
   const [loading, setLoading] = useState(true);
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
@@ -41,17 +70,43 @@ export default function AccessAnalyticsPage() {
       const response = await fetch(
         withRealtime ? '/api/admin/analytics?refreshRealtime=true' : '/api/admin/analytics',
         {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
         }
       );
 
       if (response.ok) {
         const data = await response.json();
-        setAnalytics(data.analytics.access);
+        
+        // デバッグ用: 開発環境でのみログ出力
+        if (process.env.NODE_ENV === 'development') {
+          // eslint-disable-next-line no-console
+          console.log('Analytics API Response:', {
+            hasAnalytics: !!data.analytics,
+            hasUIEvents: !!data.analytics?.uiEvents,
+            uiEventsKeys: data.analytics?.uiEvents ? Object.keys(data.analytics.uiEvents) : [],
+            eventSummariesCount: data.analytics?.uiEvents?.eventSummaries ? Object.keys(data.analytics.uiEvents.eventSummaries).length : 0,
+            eventSummaries: data.analytics?.uiEvents?.eventSummaries ? Object.keys(data.analytics.uiEvents.eventSummaries) : [],
+            eventDataCount: data.analytics?.uiEvents?.eventData ? Object.keys(data.analytics.uiEvents.eventData).length : 0
+          });
+        }
+        
+        setAnalytics({
+          totalPageViews: data.analytics.access.totalPageViews,
+          uniqueVisitors: data.analytics.access.uniqueVisitors,
+          todayPageViews: data.analytics.access.todayPageViews,
+          todaySessions: data.analytics.access.todaySessions,
+          medianSessionDuration: data.analytics.access.medianSessionDuration,
+          uiEvents: data.analytics.uiEvents || { eventData: {}, eventSummaries: {} }
+        });
       } else {
-        toast.error('エラー', 'アクセス統計の取得に失敗しました');
+        const errorData = await response.json().catch(() => ({}));
+        if (process.env.NODE_ENV === 'development') {
+          // eslint-disable-next-line no-console
+          console.error('Analytics API Error:', response.status, errorData);
+        }
+        toast.error('エラー', `アクセス統計の取得に失敗しました (${response.status})`);
       }
     } catch (_error) {
       toast.error('エラー', 'アクセス統計の取得に失敗しました');
@@ -71,21 +126,6 @@ export default function AccessAnalyticsPage() {
     
     fetchAnalytics();
   }, [isInitialized, userData, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const getPageDisplayName = (page: string) => {
-    const names: Record<string, string> = {
-      '/': 'ホームページ',
-      '/home/participating': '参加中パーティ',
-      '/post/apex': 'Apex募集',
-      '/post/valorant': 'VALORANT募集',
-      '/post/ow2': 'Overwatch2募集',
-      '/search': '検索',
-      '/profile/edit': 'プロフィール編集',
-      '/auth/login': 'ログイン',
-      '/auth/register': '新規登録'
-    };
-    return names[page] || page;
-  };
 
   if (!isInitialized || (isAuthenticated && userData === null)) {
     return (
@@ -109,6 +149,25 @@ export default function AccessAnalyticsPage() {
     );
   }
 
+  const eventDisplayName: Record<string, string> = {
+    'ui_button_click': 'ボタンクリック',
+    'ui_filter_change': 'フィルタ変更',
+    'ui_mode_change': 'モード切替',
+    'ui_page_transition': 'ページ遷移',
+    'ui_tab_switch': 'タブ切替',
+    'ui_dialog_open': 'ダイアログ表示',
+    'ui_dialog_close': 'ダイアログ閉じる',
+    'ui_error': 'UIエラー',
+    'ui_select_change': 'セレクト変更',
+    'ui_switch_change': 'スイッチ変更',
+    'ui_link_click': 'リンククリック',
+    'ui_slider_change': 'スライダー操作',
+    'ui_notification_click': '通知クリック',
+    'ui_notification_read': '通知既読',
+    'ui_carousel_swipe': 'カルーセルスワイプ',
+    'ui_scroll_depth': 'スクロール深度'
+  };
+
   return (
     <div className="min-h-screen bg-background">
       <header className="fixed top-0 left-0 right-0 z-50 bg-card">
@@ -120,7 +179,7 @@ export default function AccessAnalyticsPage() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold text-foreground mb-2">アクセス統計</h1>
-              <p className="text-muted-foreground">サイト全体のアクセス分析とページ別統計</p>
+              <p className="text-muted-foreground">GA4データとUI操作分析</p>
             </div>
             <Button onClick={() => fetchAnalytics(true)} disabled={loading} variant="outline">
               <TrendingUp className="h-4 w-4 mr-2" />
@@ -136,23 +195,23 @@ export default function AccessAnalyticsPage() {
           </div>
         ) : analytics ? (
           <div className="space-y-8">
-            {/* 概要統計 */}
+            {/* GA4データ */}
             <div>
               <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center gap-2">
                 <BarChart3 className="h-5 w-5" />
-                概要統計
+                GA4データ
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">
-                      総ページビュー
+                      累積ページビュー
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="text-3xl font-bold text-blue-600">{analytics.totalPageViews.toLocaleString()}</div>
                     <p className="text-xs text-muted-foreground mt-1">
-                      累計
+                      全期間（GA4）
                     </p>
                   </CardContent>
                 </Card>
@@ -160,7 +219,7 @@ export default function AccessAnalyticsPage() {
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">
-                      ユニークビジター
+                      アクティブユーザー
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
@@ -174,13 +233,13 @@ export default function AccessAnalyticsPage() {
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">
-                      今日のページビュー
+                      本日のページビュー
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
                     <div className="text-3xl font-bold text-orange-600">{analytics.todayPageViews.toLocaleString()}</div>
                     <p className="text-xs text-muted-foreground mt-1">
-                      本日
+                      今日（GA4）
                     </p>
                   </CardContent>
                 </Card>
@@ -188,117 +247,115 @@ export default function AccessAnalyticsPage() {
                 <Card>
                   <CardHeader className="pb-2">
                     <CardTitle className="text-sm font-medium text-muted-foreground">
-                      平均ページビュー
+                      本日のセッション数
                     </CardTitle>
                   </CardHeader>
                   <CardContent>
-                    <div className="text-3xl font-bold text-purple-600">
-                      {analytics.uniqueVisitors > 0 ? (analytics.totalPageViews / analytics.uniqueVisitors).toFixed(1) : '0'}
+                    <div className="text-3xl font-bold text-purple-600">{analytics.todaySessions.toLocaleString()}</div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      今日（GA4）
+                    </p>
+                  </CardContent>
+                </Card>
+
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      中央値セッション時間
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-cyan-600">
+                      {analytics.medianSessionDuration > 0 
+                        ? `${Math.floor(analytics.medianSessionDuration / 60)}分${Math.floor(analytics.medianSessionDuration % 60)}秒`
+                        : '0秒'}
                     </div>
                     <p className="text-xs text-muted-foreground mt-1">
-                      ユーザーあたり
+                      過去30日間中央値（GA4）
                     </p>
                   </CardContent>
                 </Card>
               </div>
             </div>
 
-            {/* 人気ページ */}
-            <div>
-              <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center gap-2">
-                <Globe className="h-5 w-5" />
-                人気ページ
-              </h2>
-              {analytics.topPages.length > 0 ? (
-                <div className="grid gap-3">
-                  {analytics.topPages.map((page, index) => (
-                    <Card key={page.page} className="hover:shadow-md transition-shadow">
-                      <CardContent className="p-4">
-                        <div className="flex items-center justify-between">
-                          <div className="flex items-center gap-3">
-                            <div className="w-8 h-8 bg-primary/10 rounded-full flex items-center justify-center">
-                              <span className="text-sm font-bold text-primary">{index + 1}</span>
-                            </div>
-                            <div>
-                              <div className="font-medium text-foreground">{getPageDisplayName(page.page)}</div>
-                              <div className="text-sm text-muted-foreground font-mono">{page.page}</div>
-                            </div>
-                          </div>
-                          <div className="text-right">
-                            <div className="text-lg font-bold text-primary">{page.views.toLocaleString()}</div>
-                            <div className="text-xs text-muted-foreground">ページビュー</div>
-                          </div>
-                        </div>
-                      </CardContent>
-                    </Card>
-                  ))}
+            {/* UI操作分析 */}
+            {analytics.uiEvents && analytics.uiEvents.rawEvents && analytics.uiEvents.rawEvents.length > 0 ? (
+              <div>
+                  <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
+                    <MousePointerClick className="h-5 w-5" />
+                    UI操作分析（過去7日間・上位10件）
+                  </h2>
+                  <div className="text-sm text-muted-foreground">
+                    全{analytics.uiEvents.totalCount?.toLocaleString() || 0}件中、上位10件を表示
+                  </div>
                 </div>
-              ) : (
+                
+                {/* 生データリスト */}
                 <Card>
-                  <CardContent className="p-8 text-center">
-                    <Eye className="h-16 w-16 mx-auto mb-4 opacity-50 text-muted-foreground" />
-                    <h3 className="text-lg font-semibold mb-2 text-foreground">ベースライン測定中</h3>
-                    <p className="text-muted-foreground mb-4">
-                      YouTuber案件前のベースラインを測定中です。<br />
-                      Vercel Analyticsがデータを収集するまでお待ちください。
-                    </p>
-                    <div className="text-sm text-muted-foreground">
-                      <p>📊 現在の状況: データ収集中</p>
-                      <p>🎯 YouTuber案件後の効果測定準備完了</p>
+                  <CardContent className="p-0">
+                    <div className="overflow-x-auto">
+                      <table className="w-full">
+                        <thead className="bg-muted/50 border-b border-border">
+                          <tr>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">件数</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">イベント名</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">最新データ</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">最新日時</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">ページ</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border">
+                          {analytics.uiEvents.rawEvents.map((event) => (
+                            <tr key={event.id} className="hover:bg-muted/30 transition-colors">
+                              <td className="px-4 py-3 text-sm text-foreground">
+                                <span className="font-bold text-lg">{event.count.toLocaleString()}</span>
+                                <span className="text-xs text-muted-foreground block">件</span>
+                              </td>
+                              <td className="px-4 py-3 text-sm text-foreground">
+                                <span className="font-medium">{eventDisplayName[event.eventName] || event.eventName}</span>
+                              </td>
+                              <td className="px-4 py-3 text-sm text-muted-foreground">
+                                <pre className="text-xs bg-muted/50 p-2 rounded overflow-x-auto max-w-md">
+                                  {JSON.stringify(event.eventData, null, 2)}
+                                </pre>
+                              </td>
+                              <td className="px-4 py-3 text-sm text-muted-foreground whitespace-nowrap">
+                                {new Date(event.createdAt).toLocaleString('ja-JP')}
+                              </td>
+                              <td className="px-4 py-3 text-sm text-muted-foreground">
+                                {event.location || '-'}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
                     </div>
                   </CardContent>
                 </Card>
-              )}
-            </div>
-
-            {/* 将来の機能予告 */}
-            <div>
-              <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center gap-2">
-                <Calendar className="h-5 w-5" />
-                今後の機能
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <Card className="opacity-60">
-                  <CardHeader>
-                    <CardTitle className="text-base">日別統計</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground">日別のアクセス数とユニークビジター数の推移</p>
-                    <Badge variant="outline" className="mt-2">準備中</Badge>
-                  </CardContent>
-                </Card>
-
-                <Card className="opacity-60">
-                  <CardHeader>
-                    <CardTitle className="text-base">時間別統計</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground">時間帯別のアクセスパターン分析</p>
-                    <Badge variant="outline" className="mt-2">準備中</Badge>
-                  </CardContent>
-                </Card>
-
-                <Card className="opacity-60">
-                  <CardHeader>
-                    <CardTitle className="text-base">参照元分析</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground">どこからアクセスされているかの分析</p>
-                    <Badge variant="outline" className="mt-2">準備中</Badge>
-                  </CardContent>
-                </Card>
-
-                <Card className="opacity-60">
-                  <CardHeader>
-                    <CardTitle className="text-base">デバイス分析</CardTitle>
-                  </CardHeader>
-                  <CardContent>
-                    <p className="text-sm text-muted-foreground">PC・スマホ・タブレット別の利用状況</p>
-                    <Badge variant="outline" className="mt-2">準備中</Badge>
+              </div>
+            ) : (
+              <div>
+                <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center gap-2">
+                  <MousePointerClick className="h-5 w-5" />
+                  UI操作分析
+                </h2>
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <BarChart3 className="h-16 w-16 mx-auto mb-4 opacity-50 text-muted-foreground" />
+                    <h3 className="text-lg font-semibold mb-2 text-foreground">データ収集中</h3>
+                    <p className="text-muted-foreground mb-4">
+                      UI操作イベントのデータがまだありません。<br />
+                      ユーザーがUI操作を行うと、ここにデータが表示されます。
+                    </p>
+                    <div className="mt-4 text-xs text-muted-foreground space-y-1">
+                      <p>※ GA4のサービスアカウント権限を確認してください</p>
+                      <p>※ ブラウザのコンソール（F12）でエラーを確認できます</p>
+                    </div>
                   </CardContent>
                 </Card>
               </div>
-            </div>
+            )}
           </div>
         ) : (
           <div className="text-center py-12">

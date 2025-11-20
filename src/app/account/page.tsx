@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { CommonHeader } from "@/components/home/HomeHeader";
 import AccountSettingsForm from "@/components/settings/AccountSettingsForm";
 

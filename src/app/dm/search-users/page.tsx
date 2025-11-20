@@ -3,7 +3,7 @@
 import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import type { User } from '@prisma/client';
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useState, Suspense } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
 import { Avatar } from '@/components/ui/avatar';
@@ -13,7 +13,7 @@ import { useDebouncedValue } from '@/hooks/useDebouncedValue';
 import { searchUsers } from '@/lib/api/users';
 import { getImageUrl } from '@/lib/constants/defaultImages';
 
-export default function DMUserSearchPage() {
+function DMUserSearchPageContent() {
   const router = useRouter();
   const [searchQuery, setSearchQuery] = useState('');
   const [users, setUsers] = useState<User[]>([]);
@@ -158,6 +158,14 @@ export default function DMUserSearchPage() {
         </div>
       </main>
     </div>
+  );
+}
+
+export default function DMUserSearchPage() {
+  return (
+    <Suspense fallback={<div className="bg-background min-h-screen" />}>
+      <DMUserSearchPageContent />
+    </Suspense>
   );
 }
 

@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { getCachedRealtimeActiveUsers } from '@/lib/ga4';
+import { getCachedRealtimeActiveUsers, fetchTotalPageViews, fetchTodayPageViews, fetchTodaySessions, fetchMedianSessionDuration } from '@/lib/ga4';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 
@@ -59,10 +59,103 @@ export async function GET(request: NextRequest) {
     const refreshRealtime = request.nextUrl.searchParams.get('refreshRealtime') === 'true';
     const realtimeActiveUsers = await getCachedRealtimeActiveUsers(refreshRealtime);
 
+    // 累積ページビュー数、本日のページビュー数、セッション数、中央値セッション時間を取得
+    const [totalPageViews, todayPageViews, todaySessions, medianSessionDuration] = await Promise.all([
+      fetchTotalPageViews(),
+      fetchTodayPageViews(),
+      fetchTodaySessions(),
+      fetchMedianSessionDuration()
+    ]);
+
     // 現在時刻
     const now = new Date();
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
+    
+    // UI操作イベントのデータを取得（過去7日間、DBから）
+    // イベント名ごとに集計して、件数が多い順に上位10件を取得
     const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
+    
+    // イベント名ごとに集計
+    const eventCounts = await prisma.uIEvent.groupBy({
+      by: ['eventName'],
+      where: {
+        createdAt: { gte: sevenDaysAgo }
+      },
+      _count: {
+        id: true
+      },
+      orderBy: {
+        _count: {
+          id: 'desc'
+        }
+      },
+      take: 10
+    });
+    
+    // 上位10件のイベントの最新データを取得（各イベント名ごとに最新1件ずつ）
+    const rawEvents: Array<{
+      id: string;
+      eventName: string;
+      eventData: unknown;
+      location: string | null;
+      userId: string | null;
+      createdAt: Date;
+      count: number;
+    }> = [];
+    
+    for (const eventCount of eventCounts) {
+      // 各イベント名の最新1件を取得
+      const latestEvent = await prisma.uIEvent.findFirst({
+        where: {
+          eventName: eventCount.eventName,
+          createdAt: { gte: sevenDaysAgo }
+        },
+        orderBy: {
+          createdAt: 'desc'
+        },
+        select: {
+          id: true,
+          eventName: true,
+          eventData: true,
+          location: true,
+          userId: true,
+          createdAt: true
+        }
+      });
+      
+      if (latestEvent) {
+        rawEvents.push({
+          ...latestEvent,
+          count: eventCount._count.id
+        });
+      }
+    }
+    
+    // 件数順にソート（念のため）
+    rawEvents.sort((a, b) => b.count - a.count);
+    
+    // 総件数
+    const totalCount = await prisma.uIEvent.count({
+      where: {
+        createdAt: { gte: sevenDaysAgo }
+      }
+    });
+    
+    // 空のデータ構造を返す（後方互換性のため）
+    const uiEventData: Record<string, Array<{
+      eventName: string;
+      eventCount: number;
+      uniqueUsers: number;
+      date: string;
+    }>> = {};
+    
+    const uiEventSummaries: Record<string, {
+      totalEvents: number;
+      totalUniqueUsers: number;
+      averageEventsPerDay: number;
+      averageUsersPerDay: number;
+    }> = {};
+
+    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
 
     // 1. ユーザー統計
     const totalUsers = await prisma.user.count({
@@ -202,17 +295,34 @@ export async function GET(request: NextRequest) {
         goodRate: goodRate,
         todayTotal: todayEvaluations
       },
-      // アクセス統計（現在は実データなし - YouTuber案件前のベースライン）
+      // アクセス統計
       access: {
-        totalPageViews: 0, // YouTuber案件前のベースライン
+        totalPageViews: totalPageViews ?? 0,
         uniqueVisitors: realtimeActiveUsers ?? 0,
-        todayPageViews: 0, // YouTuber案件前のベースライン
-        topPages: [], // YouTuber案件前のベースライン
+        todayPageViews: todayPageViews ?? 0,
+        todaySessions: todaySessions ?? 0,
+        medianSessionDuration: medianSessionDuration ?? 0,
+        topPages: [], // 将来の機能用
         // 将来の機能用データ
         dailyStats: [],
         hourlyStats: [],
         referrers: [],
         deviceStats: []
+      },
+      // UI操作分析データ
+      uiEvents: {
+        eventData: uiEventData,
+        eventSummaries: uiEventSummaries,
+        rawEvents: rawEvents.map(event => ({
+          id: event.id,
+          eventName: event.eventName,
+          eventData: event.eventData,
+          location: event.location,
+          userId: event.userId,
+          createdAt: event.createdAt.toISOString(),
+          count: event.count
+        })),
+        totalCount
       }
     };
 

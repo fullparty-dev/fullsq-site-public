@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
 import { Wrench, Clock, MessageSquareWarning, ExternalLink, RefreshCw } from 'lucide-react';

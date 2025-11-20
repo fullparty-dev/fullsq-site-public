@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import { Search, Trash2, AlertTriangle, Gamepad2, Calendar, User, Shield, Filter } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 

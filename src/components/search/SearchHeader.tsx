@@ -193,6 +193,8 @@ export default function SearchHeader({
   };
 
   const handleModeChange = (v: string) => {
+    // イベント追跡はTabHeaderコンポーネントで自動的に行われる
+    
     // ストアを更新
     useGameStore.getState().setModeId(v);
     
@@ -206,6 +208,7 @@ export default function SearchHeader({
   };
 
   const resetFilters = () => {
+    // イベント追跡はButtonコンポーネントで自動的に行われる
     const resetFilters: FilterState = {
       rankRange: getDefaultRankRange(gameId),
       devices: getDefaultDevices(),

@@ -3,6 +3,7 @@
 import React from "react";
 
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
+import { analytics } from "@/lib/analytics";
 
 interface TabHeaderProps {
   value: string;
@@ -12,9 +13,18 @@ interface TabHeaderProps {
 }
 
 export function TabHeader({ value, onValueChange, tabs, className = "" }: TabHeaderProps) {
+  const handleValueChange = (newValue: string) => {
+    // タブ切替イベントを追跡
+    const tab = tabs.find(t => t.id === newValue);
+    if (tab) {
+      analytics.trackTabSwitch(tab.name || tab.id);
+    }
+    onValueChange(newValue);
+  };
+
   return (
     <div className={`w-full overflow-x-hidden ${className}`}>
-      <Tabs value={value} onValueChange={onValueChange} className="w-full">
+      <Tabs value={value} onValueChange={handleValueChange} className="w-full">
         <TabsList className="flex w-full border-b border-border bg-transparent rounded-none p-0 overflow-x-hidden max-w-full overflow-y-hidden">
           {tabs.slice(0, 3).map((tab) => (
             <TabsTrigger 

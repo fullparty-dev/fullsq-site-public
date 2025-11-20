@@ -563,3 +563,19 @@ model AppCache {
   @@index([expiresAt])
   @@map("app_cache")
 }
+
+model UIEvent {
+  id        String   @id @default(cuid())
+  userId    String?
+  eventName String
+  eventData Json
+  location  String?
+  userAgent String?
+  ipAddress String?
+  createdAt DateTime @default(now())
+
+  @@index([eventName, createdAt])
+  @@index([userId, createdAt])
+  @@index([createdAt])
+  @@map("ui_events")
+}

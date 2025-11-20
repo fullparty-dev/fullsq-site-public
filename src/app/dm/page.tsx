@@ -1,3 +1,5 @@
+export const dynamic = 'force-dynamic';
+
 import { Mail } from "lucide-react";
 
 import { DMInbox } from "@/components/dm/DMInbox";

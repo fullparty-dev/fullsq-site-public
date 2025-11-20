@@ -6,6 +6,7 @@ import { useEffect, useState, useRef, lazy, Suspense } from "react";
 
 import { isNavigatorStandalone, isStringOrNull } from "@/types/schema";
 import { SoloSqIcon } from "@/components/ui/solosq-icon";
+import { analytics } from "@/lib/analytics";
 
 // 動的インポート：初回表示に不要なコンポーネントを遅延読み込み
 const MaintenanceAnnouncement = lazy(() => import("@/components/MaintenanceAnnouncement").then(m => ({ default: m.MaintenanceAnnouncement })));
@@ -29,10 +30,45 @@ export default function Home() {
   
   // 自動カルーセル用のref
   const autoCarouselInterval = useRef<NodeJS.Timeout | null>(null);
+  
+  // スクロール深度追跡用のref
+  const scrollDepthTracked = useRef<Set<25 | 50 | 75 | 100>>(new Set());
 
   useEffect(() => {
     setHasMounted(true);
   }, []);
+
+  // スクロール深度の追跡
+  useEffect(() => {
+    if (!hasMounted) return;
+
+    const handleScroll = () => {
+      const windowHeight = window.innerHeight;
+      const documentHeight = document.documentElement.scrollHeight;
+      const scrollTop = window.scrollY || document.documentElement.scrollTop;
+      
+      const scrollPercentage = Math.round((scrollTop / (documentHeight - windowHeight)) * 100);
+      
+      // 25%, 50%, 75%, 100%の閾値をチェック
+      const thresholds: (25 | 50 | 75 | 100)[] = [25, 50, 75, 100];
+      
+      thresholds.forEach((threshold) => {
+        if (scrollPercentage >= threshold && !scrollDepthTracked.current.has(threshold)) {
+          scrollDepthTracked.current.add(threshold);
+          analytics.trackScrollDepth(threshold);
+        }
+      });
+    };
+
+    window.addEventListener('scroll', handleScroll, { passive: true });
+    
+    // 初回チェック（既にスクロールされている場合）
+    handleScroll();
+
+    return () => {
+      window.removeEventListener('scroll', handleScroll);
+    };
+  }, [hasMounted]);
 
   // 初回マウント時の処理を統合（メール変更検出 + PWAリダイレクト）
   useEffect(() => {
@@ -141,8 +177,15 @@ export default function Home() {
   }, []); // 初回マウント時のみ実行
 
   // 手動操作時にタイマーをリセット
-  const handleStepChange = (newStep: number) => {
+  const handleStepChange = (newStep: number, source: 'button' | 'swipe' = 'button') => {
     setCurrentStep(newStep);
+    
+    // スワイプ操作の場合はイベント追跡
+    if (source === 'swipe') {
+      const direction = newStep > currentStep || (newStep === 0 && currentStep === 2) ? 'left' : 'right';
+      analytics.trackCarouselSwipe(direction, newStep, 3);
+    }
+    
     // タイマーをリセット
     if (autoCarouselInterval.current) {
       clearInterval(autoCarouselInterval.current);
@@ -329,11 +372,11 @@ export default function Home() {
                   if (distance > 0) {
                     // 左にスワイプ（次のステップ）
                     const nextStep = currentStep === 2 ? 0 : currentStep + 1;
-                    handleStepChange(nextStep);
+                    handleStepChange(nextStep, 'swipe');
                   } else {
                     // 右にスワイプ（前のステップ）
                     const prevStep = currentStep === 0 ? 2 : currentStep - 1;
-                    handleStepChange(prevStep);
+                    handleStepChange(prevStep, 'swipe');
                   }
                 }
                 
