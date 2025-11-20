@@ -4,8 +4,34 @@ import * as DialogPrimitive from "@radix-ui/react-dialog"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { analytics } from "@/lib/analytics"
 
-const Dialog = DialogPrimitive.Root
+// Dialogコンポーネントを拡張してイベント追跡を追加
+const Dialog = (({ dialogType, onOpenChange, ...props }: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root> & {
+  dialogType?: string; // ダイアログの種類を識別するためのプロパティ
+}) => {
+  const handleOpenChange = (open: boolean) => {
+    if (dialogType) {
+      if (open) {
+        analytics.trackDialogOpen(dialogType);
+      } else {
+        analytics.trackDialogClose(dialogType);
+      }
+    }
+    onOpenChange?.(open);
+  };
+
+  // DialogPrimitive.RootはforwardRefをサポートしていないため、直接返す
+  return (
+    <DialogPrimitive.Root
+      {...props}
+      onOpenChange={handleOpenChange}
+    />
+  );
+}) as typeof DialogPrimitive.Root & {
+  (props: React.ComponentPropsWithoutRef<typeof DialogPrimitive.Root> & { dialogType?: string }): React.ReactElement;
+};
+Dialog.displayName = "Dialog"
 
 const DialogTrigger = DialogPrimitive.Trigger
 

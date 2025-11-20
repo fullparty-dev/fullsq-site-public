@@ -103,6 +103,8 @@ export default function ProfileForm() {
     e.preventDefault();
     if (!user) return;
 
+    // プロフィール更新はDBに記録されるため、GA4イベント追跡は不要
+
     setSaving(true);
 
     try {

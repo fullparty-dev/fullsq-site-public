@@ -90,6 +90,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
 
   // 手動更新ハンドラー
   const handleManualRefresh = async () => {
+    // イベント追跡はButtonコンポーネントで自動的に行われる
     setIsRefreshing(true);
     const startTime = Date.now();
     await Promise.all([
@@ -170,6 +171,9 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     setIsJoining(true); // 参加処理開始
 
     try {
+      // イベント追跡はButtonコンポーネントで自動的に行われる
+      // 追加情報が必要な場合は、trackButtonClickのパラメータに含める
+
       const result = await joinParty(selectedParty.id, {
         roles: selectedRoles
       });
@@ -210,6 +214,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
 
 
   const handleGameChange = (newGameId: string) => {
+    // イベント追跡はButtonコンポーネントで自動的に行われる
     // 新しいゲームIDの検索ページにリダイレクト
     router.push(`/search/${newGameId}`);
   };
@@ -557,6 +562,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                 onJoinParty={(partyId: string) => {
                   const party = sortedParties.find(p => p.id === partyId);
                   if (party) {
+                    // イベント追跡はButtonコンポーネントで自動的に行われる
                     handleJoinPartyClick(party);
                   }
                 }}

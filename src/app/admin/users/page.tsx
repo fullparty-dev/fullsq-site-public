@@ -1,5 +1,7 @@
 'use client';
 
+export const dynamic = 'force-dynamic';
+
 import { Search, Trash2, User, AlertTriangle, Database, Users, CheckCircle, RefreshCw, BarChart3, Ban, Unlock } from 'lucide-react';
 import { useState, useEffect } from 'react';
 

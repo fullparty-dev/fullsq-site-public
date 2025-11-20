@@ -31,6 +31,8 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
 
 
   const handleCreateParty = useCallback(async () => {
+    // イベント追跡はButtonコンポーネントで自動的に行われる
+    
     if (!isAuthenticated) {
       setIsAuthDialogOpen(true);
       return;

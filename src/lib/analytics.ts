@@ -1,5 +1,7 @@
 // Google Analytics 4 の設定とユーティリティ関数
 
+import { getAuthToken } from './auth';
+
 declare global {
   interface Window {
     gtag: (
@@ -28,12 +30,72 @@ export const trackPageView = (url: string, title?: string) => {
   });
 };
 
-// カスタムイベントを追跡
-export const trackEvent = (
+// DBにイベントを保存
+const saveEventToDB = async (
   eventName: string,
   parameters?: Record<string, unknown>
 ) => {
-  if (!isGAEnabled()) return;
+  if (typeof window === 'undefined') return;
+
+  try {
+    // 認証トークンを取得（オプショナル）
+    const token = await getAuthToken();
+    
+    const headers: HeadersInit = {
+      'Content-Type': 'application/json',
+    };
+    
+    if (token) {
+      headers['Authorization'] = `Bearer ${token}`;
+    }
+
+    await fetch('/api/analytics/ui-events', {
+      method: 'POST',
+      headers,
+      body: JSON.stringify({
+        eventName,
+        eventData: parameters || {},
+        location: window.location.pathname + window.location.search,
+      }),
+    });
+  } catch (error) {
+    // エラーは無視（イベント送信の失敗でアプリを壊さない）
+    if (process.env.NODE_ENV === 'development') {
+      // eslint-disable-next-line no-console
+      console.warn('Failed to save event to DB:', error);
+    }
+  }
+};
+
+// カスタムイベントを追跡（GA4とDBの両方に送信）
+export const trackEvent = async (
+  eventName: string,
+  parameters?: Record<string, unknown>
+) => {
+  // DBに保存（非同期、エラーは無視）
+  saveEventToDB(eventName, parameters).catch(() => {
+    // エラーは既にsaveEventToDB内で処理されている
+  });
+
+  // GA4にも送信（既存の動作を維持）
+  if (!isGAEnabled()) {
+    // デバッグ用: GA4が無効な場合のログ（開発環境のみ）
+    if (process.env.NODE_ENV === 'development') {
+      // eslint-disable-next-line no-console
+      console.warn(`GA4 event not sent: ${eventName}`, {
+        reason: !GA_MEASUREMENT_ID ? 'GA_MEASUREMENT_ID not set' : 'gtag not loaded',
+        hasMeasurementId: !!GA_MEASUREMENT_ID,
+        hasGtag: typeof window !== 'undefined' && typeof window.gtag !== 'undefined'
+      });
+    }
+    return;
+  }
+
+  // デバッグ用: イベント送信時のログ（開発環境のみ）
+  if (process.env.NODE_ENV === 'development') {
+    // eslint-disable-next-line no-console
+    console.log(`GA4 event sent: ${eventName}`, parameters);
+  }
 
   window.gtag('event', eventName, {
     ...parameters,
@@ -41,82 +103,138 @@ export const trackEvent = (
   });
 };
 
-// FullSQ専用のイベント追跡関数
+// FullSQ専用のUI操作イベント追跡関数（DBに記録されないフロントエンドのユーザー行動のみ）
 export const analytics = {
-  // ユーザー登録
-  trackUserRegistration: (userId: string, method: string = 'email') => {
-    trackEvent('sign_up', {
-      user_id: userId,
-      method: method,
+  // UI操作: フィルタ変更
+  trackFilterChange: (filterType: string, filterValue: unknown) => {
+    trackEvent('ui_filter_change', {
+      filter_type: filterType,
+      filter_value: typeof filterValue === 'string' ? filterValue : JSON.stringify(filterValue),
     });
   },
 
-  // 初回ログイン
-  trackFirstLogin: (userId: string) => {
-    trackEvent('first_login', {
-      user_id: userId,
-    });
-  },
-
-  // パーティ作成
-  trackPartyCreated: (userId: string, gameTitle: string, partyType: string) => {
-    trackEvent('create_party', {
-      user_id: userId,
+  // UI操作: モード切替
+  trackModeChange: (gameTitle: string, modeId: string) => {
+    trackEvent('ui_mode_change', {
       game_title: gameTitle,
-      party_type: partyType,
+      mode_id: modeId,
     });
   },
 
-  // パーティ参加
-  trackPartyJoined: (userId: string, partyId: string, gameTitle: string) => {
-    trackEvent('join_party', {
-      user_id: userId,
-      party_id: partyId,
-      game_title: gameTitle,
+  // UI操作: ページ遷移
+  trackPageTransition: (from: string, to: string) => {
+    trackEvent('ui_page_transition', {
+      from_page: from,
+      to_page: to,
     });
   },
 
-  // パーティ完了（フルパ成立）
-  trackPartyCompleted: (userId: string, partyId: string, gameTitle: string) => {
-    trackEvent('party_completed', {
-      user_id: userId,
-      party_id: partyId,
-      game_title: gameTitle,
+  // UI操作: タブ切替
+  trackTabSwitch: (tabName: string) => {
+    trackEvent('ui_tab_switch', {
+      tab_name: tabName,
     });
   },
 
-  // 評価送信
-  trackEvaluation: (userId: string, targetUserId: string, rating: 'good' | 'bad') => {
-    trackEvent('user_evaluation', {
-      user_id: userId,
-      target_user_id: targetUserId,
-      rating: rating,
+  // UI操作: ダイアログ開閉
+  trackDialogOpen: (dialogType: string) => {
+    trackEvent('ui_dialog_open', {
+      dialog_type: dialogType,
     });
   },
 
-  // プロフィール更新
-  trackProfileUpdate: (userId: string, field: string) => {
-    trackEvent('profile_update', {
-      user_id: userId,
-      field: field,
+  trackDialogClose: (dialogType: string) => {
+    trackEvent('ui_dialog_close', {
+      dialog_type: dialogType,
     });
   },
 
-  // 検索実行
-  trackSearch: (userId: string, gameTitle: string, filters: Record<string, unknown>) => {
-    trackEvent('search', {
-      user_id: userId,
-      game_title: gameTitle,
-      filters: JSON.stringify(filters),
-    });
-  },
-
-  // エラー発生
-  trackError: (userId: string, error: string, context?: string) => {
-    trackEvent('error', {
-      user_id: userId,
+  // UI操作: エラー発生（UI操作中のエラー）
+  trackUIError: (error: string, context?: string) => {
+    trackEvent('ui_error', {
       error_message: error,
       context: context,
+    });
+  },
+
+  // UI操作: 汎用的なボタンクリック（全てのボタンで使用）
+  trackButtonClick: (buttonLabel: string, buttonVariant?: string, location?: string) => {
+    trackEvent('ui_button_click', {
+      button_label: buttonLabel,
+      button_variant: buttonVariant || 'default',
+      location: location || window.location.pathname,
+    });
+  },
+
+  // UI操作: Select/Dropdown選択
+  trackSelectChange: (selectLabel: string, selectedValue: string, location?: string) => {
+    trackEvent('ui_select_change', {
+      select_label: selectLabel,
+      selected_value: selectedValue,
+      location: location || (typeof window !== 'undefined' ? window.location.pathname : ''),
+    });
+  },
+
+  // UI操作: Switch/Toggle変更
+  trackSwitchChange: (switchLabel: string, isChecked: boolean, location?: string) => {
+    trackEvent('ui_switch_change', {
+      switch_label: switchLabel,
+      is_checked: isChecked,
+      location: location || (typeof window !== 'undefined' ? window.location.pathname : ''),
+    });
+  },
+
+  // UI操作: リンク/ナビゲーションクリック
+  trackLinkClick: (linkText: string, linkUrl: string, location?: string) => {
+    trackEvent('ui_link_click', {
+      link_text: linkText,
+      link_url: linkUrl,
+      location: location || (typeof window !== 'undefined' ? window.location.pathname : ''),
+    });
+  },
+
+  // UI操作: スライダー操作
+  trackSliderChange: (sliderLabel: string, value: unknown, location?: string) => {
+    trackEvent('ui_slider_change', {
+      slider_label: sliderLabel,
+      value: typeof value === 'string' ? value : JSON.stringify(value),
+      location: location || (typeof window !== 'undefined' ? window.location.pathname : ''),
+    });
+  },
+
+  // UI操作: 通知クリック
+  trackNotificationClick: (notificationType: string, notificationId: string) => {
+    trackEvent('ui_notification_click', {
+      notification_type: notificationType,
+      notification_id: notificationId,
+      location: typeof window !== 'undefined' ? window.location.pathname : '',
+    });
+  },
+
+  // UI操作: 通知既読
+  trackNotificationRead: (notificationId: string, isBulk?: boolean) => {
+    trackEvent('ui_notification_read', {
+      notification_id: notificationId,
+      is_bulk: isBulk || false,
+      location: typeof window !== 'undefined' ? window.location.pathname : '',
+    });
+  },
+
+  // UI操作: カルーセルスワイプ（LP専用）
+  trackCarouselSwipe: (direction: 'left' | 'right', stepIndex: number, totalSteps: number) => {
+    trackEvent('ui_carousel_swipe', {
+      direction: direction,
+      step_index: stepIndex,
+      total_steps: totalSteps,
+      location: typeof window !== 'undefined' ? window.location.pathname : '',
+    });
+  },
+
+  // UI操作: スクロール深度（LP専用）
+  trackScrollDepth: (depth: 25 | 50 | 75 | 100) => {
+    trackEvent('ui_scroll_depth', {
+      depth: depth,
+      location: typeof window !== 'undefined' ? window.location.pathname : '',
     });
   },
 };

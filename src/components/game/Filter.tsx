@@ -16,6 +16,7 @@ import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
 import { useMasterData } from '@/hooks/useMasterData';
+import { analytics } from '@/lib/analytics';
 
 import RankRangeSlider from './RankRangeSlider';
 
@@ -54,6 +55,11 @@ export default function Filter({
     const newFilters = { ...localFilters, [key]: value };
     setLocalFilters(newFilters);
     onFiltersChange(newFilters);
+    // フィルタ変更イベントを自動追跡（Switch、RankRangeSliderは各コンポーネントで自動追跡済み）
+    // Badgeのクリックはここで追跡（選択値の配列全体が必要なため）
+    if (key !== 'rankRange' && key !== 'requireFull') {
+      analytics.trackFilterChange(key, value);
+    }
   };
 
   // 選択状態を即座に反映するためのヘルパー関数
@@ -124,6 +130,7 @@ export default function Filter({
                 gameId={gameId}
                 value={localFilters.rankRange}
                 onChange={handleRankRangeChange}
+                sliderLabel="rankRange"
               />
             </div>
           </div>
@@ -139,6 +146,7 @@ export default function Filter({
         </Label>
         <div className="flex justify-center">
           <Switch
+            switchLabel="requireFull"
             checked={localFilters.requireFull.includes(true)}
             onCheckedChange={(checked) => {
               if (checked) {

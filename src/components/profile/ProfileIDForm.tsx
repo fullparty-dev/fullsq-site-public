@@ -89,6 +89,8 @@ export function ProfileIDForm() {
   };
 
   const handleSubmit = async () => {
+    // プロフィールID更新はDBに記録されるため、GA4イベント追跡は不要
+    
     setSaving(true);
     try {
       if (!user) {

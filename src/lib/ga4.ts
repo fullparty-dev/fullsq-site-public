@@ -94,6 +94,7 @@ export const fetchRealtimeActiveUsers = async (): Promise<number | null> => {
   }
 };
 
+
 /**
  * GA4のアクティブユーザー数をキャッシュから取得
  * キャッシュが期限切れまたは存在しない場合、GA4 APIを呼び出して更新
@@ -105,7 +106,7 @@ export const getCachedRealtimeActiveUsers = async (
   forceRefresh = false
 ): Promise<number | null> => {
   const CACHE_KEY = 'ga4:realtime_active_users';
-  const CACHE_TTL_SECONDS = 1 * 60; // 1分
+  const CACHE_TTL_SECONDS = 10; // 10秒
 
   // 強制更新でない場合は、まずキャッシュを確認
   if (!forceRefresh) {
@@ -133,5 +134,498 @@ export const getCachedRealtimeActiveUsers = async (
   }
 
   return activeUsers;
+};
+
+/**
+ * 累積ページビュー数を取得
+ * @returns 累積ページビュー数（取得失敗時はnull）
+ */
+export const fetchTotalPageViews = async (): Promise<number | null> => {
+  const propertyId = process.env.GA4_PROPERTY_ID;
+  const credentials = getServiceAccountCredentials();
+
+  if (!propertyId || !credentials) {
+    logger.info('GA4 credentials or property id not configured, skipping total page views fetch', {
+      propertyConfigured: Boolean(propertyId),
+      credentialsConfigured: Boolean(credentials)
+    });
+    return null;
+  }
+
+  try {
+    const auth = new google.auth.JWT({
+      email: credentials.clientEmail,
+      key: credentials.privateKey.replace(/\\n/g, '\n'),
+      scopes: SCOPES
+    });
+
+    const analyticsData = google.analyticsdata({
+      version: 'v1beta',
+      auth
+    });
+
+    // 全期間のページビュー数を取得
+    const response = await analyticsData.properties.runReport({
+      property: `properties/${propertyId}`,
+      requestBody: {
+        dateRanges: [
+          {
+            startDate: '2020-01-01', // GA4の開始日
+            endDate: 'today'
+          }
+        ],
+        metrics: [
+          { name: 'screenPageViews' }
+        ]
+      }
+    });
+
+    const valueString = response.data.rows?.[0]?.metricValues?.[0]?.value;
+    const parsed = valueString ? Number(valueString) : null;
+
+    return Number.isFinite(parsed) ? parsed : null;
+  } catch (error) {
+    logger.error('Failed to fetch GA4 total page views', error as Error);
+    return null;
+  }
+};
+
+/**
+ * 本日のページビュー数を取得
+ * @returns 本日のページビュー数（取得失敗時はnull）
+ */
+export const fetchTodayPageViews = async (): Promise<number | null> => {
+  const propertyId = process.env.GA4_PROPERTY_ID;
+  const credentials = getServiceAccountCredentials();
+
+  if (!propertyId || !credentials) {
+    logger.info('GA4 credentials or property id not configured, skipping today page views fetch', {
+      propertyConfigured: Boolean(propertyId),
+      credentialsConfigured: Boolean(credentials)
+    });
+    return null;
+  }
+
+  try {
+    const auth = new google.auth.JWT({
+      email: credentials.clientEmail,
+      key: credentials.privateKey.replace(/\\n/g, '\n'),
+      scopes: SCOPES
+    });
+
+    const analyticsData = google.analyticsdata({
+      version: 'v1beta',
+      auth
+    });
+
+    // 本日のページビュー数を取得
+    const response = await analyticsData.properties.runReport({
+      property: `properties/${propertyId}`,
+      requestBody: {
+        dateRanges: [
+          {
+            startDate: 'today',
+            endDate: 'today'
+          }
+        ],
+        metrics: [
+          { name: 'screenPageViews' }
+        ]
+      }
+    });
+
+    const valueString = response.data.rows?.[0]?.metricValues?.[0]?.value;
+    const parsed = valueString ? Number(valueString) : null;
+
+    return Number.isFinite(parsed) ? parsed : null;
+  } catch (error) {
+    logger.error('Failed to fetch GA4 today page views', error as Error);
+    return null;
+  }
+};
+
+/**
+ * 本日のセッション数を取得
+ * @returns 本日のセッション数（取得失敗時はnull）
+ */
+export const fetchTodaySessions = async (): Promise<number | null> => {
+  const propertyId = process.env.GA4_PROPERTY_ID;
+  const credentials = getServiceAccountCredentials();
+
+  if (!propertyId || !credentials) {
+    logger.info('GA4 credentials or property id not configured, skipping today sessions fetch', {
+      propertyConfigured: Boolean(propertyId),
+      credentialsConfigured: Boolean(credentials)
+    });
+    return null;
+  }
+
+  try {
+    const auth = new google.auth.JWT({
+      email: credentials.clientEmail,
+      key: credentials.privateKey.replace(/\\n/g, '\n'),
+      scopes: SCOPES
+    });
+
+    const analyticsData = google.analyticsdata({
+      version: 'v1beta',
+      auth
+    });
+
+    // 本日のセッション数を取得
+    const response = await analyticsData.properties.runReport({
+      property: `properties/${propertyId}`,
+      requestBody: {
+        dateRanges: [
+          {
+            startDate: 'today',
+            endDate: 'today'
+          }
+        ],
+        metrics: [
+          { name: 'sessions' }
+        ]
+      }
+    });
+
+    const valueString = response.data.rows?.[0]?.metricValues?.[0]?.value;
+    const parsed = valueString ? Number(valueString) : null;
+
+    return Number.isFinite(parsed) ? parsed : null;
+  } catch (error) {
+    logger.error('Failed to fetch GA4 today sessions', error as Error);
+    return null;
+  }
+};
+
+/**
+ * 中央値セッション時間を取得（秒単位）
+ * セッション時間の分布データから中央値を計算
+ * @returns 中央値セッション時間（秒、取得失敗時はnull）
+ */
+export const fetchMedianSessionDuration = async (): Promise<number | null> => {
+  const propertyId = process.env.GA4_PROPERTY_ID;
+  const credentials = getServiceAccountCredentials();
+
+  if (!propertyId || !credentials) {
+    logger.info('GA4 credentials or property id not configured, skipping median session duration fetch', {
+      propertyConfigured: Boolean(propertyId),
+      credentialsConfigured: Boolean(credentials)
+    });
+    return null;
+  }
+
+  try {
+    const auth = new google.auth.JWT({
+      email: credentials.clientEmail,
+      key: credentials.privateKey.replace(/\\n/g, '\n'),
+      scopes: SCOPES
+    });
+
+    const analyticsData = google.analyticsdata({
+      version: 'v1beta',
+      auth
+    });
+
+    // セッション時間の分布データを取得（過去30日間）
+    // セッション時間をカスタムバケットで取得
+    // 注意: GA4の標準ディメンションにはsessionDurationBucketがないため、
+    // セッション時間を手動でバケット化する必要がある
+    // ここでは、セッション時間の範囲を指定して取得を試みる
+    
+    // まず、セッション時間の分布を取得するために、日次データを取得
+    const response = await analyticsData.properties.runReport({
+      property: `properties/${propertyId}`,
+      requestBody: {
+        dateRanges: [
+          {
+            startDate: '30daysAgo',
+            endDate: 'today'
+          }
+        ],
+        dimensions: [
+          { name: 'date' }
+        ],
+        metrics: [
+          { name: 'sessions' },
+          { name: 'averageSessionDuration' }
+        ],
+        orderBys: [
+          {
+            dimension: {
+              dimensionName: 'date'
+            }
+          }
+        ]
+      }
+    });
+
+    const rows = response.data.rows || [];
+    if (rows.length === 0) return null;
+
+    // 日次の平均セッション時間とセッション数を集計
+    // 中央値を正確に計算するには全セッションのデータが必要だが、
+    // GA4 APIの制限により、日次の平均値から中央値を推定する
+    // より正確な中央値を得るには、セッション時間の分布データが必要
+    
+    // 簡易的なアプローチ: 日次の平均値の中央値を計算
+    // （これは完全な中央値ではないが、外れ値の影響を軽減する）
+    const dailyAverages: number[] = [];
+    const dailySessions: number[] = [];
+
+    for (const row of rows) {
+      const avgDuration = Number(row.metricValues?.[1]?.value || 0);
+      const sessions = Number(row.metricValues?.[0]?.value || 0);
+      
+      if (avgDuration > 0 && sessions > 0) {
+        // 各日の平均値をセッション数で重み付け
+        for (let i = 0; i < sessions; i++) {
+          dailyAverages.push(avgDuration);
+        }
+        dailySessions.push(sessions);
+      }
+    }
+
+    if (dailyAverages.length === 0) return null;
+
+    // 中央値を計算
+    dailyAverages.sort((a, b) => a - b);
+    const medianIndex = Math.floor(dailyAverages.length / 2);
+    const median = dailyAverages.length % 2 === 0
+      ? ((dailyAverages[medianIndex - 1] ?? 0) + (dailyAverages[medianIndex] ?? 0)) / 2
+      : (dailyAverages[medianIndex] ?? 0);
+
+    return median > 0 ? median : null;
+  } catch (error) {
+    logger.error('Failed to fetch GA4 median session duration', error as Error);
+    // フォールバック: 平均値を使用
+    try {
+      const auth = new google.auth.JWT({
+        email: credentials.clientEmail,
+        key: credentials.privateKey.replace(/\\n/g, '\n'),
+        scopes: SCOPES
+      });
+
+      const analyticsData = google.analyticsdata({
+        version: 'v1beta',
+        auth
+      });
+
+      const averageResponse = await analyticsData.properties.runReport({
+        property: `properties/${propertyId}`,
+        requestBody: {
+          dateRanges: [
+            {
+              startDate: '30daysAgo',
+              endDate: 'today'
+            }
+          ],
+          metrics: [
+            { name: 'averageSessionDuration' }
+          ]
+        }
+      });
+      const valueString = averageResponse.data.rows?.[0]?.metricValues?.[0]?.value;
+      const parsed = valueString ? Number(valueString) : null;
+      return Number.isFinite(parsed) ? parsed : null;
+    } catch (fallbackError) {
+      logger.error('Failed to fetch GA4 average session duration as fallback', fallbackError as Error);
+      return null;
+    }
+  }
+};
+
+/**
+ * UI操作イベントのデータを取得
+ * @param eventName イベント名（例: 'ui_filter_change', 'ui_game_select'）
+ * @param startDate 開始日（YYYY-MM-DD形式、デフォルト: 7日前）
+ * @param endDate 終了日（YYYY-MM-DD形式、デフォルト: 今日）
+ * @returns イベントデータ
+ */
+export interface UIEventData {
+  eventName: string;
+  eventCount: number;
+  uniqueUsers: number;
+  date: string;
+}
+
+export const fetchUIEventData = async (
+  eventName: string,
+  startDate?: string,
+  endDate?: string
+): Promise<UIEventData[]> => {
+  const propertyId = process.env.GA4_PROPERTY_ID;
+  const credentials = getServiceAccountCredentials();
+
+  if (!propertyId || !credentials) {
+    logger.info('GA4 credentials or property id not configured, skipping UI event fetch', {
+      propertyConfigured: Boolean(propertyId),
+      credentialsConfigured: Boolean(credentials)
+    });
+    return [];
+  }
+
+  try {
+    const auth = new google.auth.JWT({
+      email: credentials.clientEmail,
+      key: credentials.privateKey.replace(/\\n/g, '\n'),
+      scopes: SCOPES
+    });
+
+    const analyticsData = google.analyticsdata({
+      version: 'v1beta',
+      auth
+    });
+
+    // デフォルトの日付範囲（過去7日間）
+    const end = endDate || new Date().toISOString().split('T')[0];
+    const start = startDate || new Date(Date.now() - 7 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
+
+    const response = await analyticsData.properties.runReport({
+      property: `properties/${propertyId}`,
+      requestBody: {
+        dateRanges: [
+          {
+            startDate: start as string,
+            endDate: end as string
+          }
+        ],
+        dimensions: [
+          { name: 'eventName' },
+          { name: 'date' }
+        ],
+        metrics: [
+          { name: 'eventCount' },
+          { name: 'activeUsers' }
+        ],
+        dimensionFilter: {
+          filter: {
+            fieldName: 'eventName',
+            stringFilter: {
+              matchType: 'EXACT',
+              value: eventName
+            }
+          }
+        },
+        orderBys: [
+          {
+            dimension: {
+              dimensionName: 'date'
+            }
+          }
+        ]
+      }
+    });
+
+    const rows = response.data.rows || [];
+    return rows.map(row => ({
+      eventName: row.dimensionValues?.[0]?.value || eventName,
+      eventCount: Number(row.metricValues?.[0]?.value || 0),
+      uniqueUsers: Number(row.metricValues?.[1]?.value || 0),
+      date: row.dimensionValues?.[1]?.value || ''
+    }));
+  } catch (error) {
+    const errorObj = error instanceof Error ? error : new Error(String(error));
+    const errorMessage = errorObj.message;
+    
+    logger.error(`Failed to fetch GA4 UI event data for ${eventName}`, errorObj, {
+      eventName,
+      propertyId,
+      serviceAccountEmail: credentials.clientEmail
+    });
+    
+    // 権限エラーの場合は詳細を記録
+    if (errorMessage.includes('PERMISSION_DENIED') || errorMessage.includes('403')) {
+      logger.error('GA4 Permission Denied - Service account may need "Viewer" role in GA4 property', errorObj, {
+        serviceAccountEmail: credentials.clientEmail,
+        propertyId
+      });
+    }
+    
+    return [];
+  }
+};
+
+/**
+ * 複数のUI操作イベントのデータを一括取得
+ * @param eventNames イベント名の配列
+ * @param startDate 開始日（YYYY-MM-DD形式、デフォルト: 7日前）
+ * @param endDate 終了日（YYYY-MM-DD形式、デフォルト: 今日）
+ * @returns イベント名をキーとしたイベントデータのマップ
+ */
+export const fetchMultipleUIEventData = async (
+  eventNames: string[],
+  startDate?: string,
+  endDate?: string
+): Promise<Record<string, UIEventData[]>> => {
+  const results: Record<string, UIEventData[]> = {};
+
+  // 並列で取得（ただし、APIレート制限に注意）
+  const promises = eventNames.map(async (eventName) => {
+    const data = await fetchUIEventData(eventName, startDate, endDate);
+    return { eventName, data };
+  });
+
+  const allResults = await Promise.all(promises);
+  
+  allResults.forEach(({ eventName, data }) => {
+    results[eventName] = data;
+  });
+
+  return results;
+};
+
+/**
+ * UI操作イベントの集計データを取得（日付別の合計）
+ * @param eventName イベント名
+ * @param startDate 開始日（YYYY-MM-DD形式、デフォルト: 7日前）
+ * @param endDate 終了日（YYYY-MM-DD形式、デフォルト: 今日）
+ * @returns 集計データ
+ */
+export interface UIEventSummary {
+  totalEvents: number;
+  totalUniqueUsers: number;
+  averageEventsPerDay: number;
+  averageUsersPerDay: number;
+  dailyData: UIEventData[];
+}
+
+export const fetchUIEventSummary = async (
+  eventName: string,
+  startDate?: string,
+  endDate?: string
+): Promise<UIEventSummary | null> => {
+  const dailyData = await fetchUIEventData(eventName, startDate, endDate);
+
+  // デバッグ用: データが取得できなかった場合のログ
+  if (dailyData.length === 0) {
+    logger.info(`No data found for UI event: ${eventName}`, {
+      eventName,
+      startDate: startDate || '7 days ago',
+      endDate: endDate || 'today'
+    });
+    return null;
+  }
+
+  const totalEvents = dailyData.reduce((sum, data) => sum + data.eventCount, 0);
+  const totalUniqueUsers = dailyData.reduce((sum, data) => sum + data.uniqueUsers, 0);
+  const days = dailyData.length;
+  const averageEventsPerDay = days > 0 ? totalEvents / days : 0;
+  const averageUsersPerDay = days > 0 ? totalUniqueUsers / days : 0;
+
+  logger.info(`UI event summary fetched: ${eventName}`, {
+    eventName,
+    totalEvents,
+    totalUniqueUsers,
+    days
+  });
+
+  return {
+    totalEvents,
+    totalUniqueUsers,
+    averageEventsPerDay,
+    averageUsersPerDay,
+    dailyData
+  };
 };
 

@@ -3,6 +3,7 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 
 import { useMasterData } from '@/hooks/useMasterData';
+import { analytics } from '@/lib/analytics';
 // colors.tsは削除され、globals.cssで一元管理
 
 interface RankRangeSliderProps {
@@ -10,9 +11,11 @@ interface RankRangeSliderProps {
   value: [number, number];
   onChange: (value: [number, number]) => void;
   className?: string;
+  sliderLabel?: string; // スライダーのラベルを識別するためのプロパティ（自動追跡用）
+  disableTracking?: boolean; // イベント追跡を無効化するオプション
 }
 
-export default function RankRangeSlider({ gameId, value, onChange, className = '' }: RankRangeSliderProps) {
+export default function RankRangeSlider({ gameId, value, onChange, className = '', sliderLabel, disableTracking = false }: RankRangeSliderProps) {
   const [isDragging, setIsDragging] = useState<'min' | 'max' | null>(null);
   const pendingOverlapRef = useRef(false);
   const dragStartXRef = useRef<number | null>(null);
@@ -51,11 +54,23 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
     const clampedIndex = Math.max(0, Math.min(GAME_RANKS.length - 1, rankIndex));
 
     if (activeHandle === 'min' && clampedIndex <= value[1]) {
-      onChange([clampedIndex, value[1]]);
+      const newValue: [number, number] = [clampedIndex, value[1]];
+      onChange(newValue);
+      // スライダー操作イベントを自動追跡
+      if (!disableTracking) {
+        const label = sliderLabel || `rank_range_${gameId}`;
+        analytics.trackSliderChange(label, newValue);
+      }
     } else if (activeHandle === 'max' && clampedIndex >= value[0]) {
-      onChange([value[0], clampedIndex]);
+      const newValue: [number, number] = [value[0], clampedIndex];
+      onChange(newValue);
+      // スライダー操作イベントを自動追跡
+      if (!disableTracking) {
+        const label = sliderLabel || `rank_range_${gameId}`;
+        analytics.trackSliderChange(label, newValue);
+      }
     }
-  }, [isDragging, value, onChange, GAME_RANKS.length, resolveOverlapHandle]);
+  }, [isDragging, value, onChange, GAME_RANKS.length, resolveOverlapHandle, gameId, sliderLabel, disableTracking]);
 
   const handleTouchMove = useCallback((e: TouchEvent) => {
     if (!isDragging || !sliderRef.current) return;
@@ -78,11 +93,23 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
     const clampedIndex = Math.max(0, Math.min(GAME_RANKS.length - 1, rankIndex));
 
     if (activeHandle === 'min' && clampedIndex <= value[1]) {
-      onChange([clampedIndex, value[1]]);
+      const newValue: [number, number] = [clampedIndex, value[1]];
+      onChange(newValue);
+      // スライダー操作イベントを自動追跡
+      if (!disableTracking) {
+        const label = sliderLabel || `rank_range_${gameId}`;
+        analytics.trackSliderChange(label, newValue);
+      }
     } else if (activeHandle === 'max' && clampedIndex >= value[0]) {
-      onChange([value[0], clampedIndex]);
+      const newValue: [number, number] = [value[0], clampedIndex];
+      onChange(newValue);
+      // スライダー操作イベントを自動追跡
+      if (!disableTracking) {
+        const label = sliderLabel || `rank_range_${gameId}`;
+        analytics.trackSliderChange(label, newValue);
+      }
     }
-  }, [isDragging, value, onChange, GAME_RANKS.length, resolveOverlapHandle]);
+  }, [isDragging, value, onChange, GAME_RANKS.length, resolveOverlapHandle, gameId, sliderLabel, disableTracking]);
 
   const handleMouseUp = useCallback(() => {
     setIsDragging(null);

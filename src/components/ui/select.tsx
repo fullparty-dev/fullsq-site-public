@@ -5,8 +5,27 @@ import { Check, ChevronDown, ChevronUp } from "lucide-react"
 import * as React from "react"
 
 import { cn } from "@/lib/utils"
+import { analytics } from "@/lib/analytics"
 
-const Select = SelectPrimitive.Root
+// Selectコンポーネントを拡張してイベント追跡を追加
+const Select = (({ selectLabel, onValueChange, ...props }: React.ComponentPropsWithoutRef<typeof SelectPrimitive.Root> & {
+  selectLabel?: string; // Selectのラベルを識別するためのプロパティ
+}) => {
+  const handleValueChange = (value: string) => {
+    if (selectLabel) {
+      analytics.trackSelectChange(selectLabel, value);
+    }
+    onValueChange?.(value);
+  };
+
+  return (
+    <SelectPrimitive.Root
+      {...props}
+      onValueChange={handleValueChange}
+    />
+  );
+}) as typeof SelectPrimitive.Root;
+Select.displayName = "Select"
 
 const SelectGroup = SelectPrimitive.Group
 

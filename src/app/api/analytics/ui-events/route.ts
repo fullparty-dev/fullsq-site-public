@@ -1,0 +1,82 @@
+import { NextRequest, NextResponse } from 'next/server';
+
+import { logger } from '@/lib/logger';
+import { prisma } from '@/lib/prisma';
+import { createServerSupabaseClient } from '@/lib/supabase';
+
+// UIイベントを保存するAPIエンドポイント
+// 認証はオプショナル（ログインしていないユーザーも追跡可能）
+export async function POST(request: NextRequest) {
+  try {
+    // 認証ヘッダーからトークンを取得（オプショナル）
+    let userId: string | null = null;
+    const authHeader = request.headers.get('authorization');
+    
+    if (authHeader && authHeader.startsWith('Bearer ')) {
+      const token = authHeader.substring(7);
+      const supabase = createServerSupabaseClient();
+      const { data: { user } } = await supabase.auth.getUser(token);
+      if (user) {
+        userId = user.id;
+      }
+    }
+
+    const body = await request.json();
+    const { 
+      eventName,
+      eventData,
+      location
+    } = body;
+
+    // 必須フィールドの検証
+    if (!eventName) {
+      return NextResponse.json(
+        { error: 'eventNameは必須です' },
+        { status: 400 }
+      );
+    }
+
+    // IPアドレスとUser-Agentを取得
+    const ipAddress = request.headers.get('x-forwarded-for') || 
+                      request.headers.get('x-real-ip') || 
+                      null;
+    const userAgent = request.headers.get('user-agent') || null;
+
+    // UIイベントの保存
+    const uiEvent = await prisma.uIEvent.create({
+      data: {
+        userId: userId,
+        eventName,
+        eventData: eventData || {},
+        location: location || null,
+        userAgent,
+        ipAddress
+      }
+    });
+
+    // ログ（開発環境のみ詳細ログ）
+    if (process.env.NODE_ENV === 'development') {
+      const logContext: Record<string, unknown> = {
+        eventId: uiEvent.id,
+        eventName
+      };
+      if (userId) {
+        logContext.userId = userId;
+      }
+      logger.info('UI event saved', logContext);
+    }
+
+    return NextResponse.json({
+      success: true,
+      eventId: uiEvent.id
+    }, { status: 201 });
+    
+  } catch (error) {
+    logger.error('UI event save error', error as Error);
+    return NextResponse.json(
+      { error: 'Internal server error' },
+      { status: 500 }
+    );
+  }
+}
+

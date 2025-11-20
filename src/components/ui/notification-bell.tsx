@@ -12,6 +12,7 @@ import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useApiDebounce } from '@/hooks/useDebounce';
 import { getAuthToken } from '@/lib/auth';
+import { analytics } from '@/lib/analytics';
 import type { Notification } from '@prisma/client';
 
 export function NotificationBell() {
@@ -80,6 +81,9 @@ export function NotificationBell() {
       });
 
       if (response.ok) {
+        // 通知既読イベントを追跡
+        analytics.trackNotificationRead(notificationId, false);
+        
         setRecentNotifications(prev => 
           prev.map(notification => 
             notification.id === notificationId 
@@ -105,6 +109,13 @@ export function NotificationBell() {
       });
 
       if (response.ok) {
+        // 一括既読イベントを追跡
+        recentNotifications.forEach(notification => {
+          if (!notification.isRead) {
+            analytics.trackNotificationRead(notification.id, true);
+          }
+        });
+        
         // ローカル状態を更新
         setRecentNotifications(prev => 
           prev.map(notification => ({ ...notification, isRead: true }))
@@ -303,11 +314,18 @@ export function NotificationBell() {
                     !notification.isRead ? 'before:absolute before:top-0 before:left-0 before:w-0 before:h-0 before:border-l-[16px] before:border-l-[hsl(var(--state-error))] before:border-b-[16px] before:border-b-transparent before:z-10' : ''
                   }`}
                   onClick={() => {
+                    // 通知クリックイベントを追跡
+                    analytics.trackNotificationClick(notification.type, notification.id);
+                    
                     // 通知を既読にする
                     if (!notification.isRead) {
                       markAsRead(notification.id);
                     }
-                    // ページ遷移は削除
+                    
+                    // linkUrlがある場合は遷移
+                    if (notification.linkUrl) {
+                      router.push(notification.linkUrl);
+                    }
                   }}
                 >
                   <div className="flex items-start gap-3 w-full">

@@ -210,7 +210,10 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, onRef
             <Button
               variant="outline"
               size="sm"
-              onClick={onLeaveParty}
+              onClick={() => {
+                // イベント追跡はButtonコンポーネントで自動的に行われる
+                onLeaveParty();
+              }}
               disabled={isRefreshing}
               className="text-[hsl(var(--state-error))] border-[hsl(var(--state-error))] hover:bg-[hsl(var(--state-error))] hover:text-[hsl(var(--ui-white))]"
             >
