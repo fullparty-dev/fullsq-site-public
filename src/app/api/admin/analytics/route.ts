@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { fetchRealtimeActiveUsers } from '@/lib/ga4';
+import { getCachedRealtimeActiveUsers } from '@/lib/ga4';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 
@@ -54,8 +54,10 @@ export async function GET(request: NextRequest) {
       );
     }
 
+    // キャッシュからGA4のアクティブユーザー数を取得
+    // refreshRealtime=trueの場合は強制更新（キャッシュを無視してGA4 APIを呼ぶ）
     const refreshRealtime = request.nextUrl.searchParams.get('refreshRealtime') === 'true';
-    const realtimeActiveUsers = refreshRealtime ? await fetchRealtimeActiveUsers() : null;
+    const realtimeActiveUsers = await getCachedRealtimeActiveUsers(refreshRealtime);
 
     // 現在時刻
     const now = new Date();

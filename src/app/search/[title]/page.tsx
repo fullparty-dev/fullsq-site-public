@@ -17,13 +17,11 @@ import { Button } from '@/components/ui/button';
 import { CreatePartyButton } from '@/components/ui/create-party-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { PartyLimitDialog } from '@/components/ui/party-limit-dialog';
-import { PullToRefreshIndicator } from '@/components/ui/pull-to-refresh-indicator';
 import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useMasterData } from '@/hooks/useMasterData';
 import { usePartyStatus } from '@/hooks/usePartyStatus';
-import { usePullToRefresh } from '@/hooks/usePullToRefresh';
 import { getParties, joinParty, type PartyWithDetails } from '@/lib/api/parties';
 import { useGameStore } from '@/store/useGameStore';
 
@@ -49,12 +47,25 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const [isJoining, setIsJoining] = useState(false); // 参加処理中の状態を追加
   const [selectedRoles, setSelectedRoles] = useState<string[]>([]); // 選択されたロール（複数）
   const [isRefreshing, setIsRefreshing] = useState(false); // 手動更新中の状態
+  const [onlineUsers, setOnlineUsers] = useState<number | null>(null); // オンライン数
+
+  // オンライン数を取得する関数
+  const fetchOnlineUsers = useCallback(async () => {
+    try {
+      const response = await fetch('/api/stats/online-users');
+      const result = await response.json();
+      if (result.success) {
+        setOnlineUsers(result.data.onlineUsers);
+      }
+    } catch (_error) {
+      // エラーは無視（オンライン数が取得できなくてもパーティ表示は続行）
+    }
+  }, []);
 
   // パーティデータを再取得する関数
-  const refetchParties = useCallback(async (fromPullRefresh = false) => {
+  const refetchParties = useCallback(async (showLoading = false) => {
     try {
-      // プルツーリフレッシュ時はローディング状態にしない
-      if (!fromPullRefresh) {
+      if (showLoading) {
         setLoading(true);
       }
       setError(null);
@@ -71,25 +82,25 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       // エラーログは既にUIで通知するためconsoleは不要
       setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
     } finally {
-      // プルツーリフレッシュ時はローディング状態にしない
-      if (!fromPullRefresh) {
+      if (showLoading) {
         setLoading(false);
       }
     }
   }, [title, urlMode]);
 
-  // プルツーリフレッシュの設定
-  const pullToRefresh = usePullToRefresh({
-    onRefresh: async () => {
-      await refetchParties(true);
-    },
-    enabled: true // モバイルでのみ有効化したい場合は条件を追加
-  });
-
   // 手動更新ハンドラー
   const handleManualRefresh = async () => {
     setIsRefreshing(true);
-    await refetchParties();
+    const startTime = Date.now();
+    await Promise.all([
+      refetchParties(false), // 手動更新時はloading表示しない
+      fetchOnlineUsers() // 念のため明示的に呼ぶ（refetchParties内でも呼ばれるが問題ない）
+    ]);
+    // 最低300msはアニメーションを表示（体感速度向上のため）
+    const elapsed = Date.now() - startTime;
+    if (elapsed < 300) {
+      await new Promise(resolve => setTimeout(resolve, 300 - elapsed));
+    }
     setIsRefreshing(false);
   };
 
@@ -235,12 +246,16 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
   }, [urlMode, masterData]);
 
-  // パーティデータを取得
+  // パーティデータを取得（初回読み込み時のみloading表示）
   useEffect(() => {
     if (masterData) {
-      refetchParties();
+      refetchParties(true); // 初回読み込み時はloading表示
+      // 初回読み込み時のみアクティブユーザー数を取得（サイト全体の統計のため、ゲームやフィルタ変更時は更新しない）
+      fetchOnlineUsers();
     }
-  }, [refetchParties, masterData]);
+  }, [refetchParties, masterData, fetchOnlineUsers]);
+
+  // フィルタ変更時はアクティブユーザー数を更新しない（サイト全体の統計のため）
 
   // マスターデータが読み込み中の場合はスケルトン表示（体感速度UP）
   if (masterDataLoading) {
@@ -349,9 +364,13 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       return false;
     }
     
-    // 成立条件フィルター
-    if (filters.requireFull.length > 0 && !filters.requireFull.includes(party.requireFull)) {
-      return false;
+    // 成立条件フィルター（フルパーティで成立のみ）
+    if (filters.requireFull.length > 0 && filters.requireFull.includes(true)) {
+      // フルパーティで成立のみが選択されている場合
+      // requireFull === true かつ 満員（memberCount === maxMembers）のパーティのみ表示
+      if (!party.requireFull || (party.members?.length || 0) !== party.maxMembers) {
+        return false;
+      }
     }
     
     // 開始時刻フィルターは削除 - ソート処理で優先度を決める
@@ -438,18 +457,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   });
 
   return (
-      <div
-          onTouchStart={pullToRefresh.onTouchStart}
-          onTouchMove={pullToRefresh.onTouchMove}
-          onTouchEnd={pullToRefresh.onTouchEnd}
-          className="min-h-screen bg-background"
-          style={{ 
-            touchAction: 'pan-y',
-          overscrollBehavior: 'contain'
-        }}
-      >
-
-      
+      <div className="min-h-screen bg-background">
       <SearchHeader 
         filters={filters}
         onFiltersChange={setFilters}
@@ -459,40 +467,53 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         modeId={urlMode}
         onGameChange={handleGameChange}
       />
-      <div 
-        className="flex justify-center pb-1 transition-transform duration-300 ease-out relative"
-        style={{
-          transform: `translateY(${Math.max(0, pullToRefresh.pullDistance * 0.3)}px)`,
-          paddingTop: `${Math.max(24, 24 + pullToRefresh.pullDistance * 0.3)}px`
-        }}
-      >
-        <PullToRefreshIndicator
-          isVisible={pullToRefresh.shouldShowIndicator}
-          isRefreshing={pullToRefresh.isRefreshing}
-          progress={pullToRefresh.progress}
-          pullDistance={pullToRefresh.pullDistance}
-        />
-        <div className="w-full max-w-2xl px-2 pt-20">
-          {/* 更新ボタン */}
-          {!loading && !error && (
-            <div className="flex justify-center mb-4">
-              <Button
-                variant="secondary"
-                size="sm"
-                onClick={handleManualRefresh}
-                disabled={isRefreshing}
-                className="text-xs"
-              >
-                <RefreshCw className={`h-3 w-3 mr-1 ${isRefreshing ? 'animate-spin' : ''}`} />
-                状態を更新
-              </Button>
-            </div>
+      <main className="pt-28">
+        <div className="max-w-2xl mx-auto px-2 pb-4">
+          {/* アクティブユーザー数表示と更新ボタン（常に表示） */}
+          {!error && (
+            <>
+              <div className="flex items-center justify-between mb-4 px-2">
+                <div className="flex-1"></div>
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={handleManualRefresh}
+                  disabled={isRefreshing || loading}
+                  className="text-xs"
+                >
+                  <RefreshCw className={`h-3 w-3 mr-1 ${isRefreshing ? 'animate-spin' : ''}`} />
+                  更新
+                </Button>
+                <div className="flex-1 flex justify-end">
+                  <div className="text-xs text-muted-foreground text-center">
+                    <div>アクティブユーザー</div>
+                    {onlineUsers !== null ? (
+                      <div className={`font-semibold text-foreground ${isRefreshing ? 'opacity-50' : ''}`}>
+                        {isRefreshing ? (
+                          <span className="inline-flex items-center gap-1">
+                            <RefreshCw className="h-3 w-3 animate-spin" />
+                            {onlineUsers.toLocaleString()}人
+                          </span>
+                        ) : (
+                          `${onlineUsers.toLocaleString()}人`
+                        )}
+                      </div>
+                    ) : (
+                      <div className="flex items-center justify-center gap-1">
+                        <RefreshCw className="h-3 w-3 animate-spin" />
+                        <span className="text-muted-foreground">読み込み中</span>
+                      </div>
+                    )}
+                  </div>
+                </div>
+              </div>
+              <div className="flex justify-center mb-4">
+                <div className="w-1/3 border-t border-border"></div>
+              </div>
+            </>
           )}
 
           <div className="flex justify-center">
-            {loading && (
-              <div className="text-muted-foreground py-8">パーティを読み込み中...</div>
-            )}
             {error && (
               <div className="text-destructive py-8">エラー: {error}</div>
             )}
@@ -544,9 +565,18 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
             )}
           </div>
         </div>
-      </div>
+      </main>
 
-      <CreatePartyButton gameId={title} />
+      <div className="relative">
+        <CreatePartyButton gameId={title} />
+        {sortedParties.length === 0 && (
+          <div className="fixed bottom-24 right-6 w-14 h-14 rounded-full z-40 pointer-events-none">
+            <div className="absolute inset-0 rounded-full border-2 border-amber-400/60 animate-ping" style={{ animationDuration: '3s' }}></div>
+            <div className="absolute inset-0 rounded-full border-2 border-amber-400/40 animate-ping" style={{ animationDelay: '1.5s', animationDuration: '3s' }}></div>
+            <div className="absolute inset-0 rounded-full border-2 border-amber-400/20 animate-ping" style={{ animationDelay: '3s', animationDuration: '3s' }}></div>
+          </div>
+        )}
+      </div>
 
       <Dialog open={isJoinConfirmDialogOpen} onOpenChange={setIsJoinConfirmDialogOpen}>
         <DialogContent className="max-w-lg p-6">
