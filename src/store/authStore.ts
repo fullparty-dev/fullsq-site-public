@@ -51,7 +51,7 @@ interface AuthState {
   signup: (email: string, password: string, displayId?: string) => Promise<AuthError | null>
   setUser: (user: SupabaseAuthUser | null) => void
   fetchUserData: () => Promise<AuthError | null>
-  updateProfile: (data: { name: string; bio?: string; devices?: string[] }) => Promise<AuthError | null>
+  updateProfile: (data: { name: string; bio?: string; devices?: string }) => Promise<AuthError | null>
   initialize: () => Promise<void>
   clearError: () => void
   clearAuth: () => Promise<void>
@@ -618,7 +618,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
     }
   },
 
-  updateProfile: async (data: { name: string; bio?: string; devices?: string[]; avatarUrl?: string; bannerUrl?: string; clipUrl?: string }) => {
+  updateProfile: async (data: { name: string; bio?: string; devices?: string; avatarUrl?: string; bannerUrl?: string; clipUrl?: string }) => {
     const { user } = get()
     if (!user) {
       const authError = { message: 'User not authenticated' }

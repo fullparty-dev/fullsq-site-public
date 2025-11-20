@@ -29,7 +29,7 @@ interface AdminUser {
   bannerUrl?: string;
   bio?: string;
   clipUrl?: string;
-  devices: string[];
+  devices: string | null;
   createdAt: string;
   updatedAt: string;
   createdBy: string;
@@ -327,7 +327,7 @@ export default function AdminUserInfoPage() {
                           <div><span className="font-medium">招待コード:</span> {user.inviteCode}</div>
                           <div><span className="font-medium">使用招待コード:</span> {user.usedInviteCode || 'なし'}</div>
                           <div><span className="font-medium">自己紹介:</span> {user.bio || 'なし'}</div>
-                          <div><span className="font-medium">デバイス:</span> {user.devices.length > 0 ? user.devices.join(', ') : 'なし'}</div>
+                          <div><span className="font-medium">デバイス:</span> {user.devices || 'なし'}</div>
                           <div><span className="font-medium">特別フラグ:</span> {user.specialFlags && user.specialFlags.length > 0 ? user.specialFlags.join(', ') : 'なし'}</div>
                         </div>
                       </div>

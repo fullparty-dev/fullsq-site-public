@@ -7,12 +7,13 @@ import { useRouter } from "next/navigation";
 import { useState, useRef, useEffect } from "react";
 
 import { Avatar } from "@/components/ui/avatar";
-import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { ImageCropModal } from "@/components/ui/image-crop-modal";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/useAuth";
+import { useMasterData } from "@/hooks/useMasterData";
 import { getImageUrl } from "@/lib/constants/defaultImages";
 import { uploadProfileImage, uploadProfileVideo } from "@/lib/storage";
 
@@ -43,10 +44,12 @@ export default function ProfileForm() {
 
   const [name, setName] = useState("");
   const [bio, setBio] = useState("");
-  const [devices, setDevices] = useState<string[]>([]);
+  const [device, setDevice] = useState<string | undefined>(undefined);
   const [avatarUrl, setAvatarUrl] = useState("");
   const [bannerUrl, setBannerUrl] = useState("");
   const [clipUrl, setClipUrl] = useState("");
+
+  const { data: masterData, loading: masterDataLoading } = useMasterData();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -65,19 +68,19 @@ export default function ProfileForm() {
     if (userData) {
       setName(userData.name || "");
       setBio(enforceBioConstraints(userData.bio || ""));
-      setDevices(userData.devices || []);
+      // 既存データが配列の場合、最初の要素を取得（マイグレーション前のデータ対応）
+      const userDevices = userData.devices;
+      if (Array.isArray(userDevices)) {
+        setDevice(userDevices.length > 0 ? userDevices[0] : undefined);
+      } else {
+        setDevice(userDevices || undefined);
+      }
       setAvatarUrl(userData.avatarUrl || "");
       setBannerUrl(userData.bannerUrl || "");
       setClipUrl(userData.clipUrl || "");
     }
     setLoading(false);
   }, [userData]);
-
-  const toggleDevice = (device: string) => {
-    setDevices((prev) =>
-      prev.includes(device) ? prev.filter((d) => d !== device) : [...prev, device]
-    );
-  };
 
   // 画像選択時の処理
   const handleImageSelect = (file: File, type: 'avatar' | 'banner') => {
@@ -153,7 +156,7 @@ export default function ProfileForm() {
       const profileData = {
         name: (name || "").trim(),
         ...(bio !== undefined ? { bio: normalizedBio } : {}),
-        ...(devices.length > 0 ? { devices } : {}),
+        ...(device ? { devices: device } : {}),
         ...(finalAvatarUrl ? { avatarUrl: finalAvatarUrl } : {}),
         ...(finalBannerUrl ? { bannerUrl: finalBannerUrl } : {}),
         ...(finalClipUrl ? { clipUrl: finalClipUrl } : {}),
@@ -178,7 +181,7 @@ export default function ProfileForm() {
     }
   };
 
-  if (loading) {
+  if (loading || masterDataLoading) {
     return (
       <div className="p-4 bg-background">
         <p className="text-sm text-muted-foreground">読み込み中...</p>
@@ -290,27 +293,24 @@ export default function ProfileForm() {
         </div>
 
         <div className="flex justify-between items-start bg-card border border-border rounded p-3">
-          <label className="text-xs font-medium text-foreground w-24 pt-1">使用デバイス</label>
-          <div className="flex flex-wrap gap-1 w-full">
-            {["PC", "PS", "Switch", "Xbox"].map((d) => (
-              <Badge
-                key={d}
-                variant={devices.includes(d) ? "filterSelected" : "filter"}
-                className="min-w-[48px] h-[32px] px-1 py-[1px] text-[10px] cursor-pointer flex items-center justify-center active:bg-card-inner active:text-muted-foreground"
-                onClick={() => toggleDevice(d)}
-              >
-                <div className="flex flex-col items-center text-center leading-tight">
-                  <span>{d}</span>
-                  <Image
-                    src={`/assets/icons/devices/${d}.png`}
-                    alt={d}
-                    width={16}
-                    height={16}
-                    className={`${devices.includes(d) ? "" : "opacity-40"} mt-0.5`}
-                  />
-                </div>
-              </Badge>
-            ))}
+          <label className="text-xs font-medium text-foreground w-24 pt-1">ゲーム環境</label>
+          <div className="w-full">
+            <Select
+              value={device || ""}
+              onValueChange={(value) => setDevice(value || undefined)}
+            >
+              <SelectTrigger className="w-full text-xs sm:text-sm">
+                <SelectValue placeholder="デバイスを選択" />
+              </SelectTrigger>
+              <SelectContent>
+                <SelectItem value="">未選択</SelectItem>
+                {masterData?.devices.map((d) => (
+                  <SelectItem key={d.id} value={d.id.toLowerCase()}>
+                    {d.name}
+                  </SelectItem>
+                ))}
+              </SelectContent>
+            </Select>
           </div>
         </div>
 

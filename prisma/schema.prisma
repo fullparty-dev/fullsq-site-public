@@ -15,7 +15,7 @@ model User {
   bannerUrl            String?
   bio                  String?
   clipUrl              String?
-  devices              String[]           @default([])
+  devices              String?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
   createdBy            String

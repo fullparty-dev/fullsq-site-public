@@ -139,25 +139,37 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
           </div>
 
           {/* サービスID + デバイス */}
-          <div className="mt-4 mb-4">
-            <div className="flex items-center gap-2">
-              <h3 className="text-sm text-foreground flex items-center gap-2">
-                <span className="w-1 h-4 bg-secondary rounded-full"></span>
-                デバイス
-              </h3>
-              <div className="flex items-center gap-1">
-                {user.devices?.map((d) => (
-                  <Image
-                    key={d}
-                    src={`/assets/icons/devices/${d}.png`}
-                    alt={d}
-                    width={20}
-                    height={20}
-                  />
-                ))}
+          {user.devices && (
+            <div className="mt-4 mb-4">
+              <div className="flex items-center gap-2">
+                <h3 className="text-sm text-foreground flex items-center gap-2">
+                  <span className="w-1 h-4 bg-secondary rounded-full"></span>
+                  ゲーム環境
+                </h3>
+                <div className="flex items-center gap-1">
+                  {/* 既存データが配列の場合、最初の要素を表示（マイグレーション前のデータ対応） */}
+                  {Array.isArray(user.devices) ? (
+                    user.devices.length > 0 && (
+                      <Image
+                        key={user.devices[0]}
+                        src={`/assets/icons/devices/${user.devices[0]}.png`}
+                        alt={user.devices[0]}
+                        width={20}
+                        height={20}
+                      />
+                    )
+                  ) : (
+                    <Image
+                      src={`/assets/icons/devices/${user.devices}.png`}
+                      alt={user.devices}
+                      width={20}
+                      height={20}
+                    />
+                  )}
+                </div>
               </div>
             </div>
-          </div>
+          )}
 
           {/* クリップ */}
           <div className="mb-6">
