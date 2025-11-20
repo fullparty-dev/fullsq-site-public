@@ -12,6 +12,13 @@ export async function GET() {
   try {
     const activeUsers = await getCachedRealtimeActiveUsers(false);
     
+    logger.info('Online users API response', {
+      activeUsers,
+      activeUsersType: typeof activeUsers,
+      isNull: activeUsers === null,
+      isZero: activeUsers === 0
+    });
+    
     return NextResponse.json({
       success: true,
       data: {
@@ -20,7 +27,10 @@ export async function GET() {
       }
     });
   } catch (error) {
-    logger.error('Failed to get online users count', error as Error);
+    const errorObj = error instanceof Error ? error : new Error(String(error));
+    logger.error('Failed to get online users count', errorObj, {
+      errorType: error?.constructor?.name
+    });
     
     // エラー時も0を返す（フロントエンドでエラーハンドリングしやすくする）
     return NextResponse.json({
@@ -29,7 +39,8 @@ export async function GET() {
         onlineUsers: 0,
         timestamp: new Date().toISOString()
       },
-      error: 'Failed to get online users count'
+      error: 'Failed to get online users count',
+      errorMessage: errorObj.message
     });
   }
 }

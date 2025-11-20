@@ -44,13 +44,36 @@ const getServiceAccountCredentials = (): ServiceAccountCredentials | null => {
   const explicitKey = process.env.GA4_SERVICE_ACCOUNT_PRIVATE_KEY;
 
   if (explicitEmail && explicitKey) {
+    logger.info('Using explicit GA4 service account credentials', {
+      hasEmail: Boolean(explicitEmail),
+      hasKey: Boolean(explicitKey),
+      emailLength: explicitEmail.length,
+      keyLength: explicitKey.length
+    });
     return {
       clientEmail: explicitEmail,
       privateKey: explicitKey
     };
   }
 
-  return parseServiceAccountJson();
+  const jsonCredentials = parseServiceAccountJson();
+  if (jsonCredentials) {
+    logger.info('Using JSON GA4 service account credentials', {
+      hasEmail: Boolean(jsonCredentials.clientEmail),
+      hasKey: Boolean(jsonCredentials.privateKey),
+      emailLength: jsonCredentials.clientEmail.length,
+      keyLength: jsonCredentials.privateKey.length
+    });
+  } else {
+    logger.warn('No GA4 service account credentials found', {
+      hasExplicitEmail: Boolean(explicitEmail),
+      hasExplicitKey: Boolean(explicitKey),
+      hasJsonEnv: Boolean(process.env.GA4_SERVICE_ACCOUNT_JSON),
+      jsonLength: process.env.GA4_SERVICE_ACCOUNT_JSON?.length ?? 0
+    });
+  }
+
+  return jsonCredentials;
 };
 
 export const fetchRealtimeActiveUsers = async (): Promise<number | null> => {
@@ -58,9 +81,13 @@ export const fetchRealtimeActiveUsers = async (): Promise<number | null> => {
   const credentials = getServiceAccountCredentials();
 
   if (!propertyId || !credentials) {
-    logger.info('GA4 credentials or property id not configured, skipping realtime fetch', {
+    logger.warn('GA4 credentials or property id not configured, skipping realtime fetch', {
       propertyConfigured: Boolean(propertyId),
-      credentialsConfigured: Boolean(credentials)
+      propertyIdLength: propertyId?.length ?? 0,
+      credentialsConfigured: Boolean(credentials),
+      hasEmail: Boolean(credentials?.clientEmail),
+      hasKey: Boolean(credentials?.privateKey),
+      envKeys: Object.keys(process.env).filter(k => k.includes('GA4'))
     });
     return null;
   }
@@ -77,6 +104,12 @@ export const fetchRealtimeActiveUsers = async (): Promise<number | null> => {
       auth
     });
 
+    logger.info('Calling GA4 realtime API', {
+      propertyId,
+      hasAuth: Boolean(auth),
+      email: credentials.clientEmail.substring(0, 10) + '...' // ログに完全なメールアドレスを出さない
+    });
+
     const response = await analyticsData.properties.runRealtimeReport({
       property: `properties/${propertyId}`,
       requestBody: {
@@ -84,12 +117,63 @@ export const fetchRealtimeActiveUsers = async (): Promise<number | null> => {
       }
     });
 
-    const valueString = response.data.rows?.[0]?.metricValues?.[0]?.value;
+    // レスポンスの構造を確認
+    if (!response.data || !response.data.rows || response.data.rows.length === 0) {
+      // アクティブユーザーが0人の場合、rowsが空になる可能性がある
+      // この場合、0を返す（nullではなく）
+      logger.info('GA4 realtime report: no rows (likely 0 active users)', {
+        hasData: Boolean(response.data),
+        hasRows: Boolean(response.data?.rows),
+        rowCount: response.data?.rows?.length ?? 0
+      });
+      return 0;
+    }
+
+    const firstRow = response.data.rows[0];
+    if (!firstRow || !firstRow.metricValues || firstRow.metricValues.length === 0) {
+      logger.warn('GA4 realtime report: row exists but no metric values', {
+        hasRow: Boolean(firstRow),
+        hasMetricValues: Boolean(firstRow?.metricValues),
+        metricValuesCount: firstRow?.metricValues?.length ?? 0
+      });
+      return null;
+    }
+
+    const valueString = firstRow.metricValues[0]?.value;
     const parsed = valueString ? Number(valueString) : null;
 
-    return Number.isFinite(parsed) ? parsed : null;
+    // デバッグ用ログ
+    logger.info('GA4 active users fetched', {
+      valueString,
+      parsed,
+      isFinite: Number.isFinite(parsed),
+      rowCount: response.data.rows.length
+    });
+
+    // 0も有効な値として扱う（アクティブユーザーが0人の場合）
+    if (parsed === null || !Number.isFinite(parsed)) {
+      logger.warn('GA4 active users: invalid parsed value', { valueString, parsed });
+      return null;
+    }
+
+    return parsed;
   } catch (error) {
-    logger.error('Failed to fetch GA4 realtime users', error as Error);
+    const errorObj = error instanceof Error ? error : new Error(String(error));
+    const errorContext: Record<string, unknown> = {
+      propertyId,
+      hasCredentials: Boolean(credentials),
+      errorType: error?.constructor?.name
+    };
+    
+    // Google APIエラーの詳細を取得
+    if (error && typeof error === 'object' && 'response' in error) {
+      const apiError = error as { response?: { status?: number; statusText?: string; data?: unknown } };
+      errorContext.status = apiError.response?.status;
+      errorContext.statusText = apiError.response?.statusText;
+      errorContext.data = apiError.response?.data;
+    }
+    
+    logger.error('Failed to fetch GA4 realtime users', errorObj, errorContext);
     return null;
   }
 };
@@ -119,16 +203,27 @@ export const getCachedRealtimeActiveUsers = async (
   // キャッシュが無効または強制更新の場合、GA4 APIを呼び出す
   const activeUsers = await fetchRealtimeActiveUsers();
   
+  logger.info('getCachedRealtimeActiveUsers result', {
+    forceRefresh,
+    activeUsers,
+    activeUsersType: typeof activeUsers
+  });
+  
   if (activeUsers !== null) {
     // 成功した場合はキャッシュに保存（非同期で実行、エラーは無視）
-    setCache(CACHE_KEY, activeUsers, CACHE_TTL_SECONDS).catch(() => {
-      // キャッシュ保存のエラーは無視（API呼び出しは成功している）
+    await setCache(CACHE_KEY, activeUsers, CACHE_TTL_SECONDS).catch((error) => {
+      logger.error('Failed to cache active users', error as Error);
     });
+    logger.info('Cached active users', { activeUsers, ttl: CACHE_TTL_SECONDS });
   } else {
     // GA4 API呼び出しが失敗した場合、キャッシュから古い値を返す（フォールバック）
     const cached = await getCache<number>(CACHE_KEY);
+    logger.info('GA4 API returned null, checking cache', {
+      cached,
+      cachedType: typeof cached
+    });
     if (cached !== null && typeof cached === 'number') {
-      logger.info('GA4 API failed, using cached value as fallback');
+      logger.info('GA4 API failed, using cached value as fallback', { cached });
       return cached;
     }
   }
