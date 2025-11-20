@@ -25,6 +25,8 @@ export async function GET() {
     debugInfo.activeUsersType = typeof activeUsers;
     debugInfo.isNull = activeUsers === null;
     debugInfo.isZero = activeUsers === 0;
+    debugInfo.activeUsersStringified = JSON.stringify(activeUsers);
+    debugInfo.isUndefined = activeUsers === undefined;
     debugInfo.timestamp = new Date().toISOString();
     
     logger.info('Online users API response', debugInfo);
@@ -42,7 +44,9 @@ export async function GET() {
         hasCredentials: debugInfo.hasServiceAccountJson || (debugInfo.hasServiceAccountEmail && debugInfo.hasServiceAccountKey),
         activeUsersType: debugInfo.activeUsersType,
         isNull: debugInfo.isNull,
-        isZero: debugInfo.isZero
+        isZero: debugInfo.isZero,
+        activeUsersStringified: debugInfo.activeUsersStringified,
+        isUndefined: debugInfo.isUndefined
       } : debugInfo
     });
   } catch (error) {

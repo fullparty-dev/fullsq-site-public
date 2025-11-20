@@ -195,6 +195,14 @@ export const getCachedRealtimeActiveUsers = async (
   // 強制更新でない場合は、まずキャッシュを確認
   if (!forceRefresh) {
     const cached = await getCache<number>(CACHE_KEY);
+    logger.info('Checking cache for active users', {
+      cacheKey: CACHE_KEY,
+      cached,
+      cachedType: typeof cached,
+      isNull: cached === null,
+      isNumber: typeof cached === 'number'
+    });
+    // キャッシュされた値がnumber型でない場合、無視する（古い形式の可能性）
     if (cached !== null && typeof cached === 'number') {
       return cached;
     }
@@ -206,10 +214,14 @@ export const getCachedRealtimeActiveUsers = async (
   logger.info('getCachedRealtimeActiveUsers result', {
     forceRefresh,
     activeUsers,
-    activeUsersType: typeof activeUsers
+    activeUsersType: typeof activeUsers,
+    isNull: activeUsers === null,
+    isUndefined: activeUsers === undefined,
+    isNumber: typeof activeUsers === 'number'
   });
   
-  if (activeUsers !== null) {
+  // 型チェックを厳密にする
+  if (activeUsers !== null && activeUsers !== undefined && typeof activeUsers === 'number') {
     // 成功した場合はキャッシュに保存（非同期で実行、エラーは無視）
     await setCache(CACHE_KEY, activeUsers, CACHE_TTL_SECONDS).catch((error) => {
       logger.error('Failed to cache active users', error as Error);
@@ -218,17 +230,21 @@ export const getCachedRealtimeActiveUsers = async (
   } else {
     // GA4 API呼び出しが失敗した場合、キャッシュから古い値を返す（フォールバック）
     const cached = await getCache<number>(CACHE_KEY);
-    logger.info('GA4 API returned null, checking cache', {
+    logger.info('GA4 API returned null/undefined, checking cache', {
       cached,
-      cachedType: typeof cached
+      cachedType: typeof cached,
+      isNull: cached === null,
+      isNumber: typeof cached === 'number'
     });
-    if (cached !== null && typeof cached === 'number') {
+    // 型チェックを厳密にする
+    if (cached !== null && cached !== undefined && typeof cached === 'number') {
       logger.info('GA4 API failed, using cached value as fallback', { cached });
       return cached;
     }
   }
 
-  return activeUsers;
+  // nullまたはundefinedの場合はnullを返す
+  return activeUsers === undefined ? null : activeUsers;
 };
 
 /**
