@@ -94,37 +94,51 @@ function createBackup() {
     console.log('📦 pg_dumpでデータベース全体をバックアップ中...');
     
     // PostgreSQL 17のpg_dumpを優先的に使用（サーバーが17.4のため）
-    // Homebrewでインストールした場合のパスを確認
-    let pgDumpCmd = 'pg_dump';
+    // 各環境でPostgreSQL 17のpg_dumpを探す
+    let pgDumpCmd: string | null = null;
     const possiblePaths = [
+      // macOS (Homebrew)
       '/opt/homebrew/opt/postgresql@17/bin/pg_dump', // Apple Silicon (M1/M2/M3)
       '/usr/local/opt/postgresql@17/bin/pg_dump',    // Intel Mac
-      'pg_dump'                                       // デフォルト（PATH経由）
+      // Linux (apt-get install postgresql-client-17)
+      '/usr/lib/postgresql/17/bin/pg_dump',          // Ubuntu/Debian
+      '/usr/bin/pg_dump17',                          // 一部のディストリビューション
+      // PATH経由（最後にチェック）
+      'pg_dump'
     ];
     
+    // PostgreSQL 17のpg_dumpを探す
     for (const path of possiblePaths) {
       try {
+        let versionOutput: string;
         if (path === 'pg_dump') {
           // PATH経由のpg_dumpのバージョンを確認
-          const versionOutput = execSync(`pg_dump --version`, { encoding: 'utf-8', stdio: 'pipe' });
-          if (versionOutput.includes('17.')) {
-            pgDumpCmd = path;
-            break;
-          }
+          versionOutput = execSync(`pg_dump --version`, { encoding: 'utf-8', stdio: 'pipe' });
         } else {
           // 特定のパスのpg_dumpが存在するか確認
-          if (fs.existsSync(path)) {
-            const versionOutput = execSync(`"${path}" --version`, { encoding: 'utf-8', stdio: 'pipe' });
-            if (versionOutput.includes('17.')) {
-              pgDumpCmd = path;
-              break;
-            }
+          if (!fs.existsSync(path)) {
+            continue;
           }
+          versionOutput = execSync(`"${path}" --version`, { encoding: 'utf-8', stdio: 'pipe' });
+        }
+        
+        // バージョンが17.xであることを確認
+        if (versionOutput.includes('17.')) {
+          pgDumpCmd = path;
+          console.log(`✅ PostgreSQL 17のpg_dumpを見つけました: ${path} (${versionOutput.trim()})`);
+          break;
         }
       } catch {
         // このパスでは見つからない、次を試す
         continue;
       }
+    }
+    
+    // PostgreSQL 17のpg_dumpが見つからない場合はエラー
+    if (!pgDumpCmd) {
+      throw new Error('PostgreSQL 17のpg_dumpが見つかりません。PostgreSQL 17のクライアントをインストールしてください。\n' +
+        'macOS: brew install postgresql@17\n' +
+        'Ubuntu/Debian: apt-get install postgresql-client-17');
     }
     
     try {
