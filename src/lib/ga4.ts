@@ -190,7 +190,7 @@ export const getCachedRealtimeActiveUsers = async (
   forceRefresh = false
 ): Promise<number | null> => {
   const CACHE_KEY = 'ga4:realtime_active_users';
-  const CACHE_TTL_SECONDS = 10; // 10秒
+  const CACHE_TTL_SECONDS = 60; // 1分
 
   // 強制更新でない場合は、まずキャッシュを確認
   if (!forceRefresh) {

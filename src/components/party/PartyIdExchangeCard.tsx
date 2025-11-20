@@ -61,7 +61,7 @@ export default function PartyIdExchangeCard({
     name: string;
     displayID: string;
     avatarUrl: string | undefined;
-    devices: string[];
+    devices: string | null;
     isCurrentUser: boolean;
     getGameId: (gameId: string) => string;
     getVcId: (vcToolId: string) => string;
@@ -83,7 +83,7 @@ export default function PartyIdExchangeCard({
         name: user.name,
         displayID: user.displayID,
         avatarUrl: user.avatarUrl,
-        devices: [],
+        devices: null,
         isCurrentUser: user.id === currentUserId,
         getGameId: (gameId: string) => gameIds[gameId] || '',
         getVcId: (vcToolId: string) => vcIds[vcToolId] || ''
