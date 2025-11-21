@@ -51,7 +51,6 @@ export async function POST(request: NextRequest) {
     const { error } = updateResult;
 
     if (error) {
-      // エラーログは既にレスポンスで返されるため、console.logは不要
       return NextResponse.json(
         { error: 'パスワードの更新に失敗しました' },
         { status: 500 }
@@ -63,7 +62,6 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (_error) {
-    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json(
       { error: 'サーバーエラーが発生しました' },
       { status: 500 }

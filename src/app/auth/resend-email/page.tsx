@@ -66,7 +66,6 @@ export default function ResendEmailPage() {
         }
       }
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'メール送信中にエラーが発生しました');
     } finally {
       setIsLoading(false);

@@ -150,7 +150,6 @@ export function ProfileIDForm() {
         } catch {
           errorData = { error: `Server error (${response.status})` };
         }
-        // エラーログは既にUIで通知するためconsoleは不要
         
         // エラーメッセージの詳細化
         if (response.status === 500) {
@@ -165,7 +164,6 @@ export function ProfileIDForm() {
       }
     } catch (e: unknown) {
       const msg = e instanceof Error ? e.message : "保存に失敗しました";
-      // エラーログは既にUIで通知するためconsoleは不要
       toast.error("保存に失敗しました", msg);
     } finally {
       setSaving(false);

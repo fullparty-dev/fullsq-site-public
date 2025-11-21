@@ -11,17 +11,7 @@ export function GoogleAnalytics({ measurementId }: GoogleAnalyticsProps) {
   const id = measurementId || GA_MEASUREMENT_ID;
 
   if (!id) {
-    // eslint-disable-next-line no-console
-    console.warn('Google Analytics measurement ID is not set');
-    // eslint-disable-next-line no-console
-    console.warn('Set NEXT_PUBLIC_GA_MEASUREMENT_ID in your .env file');
     return null;
-  }
-
-  // デバッグ用: GA4の読み込み確認（開発環境のみ）
-  if (process.env.NODE_ENV === 'development') {
-    // eslint-disable-next-line no-console
-    console.log('Google Analytics initialized with ID:', id);
   }
 
   return (

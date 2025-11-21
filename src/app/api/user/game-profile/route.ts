@@ -65,7 +65,6 @@ export async function GET(request: NextRequest) {
     });
     
   } catch (_error) {
-    // エラーログは既にレスポンスで返されるため、console.logは不要
     logger.error('Game profile fetch failed', _error as Error)
     return NextResponse.json(
       { 
@@ -205,7 +204,6 @@ export async function PUT(request: NextRequest) {
     });
     
   } catch (_error) {
-    // エラーログは既にレスポンスで返されるため、console.logは不要
     logger.error('Game profile update failed', _error as Error)
     return NextResponse.json(
       { 

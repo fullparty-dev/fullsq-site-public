@@ -115,7 +115,6 @@ export default function UserProfilePage() {
               throw new Error('プロフィールの取得に失敗しました');
             }
           } catch (error) {
-            // エラーログは既にUIで通知するためconsoleは不要
             throw error;
           }
           
@@ -158,7 +157,6 @@ export default function UserProfilePage() {
             throw new Error('プロフィールの取得に失敗しました');
           }
         } catch (error) {
-          // エラーログは既にUIで通知するためconsoleは不要
           throw error;
         }
         

@@ -22,7 +22,6 @@ async function getFileFromBlobUrl(blobUrl: string): Promise<File | null> {
     
     return new File([blob], filename, { type: blob.type })
   } catch (_error) {
-    // エラーログは既にUIで通知するためconsoleは不要
     return null
   }
 }
@@ -76,7 +75,6 @@ async function uploadFileViaPresignedURL(
 
     return { success: true, url: publicUrl }
   } catch (error) {
-    // エラーログは既にUIで通知するためconsoleは不要
     const errorMessage = error instanceof Error ? error.message : 'Upload failed'
     return { success: false, error: errorMessage }
   }
@@ -157,13 +155,11 @@ export async function deleteFile(bucket: string, path: string): Promise<boolean>
       .remove([path])
 
     if (error) {
-      // エラーログは既にUIで通知するためconsoleは不要
       return false
     }
 
     return true
   } catch (_error) {
-    // エラーログは既にUIで通知するためconsoleは不要
     return false
   }
 }

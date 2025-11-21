@@ -747,7 +747,6 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (_error) {
-    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json({ 
       error: '評価の保存に失敗しました',
       details: _error instanceof Error ? _error.message : String(_error)

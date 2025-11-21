@@ -95,7 +95,6 @@ export function CommonHeader({
         setIsSettingsOpen(false);
       }
     } catch (_error) {
-      // エラーログは既にUIで通知するためconsoleは不要
     } finally {
       setIsLoggingOut(false);
     }

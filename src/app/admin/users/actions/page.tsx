@@ -149,7 +149,6 @@ export default function AdminUserActionsPage() {
       const data = await response.json();
       setUsers(data.users || []);
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'ユーザー一覧の取得に失敗しました');
     } finally {
       setLoading(false);
@@ -171,7 +170,6 @@ export default function AdminUserActionsPage() {
       const data = await response.json();
       setAuthUsers(data.users || []);
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'Authユーザー一覧の取得に失敗しました');
     }
   };
@@ -221,7 +219,6 @@ export default function AdminUserActionsPage() {
       setSelectedUser(null);
       setSelectedAuthUser(null);
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', '削除に失敗しました');
     } finally {
       setDeleting(false);
@@ -253,7 +250,6 @@ export default function AdminUserActionsPage() {
           : u
       ));
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', '認証完了に失敗しました');
     } finally {
       setCompletingVerification(false);
@@ -304,7 +300,6 @@ export default function AdminUserActionsPage() {
       setSelectedUser(null);
       setBanReason('');
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'BAN操作に失敗しました');
     } finally {
       setBanning(false);
@@ -351,7 +346,6 @@ export default function AdminUserActionsPage() {
       setSpecialFlagsDialogOpen(false);
       setSelectedUser(null);
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'specialFlags更新に失敗しました');
     } finally {
       setUpdatingSpecialFlags(false);

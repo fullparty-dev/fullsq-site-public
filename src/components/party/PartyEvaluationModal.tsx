@@ -181,7 +181,6 @@ export default function PartyEvaluationModal({
           }
         } catch (_error) {
           // 評価APIが失敗した場合でも退出処理を実行
-          // エラーログは既にUIで通知するためconsoleは不要
           toast.success('評価を完了しました');
         }
       }

@@ -39,7 +39,6 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
       const item = window.localStorage.getItem(key);
       setStoredValue(item ? JSON.parse(item) : initialValue);
     } catch (_error) {
-      // エラーログは既にUIで通知するためconsoleは不要
       setStoredValue(initialValue);
     }
     setIsHydrated(true);
@@ -53,7 +52,6 @@ export function useLocalStorage<T>(key: string, initialValue: T) {
         window.localStorage.setItem(key, JSON.stringify(valueToStore));
       }
     } catch (_error) {
-      // エラーログは既にUIで通知するためconsoleは不要
     }
   };
 

@@ -18,6 +18,34 @@ class Logger {
     return `[${timestamp}] ${level.toUpperCase()}: ${message}${contextStr}`;
   }
 
+  // Sentryにエラーを送信（サーバー側・クライアント側両対応）
+  private sendToSentry(error: Error, message: string, context?: LogContext): void {
+    try {
+      // 動的インポートでSentryを読み込む（サーバー側・クライアント側両対応）
+      // 非同期で送信（エラー送信の失敗でログ処理をブロックしない）
+      const sentryPromise = import('@sentry/nextjs').then((Sentry) => {
+        Sentry.captureException(error, {
+          tags: {
+            logger: 'true',
+            source: typeof window !== 'undefined' ? 'client' : 'server',
+          },
+          extra: {
+            message,
+            context: context || {},
+          },
+        });
+      }).catch(() => {
+        // Sentryが利用できない場合は無視（開発環境など）
+      });
+      
+      // 非同期処理をバックグラウンドで実行（awaitしない）
+      // エラー送信の完了を待たずに処理を続行
+      void sentryPromise;
+    } catch {
+      // Sentryの送信に失敗してもログ出力は続行
+    }
+  }
+
   info(message: string, context?: LogContext): void {
     console.log(this.formatMessage('info', message, context));
   }
@@ -29,6 +57,11 @@ class Logger {
   error(message: string, error?: Error, context?: LogContext): void {
     const errorInfo = error ? ` | Error: ${error.message} | Stack: ${error.stack}` : '';
     console.error(this.formatMessage('error', message + errorInfo, context));
+    
+    // エラーがある場合はSentryにも送信
+    if (error) {
+      this.sendToSentry(error, message, context);
+    }
   }
 
   debug(message: string, context?: LogContext): void {

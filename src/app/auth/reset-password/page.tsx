@@ -66,7 +66,6 @@ function ResetPasswordContent() {
           });
           
           if (error) {
-            // エラーログは既にtoastで表示されるため、console.logは不要
             setStatus('error');
             setErrorMessage('セッションの設定に失敗しました');
             toast.error('エラー', 'セッションの設定に失敗しました');
@@ -76,7 +75,6 @@ function ResetPasswordContent() {
           setStatus('idle'); // セッション設定成功、パスワード入力画面を表示
           
         } catch (_error) {
-          // エラーログは既にtoastで表示されるため、console.logは不要
           setStatus('error');
           setErrorMessage('セッションの設定に失敗しました');
           toast.error('エラー', 'セッションの設定に失敗しました');
@@ -94,7 +92,6 @@ function ResetPasswordContent() {
           });
           
           if (error) {
-            // エラーログは既にtoastで表示されるため、console.logは不要
             setStatus('error');
             setErrorMessage('パスワードリセットリンクが無効または期限切れです');
             toast.error('エラー', 'パスワードリセットリンクが無効または期限切れです');
@@ -104,7 +101,6 @@ function ResetPasswordContent() {
           setStatus('idle'); // 検証成功、パスワード入力画面を表示
           
         } catch (_error) {
-          // エラーログは既にtoastで表示されるため、console.logは不要
           setStatus('error');
           setErrorMessage('パスワードリセットリンクの検証に失敗しました');
           toast.error('エラー', 'パスワードリセットリンクの検証に失敗しました');
@@ -149,7 +145,6 @@ function ResetPasswordContent() {
       const { data: { session }, error: sessionError } = await supabase.auth.getSession();
       
       if (sessionError) {
-        // エラーログは既にtoastで表示されるため、console.logは不要
         setStatus('error');
         setErrorMessage('認証セッションの取得に失敗しました');
         toast.error('エラー', '認証セッションの取得に失敗しました');
@@ -157,7 +152,6 @@ function ResetPasswordContent() {
       }
       
       if (!session) {
-        // エラーログは既にtoastで表示されるため、console.logは不要
         setStatus('error');
         setErrorMessage('認証セッションが見つかりません。パスワードリセットリンクが無効または期限切れの可能性があります。');
         toast.error('エラー', '認証セッションが見つかりません。パスワードリセットリンクが無効または期限切れの可能性があります。');
@@ -170,7 +164,6 @@ function ResetPasswordContent() {
       });
       
       if (error) {
-        // エラーログは既にtoastで表示されるため、console.logは不要
         setStatus('error');
         setErrorMessage(error.message || 'パスワードの変更に失敗しました');
         toast.error('変更失敗', error.message || 'パスワードの変更に失敗しました');
@@ -182,7 +175,6 @@ function ResetPasswordContent() {
         }, 2000);
       }
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       setStatus('error');
       setErrorMessage('パスワード変更中にエラーが発生しました');
       toast.error('エラー', 'パスワード変更中にエラーが発生しました');

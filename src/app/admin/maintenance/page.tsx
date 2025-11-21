@@ -82,7 +82,6 @@ export default function AdminMaintenancePage() {
         setMessage(info.message || '');
       }
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'メンテナンス情報の取得に失敗しました');
     } finally {
       setLoading(false);
@@ -121,7 +120,6 @@ export default function AdminMaintenancePage() {
         throw new Error(data.error || '更新に失敗しました');
       }
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'メンテナンス情報の更新に失敗しました');
     } finally {
       setSaving(false);

@@ -74,7 +74,6 @@ export async function GET(request: NextRequest) {
     })
 
   } catch (_error) {
-    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json(
       { error: 'マッチ履歴の取得に失敗しました' },
       { status: 500 }

@@ -35,7 +35,6 @@ export const useAuth = () => {
       const error = await logout();
       return error;
     } catch (_error) {
-      // エラーログは既にUIで通知するためconsoleは不要
       return { message: 'ログアウト処理中にエラーが発生しました' };
     }
   }, [logout]);

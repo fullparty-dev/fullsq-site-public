@@ -118,7 +118,7 @@ export async function interceptRoute(
       const supabase = createServerSupabaseClient();
       const { data: { user } } = await supabase.auth.getUser(token);
       userId = user?.id;
-  } catch {
+    } catch {
       // 認証エラーは無視
     }
   }
@@ -136,7 +136,14 @@ export async function interceptRoute(
     try {
       const user = await prisma.user.findUnique({
         where: { id: userId },
-        include: { account: true }
+        select: {
+          id: true,
+          account: {
+            select: {
+              accountStatus: true,
+            }
+          }
+        }
       });
 
       if (user?.account?.accountStatus === 'banned') {
@@ -172,7 +179,14 @@ export async function interceptRoute(
     try {
       const user = await prisma.user.findUnique({
         where: { id: userId },
-        include: { account: true }
+        select: {
+          id: true,
+          account: {
+            select: {
+              role: true,
+            }
+          }
+        }
       });
 
       if (!user || user.account?.role !== 'admin') {
@@ -202,7 +216,14 @@ export async function interceptRoute(
     try {
       const user = await prisma.user.findUnique({
         where: { id: userId },
-        include: { account: true }
+        select: {
+          id: true,
+          account: {
+            select: {
+              specialFlags: true,
+            }
+          }
+        }
       });
 
       const isDeveloper = user?.account?.specialFlags?.includes('developer');

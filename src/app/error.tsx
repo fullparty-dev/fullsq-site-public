@@ -1,5 +1,6 @@
 'use client';
 
+import * as Sentry from '@sentry/nextjs';
 import { AlertTriangle, RefreshCw } from 'lucide-react';
 import { useEffect } from 'react';
 
@@ -14,7 +15,15 @@ export default function Error({
   reset: () => void;
 }) {
   useEffect(() => {
-    // エラーログはサーバー側・監視基盤で集約するためconsoleは不要
+    // Sentryにエラーを送信
+    Sentry.captureException(error, {
+      tags: {
+        errorBoundary: 'error',
+      },
+      extra: {
+        digest: error.digest,
+      },
+    });
   }, [error]);
 
   return (

@@ -64,7 +64,6 @@ export async function GET(request: NextRequest) {
       });
       
       if (authError) {
-        // エラーログは既にレスポンスで返されるため、console.logは不要
         return NextResponse.json(
           { error: 'Failed to fetch auth users' },
           { status: 500 }
@@ -119,7 +118,6 @@ export async function GET(request: NextRequest) {
     });
 
   } catch (_error) {
-    // エラーログは既にレスポンスで返されるため、console.logは不要
     
     return NextResponse.json(
       { 

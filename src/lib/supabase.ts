@@ -23,12 +23,8 @@ export const supabase = createClient(supabaseUrl, supabaseAnonKey, {
 
 // 認証状態の変更を監視
 if (typeof window !== 'undefined') {
-  supabase.auth.onAuthStateChange((event, session) => {
-    // 認証状態変更のログ（開発環境のみ）
-    if (process.env.NODE_ENV !== 'production') {
-      // eslint-disable-next-line no-console
-      console.log('[Supabase] Auth state change:', event, session?.user?.id);
-    }
+  supabase.auth.onAuthStateChange((_event, _session) => {
+    // 認証状態変更の監視（ログは出力しない）
   });
 }
 

@@ -76,7 +76,6 @@ export async function DELETE(
     const { error: deleteError } = await supabase.auth.admin.deleteUser(userId);
     
     if (deleteError) {
-      // エラーログは既にレスポンスで返されるため、console.logは不要
       return NextResponse.json(
         { error: 'Failed to delete auth user', details: deleteError.message },
         { status: 500 }
@@ -136,7 +135,6 @@ export async function DELETE(
     });
 
   } catch (_error) {
-    // エラーログは既にレスポンスで返されるため、console.logは不要
     
     return NextResponse.json(
       { 

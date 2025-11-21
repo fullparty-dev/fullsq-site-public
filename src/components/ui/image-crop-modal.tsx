@@ -82,7 +82,6 @@ export function ImageCropModal({
         setIsImageLoading(false);
       });
       reader.addEventListener('error', () => {
-        // エラーログは既にUIで通知するためconsoleは不要
         setIsImageLoading(false);
       });
       reader.readAsDataURL(file);
@@ -176,7 +175,6 @@ export function ImageCropModal({
       onCrop(croppedImageUrl);
       onClose();
     } catch (_error) {
-      // エラーログは既にUIで通知するためconsoleは不要
     } finally {
       setIsProcessing(false);
     }
