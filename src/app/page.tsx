@@ -289,9 +289,11 @@ export default function Home() {
             友達を紹介して、βテスター特典を受け取りましょう!
           </p>
           <p>
-            今ならあなたの招待コードを<strong>2人</strong>が登録すると
+            今なら<strong>紹介1人</strong>＋<strong>ゴールデンタイム初投稿</strong>
             <br />
-            <span className="font-semibold text-amber-300">有料プラン永年無料</span>
+            （金・土の20:00-24:00 startの投稿）で
+            <br />
+            <span className="font-semibold text-amber-300">プレミアム機能が永年無料</span>
             と
             <span className="font-semibold text-amber-300"> βテスタータグ</span>
             をプレゼント!!

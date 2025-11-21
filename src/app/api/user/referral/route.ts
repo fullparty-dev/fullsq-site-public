@@ -5,6 +5,17 @@ import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { createServerSupabaseClient } from '@/lib/supabase';
 
+/**
+ * ゴールデンタイム（金・土の20:00-24:00）かどうかを判定
+ */
+function isGoldenTime(date: Date): boolean {
+  const dayOfWeek = date.getDay(); // 0=日, 1=月, ..., 5=金, 6=土
+  const hours = date.getHours();
+  
+  // 金曜日（5）または土曜日（6）で、20時以上24時未満
+  return (dayOfWeek === 5 || dayOfWeek === 6) && hours >= 20 && hours < 24;
+}
+
 async function handleGET(request: NextRequest) {
   try {
     const authHeader = request.headers.get('authorization');
@@ -44,6 +55,29 @@ async function handleGET(request: NextRequest) {
     const specialFlags = dbUser.account.specialFlags || [];
     const hasBetaTesterFlag = specialFlags.includes('beta_tester');
 
+    // ゴールデンタイム初投稿の有無をチェック
+    const goldenTimeParties = await prisma.party.findMany({
+      where: {
+        creatorId: dbUser.id,
+        deletedAt: null,
+      },
+      select: {
+        startAt: true,
+      },
+      orderBy: {
+        createdAt: 'asc',
+      },
+    });
+
+    let hasGoldenTimePost = false;
+    for (const party of goldenTimeParties) {
+      const startAt = new Date(party.startAt);
+      if (isGoldenTime(startAt)) {
+        hasGoldenTimePost = true;
+        break;
+      }
+    }
+
     return NextResponse.json({
       success: true,
       data: {
@@ -52,6 +86,7 @@ async function handleGET(request: NextRequest) {
         referralCount,
         isBetaTester: hasBetaTesterFlag,
         hasLifetimeFree: hasBetaTesterFlag,
+        hasGoldenTimePost,
       },
     });
   } catch (error) {
