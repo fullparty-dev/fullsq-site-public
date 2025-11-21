@@ -164,6 +164,35 @@ body {
   .bg-gray-100 { background-color: hsl(var(--system-gray-100)); }    /* 非常に明るいグレー背景 */
   
   .border-gray-600 { border-color: hsl(var(--system-gray-600)); }    /* 暗いグレー境界線 */
+  
+  /* ===== ロゴスピナー用のカスタムアニメーション ===== */
+  @keyframes logo-spin {
+    from {
+      transform: rotate(0deg);
+    }
+    to {
+      transform: rotate(360deg);
+    }
+  }
+  
+  @keyframes logo-pulse {
+    0%, 100% {
+      opacity: 1;
+      filter: brightness(1) drop-shadow(0 0 4px rgba(154, 106, 202, 0.3));
+    }
+    50% {
+      opacity: 0.85;
+      filter: brightness(1.2) drop-shadow(0 0 8px rgba(154, 106, 202, 0.5));
+    }
+  }
+  
+  .animate-logo-spin {
+    animation: logo-spin 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  }
+  
+  .animate-logo-pulse {
+    animation: logo-pulse 2s ease-in-out infinite;
+  }
 }
 
 /* ===== スマホでのホバー問題解決 ===== */

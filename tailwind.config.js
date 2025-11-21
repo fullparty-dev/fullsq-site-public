@@ -46,6 +46,27 @@ module.exports = {
 			input: 'hsl(var(--theme-input))',
 			ring: 'hsl(var(--theme-ring))',
   			
+  		},
+  		keyframes: {
+  			'logo-spin': {
+  				'0%': {
+  					transform: 'rotate(0deg)',
+  					opacity: '1',
+  					filter: 'brightness(1) drop-shadow(0 0 4px rgba(154, 106, 202, 0.3))'
+  				},
+  				'50%': {
+  					opacity: '0.85',
+  					filter: 'brightness(1.2) drop-shadow(0 0 8px rgba(154, 106, 202, 0.5))'
+  				},
+  				'100%': {
+  					transform: 'rotate(360deg)',
+  					opacity: '1',
+  					filter: 'brightness(1) drop-shadow(0 0 4px rgba(154, 106, 202, 0.3))'
+  				}
+  			}
+  		},
+  		animation: {
+  			'logo-spin': 'logo-spin 2s cubic-bezier(0.4, 0, 0.2, 1) infinite'
   		}
   	}
   },

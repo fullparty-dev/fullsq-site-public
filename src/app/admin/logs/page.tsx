@@ -153,6 +153,10 @@ export default function AdminLogsPage() {
         return 'ユーザー永久停止';
       case 'admin_user_unban':
         return 'ユーザー解除';
+      case 'admin_notification_send':
+        return '通知送信（個別）';
+      case 'admin_notification_send_bulk':
+        return '通知送信（一括）';
       default:
         return action;
     }
@@ -240,6 +244,8 @@ export default function AdminLogsPage() {
                 <SelectItem value="admin_complete_verification">Supabase Authユーザー強制認証完了</SelectItem>
                 <SelectItem value="admin_user_ban">ユーザー永久停止</SelectItem>
                 <SelectItem value="admin_user_unban">ユーザー解除</SelectItem>
+                <SelectItem value="admin_notification_send">通知送信（個別）</SelectItem>
+                <SelectItem value="admin_notification_send_bulk">通知送信（一括）</SelectItem>
               </SelectContent>
             </Select>
           </div>
