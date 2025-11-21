@@ -72,7 +72,7 @@ function DMUserSearchPageContent() {
     e.preventDefault();
     e.stopPropagation();
     // DM専用検索なので、タップでそのままDM画面を開く
-    router.push(`/dm/${user.id}`);
+    router.push(`/dm/${user.displayID}`);
   };
 
   return (

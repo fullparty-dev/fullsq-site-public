@@ -5,15 +5,27 @@ import { ProtectedAuthGuard } from "@/components/ui/auth-guard";
 import { DMChat } from "@/components/dm/DMChat";
 import { prisma } from "@/lib/prisma";
 
-export default async function UserIdPage({
+export default async function DisplayIDPage({
   params,
 }: {
-  params: Promise<{ userId: string }>;
+  params: Promise<{ displayID: string }>;
 }) {
-  const { userId } = await params;
+  const { displayID } = await params;
 
-  const targetUser = await prisma.user.findUnique({
-    where: { id: userId },
+  // displayIDからユーザーを取得（大文字小文字を区別しない、BAN中のユーザーは除外）
+  const targetUser = await prisma.user.findFirst({
+    where: {
+      displayID: {
+        equals: displayID,
+        mode: "insensitive",
+      },
+      deletedAt: null,
+      account: {
+        accountStatus: {
+          not: "banned",
+        },
+      },
+    },
     select: {
       id: true,
       name: true,
@@ -53,3 +65,4 @@ export default async function UserIdPage({
     </ProtectedAuthGuard>
   );
 }
+

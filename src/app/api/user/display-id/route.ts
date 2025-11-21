@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import { logger } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
+import { notifyPartyMembersOfProfileUpdate } from '@/lib/realtime'
 import { createServerSupabaseClient } from '@/lib/supabase'
 
 
@@ -121,6 +122,9 @@ export async function PUT(request: NextRequest) {
       oldDisplayId: user.user_metadata?.displayID,
       newDisplayId: newDisplayId
     });
+
+    // 表示ID変更をパーティメンバーに通知（非同期で実行、エラーは無視）
+    void notifyPartyMembersOfProfileUpdate(user.id);
 
     return NextResponse.json({
       message: 'サービスIDが変更されました',

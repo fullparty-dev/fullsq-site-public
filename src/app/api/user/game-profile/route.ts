@@ -3,6 +3,7 @@ import { z } from 'zod'
 
 import { logger } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
+import { notifyPartyMembersOfProfileUpdate } from '@/lib/realtime'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { gameProfileSchema } from '@/lib/validation/auth'
 
@@ -196,6 +197,9 @@ export async function PUT(request: NextRequest) {
         data: otherData
       });
     });
+
+    // ゲームプロフィール更新をパーティメンバーに通知（非同期で実行、エラーは無視）
+    void notifyPartyMembersOfProfileUpdate(user.id);
 
     return NextResponse.json({
       success: true,

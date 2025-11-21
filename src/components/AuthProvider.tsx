@@ -5,6 +5,7 @@ import { useEffect } from 'react';
 import * as Sentry from '@sentry/nextjs';
 
 import { resetAuthOnPageLoad } from '@/lib/auth';
+import { ensureConnection, disconnectConnection } from '@/lib/realtime-client';
 import { useAuthStore } from '@/store/authStore';
 import { useMaintenanceStore } from '@/store/useMaintenanceStore';
 
@@ -36,6 +37,17 @@ export default function AuthProvider({
       } catch {
         // Sentryが利用できない場合は無視
       }
+    }
+  }, [isAuthenticated, userData]);
+
+  // SSE接続の管理（ログイン時に確立、ログアウト時に切断）
+  useEffect(() => {
+    if (isAuthenticated && userData) {
+      // ログイン時: SSE接続を確立
+      ensureConnection();
+    } else {
+      // ログアウト時: SSE接続を切断
+      disconnectConnection();
     }
   }, [isAuthenticated, userData]);
 

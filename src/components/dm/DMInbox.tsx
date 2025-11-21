@@ -10,8 +10,8 @@ import { Avatar } from "@/components/ui/avatar";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
-import { RefreshSpinner } from "@/components/ui/refresh-spinner";
 import { useAuth } from "@/hooks/useAuth";
+import { useRealtime } from "@/hooks/useRealtime";
 import { authFetch } from "@/lib/auth";
 import { getImageUrl } from "@/lib/constants/defaultImages";
 
@@ -35,9 +35,11 @@ export function DMInbox() {
   const [threads, setThreads] = useState<InboxThread[]>([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const fetchInbox = useCallback(async () => {
+  const fetchInbox = useCallback(async (showLoading = true) => {
     try {
-      setIsLoading(true);
+      if (showLoading) {
+        setIsLoading(true);
+      }
       setError(null);
 
       const res = await authFetch("/api/dm/inbox");
@@ -55,13 +57,29 @@ export function DMInbox() {
     } catch (_error) {
       setError("DM一覧の取得に失敗しました");
     } finally {
-      setIsLoading(false);
+      if (showLoading) {
+        setIsLoading(false);
+      }
     }
   }, []);
 
   useEffect(() => {
+    if (!userData?.id) {
+      return;
+    }
     void fetchInbox();
-  }, [fetchInbox]);
+  }, [fetchInbox, userData?.id]);
+
+  // 🚀 リアルタイム更新: SSEを使用
+  useRealtime(
+    {
+      dm: () => {
+        // DMが来たらDM一覧を更新（ローディング表示なしで静かに更新）
+        void fetchInbox(false);
+      },
+    },
+    !!userData?.id
+  );
 
   if (!userData) {
     return null;
@@ -76,17 +94,6 @@ export function DMInbox() {
         </div>
         <div className="ml-auto flex items-center gap-2">
           <span className="text-[11px] text-muted-foreground">受信トレイ</span>
-          <Button
-            type="button"
-            variant="ghost"
-            size="icon"
-            className="h-7 w-7"
-            onClick={() => void fetchInbox()}
-            disabled={isLoading}
-            aria-label="DM一覧を更新"
-          >
-            <RefreshSpinner size="sm" spinning={false} />
-          </Button>
         </div>
       </div>
 
@@ -115,7 +122,7 @@ export function DMInbox() {
           threads.map((thread) => (
             <Link
               key={thread.threadKey}
-              href={`/dm/${thread.partner.id}`}
+              href={`/dm/${thread.partner.displayID}`}
               className="flex items-center gap-3 px-2 py-2 rounded-md hover:bg-muted/60 transition-colors"
             >
               <Avatar className="w-9 h-9">

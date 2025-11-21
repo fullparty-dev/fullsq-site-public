@@ -6,6 +6,7 @@ import { useEffect } from 'react';
 import PartyStatusManager from '@/components/party/PartyStatusManager';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useAuth } from '@/hooks/useAuth';
+import { useRealtime } from '@/hooks/useRealtime';
 import { useParties as useParticipatingParties } from '@/hooks/useParticipatingParties';
 
 export default function ParticipatingTab() {
@@ -27,7 +28,16 @@ export default function ParticipatingTab() {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
-  // 🔄 手動更新機能は削除（APIベースで十分）
+  // 🚀 リアルタイム更新: SSEを使用
+  useRealtime(
+    {
+      'party-update': () => {
+        // パーティ更新イベントを受信したらパーティリストを更新
+        void refetchParties();
+      },
+    },
+    isAuthenticated
+  );
 
 
 

@@ -139,7 +139,7 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
                     onClick={(e) => {
                       e.preventDefault();
                       e.stopPropagation();
-                      router.push(`/dm/${user.id}`);
+                      router.push(`/dm/${user.displayID}`);
                     }}
                   >
                     <MailPlus className="w-5 h-5" />
