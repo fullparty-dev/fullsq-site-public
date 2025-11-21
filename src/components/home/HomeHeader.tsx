@@ -182,7 +182,7 @@ export function CommonHeader({
                   <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
                     <Link href="/invite">
                       <RectangleEllipsis className="h-5 w-5 mr-2" />
-                      友達紹介
+                      特典受け取り
                     </Link>
                   </Button>
                   <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>

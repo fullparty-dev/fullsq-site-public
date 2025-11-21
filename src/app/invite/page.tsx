@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
-import { Copy, Users, TicketCheck, TicketX } from 'lucide-react';
+import { Copy, Users, TicketCheck, TicketX, CheckCircle2 } from 'lucide-react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
 import { Button } from '@/components/ui/button';
@@ -20,6 +20,7 @@ type ReferralStatusResponse = {
     referralCount: number;
     isBetaTester: boolean;
     hasLifetimeFree: boolean;
+    hasGoldenTimePost: boolean;
   };
 };
 
@@ -36,6 +37,11 @@ export default function InvitePage() {
   const [inputMessage, setInputMessage] = useState<string | null>(null);
   const [inputError, setInputError] = useState<string | null>(null);
   const [globalError, setGlobalError] = useState<string | null>(null);
+  const [isBetaTester, setIsBetaTester] = useState(false);
+  const [checkingEligibility, setCheckingEligibility] = useState(false);
+  const [checkMessage, setCheckMessage] = useState<string | null>(null);
+  const [checkError, setCheckError] = useState<string | null>(null);
+  const [hasGoldenTimePost, setHasGoldenTimePost] = useState(false);
 
   useEffect(() => {
     if (!isAuthenticated) {
@@ -49,6 +55,8 @@ export default function InvitePage() {
         setInviteCode(res.data.inviteCode);
         setUsedInviteCode(res.data.usedInviteCode);
         setReferralCount(res.data.referralCount);
+        setIsBetaTester(res.data.isBetaTester);
+        setHasGoldenTimePost(res.data.hasGoldenTimePost);
       } catch (e: unknown) {
         const err = e as { message?: string };
         // 認証エラーなどは画面で簡易表示
@@ -93,7 +101,43 @@ export default function InvitePage() {
     }
   };
 
-  const progressSlots = [0, 1].map((index) => {
+  const handleCheckEligibility = async () => {
+    setCheckingEligibility(true);
+    setCheckMessage(null);
+    setCheckError(null);
+    try {
+      const res = await requestJsonWithAuth<{
+        success: boolean;
+        data: {
+          isEligible: boolean;
+          alreadyHasReward?: boolean;
+          reason?: string;
+          message: string;
+          referralCount?: number;
+        };
+      }>('/api/user/referral/check', {
+        method: 'POST',
+      });
+
+      if (res.data.isEligible) {
+        setCheckMessage(res.data.message);
+        setIsBetaTester(true);
+        // 状態を再取得
+        const statusRes = await requestJsonWithAuth<ReferralStatusResponse>('/api/user/referral');
+        setReferralCount(statusRes.data.referralCount);
+        setHasGoldenTimePost(statusRes.data.hasGoldenTimePost);
+      } else {
+        setCheckError(res.data.message);
+      }
+    } catch (e: unknown) {
+      const err = e as { message?: string };
+      setCheckError(err?.message || '達成チェックに失敗しました');
+    } finally {
+      setCheckingEligibility(false);
+    }
+  };
+
+  const progressSlots = [0].map((index) => {
     const filled = referralCount > index;
     return (
       <div
@@ -120,15 +164,18 @@ export default function InvitePage() {
           <CardHeader className="flex flex-row items-center gap-2">
             <Users className="h-4 w-4 text-secondary-foreground" />
             <div>
-              <CardTitle className="text-base">友達紹介</CardTitle>
+              <CardTitle className="text-base">特典受け取り</CardTitle>
               <div className="mt-1 space-y-1">
                 <p className="text-sm font-medium text-foreground">
                   友達を紹介して、βテスター特典を受け取りましょう!
                 </p>
                 <p className="text-xs text-muted-foreground">
-                  今ならあなたの招待コードを<span className="font-semibold">2人</span>が登録すると
+                  今なら<span className="font-semibold">紹介1人</span>＋
+                  <span className="font-semibold">ゴールデンタイム初投稿</span>
                   <br />
-                  <span className="font-semibold text-amber-300">有料プラン永年無料</span>
+                  （金・土の20:00-24:00 startの投稿）で
+                  <br />
+                  <span className="font-semibold text-amber-300">プレミアム機能が永年無料</span>
                   と
                   <span className="font-semibold text-amber-300"> βテスタータグ</span>
                   をプレゼント!!
@@ -175,15 +222,72 @@ export default function InvitePage() {
                     <div className="flex items-center gap-2">
                       {progressSlots}
                       <span className="text-xs text-muted-foreground whitespace-nowrap">
-                        {Math.min(referralCount, 2)}/2人
+                        {Math.min(referralCount, 1)}/1人
                       </span>
                     </div>
-                    {referralCount >= 2 && (
+                    {isBetaTester && (
                       <p className="text-xs text-emerald-600 dark:text-emerald-400">
-                        あなたのアカウントに自動で特典とバッジが付与されます。
+                        ✓ βテスター特典を獲得済みです！
                       </p>
                     )}
                   </section>
+
+                  {/* ゴールデンタイム初投稿の状況 */}
+                  <section className="space-y-2">
+                    <h3 className="text-sm font-medium text-foreground">ゴールデンタイム初投稿</h3>
+                    <div className="flex items-center gap-2">
+                      <div
+                        className={cn(
+                          'flex items-center justify-center h-10 w-10 rounded-md border',
+                          hasGoldenTimePost
+                            ? 'bg-emerald-600/10 text-emerald-500 border-emerald-500'
+                            : 'bg-muted text-muted-foreground border-muted'
+                        )}
+                      >
+                        {hasGoldenTimePost ? <TicketCheck className="h-5 w-5" /> : <TicketX className="h-5 w-5" />}
+                      </div>
+                      <span className="text-xs text-muted-foreground whitespace-nowrap">
+                        {hasGoldenTimePost ? '達成' : '未達成'}
+                      </span>
+                    </div>
+                    {!hasGoldenTimePost && (
+                      <p className="text-xs text-muted-foreground">
+                        金・土の20:00-24:00 startの投稿が必要です
+                      </p>
+                    )}
+                  </section>
+
+                  {/* 達成チェックボタン */}
+                  {!isBetaTester && (
+                    <section className="space-y-2 pt-2">
+                      <Button
+                        type="button"
+                        variant="default"
+                        className="w-full"
+                        onClick={handleCheckEligibility}
+                        disabled={checkingEligibility}
+                      >
+                        {checkingEligibility ? (
+                          <>
+                            <LoadingSpinner size="sm" className="mr-2" />
+                            チェック中...
+                          </>
+                        ) : (
+                          <>
+                            <CheckCircle2 className="h-4 w-4 mr-2" />
+                            達成チェック
+                          </>
+                        )}
+                      </Button>
+                      {checkMessage && (
+                        <p className="text-xs text-emerald-600 dark:text-emerald-400">{checkMessage}</p>
+                      )}
+                      {checkError && <p className="text-xs text-destructive">{checkError}</p>}
+                      <p className="text-xs text-muted-foreground">
+                        条件を満たしているか確認します。紹介1人以上かつゴールデンタイム初投稿が必要です。
+                      </p>
+                    </section>
+                  )}
                 </div>
 
                 {/* セクション2: 友達の招待コードを登録（下部にブロック分け） */}
