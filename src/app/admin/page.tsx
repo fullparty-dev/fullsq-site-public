@@ -126,21 +126,12 @@ export default function AdminPage() {
     },
     {
       title: '統計・レポート',
-      description: 'システムの統計情報とレポート',
+      description: 'システムの統計情報・アクセス分析・UI操作分析',
       icon: BarChart3,
       href: '/admin/reports',
       color: 'text-[hsl(var(--state-warning))]',
       bgColor: 'bg-[hsl(var(--state-warning-bg))]',
       borderColor: 'border-[hsl(var(--state-warning-border))]'
-    },
-    {
-      title: 'アクセス統計',
-      description: 'サイト全体のアクセス分析とページ別統計',
-      icon: Activity,
-      href: '/admin/analytics',
-      color: 'text-[hsl(var(--state-info))]',
-      bgColor: 'bg-[hsl(var(--state-info-bg))]',
-      borderColor: 'border-[hsl(var(--state-info-border))]'
     }
   ];
 

@@ -410,16 +410,15 @@ export const fetchTodaySessions = async (): Promise<number | null> => {
 };
 
 /**
- * 中央値セッション時間を取得（秒単位）
- * セッション時間の分布データから中央値を計算
- * @returns 中央値セッション時間（秒、取得失敗時はnull）
+ * 平均セッション時間を取得（秒単位）
+ * @returns 平均セッション時間（秒、取得失敗時はnull）
  */
-export const fetchMedianSessionDuration = async (): Promise<number | null> => {
+export const fetchAverageSessionDuration = async (): Promise<number | null> => {
   const propertyId = process.env.GA4_PROPERTY_ID;
   const credentials = getServiceAccountCredentials();
 
   if (!propertyId || !credentials) {
-    logger.info('GA4 credentials or property id not configured, skipping median session duration fetch', {
+    logger.info('GA4 credentials or property id not configured, skipping average session duration fetch', {
       propertyConfigured: Boolean(propertyId),
       credentialsConfigured: Boolean(credentials)
     });
@@ -438,13 +437,7 @@ export const fetchMedianSessionDuration = async (): Promise<number | null> => {
       auth
     });
 
-    // セッション時間の分布データを取得（過去30日間）
-    // セッション時間をカスタムバケットで取得
-    // 注意: GA4の標準ディメンションにはsessionDurationBucketがないため、
-    // セッション時間を手動でバケット化する必要がある
-    // ここでは、セッション時間の範囲を指定して取得を試みる
-    
-    // まず、セッション時間の分布を取得するために、日次データを取得
+    // 平均セッション時間を取得（過去30日間）
     const response = await analyticsData.properties.runReport({
       property: `properties/${propertyId}`,
       requestBody: {
@@ -454,95 +447,19 @@ export const fetchMedianSessionDuration = async (): Promise<number | null> => {
             endDate: 'today'
           }
         ],
-        dimensions: [
-          { name: 'date' }
-        ],
         metrics: [
-          { name: 'sessions' },
           { name: 'averageSessionDuration' }
-        ],
-        orderBys: [
-          {
-            dimension: {
-              dimensionName: 'date'
-            }
-          }
         ]
       }
     });
 
-    const rows = response.data.rows || [];
-    if (rows.length === 0) return null;
+    const valueString = response.data.rows?.[0]?.metricValues?.[0]?.value;
+    const parsed = valueString ? Number(valueString) : null;
 
-    // 日次の平均セッション時間とセッション数を集計
-    // 中央値を正確に計算するには全セッションのデータが必要だが、
-    // GA4 APIの制限により、日次の平均値から中央値を推定する
-    // より正確な中央値を得るには、セッション時間の分布データが必要
-    
-    // 簡易的なアプローチ: 日次の平均値の中央値を計算
-    // （これは完全な中央値ではないが、外れ値の影響を軽減する）
-    const dailyAverages: number[] = [];
-    const dailySessions: number[] = [];
-
-    for (const row of rows) {
-      const avgDuration = Number(row.metricValues?.[1]?.value || 0);
-      const sessions = Number(row.metricValues?.[0]?.value || 0);
-      
-      if (avgDuration > 0 && sessions > 0) {
-        // 各日の平均値をセッション数で重み付け
-        for (let i = 0; i < sessions; i++) {
-          dailyAverages.push(avgDuration);
-        }
-        dailySessions.push(sessions);
-      }
-    }
-
-    if (dailyAverages.length === 0) return null;
-
-    // 中央値を計算
-    dailyAverages.sort((a, b) => a - b);
-    const medianIndex = Math.floor(dailyAverages.length / 2);
-    const median = dailyAverages.length % 2 === 0
-      ? ((dailyAverages[medianIndex - 1] ?? 0) + (dailyAverages[medianIndex] ?? 0)) / 2
-      : (dailyAverages[medianIndex] ?? 0);
-
-    return median > 0 ? median : null;
+    return Number.isFinite(parsed) ? parsed : null;
   } catch (error) {
-    logger.error('Failed to fetch GA4 median session duration', error as Error);
-    // フォールバック: 平均値を使用
-    try {
-      const auth = new google.auth.JWT({
-        email: credentials.clientEmail,
-        key: credentials.privateKey.replace(/\\n/g, '\n'),
-        scopes: SCOPES
-      });
-
-      const analyticsData = google.analyticsdata({
-        version: 'v1beta',
-        auth
-      });
-
-      const averageResponse = await analyticsData.properties.runReport({
-        property: `properties/${propertyId}`,
-        requestBody: {
-          dateRanges: [
-            {
-              startDate: '30daysAgo',
-              endDate: 'today'
-            }
-          ],
-          metrics: [
-            { name: 'averageSessionDuration' }
-          ]
-        }
-      });
-      const valueString = averageResponse.data.rows?.[0]?.metricValues?.[0]?.value;
-      const parsed = valueString ? Number(valueString) : null;
-      return Number.isFinite(parsed) ? parsed : null;
-    } catch (fallbackError) {
-      logger.error('Failed to fetch GA4 average session duration as fallback', fallbackError as Error);
-      return null;
-    }
+    logger.error('Failed to fetch GA4 average session duration', error as Error);
+    return null;
   }
 };
 

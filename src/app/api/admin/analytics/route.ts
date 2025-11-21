@@ -1,9 +1,10 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { getCachedRealtimeActiveUsers, fetchTotalPageViews, fetchTodayPageViews, fetchTodaySessions, fetchMedianSessionDuration } from '@/lib/ga4';
+import { fetchAverageSessionDuration } from '@/lib/ga4';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
+import { getJSTTodayStart, getJSTDaysAgoStart } from '@/lib/utils';
 
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
@@ -54,25 +55,15 @@ export async function GET(request: NextRequest) {
       );
     }
 
-    // キャッシュからGA4のアクティブユーザー数を取得
-    // refreshRealtime=trueの場合は強制更新（キャッシュを無視してGA4 APIを呼ぶ）
-    const refreshRealtime = request.nextUrl.searchParams.get('refreshRealtime') === 'true';
-    const realtimeActiveUsers = await getCachedRealtimeActiveUsers(refreshRealtime);
-
-    // 累積ページビュー数、本日のページビュー数、セッション数、中央値セッション時間を取得
-    const [totalPageViews, todayPageViews, todaySessions, medianSessionDuration] = await Promise.all([
-      fetchTotalPageViews(),
-      fetchTodayPageViews(),
-      fetchTodaySessions(),
-      fetchMedianSessionDuration()
-    ]);
-
-    // 現在時刻
-    const now = new Date();
+    // JST区切りで日付を計算
+    const todayStart = getJSTTodayStart();
+    const sevenDaysAgo = getJSTDaysAgoStart(7);
+    
+    // 平均セッション時間を取得（過去30日間、GA4から）
+    const averageSessionDuration = await fetchAverageSessionDuration();
     
     // UI操作イベントのデータを取得（過去7日間、DBから）
     // イベント名ごとに集計して、件数が多い順に上位10件を取得
-    const sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);
     
     // イベント名ごとに集計
     const eventCounts = await prisma.uIEvent.groupBy({
@@ -154,8 +145,6 @@ export async function GET(request: NextRequest) {
       averageEventsPerDay: number;
       averageUsersPerDay: number;
     }> = {};
-
-    const todayStart = new Date(now.getFullYear(), now.getMonth(), now.getDate(), 0, 0, 0);
 
     // 1. ユーザー統計
     const totalUsers = await prisma.user.count({
@@ -295,13 +284,9 @@ export async function GET(request: NextRequest) {
         goodRate: goodRate,
         todayTotal: todayEvaluations
       },
-      // アクセス統計
+      // アクセス統計（GA4データは削除、DBから取得する統計のみ）
       access: {
-        totalPageViews: totalPageViews ?? 0,
-        uniqueVisitors: realtimeActiveUsers ?? 0,
-        todayPageViews: todayPageViews ?? 0,
-        todaySessions: todaySessions ?? 0,
-        medianSessionDuration: medianSessionDuration ?? 0,
+        averageSessionDuration: averageSessionDuration ?? 0,
         topPages: [], // 将来の機能用
         // 将来の機能用データ
         dailyStats: [],

@@ -51,3 +51,38 @@ export async function register() {
   }
 }
 
+/**
+ * React Server ComponentsのエラーをキャッチしてSentryに送信
+ * Next.js 13+ App Routerで使用されるフック
+ */
+export async function onRequestError(
+  err: Error,
+  request: {
+    path: string;
+    url: string;
+  },
+  context: {
+    routerKind?: 'Pages' | 'App';
+    routePath?: string;
+  }
+): Promise<void> {
+  try {
+    const Sentry = await import('@sentry/nextjs');
+    
+    Sentry.captureException(err, {
+      tags: {
+        source: 'onRequestError',
+        routerKind: context.routerKind || 'App',
+        routePath: context.routePath || request.path,
+      },
+      extra: {
+        path: request.path,
+        url: request.url,
+        context,
+      },
+    });
+  } catch {
+    // Sentryが利用できない場合は無視
+  }
+}
+
