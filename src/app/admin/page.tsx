@@ -1,6 +1,6 @@
 'use client';
 
-import { Shield, Users, Gamepad2, Settings, BarChart3, Activity, Wrench } from 'lucide-react';
+import { Shield, Users, Gamepad2, Settings, BarChart3, Activity, Wrench, Bell } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { useEffect } from 'react';
 
@@ -86,6 +86,15 @@ export default function AdminPage() {
       color: 'text-[hsl(var(--state-success))]',
       bgColor: 'bg-[hsl(var(--state-success-bg))]',
       borderColor: 'border-[hsl(var(--state-success-border))]'
+    },
+    {
+      title: '通知管理',
+      description: '通知の配信状況確認とシステム通知送信',
+      icon: Bell,
+      href: '/admin/notifications',
+      color: 'text-[hsl(var(--state-info))]',
+      bgColor: 'bg-[hsl(var(--state-info-bg))]',
+      borderColor: 'border-[hsl(var(--state-info-border))]'
     },
     {
       title: '管理者ログ',

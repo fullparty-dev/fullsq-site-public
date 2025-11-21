@@ -20,10 +20,26 @@ export async function GET(request: NextRequest) {
     // 基本クエリ
     const whereClause: {
       partyStatus: string;
+      deletedAt: null;
       gameTitle?: string;
       type?: string;
+      host: {
+        account: {
+          accountStatus: {
+            not: string;
+          };
+        };
+      };
     } = {
-      partyStatus: 'open'
+      partyStatus: 'open',
+      deletedAt: null,
+      host: {
+        account: {
+          accountStatus: {
+            not: 'banned'
+          }
+        }
+      }
     };
     
     // ゲームタイトルでフィルタリング
@@ -36,20 +52,9 @@ export async function GET(request: NextRequest) {
       whereClause.type = mode;
     }
     
-
-    
-    // パーティ一覧を取得（BAN中のユーザーのパーティは除外）
+    // パーティ一覧を取得（BAN中のユーザーのパーティは除外、削除済みは除外）
     const parties = await prisma.party.findMany({
-      where: {
-        ...whereClause,
-        host: {
-          account: {
-            accountStatus: {
-              not: 'banned'
-            }
-          }
-        }
-      },
+      where: whereClause,
       select: {
         id: true,
         hostId: true,

@@ -72,6 +72,7 @@ model UserAccount {
   pendingEmailChange      String?
   user                    User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
+  @@index([accountStatus])
   @@map("user_accounts")
 }
 
@@ -166,6 +167,12 @@ model Party {
   chatMessages       PartyChatMessage[]
   members            PartyMember[]
 
+  @@index([partyStatus])
+  @@index([gameTitle])
+  @@index([partyStatus, gameTitle])
+  @@index([partyStatus, gameTitle, type])
+  @@index([deletedAt])
+  @@index([createdAt])
   @@map("parties")
 }
 

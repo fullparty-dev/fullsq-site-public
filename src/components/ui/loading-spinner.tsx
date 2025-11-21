@@ -1,6 +1,5 @@
 'use client';
 
-import { Loader2 } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
 interface LoadingSpinnerProps {
@@ -41,6 +40,7 @@ const sizeClasses = {
 
 /**
  * 共通のローディングスピナーコンポーネント
+ * 洗練されたカスタムスピナー（線が回転するタイプ）
  */
 export function LoadingSpinner({
   text,
@@ -53,11 +53,22 @@ export function LoadingSpinner({
   const spinnerSize = sizeClasses[size];
   const textSize = size === 'sm' ? 'text-sm' : size === 'lg' ? 'text-lg' : 'text-base';
 
+  // シンプルで確実に動作する円形スピナー
+  const spinner = (
+    <div
+      className={cn(
+        spinnerSize,
+        'animate-spin rounded-full border-2 border-muted-foreground/20 border-t-muted-foreground'
+      )}
+      style={{ transformOrigin: 'center center' }}
+    />
+  );
+
   // インライン表示
   if (inline) {
     return (
       <div className={cn('flex items-center gap-2', className)}>
-        <Loader2 className={cn(spinnerSize, 'animate-spin text-muted-foreground')} />
+        {spinner}
         {text && <span className={cn('text-muted-foreground', textSize)}>{text}</span>}
       </div>
     );
@@ -68,7 +79,9 @@ export function LoadingSpinner({
     return (
       <div className={cn('min-h-screen flex items-center justify-center p-4', className)}>
         <div className="text-center">
-          <Loader2 className={cn(spinnerSize, 'mx-auto mb-4 animate-spin text-muted-foreground')} />
+          <div className="mx-auto mb-4 flex justify-center">
+            {spinner}
+          </div>
           {text && <p className={cn('text-muted-foreground', textSize)}>{text}</p>}
         </div>
       </div>
@@ -80,7 +93,9 @@ export function LoadingSpinner({
     return (
       <div className={cn('flex items-center justify-center p-4', className)}>
         <div className="text-center">
-          <Loader2 className={cn(spinnerSize, 'mx-auto mb-4 animate-spin text-muted-foreground')} />
+          <div className="mx-auto mb-4 flex justify-center">
+            {spinner}
+          </div>
           {text && <p className={cn('text-muted-foreground', textSize)}>{text}</p>}
         </div>
       </div>
@@ -91,7 +106,9 @@ export function LoadingSpinner({
   return (
     <div className={cn('flex justify-center py-12', className)}>
       <div className="text-center">
-        <Loader2 className={cn(spinnerSize, 'mx-auto mb-4 animate-spin text-muted-foreground')} />
+        <div className="mx-auto mb-4 flex justify-center">
+          {spinner}
+        </div>
         {text && <p className={cn('text-muted-foreground', textSize)}>{text}</p>}
       </div>
     </div>
