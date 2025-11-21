@@ -257,7 +257,6 @@ export default function RegisterPage() {
         toast.error('登録失敗', error.message || 'アカウント登録に失敗しました');
       }
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', '登録中にエラーが発生しました');
     } finally {
       setIsLoading(false);

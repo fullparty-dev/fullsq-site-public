@@ -290,7 +290,6 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (_error) {
-    // エラーログは既にレスポンスで返されるため、console.logは不要
     
     const errorResponse = {
       error: 'Internal server error',

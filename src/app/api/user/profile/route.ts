@@ -125,20 +125,92 @@ async function handleGET(request: NextRequest) {
     logger.database('SELECT', 'users', { userId: user.id, recordCount: 1 });
 
     // gameProfileのgameIdsとvcIdsをRecord型に変換
-    const transformedUserData = {
-      ...userData,
+    // PrismaオブジェクトをJSONシリアライズ可能な形式に変換
+    try {
+      const transformedUserData = {
+        id: userData.id,
+      displayID: userData.displayID,
+      name: userData.name,
+      avatarUrl: userData.avatarUrl,
+      bannerUrl: userData.bannerUrl,
+      bio: userData.bio,
+      clipUrl: userData.clipUrl,
+      userDevice: userData.userDevice,
+      createdAt: userData.createdAt.toISOString(),
+      updatedAt: userData.updatedAt.toISOString(),
+      createdBy: userData.createdBy,
+      termsAcceptedAt: userData.termsAcceptedAt.toISOString(),
+      isFirstLoginComplete: userData.isFirstLoginComplete,
+      inviteCode: userData.inviteCode,
+      usedInviteCode: userData.usedInviteCode,
+      deletedAt: userData.deletedAt?.toISOString() || null,
+      email: userData.email,
+      account: userData.account ? {
+        userId: userData.account.userId,
+        accountStatus: userData.account.accountStatus,
+        loginCount: userData.account.loginCount,
+        lastLoginAt: userData.account.lastLoginAt?.toISOString() || null,
+        firstLoginAt: userData.account.firstLoginAt?.toISOString() || null,
+        planType: userData.account.planType,
+        premiumStartAt: userData.account.premiumStartAt?.toISOString() || null,
+        premiumEndAt: userData.account.premiumEndAt?.toISOString() || null,
+        coinBalance: userData.account.coinBalance,
+        role: userData.account.role,
+        accountRestrictionLevel: userData.account.accountRestrictionLevel,
+        specialFlags: userData.account.specialFlags,
+        promoCodeHistory: userData.account.promoCodeHistory,
+        updatedAt: userData.account.updatedAt.toISOString(),
+        emailChangeToken: userData.account.emailChangeToken,
+        emailChangeTokenExpires: userData.account.emailChangeTokenExpires?.toISOString() || null,
+        pendingEmailChange: userData.account.pendingEmailChange,
+      } : null,
       gameProfile: userData.gameProfile ? {
-        ...userData.gameProfile,
+        userId: userData.gameProfile.userId,
+        isDiscordLinked: userData.gameProfile.isDiscordLinked,
+        lastMatchedUserIds: userData.gameProfile.lastMatchedUserIds,
+        hostedPartyCount: userData.gameProfile.hostedPartyCount,
+        joinedPartyCount: userData.gameProfile.joinedPartyCount,
+        reputationScore: userData.gameProfile.reputationScore,
+        goodEvaluations: userData.gameProfile.goodEvaluations,
+        badEvaluations: userData.gameProfile.badEvaluations,
+        joinedPartyIds: userData.gameProfile.joinedPartyIds,
+        updatedAt: userData.gameProfile.updatedAt.toISOString(),
         gameIds: convertGameIdsToRecord(userData.gameProfile.gameIds),
         vcIds: convertVcIdsToRecord(userData.gameProfile.vcIds)
+      } : null,
+      settings: userData.settings ? {
+        userId: userData.settings.userId,
+        notificationPrefs: userData.settings.notificationPrefs,
+        dmPreference: userData.settings.dmPreference,
+        friendRequestPreference: userData.settings.friendRequestPreference,
+        updatedAt: userData.settings.updatedAt.toISOString(),
+      } : null,
+      profile: userData.profile ? {
+        userId: userData.profile.userId,
+        updatedAt: userData.profile.updatedAt.toISOString(),
+        learnedJoinProfile: userData.profile.learnedJoinProfile,
+        activeHoursHistogram: userData.profile.activeHoursHistogram,
+        learnedFilterBias: userData.profile.learnedFilterBias,
+        playStyleTags: userData.profile.playStyleTags,
+        postStyleTags: userData.profile.postStyleTags,
+        joinStyleTags: userData.profile.joinStyleTags,
       } : null
     };
 
-    return NextResponse.json({
-      user: transformedUserData,
-    })
+      return NextResponse.json({
+        user: transformedUserData,
+      });
+    } catch (transformError) {
+      // データ変換エラーの詳細をログに記録
+      logger.error('Profile data transformation error', transformError instanceof Error ? transformError : new Error(String(transformError)));
+      
+      // エラーを再スローして外側のcatchブロックで処理
+      throw transformError;
+    }
     
   } catch (_error) {
+    // エラーログを出力
+    logger.error('Profile fetch error', _error instanceof Error ? _error : new Error(String(_error)));
     
     // Prisma P1001エラー（データベース接続エラー）の特別処理
     if (_error && typeof _error === 'object' && 'code' in _error && _error.code === 'P1001') {

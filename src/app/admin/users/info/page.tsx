@@ -138,7 +138,6 @@ export default function AdminUserInfoPage() {
       const data = await response.json();
       setUsers(data.users || []);
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'ユーザー一覧の取得に失敗しました');
     } finally {
       setLoading(false);

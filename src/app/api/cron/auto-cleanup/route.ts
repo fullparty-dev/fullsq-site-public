@@ -1,6 +1,6 @@
-/* eslint-disable no-console */
 import { NextResponse } from 'next/server';
 import { runAutoCleanup } from '@/lib/auto-cleanup';
+import { logger } from '@/lib/logger';
 
 export const dynamic = 'force-dynamic';
 
@@ -41,7 +41,8 @@ export async function GET(request: Request) {
             cleanedEstablishedCount: result.establishedParties.length,
         });
     } catch (error) {
-        console.error('Auto cleanup (API) failed:', error);
+        const errorObj = error instanceof Error ? error : new Error(String(error));
+        logger.error('Auto cleanup (API) failed', errorObj);
         return NextResponse.json(
             {
                 ok: false,

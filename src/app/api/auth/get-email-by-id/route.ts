@@ -37,7 +37,6 @@ export async function POST(request: NextRequest) {
       displayID: user.displayID,
     });
   } catch (_error) {
-    // エラーログは既にレスポンスで返されるため、console.logは不要
     
     // Prisma P1001エラー（データベース接続エラー）の特別処理
     if (_error && typeof _error === 'object' && 'code' in _error && _error.code === 'P1001') {

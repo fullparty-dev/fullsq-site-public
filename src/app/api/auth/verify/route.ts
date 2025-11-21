@@ -22,7 +22,6 @@ export async function POST(request: NextRequest) {
     });
 
     if (error) {
-      // エラーログは既にレスポンスで返されるため、console.logは不要
       
       // 期限切れエラーの特別な処理
       if (error.message?.includes('expired') || error.message?.includes('invalid')) {
@@ -47,7 +46,6 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (_error) {
-    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json(
       { error: 'サーバーエラーが発生しました' },
       { status: 500 }

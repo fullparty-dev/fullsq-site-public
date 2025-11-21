@@ -44,7 +44,6 @@ export default function UserSearchPage() {
       const result = await searchUsers({ q: trimmedQuery, limit: 20 });
       setUsers(result.data.users || []);
     } catch (_err) {
-      // エラーログは既にUIで通知するためconsoleは不要
       setError('検索中にエラーが発生しました');
       setUsers([]);
     } finally {

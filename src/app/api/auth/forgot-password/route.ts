@@ -33,7 +33,6 @@ export async function POST(request: NextRequest) {
     });
 
     if (error) {
-      // エラーログは既にレスポンスで返されるため、console.logは不要
       return NextResponse.json(
         { error: 'パスワードリセットメールの送信に失敗しました' },
         { status: 500 }
@@ -46,7 +45,6 @@ export async function POST(request: NextRequest) {
     });
 
   } catch (_error) {
-    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json(
       { error: 'サーバーエラーが発生しました' },
       { status: 500 }

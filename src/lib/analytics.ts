@@ -58,12 +58,8 @@ const saveEventToDB = async (
         location: window.location.pathname + window.location.search,
       }),
     });
-  } catch (error) {
+  } catch (_error) {
     // エラーは無視（イベント送信の失敗でアプリを壊さない）
-    if (process.env.NODE_ENV === 'development') {
-      // eslint-disable-next-line no-console
-      console.warn('Failed to save event to DB:', error);
-    }
   }
 };
 
@@ -79,22 +75,7 @@ export const trackEvent = async (
 
   // GA4にも送信（既存の動作を維持）
   if (!isGAEnabled()) {
-    // デバッグ用: GA4が無効な場合のログ（開発環境のみ）
-    if (process.env.NODE_ENV === 'development') {
-      // eslint-disable-next-line no-console
-      console.warn(`GA4 event not sent: ${eventName}`, {
-        reason: !GA_MEASUREMENT_ID ? 'GA_MEASUREMENT_ID not set' : 'gtag not loaded',
-        hasMeasurementId: !!GA_MEASUREMENT_ID,
-        hasGtag: typeof window !== 'undefined' && typeof window.gtag !== 'undefined'
-      });
-    }
     return;
-  }
-
-  // デバッグ用: イベント送信時のログ（開発環境のみ）
-  if (process.env.NODE_ENV === 'development') {
-    // eslint-disable-next-line no-console
-    console.log(`GA4 event sent: ${eventName}`, parameters);
   }
 
   window.gtag('event', eventName, {

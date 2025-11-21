@@ -79,19 +79,6 @@ export default function AccessAnalyticsPage() {
       if (response.ok) {
         const data = await response.json();
         
-        // デバッグ用: 開発環境でのみログ出力
-        if (process.env.NODE_ENV === 'development') {
-          // eslint-disable-next-line no-console
-          console.log('Analytics API Response:', {
-            hasAnalytics: !!data.analytics,
-            hasUIEvents: !!data.analytics?.uiEvents,
-            uiEventsKeys: data.analytics?.uiEvents ? Object.keys(data.analytics.uiEvents) : [],
-            eventSummariesCount: data.analytics?.uiEvents?.eventSummaries ? Object.keys(data.analytics.uiEvents.eventSummaries).length : 0,
-            eventSummaries: data.analytics?.uiEvents?.eventSummaries ? Object.keys(data.analytics.uiEvents.eventSummaries) : [],
-            eventDataCount: data.analytics?.uiEvents?.eventData ? Object.keys(data.analytics.uiEvents.eventData).length : 0
-          });
-        }
-        
         setAnalytics({
           totalPageViews: data.analytics.access.totalPageViews,
           uniqueVisitors: data.analytics.access.uniqueVisitors,
@@ -101,11 +88,7 @@ export default function AccessAnalyticsPage() {
           uiEvents: data.analytics.uiEvents || { eventData: {}, eventSummaries: {} }
         });
       } else {
-        const errorData = await response.json().catch(() => ({}));
-        if (process.env.NODE_ENV === 'development') {
-          // eslint-disable-next-line no-console
-          console.error('Analytics API Error:', response.status, errorData);
-        }
+        await response.json().catch(() => ({}));
         toast.error('エラー', `アクセス統計の取得に失敗しました (${response.status})`);
       }
     } catch (_error) {

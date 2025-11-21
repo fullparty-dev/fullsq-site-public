@@ -61,7 +61,6 @@ export async function POST(request: NextRequest) {
     })
 
   } catch (_error) {
-    // エラーログは既にレスポンスで返されるため、console.logは不要
     return NextResponse.json({ error: '過去の評価の取得に失敗しました' }, { status: 500 })
   }
 }

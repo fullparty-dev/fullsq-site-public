@@ -64,7 +64,6 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
       
     } catch (_error) {
       // エラーが発生した場合は安全のためフォームを開かない
-      // エラーログは既にUIで通知するためconsoleは不要
     } finally {
       setIsCheckingStatus(false);
     }

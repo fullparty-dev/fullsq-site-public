@@ -2,7 +2,6 @@ import type { Metadata } from "next";
 import { Inter } from "next/font/google";
 import { Suspense } from "react";
 import { Analytics } from '@vercel/analytics/react';
-import Script from 'next/script';
 
 import "./globals.css";
 
@@ -62,32 +61,7 @@ export default function RootLayout({
         {/* Material Symbolsフォントは必要に応じて読み込み */}
       </head>
       <body className={inter.className}>
-          {/* Sentryスクリプト */}
-          <Script
-            src="https://browser.sentry-cdn.com/8.40.0/bundle.min.js"
-            crossOrigin="anonymous"
-            strategy="beforeInteractive"
-          />
-          <Script
-            id="sentry-init"
-            strategy="afterInteractive"
-            dangerouslySetInnerHTML={{
-              __html: `
-                if (typeof Sentry !== 'undefined') {
-                  Sentry.init({
-                    dsn: 'https://641bfee66038d7523eceecb47a12ed46@o4510259699253248.ingest.us.sentry.io/4510259716882432',
-                    debug: false,
-                    tracesSampleRate: 1.0,
-                    environment: 'production',
-                    release: 'fullsq@1.0.0',
-                    enableLogs: true,
-                  });
-                } else {
-                  console.error('Sentry not available');
-                }
-              `,
-            }}
-          />
+          {/* Sentryは@sentry/nextjsで自動的に初期化されます */}
           <GoogleAnalytics />
           <PageTransitionTracker />
           <AuthProvider>

@@ -79,7 +79,6 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       setParties(result.parties || []);
       
     } catch (err) {
-      // エラーログは既にUIで通知するためconsoleは不要
       setError(err instanceof Error ? err.message : 'パーティの取得に失敗しました');
     } finally {
       if (showLoading) {
@@ -212,7 +211,6 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       router.push('/home/participating');
 
     } catch (error) {
-      // エラーログは既にUIで通知するためconsoleは不要
       
       // エラーメッセージを表示
       toast.error('パーティの参加に失敗しました', error instanceof Error ? error.message : undefined);

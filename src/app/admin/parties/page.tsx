@@ -120,7 +120,6 @@ export default function AdminPartiesPage() {
         toast.error('エラー', 'パーティ一覧の取得に失敗しました');
       }
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'パーティ一覧の取得に失敗しました');
     } finally {
       setLoading(false);
@@ -185,7 +184,6 @@ export default function AdminPartiesPage() {
         toast.error('削除失敗', error.error || 'パーティの削除に失敗しました');
       }
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('削除失敗', 'パーティの削除に失敗しました');
     } finally {
       setDeleting(false);

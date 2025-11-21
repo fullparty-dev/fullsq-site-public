@@ -42,7 +42,6 @@ export default function LoginPage() {
         toast.error('ログイン失敗', error.message || 'ログインに失敗しました');
       }
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'ログイン中にエラーが発生しました');
     } finally {
       setIsLoading(false);

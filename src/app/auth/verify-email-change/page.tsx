@@ -66,7 +66,6 @@ function VerifyEmailChangeContent() {
           }
           
         } catch (_error) {
-          // エラーログは既にtoastで表示されるため、console.logは不要
           setStatus('error');
           setErrorMessage('メール変更の完了処理に失敗しました');
           toast.error('エラー', 'メール変更の完了処理に失敗しました');
@@ -91,7 +90,6 @@ function VerifyEmailChangeContent() {
         });
         
         if (error) {
-          // エラーログは既にtoastで表示されるため、console.logは不要
           setStatus('error');
           setErrorMessage('メール変更リンクが無効または期限切れです');
           toast.error('エラー', 'メール変更リンクが無効または期限切れです');
@@ -129,7 +127,6 @@ function VerifyEmailChangeContent() {
         }
         
       } catch (_error) {
-        // エラーログは既にtoastで表示されるため、console.logは不要
         setStatus('error');
         setErrorMessage('メール変更の確認に失敗しました');
         toast.error('エラー', 'メール変更の確認に失敗しました');

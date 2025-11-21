@@ -55,7 +55,6 @@ export function usePullToRefresh({
       try {
         await onRefresh();
       } catch (_error) {
-        // エラーログは既にUIで通知するためconsoleは不要
       } finally {
         setTimeout(() => {
           setIsRefreshing(false);

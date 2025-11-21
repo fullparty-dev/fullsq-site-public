@@ -194,7 +194,6 @@ export async function DELETE(
     });
 
   } catch (_error) {
-    // エラーログは既にレスポンスで返されるため、console.logは不要
     
     return NextResponse.json(
       { 

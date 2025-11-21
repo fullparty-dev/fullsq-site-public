@@ -78,7 +78,6 @@ export default function HistoryTab() {
         setCurrentPage(page);
       }
     } catch (_error) {
-      // エラーログは既にUIで通知するためconsoleは不要
     } finally {
       setLoading(false);
     }
@@ -192,7 +191,6 @@ export default function HistoryTab() {
         toast.error('評価の送信に失敗しました', errorData.error || 'エラーが発生しました');
       }
     } catch (_error) {
-      // エラーログは既にUIで通知するためconsoleは不要
       toast.error('評価の送信に失敗しました', 'ネットワークエラーが発生しました');
     } finally {
       setIsEvaluating(false);

@@ -1,3 +1,4 @@
+import { withSentryConfig } from '@sentry/nextjs';
 import type { NextConfig } from "next";
 
 const nextConfig: NextConfig = {
@@ -94,4 +95,25 @@ const nextConfig: NextConfig = {
   },
 };
 
-export default nextConfig;
+// Sentry設定でラップ
+// 環境変数が設定されていない場合は通常の設定を返す
+const sentryConfig = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN
+  ? withSentryConfig(
+      nextConfig,
+      {
+        // SentryのWebpackプラグイン設定
+        silent: true, // ビルド時のログを抑制
+        ...(process.env.SENTRY_ORG && { org: process.env.SENTRY_ORG }),
+        ...(process.env.SENTRY_PROJECT && { project: process.env.SENTRY_PROJECT }),
+        
+        // ソースマップのアップロード設定
+        widenClientFileUpload: true,
+        // 注意: transpileClientSDKとhideSourceMapsはSentry v10では削除されました
+        tunnelRoute: '/monitoring',
+        disableLogger: true,
+        automaticVercelMonitors: true,
+      }
+    )
+  : nextConfig;
+
+export default sentryConfig;

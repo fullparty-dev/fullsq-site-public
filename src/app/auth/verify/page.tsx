@@ -63,7 +63,6 @@ function VerifyPageContent() {
         toast.error('認証失敗', data.error || '認証に失敗しました');
       }
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       setVerificationStatus('error');
       setErrorMessage('認証中にエラーが発生しました');
       toast.error('エラー', '認証中にエラーが発生しました');
@@ -236,7 +235,6 @@ function VerifyPageContent() {
         }
       }
     } catch (_error) {
-      // エラーログは既にtoastで表示されるため、console.logは不要
       toast.error('エラー', 'メール送信中にエラーが発生しました');
     } finally {
       setIsLoading(false);
