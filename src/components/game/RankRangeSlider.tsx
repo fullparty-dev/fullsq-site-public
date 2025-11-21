@@ -2,7 +2,7 @@
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
 
-import { useMasterData } from '@/hooks/useMasterData';
+import { useGameMasterData } from '@/hooks/useGameMasterData';
 import { analytics } from '@/lib/analytics';
 // colors.tsは削除され、globals.cssで一元管理
 
@@ -20,7 +20,7 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
   const pendingOverlapRef = useRef(false);
   const dragStartXRef = useRef<number | null>(null);
   const sliderRef = useRef<HTMLDivElement>(null);
-  const { data: masterData, loading: masterDataLoading } = useMasterData();
+  const { data: masterData } = useGameMasterData();
   
   // 指定されたゲームのランク情報を取得（order順にソート）
   const GAME_RANKS = masterData?.ranks
@@ -133,16 +133,10 @@ export default function RankRangeSlider({ gameId, value, onChange, className = '
     return undefined;
   }, [isDragging, handleMouseMove, handleTouchMove, handleMouseUp]);
 
-  // 条件付きリターンをHooksの後に配置
-  if (masterDataLoading) {
-    return (
-      <div className={`w-full h-12 bg-muted animate-pulse rounded ${className}`}>
-        <div className="text-xs text-muted-foreground p-2">読み込み中...</div>
-      </div>
-    );
-  }
+  // 静的ファイルから直接取得されるため、loading状態は不要
 
-  if (!masterData || GAME_RANKS.length === 0) {
+  // 静的ファイルから直接取得されるため、常に利用可能
+  if (GAME_RANKS.length === 0) {
     return (
       <div className={`w-full h-12 bg-muted rounded ${className}`}>
         <div className="text-xs text-destructive p-2">ランク情報が見つかりません</div>

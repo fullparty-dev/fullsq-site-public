@@ -7,6 +7,7 @@ import { useEffect, useState, useRef, lazy, Suspense } from "react";
 import { isNavigatorStandalone, isStringOrNull } from "@/types/schema";
 import { SoloSqIcon } from "@/components/ui/solosq-icon";
 import { analytics } from "@/lib/analytics";
+import { useGameMasterData } from "@/hooks/useGameMasterData";
 
 // 動的インポート：初回表示に不要なコンポーネントを遅延読み込み
 const MaintenanceAnnouncement = lazy(() => import("@/components/MaintenanceAnnouncement").then(m => ({ default: m.MaintenanceAnnouncement })));
@@ -23,6 +24,7 @@ export default function Home() {
   const [hasMounted, setHasMounted] = useState(false);
   const [currentStep, setCurrentStep] = useState(0);
   const router = useRouter();
+  const { data: gameMasterData } = useGameMasterData();
   
   // スワイプ用のref
   const touchStartX = useRef<number | null>(null);
@@ -449,24 +451,26 @@ export default function Home() {
             </h3>
             
             {/* デバイスアイコン */}
+            {gameMasterData?.devices && gameMasterData.devices.length > 0 && (
             <div className="flex justify-center items-start gap-2 sm:gap-6 overflow-hidden scale-90 sm:scale-100">
-              {['PC', 'PS', 'Xbox', 'Switch'].map((device) => (
-                <div key={device} className="flex flex-col items-center gap-2 flex-1 max-w-[120px] min-w-0">
+                {gameMasterData.devices.map((device) => (
+                  <div key={device.id} className="flex flex-col items-center gap-2 flex-1 max-w-[120px] min-w-0">
                   <div className="bg-[hsl(var(--theme-card))] rounded-lg p-2 sm:p-3 shadow-md w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center">
                     <Image
-                      src={`/assets/icons/devices/${device}.png`}
-                      alt={device}
+                        src={device.iconUrl}
+                        alt={device.name}
                       width={40}
                       height={40}
                       className="w-8 h-8 sm:w-12 sm:h-12 object-contain"
                     />
                   </div>
                   <span className="text-[hsl(var(--theme-foreground))] text-[10px] sm:text-xs font-medium text-center">
-                    {device === 'PS' ? 'PlayStation' : device === 'Switch' ? 'Nintendo Switch' : device}
+                      {device.name}
                   </span>
                 </div>
               ))}
             </div>
+            )}
             
             {/* 機能説明 */}
             <div className="mt-6 space-y-2 text-[hsl(var(--theme-foreground))] text-xs sm:text-sm">

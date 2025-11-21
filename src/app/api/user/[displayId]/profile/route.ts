@@ -90,7 +90,7 @@ export async function GET(
         avatarUrl: user.avatarUrl,
         bannerUrl: user.bannerUrl,
         bio: user.bio,
-        devices: user.devices,
+        userDevice: user.userDevice,
         clipUrl: user.clipUrl,
         role: user.account?.role || 'user',
         account: {

@@ -119,10 +119,12 @@ export default function ReportsPage() {
   }
 
   const getGameDisplayName = (gameId: string) => {
+    // マスターデータから取得する方が良いが、管理者ページなので簡易的に保持
+    // 実際の表示はマスターデータから取得することを推奨
     const names: Record<string, string> = {
-      'apex': 'Apex Legends',
-      'valorant': 'VALORANT',
-      'ow2': 'Overwatch 2'
+      'Apex': 'Apex Legends',
+      'VALO': 'VALORANT',
+      'OW2': 'Overwatch 2'
     };
     return names[gameId] || gameId;
   };

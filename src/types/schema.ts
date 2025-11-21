@@ -312,9 +312,27 @@ export function isStringOrNull(value: unknown): value is string | null {
 }
 
 // UserGameId配列からRecord型に変換
+// gameIdをマスターデータの形式に正規化（小文字の場合は大文字に変換）
 export function convertGameIdsToRecord(gameIds?: Array<{ gameId: string; value: string }>): Record<string, string> {
   if (!gameIds || !Array.isArray(gameIds)) return {};
-  return Object.fromEntries(gameIds.map(item => [item.gameId, item.value]));
+  
+  // ゲームIDのマッピング（小文字→マスターデータ形式）
+  // 注意: 全てのゲームIDを網羅的に定義する必要がある
+  const gameIdMapping: Record<string, string> = {
+    'apex': 'Apex',
+    'valorant': 'VALO',
+    'ow2': 'OW2',
+    // その他のゲームは小文字のままの可能性があるので、既存のIDはそのまま使用
+  };
+  
+  return Object.fromEntries(
+    gameIds.map(item => {
+      const lowerCaseId = item.gameId.toLowerCase();
+      // マッピングがあれば変換、なければ元のIDを使用（既に大文字の可能性も考慮）
+      const normalizedGameId = gameIdMapping[lowerCaseId] || item.gameId;
+      return [normalizedGameId, item.value];
+    })
+  );
 }
 
 // UserVcId配列からRecord型に変換

@@ -1,7 +1,7 @@
 'use client';
 
 
-import { Shapes, RefreshCw } from 'lucide-react';
+import { Shapes, RefreshCw, Loader2 } from 'lucide-react';
 import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { use } from 'react';
@@ -20,7 +20,7 @@ import { PartyLimitDialog } from '@/components/ui/party-limit-dialog';
 import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
-import { useMasterData } from '@/hooks/useMasterData';
+import { useGameMasterData } from '@/hooks/useGameMasterData';
 import { usePartyStatus } from '@/hooks/usePartyStatus';
 import { getParties, joinParty, type PartyWithDetails } from '@/lib/api/parties';
 import { useGameStore } from '@/store/useGameStore';
@@ -33,7 +33,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const urlMode = searchParams.get('mode');
   const urlStartTime = searchParams.get('start') || 'now';
   const { isAuthenticated, user } = useAuth();
-  const { data: masterData, loading: masterDataLoading, error: masterDataError } = useMasterData();
+  const { data: gameMasterData } = useGameMasterData();
   const { refetch: refetchPartyStatus } = usePartyStatus();
   const [isJoinConfirmDialogOpen, setIsJoinConfirmDialogOpen] = useState(false);
   const [isPartyLimitDialogOpen, setIsPartyLimitDialogOpen] = useState(false);
@@ -113,22 +113,40 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   
   // ゲームに応じたランク範囲を取得する関数
   const getDefaultRankRange = useCallback((gameId: string): [number, number] => {
-    const gameRanks = masterData?.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
+    const gameRanks = gameMasterData?.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
     const maxRankIndex = gameRanks.length - 1;
     return [0, maxRankIndex];
-  }, [masterData]);
+  }, [gameMasterData]);
 
   // ゲームに応じたプレイスタイルを取得する関数
   const getDefaultStyleTags = useCallback((gameId: string): string[] => {
-    const gameStyles = masterData?.styleTags?.filter(tag => tag.gameId === gameId) || [];
+    const gameStyles = gameMasterData?.styleTags?.filter(tag => tag.gameId === gameId) || [];
     return gameStyles.map(style => style.tagId);
-  }, [masterData]);
+  }, [gameMasterData]);
+
+  // デフォルトデバイス一覧を取得する関数
+  const getDefaultDevices = useCallback((): string[] => {
+    // 静的ファイルから直接取得されるため、常に利用可能
+    if (!gameMasterData.devices?.length) {
+      return [];
+    }
+    return gameMasterData.devices.map((device) => device.id);
+  }, [gameMasterData]);
+
+  // デフォルトVCツール一覧を取得する関数
+  const getDefaultVcTools = useCallback((): string[] => {
+    // 静的ファイルから直接取得されるため、常に利用可能
+    if (!gameMasterData.vcTools?.length) {
+      return [];
+    }
+    return gameMasterData.vcTools.map((tool) => tool.id);
+  }, [gameMasterData]);
 
   // フィルター状態管理
   const [filters, setFilters] = useState<FilterState>({
     rankRange: [0, 7], // 初期値（後で動的に更新）
-    devices: ['pc', 'ps', 'xbox', 'switch'],
-    vcTool: ['discord', 'in_game', 'ps_party', 'xbox_party', 'switch', 'none'],
+    devices: [], // 初期値（後で動的に更新）
+    vcTool: [], // 初期値（後で動的に更新）
     styleTags: [], // 初期値（後で動的に更新）
     ageGroup: ['10s', '20s', '30s', 'any'],
     requireFull: []
@@ -162,7 +180,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     if (!selectedParty) return;
 
     // ロールが必須のゲームでロールが選択されていない場合はエラー
-    const gameRoles = masterData?.roles?.filter(role => role.gameId === title) || [];
+    const gameRoles = gameMasterData?.roles?.filter(role => role.gameId === title) || [];
     if (gameRoles.length > 0 && selectedRoles.length === 0) {
       toast.error('希望ロールを最低1つ選択してください');
       return;
@@ -220,12 +238,11 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   };
 
   useEffect(() => {
-    if (!masterData) return;
-    
-    const found = masterData.games.find((g) => g.id === title);
+    // 静的ファイルから直接取得されるため、常に利用可能
+    const found = gameMasterData.games.find((g) => g.id === title);
     if (found) {
       // 新しい構造化データを使用
-      const modes = masterData.modes?.filter((m) => m.gameId === title) ?? [];
+      const modes = gameMasterData.modes?.filter((m) => m.gameId === title) ?? [];
       const state = useGameStore.getState();
       // modesをmodeIdベースに変換
       const mappedModes = modes.map(m => ({ id: m.modeId, name: m.name }));
@@ -236,71 +253,36 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       // ゲームが変更された時にフィルターのランク範囲とプレイスタイルを更新
       const newRankRange = getDefaultRankRange(title);
       const newStyleTags = getDefaultStyleTags(title);
+      const newDevices = getDefaultDevices();
+      const newVcTools = getDefaultVcTools();
       setFilters((prev: FilterState) => ({
         ...prev,
         rankRange: newRankRange,
-        styleTags: newStyleTags
+        styleTags: newStyleTags,
+        devices: prev.devices.length ? prev.devices : newDevices,
+        vcTool: prev.vcTool.length ? prev.vcTool : newVcTools
       }));
     }
-  }, [title, masterData, getDefaultRankRange, getDefaultStyleTags]);
+  }, [title, getDefaultRankRange, getDefaultStyleTags, getDefaultDevices, getDefaultVcTools]);
 
   useEffect(() => {
-    if (urlMode && masterData) {
+    if (urlMode) {
       // setModeIdはストア側で存在確認と補正が走る
       useGameStore.getState().setModeId(urlMode);
     }
-  }, [urlMode, masterData]);
+  }, [urlMode]);
 
   // パーティデータを取得（初回読み込み時のみloading表示）
+  // ゲーム関連データは静的ファイルから直接取得されるため、待機不要
   useEffect(() => {
-    if (masterData) {
-      refetchParties(true); // 初回読み込み時はloading表示
-      // 初回読み込み時のみアクティブユーザー数を取得（サイト全体の統計のため、ゲームやフィルタ変更時は更新しない）
-      fetchOnlineUsers();
-    }
-  }, [refetchParties, masterData, fetchOnlineUsers]);
+    refetchParties(true); // 初回読み込み時はloading表示
+    // 初回読み込み時のみアクティブユーザー数を取得（サイト全体の統計のため、ゲームやフィルタ変更時は更新しない）
+    fetchOnlineUsers();
+  }, [refetchParties, fetchOnlineUsers]);
 
   // フィルタ変更時はアクティブユーザー数を更新しない（サイト全体の統計のため）
 
-  // マスターデータが読み込み中の場合はスケルトン表示（体感速度UP）
-  if (masterDataLoading) {
-    return (
-      <div className="min-h-screen bg-background">
-        <div className="pt-24 px-4 max-w-2xl mx-auto">
-          <div className="space-y-4">
-            {[1, 2, 3].map((i) => (
-              <div key={i} className="bg-card rounded-lg p-4 border border-border animate-pulse">
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-muted rounded-full"></div>
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 bg-muted rounded w-1/3"></div>
-                    <div className="h-3 bg-muted rounded w-1/2"></div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
-        </div>
-      </div>
-    );
-  }
-
-  // マスターデータが取得できない場合はエラー表示
-  if (!masterData || masterDataError) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <h1 className="text-2xl font-bold text-[hsl(var(--system-gray-800))] mb-4">エラーが発生しました</h1>
-          <p className="text-[hsl(var(--system-gray-600))] mb-6">
-            {masterDataError || 'マスターデータの取得に失敗しました。'}
-          </p>
-          <Button onClick={() => router.push('/')} variant="outline">
-            ホームに戻る
-          </Button>
-        </div>
-      </div>
-    );
-  }
+  // ゲーム関連データは静的ファイルから直接取得されるため、常に利用可能
 
   // 現在のゲームとモードに応じてパーティをフィルタリング
   const filteredParties = parties.filter(party => {
@@ -317,7 +299,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     // ランク範囲フィルター
     if (party.rankRange && party.rankRange.length > 0) {
       const hasMatchingRank = party.rankRange.some((rank) => {
-        const gameRanks = (masterData?.ranks?.filter(rank => rank.gameId === title).sort((a, b) => a.order - b.order) || []).map(rank => rank.rankId);
+        const gameRanks = (gameMasterData?.ranks?.filter(rank => rank.gameId === title).sort((a, b) => a.order - b.order) || []).map(rank => rank.rankId);
         const rankIndex = gameRanks.indexOf(rank);
         return rankIndex >= filters.rankRange[0] && rankIndex <= filters.rankRange[1];
       });
@@ -327,7 +309,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     // デバイスフィルター（大文字小文字無視）
     if (filters.devices.length > 0 && party.acceptedDevices) {
       // 全選択状態の場合はフィルタリングをスキップ
-      const allDevices = ['pc', 'ps', 'xbox', 'switch'];
+      const allDevices = getDefaultDevices();
       const isAllSelected = allDevices.every(device => filters.devices.includes(device));
       
       if (!isAllSelected) {
@@ -341,10 +323,10 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       return false;
     }
     
-    // VCツールフィルター（大文字小文字無視）
+    // VCツールフィルター
     if (filters.vcTool.length > 0 && party.vcTool) {
       // 全選択状態の場合はフィルタリングをスキップ
-      const allVcTools = ['discord', 'in_game', 'ps_party', 'xbox_party', 'switch', 'none'];
+      const allVcTools = getDefaultVcTools();
       const isAllSelected = allVcTools.every(vcTool => filters.vcTool.includes(vcTool));
       
       if (!isAllSelected) {
@@ -522,6 +504,14 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
             {error && (
               <div className="text-destructive py-8">エラー: {error}</div>
             )}
+            {loading && !error && (
+              <div className="flex justify-center py-12">
+                <div className="text-center">
+                  <Loader2 className="h-8 w-8 mx-auto mb-4 animate-spin text-muted-foreground" />
+                  <p className="text-muted-foreground">読み込み中...</p>
+                </div>
+              </div>
+            )}
             {!loading && !error && (
               <PartyList
                 parties={sortedParties.map(party => ({
@@ -638,7 +628,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           
           {/* 希望ロール選択 - ロールがあるゲームのみ表示 */}
           {(() => {
-            const gameRoles = masterData?.roles?.filter(role => role.gameId === title) || [];
+            const gameRoles = gameMasterData?.roles?.filter(role => role.gameId === title) || [];
             if (gameRoles.length === 0) return null;
             
             return (
@@ -672,19 +662,22 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                           }}
                         >
                           {role.iconType === 'material' || role.iconType === 'svg' ? (
-                            title === 'valorant' ? (
-                              <ValorantRoleIcon 
-                                roleId={role.roleId} 
-                                size={16}
-                                className="mr-1" 
-                              />
-                            ) : (
-                              <RoleIcon 
-                                roleId={role.roleId} 
-                                size={16}
-                                className="mr-1" 
-                              />
-                            )
+                            (() => {
+                              const roleGame = gameMasterData?.games?.find(g => g.id === title);
+                              return roleGame?.roleIconType === 'valorant' ? (
+                                <ValorantRoleIcon 
+                                  roleId={role.roleId} 
+                                  size={16}
+                                  className="mr-1" 
+                                />
+                              ) : (
+                                <RoleIcon 
+                                  roleId={role.roleId} 
+                                  size={16}
+                                  className="mr-1" 
+                                />
+                              );
+                            })()
                           ) : (
                             <Image 
                               src={role.iconUrl || ''} 

@@ -14,7 +14,7 @@ export interface GetUserProfileResponse {
 export interface UpdateProfileParams {
   name?: string;
   bio?: string;
-  devices?: string;
+  userDevice?: string;
   avatarUrl?: string;
   bannerUrl?: string;
   clipUrl?: string;

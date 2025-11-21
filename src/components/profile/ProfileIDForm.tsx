@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/useAuth";
-import { useMasterData } from "@/hooks/useMasterData";
+import { useGameMasterData } from "@/hooks/useGameMasterData";
 import { getAuthHeaders } from "@/lib/auth";
 import type { UserGameProfileWithIds } from "@/types/schema";
 
@@ -16,7 +16,7 @@ export function ProfileIDForm() {
   const router = useRouter();
   const { user, userData, fetchUserData } = useAuth();
   const toast = useToast();
-  const { data: masterData, loading: masterDataLoading } = useMasterData();
+  const { data: gameMasterData } = useGameMasterData();
 
   const [ingameId, setIngameId] = useState<Record<string, string>>({});
   const [vcId, setVcId] = useState<Record<string, string>>({});
@@ -26,8 +26,8 @@ export function ProfileIDForm() {
   const [saving, setSaving] = useState(false);
 
   // マスターデータからゲームとVCツールを取得（プロフィール用にフィルター）
-  const gameNames = masterData?.games.map((g) => ({ id: g.id, name: g.name })) || [];
-  const vcToolNames = masterData?.vcTools.filter(v => !['in_game', 'none'].includes(v.id)).map((v) => ({ id: v.id, name: v.name })) || [];
+  const gameNames = gameMasterData?.games.map((g) => ({ id: g.id, name: g.name })) || [];
+  const vcToolNames = gameMasterData?.vcTools.filter(v => !['in_game', 'none'].includes(v.id)).map((v) => ({ id: v.id, name: v.name })) || [];
 
   // IDから名前へのマッピング
   const gameIdToName = Object.fromEntries(gameNames.map(g => [g.id, g.name]));
@@ -172,7 +172,7 @@ export function ProfileIDForm() {
     }
   };
 
-  if (loading || masterDataLoading) {
+  if (loading) {
     return (
       <div className="p-4">
         <p className="text-sm text-muted-foreground">読み込み中...</p>
@@ -180,13 +180,7 @@ export function ProfileIDForm() {
     );
   }
 
-  if (!masterData) {
-    return (
-      <div className="p-4">
-        <p className="text-sm text-destructive">マスターデータの読み込みに失敗しました</p>
-      </div>
-    );
-  }
+  // 静的ファイルから直接取得されるため、常に利用可能
 
 
 

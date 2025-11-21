@@ -29,7 +29,7 @@ import { Textarea } from '@/components/ui/textarea';
 import type { Party } from '@prisma/client';
 
 import { useAuth } from '@/hooks/useAuth';
-import { useMasterData } from '@/hooks/useMasterData';
+import { useGameMasterData } from '@/hooks/useGameMasterData';
 
 import { getImageUrl } from '@/lib/constants/defaultImages';
 import { supabase } from '@/lib/supabase';
@@ -48,17 +48,17 @@ export interface PostFormRef {
 
 const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, modeId, startTime, onSubmittingChange }, ref) => {
   const { user, userData } = useAuth();
-  const { data: masterData, loading: masterDataLoading } = useMasterData();
+  const { data: gameMasterData } = useGameMasterData();
   // ゲーム・モードごとの最大メンバー数を取得
   const getMaxMembersForGameMode = useCallback((gameId?: string, modeId?: string): number => {
-    if (!gameId || !modeId || !masterData) return 6; // デフォルト値
+    if (!gameId || !modeId || !gameMasterData) return 6; // デフォルト値
 
     // 新しい構造化データを使用（型アサーション不要）
-    const maxMemberRule = masterData.maxMembersRules?.find(
+    const maxMemberRule = gameMasterData.maxMembersRules?.find(
       rule => rule.gameId === gameId && rule.modeId === modeId
     );
     return maxMemberRule?.maxMembers || 6;
-  }, [masterData]);
+  }, [gameMasterData]);
 
   // 最大メンバー数の選択肢を生成
   const getMaxMembersOptions = (gameId?: string, modeId?: string) => {
@@ -74,41 +74,48 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   
   // ゲームに応じた初期メンバー数を取得
   const getDefaultMaxMembers = useCallback((gameId?: string, modeId?: string): number => {
+    if (!gameId || !modeId) return 3;
+    
     const maxForGameMode = getMaxMembersForGameMode(gameId, modeId);
     
-    // VALORANTとOW2は5人、その他は3人を初期値とする
-    if (gameId === 'valorant' || gameId === 'ow2') {
-      return Math.min(5, maxForGameMode);
+    // マスターデータから初期メンバー数を取得
+    const maxMemberRule = gameMasterData.maxMembersRules?.find(
+      rule => rule.gameId === gameId && rule.modeId === modeId
+    );
+    
+    if (maxMemberRule?.defaultMaxMembers) {
+      return Math.min(maxMemberRule.defaultMaxMembers, maxForGameMode);
     }
     
+    // デフォルト値（設定がない場合）
     return Math.min(3, maxForGameMode);
-  }, [getMaxMembersForGameMode]);
+  }, [getMaxMembersForGameMode, gameMasterData]);
   
   const defaultMaxMembers = getDefaultMaxMembers(gameId, modeId);
 
   // ゲームごとのプレイスタイルを取得
   const getPlayStylesForGame = (gameId?: string) => {
-    if (!gameId || !masterData) return [];
+    if (!gameId) return [];
     // 新しい構造化データを使用
-    return masterData.styleTags?.filter(tag => tag.gameId === gameId) || [];
+    return gameMasterData.styleTags?.filter(tag => tag.gameId === gameId) || [];
   };
 
   const playStyleOptions = getPlayStylesForGame(gameId);
 
   // ランク情報があるゲームかチェック
-  const hasRankInfo = gameId && masterData && masterData.ranks?.some(rank => rank.gameId === gameId);
+  const hasRankInfo = gameId && gameMasterData && gameMasterData.ranks?.some(rank => rank.gameId === gameId);
   
   // ランクモードかチェック
   const isRankMode = modeId === 'rank';
 
   // ゲームに応じたランク範囲を取得する関数
   const getDefaultRankRange = useCallback((gameId?: string): [number, number] => {
-    if (!gameId || !masterData) return [0, 7];
+    if (!gameId) return [0, 7];
     // 新しい構造化データを使用（order順にソート）
-    const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
+    const gameRanks = gameMasterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
     const maxRankIndex = gameRanks.length - 1;
     return [0, maxRankIndex];
-  }, [masterData]);
+  }, [gameMasterData]);
 
   const [formData, setFormData] = useState({
     maxMembers: defaultMaxMembers,
@@ -145,9 +152,12 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     }));
   };
 
+  // ゲーム情報を取得
+  const game = gameId ? gameMasterData?.games?.find(g => g.id === gameId) : null;
+
   // ゲーム別の役割定義を取得
-  const gameRoles = gameId && masterData ? 
-    masterData.roles?.filter(role => role.gameId === gameId) ?? [] : [];
+  const gameRoles = gameId && gameMasterData ? 
+    gameMasterData.roles?.filter(role => role.gameId === gameId) ?? [] : [];
 
   // 役割の追加/削除
   const toggleRole = (role: string) => {
@@ -198,9 +208,9 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     
     // ランクIDを取得（実際のカードと同じ形式）
     const getRankIds = (): string[] => {
-      if (!hasRankInfo || !isRankMode || !masterData) return [];
+      if (!hasRankInfo || !isRankMode) return [];
       // 新しい構造化データを使用（order順にソート）
-      const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
+      const gameRanks = gameMasterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
       if (!gameRanks) return [];
       return formData.rankRange.map(index => gameRanks[index]?.rankId || '').filter(Boolean);
     };
@@ -214,7 +224,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       id: 'preview-party',
       hostId: user?.id || 'current-user',
       creatorId: user?.id || 'current-user',
-      gameTitle: gameId || 'apex',
+      gameTitle: gameId || '',
       type: getGameType(),
       startAt: new Date(getStartTimeIso()),
       requireFull: formData.requireFull,
@@ -264,13 +274,14 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       validationErrors.push('対応デバイスを最低1つ選択してください');
     }
 
-    // VALORANTとOW2の場合は希望ロールが必須
-    if ((gameId === 'valorant' || gameId === 'ow2') && formData.roles.length === 0) {
+    // ロールが必須のゲームの場合は希望ロールが必須
+    if (game?.requiresRoles && formData.roles.length === 0) {
       validationErrors.push('希望ロールを最低1つ選択してください');
     }
 
-    // Apexのランクモード時はランクレンジも必須
-    if (gameId === 'apex' && modeId === 'rank') {
+    // ランクレンジが必須のモードの場合は必須
+    const gameMode = gameMasterData?.modes?.find(m => m.gameId === gameId && m.modeId === modeId);
+    if (gameMode?.requiresRankRange) {
       if (!formData.rankRange || formData.rankRange[0] === undefined || formData.rankRange[1] === undefined) {
         validationErrors.push('募集ランク帯が選択されていません');
       }
@@ -329,9 +340,9 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
         ageGroup: formData.ageGroup || undefined,
         message: formData.message,
         roles: formData.roles.length > 0 ? formData.roles : undefined,
-        rankRange: hasRankInfo && isRankMode && masterData ? formData.rankRange.map(index => {
+        rankRange: hasRankInfo && isRankMode && gameMasterData ? formData.rankRange.map(index => {
           // 新しい構造化データを使用（order順にソート）
-          const gameRanks = masterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
+          const gameRanks = gameMasterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
           return gameRanks[index]?.rankId || '';
         }).filter(Boolean) : undefined,
         startTime: getStartTimeIso() // ISO形式の開始時間をAPIに送信
@@ -425,12 +436,13 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       }
 
       // VALORANTとOW2の場合は希望ロールが必須
-      if ((gameId === 'valorant' || gameId === 'ow2') && formData.roles.length === 0) {
+      if (game?.requiresRoles && formData.roles.length === 0) {
         validationErrors.push('希望ロールを最低1つ選択してください');
       }
 
-      // Apexのランクモード時はランクレンジも必須
-      if (gameId === 'apex' && modeId === 'rank') {
+      // ランクレンジが必須のモードの場合は必須
+      const gameModeForValidation = gameMasterData?.modes?.find(m => m.gameId === gameId && m.modeId === modeId);
+      if (gameModeForValidation?.requiresRankRange) {
         if (!formData.rankRange || formData.rankRange[0] === undefined || formData.rankRange[1] === undefined) {
           validationErrors.push('募集ランク帯が選択されていません');
         }
@@ -458,27 +470,10 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       setShowErrorToast(false);
       setShowPreviewModal(true);
     }
-  }), [formData, gameId, modeId]);
+  }), [formData, gameId, modeId, game?.requiresRoles, gameMasterData?.modes]);
 
-  // 条件付きリターンをHooksの後に配置
-  if (masterDataLoading) {
-    return (
-      <div className="p-4">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[hsl(var(--system-gray-800))] mx-auto mb-4"></div>
-          <p className="text-[hsl(var(--system-gray-600))]">マスターデータを読み込み中...</p>
-        </div>
-      </div>
-    );
-  }
-
-  if (!masterData) {
-    return (
-      <div className="p-4">
-        <p className="text-destructive">マスターデータの読み込みに失敗しました</p>
-      </div>
-    );
-  }
+  // ゲーム関連データは静的ファイルから直接取得されるため、常に利用可能
+  // 静的ファイルから直接取得されるため、常に利用可能
 
   return (
     <div className="max-w-2xl mx-auto p-2">
@@ -521,7 +516,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                 <div className="flex justify-center">
                   <div className="w-full max-w-md">
                     <RankRangeSlider
-                      gameId={gameId || 'apex'}
+                      gameId={gameId || ''}
                       value={formData.rankRange}
                       onChange={(value) => setFormData(prev => ({ ...prev, rankRange: value }))}
                     />
@@ -551,7 +546,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                         onClick={() => toggleRole(role.roleId)}
                       >
                         {role.iconType === 'material' || role.iconType === 'svg' ? (
-                          gameId === 'valorant' ? (
+                          game?.roleIconType === 'valorant' ? (
                             <ValorantRoleIcon 
                               roleId={role.roleId} 
                               size={16}
@@ -641,7 +636,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                   <SelectValue placeholder="ツールを選択" />
                 </SelectTrigger>
                 <SelectContent>
-                  {masterData.vcTools.map(tool => (
+                  {gameMasterData.vcTools.map(tool => (
                     <SelectItem key={tool.id} value={tool.id}>
                       {tool.name}
                     </SelectItem>
@@ -663,7 +658,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                  <span className="text-[hsl(var(--state-error))] ml-1">*</span>
                </Label>
                 <div className={`flex flex-wrap gap-2 justify-center ${formData.acceptedDevices.length === 0 && hasValidationError ? 'border border-[hsl(var(--state-error-border))] rounded-lg p-2 bg-[hsl(var(--state-error-bg))]' : ''}`}>
-                {masterData.devices.map(device => {
+                {gameMasterData.devices.map(device => {
                   const isSelected = formData.acceptedDevices.includes(device.id);
                   return (
                     <Badge
@@ -742,7 +737,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                     <SelectValue placeholder={isMobile ? "年齢選択" : "年齢スタンスを選択"} />
                   </SelectTrigger>
                   <SelectContent>
-                    {masterData.ageGroups.map(stance => (
+                    {gameMasterData.ageGroups.map(stance => (
                       <SelectItem key={stance.id} value={stance.id}>
                         {stance.name}
                       </SelectItem>

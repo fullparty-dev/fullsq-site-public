@@ -246,7 +246,7 @@ export default function UserProfilePage() {
                     </Button>
                   ) : (
                     <Button asChild>
-                      <Link href="/home/history">ホームに戻る</Link>
+                      <Link href="/home/participating">ホームに戻る</Link>
                     </Button>
                   )}
                 </div>
@@ -314,7 +314,7 @@ export default function UserProfilePage() {
                   指定されたユーザーは存在しないか、削除されている可能性があります。
                 </p>
                                   <Button asChild>
-                    <Link href="/home/history">ホームに戻る</Link>
+                    <Link href="/home/participating">ホームに戻る</Link>
                   </Button>
               </div>
             </div>

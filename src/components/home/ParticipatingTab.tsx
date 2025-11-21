@@ -62,22 +62,10 @@ export default function ParticipatingTab() {
 
   if (loading) {
     return (
-      <div className="flex justify-center pb-1">
-        <div className="w-full max-w-2xl px-2">
-          <div className="space-y-4">
-            {[1].map((i) => (
-              <div key={i} className="bg-card rounded-lg p-4 border border-border animate-pulse">
-                <div className="flex items-start gap-3">
-                  <div className="w-10 h-10 bg-muted rounded-full"></div>
-                  <div className="flex-1 space-y-2">
-                    <div className="h-4 bg-muted rounded w-2/3"></div>
-                    <div className="h-3 bg-muted rounded w-1/2"></div>
-                    <div className="h-3 bg-muted rounded w-1/3"></div>
-                  </div>
-                </div>
-              </div>
-            ))}
-          </div>
+      <div className="flex justify-center py-12">
+        <div className="text-center">
+          <Loader2 className="h-8 w-8 mx-auto mb-4 animate-spin text-muted-foreground" />
+          <p className="text-muted-foreground">読み込み中...</p>
         </div>
       </div>
     );

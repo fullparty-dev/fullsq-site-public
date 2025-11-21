@@ -1,7 +1,7 @@
 import { create } from 'zustand';
 import { persist, createJSONStorage } from 'zustand/middleware';
 
-import type { Game } from '@prisma/client';
+import type { Game } from '@/lib/masterData/types';
 
 type GameStore = {
   selectedGame: Game | null;

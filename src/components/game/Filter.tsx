@@ -15,7 +15,7 @@ import { Badge } from '@/components/ui/badge';
 import { Label } from '@/components/ui/label';
 import { Separator } from '@/components/ui/separator';
 import { Switch } from '@/components/ui/switch';
-import { useMasterData } from '@/hooks/useMasterData';
+import { useGameMasterData } from '@/hooks/useGameMasterData';
 import { analytics } from '@/lib/analytics';
 
 import RankRangeSlider from './RankRangeSlider';
@@ -43,7 +43,7 @@ export default function Filter({
   onFiltersChange,
   currentMode
 }: FilterProps) {
-  const { data: masterData, loading: masterDataLoading } = useMasterData();
+  const { data: masterData } = useGameMasterData();
   const [localFilters, setLocalFilters] = useState<FilterState>(filters);
   
   // 外部フィルターが変更された時にローカルフィルターを同期
@@ -92,28 +92,8 @@ export default function Filter({
     return currentMode === 'rank';
   };
 
-  // マスターデータが読み込み中の場合はローディング表示
-  if (masterDataLoading) {
-    return (
-      <div className="flex items-center justify-center p-8">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[hsl(var(--system-gray-800))] mx-auto mb-4"></div>
-          <p className="text-[hsl(var(--system-gray-600))]">フィルタを読み込み中...</p>
-        </div>
-      </div>
-    );
-  }
-
-  // マスターデータが取得できない場合はエラー表示
-  if (!masterData) {
-    return (
-      <div className="flex items-center justify-center p-8">
-        <div className="text-center">
-          <p className="text-[hsl(var(--state-error))]">フィルタの読み込みに失敗しました</p>
-        </div>
-      </div>
-    );
-  }
+  // ゲーム関連データは静的ファイルから直接取得されるため、loading状態は不要
+  // 静的ファイルから直接取得されるため、常に利用可能
 
   return (
     <div className="space-y-6 text-foreground">

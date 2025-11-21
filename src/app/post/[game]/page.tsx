@@ -9,7 +9,7 @@ import PostHeader from '@/components/post/PostHeader';
 import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
-import { useMasterData } from '@/hooks/useMasterData';
+import { useGameMasterData } from '@/hooks/useGameMasterData';
 import { useGameStore } from '@/store/useGameStore';
 
 
@@ -37,14 +37,14 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     }
   }, [searchParams, router]);
   
-  // マスターデータを取得
-  const { data: masterData, loading: masterDataLoading } = useMasterData();
+  // ゲーム関連マスターデータを取得（静的ファイルから直接取得）
+  const { data: gameMasterData } = useGameMasterData();
   
   // URLパラメータから直接ゲーム情報を取得（ハイドレーション不要）
-  const game = masterData?.games.find((g) => g.id === gameId) || null;
+  const game = gameMasterData?.games.find((g) => g.id === gameId) || null;
   const rawModes = useMemo(() => 
-    game ? (masterData?.modes?.filter((m) => m.gameId === gameId) ?? []) : [],
-    [game, gameId, masterData]
+    game ? (gameMasterData?.modes?.filter((m) => m.gameId === gameId) ?? []) : [],
+    [game, gameId, gameMasterData]
   );
   // modesをdisplayOrderでソートしてからmodeIdベースに変換（TabHeaderで使用するため）
   const modes = useMemo(() => 
@@ -108,8 +108,8 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     router.push(`/post/${newGameId}${queryString ? `?${queryString}` : ''}`);
     
     // ストアも更新（新しいゲームページで読み込まれる）
-    const newGame = masterData?.games.find((g) => g.id === newGameId);
-    const newRawModes = newGame ? (masterData?.modes?.filter((m) => m.gameId === newGameId) ?? []) : [];
+    const newGame = gameMasterData?.games.find((g) => g.id === newGameId);
+    const newRawModes = newGame ? (gameMasterData?.modes?.filter((m) => m.gameId === newGameId) ?? []) : [];
     if (newGame) {
       // modesをmodeIdベースに変換
       const mappedModes = newRawModes.map(m => ({ id: m.modeId, name: m.name }));
@@ -131,16 +131,7 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
     </div>
   );
 
-  if (masterDataLoading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[hsl(var(--system-gray-800))] mx-auto mb-4"></div>
-          <p className="text-[hsl(var(--system-gray-600))]">マスターデータを読み込み中...</p>
-        </div>
-      </div>
-    );
-  }
+  // ゲーム関連データは静的ファイルから直接取得されるため、常に利用可能
 
   if (!game) {
     return (
