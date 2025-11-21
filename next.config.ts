@@ -103,7 +103,7 @@ const sentryConfig = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DS
       nextConfig,
       {
         // SentryのWebpackプラグイン設定
-        silent: true, // ビルド時のログを抑制
+        silent: false, // ビルド時のログを表示（デバッグ用）
         
         // ソースマップアップロード用の設定（オプション）
         // SENTRY_ORGとSENTRY_PROJECTが設定されている場合のみ有効化
@@ -114,7 +114,7 @@ const sentryConfig = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DS
         widenClientFileUpload: true,
         // 注意: transpileClientSDKとhideSourceMapsはSentry v10では削除されました
         tunnelRoute: '/monitoring',
-        disableLogger: true,
+        disableLogger: false, // ロガーを有効化（デバッグ用）
         automaticVercelMonitors: true,
         
         // ソースマップアップロードの設定
