@@ -7,6 +7,7 @@ import { useState, useEffect, useCallback } from 'react';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
@@ -298,7 +299,7 @@ export function NotificationBell() {
         <div className="mt-6 flex-1 overflow-hidden px-0">
           {loading ? (
             <div className="text-center py-8">
-              <p className="text-muted-foreground">読み込み中...</p>
+              <LoadingSpinner text="読み込み中..." size="sm" />
             </div>
           ) : recentNotifications.length === 0 ? (
             <div className="text-center py-8">

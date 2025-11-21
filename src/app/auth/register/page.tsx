@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, EyeOff, Mail, Lock, Loader2, IdCardLanyard } from 'lucide-react';
+import { Eye, EyeOff, Mail, Lock, IdCardLanyard } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import React, { useState, useRef } from 'react';
@@ -9,6 +9,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Checkbox } from '@/components/ui/checkbox';
 import { Input } from '@/components/ui/input';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useToast } from '@/components/ui/toast';
 import { useAuthStore } from '@/store/authStore';
 
@@ -424,10 +425,7 @@ displayIDStatus === 'checking' ? 'text-[hsl(var(--state-warning))]' :
               disabled={isLoading}
             >
               {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  登録中...
-                </>
+                <LoadingSpinner text="登録中..." size="sm" inline />
               ) : (
                 'アカウント作成'
               )}

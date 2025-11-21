@@ -7,6 +7,7 @@ import { useEffect } from 'react';
 import { CommonHeader } from '@/components/home/HomeHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 
@@ -32,15 +33,10 @@ export default function AdminPage() {
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-              <h2 className="text-xl font-semibold mb-2 text-foreground">
-                {!isInitialized ? '認証中...' : 'ユーザー情報取得中...'}
-              </h2>
-              <p className="text-muted-foreground">
-                {!isInitialized ? '認証状態を確認しています' : 'ユーザー情報を読み込んでいます'}
-              </p>
-            </div>
+            <LoadingSpinner 
+              text={!isInitialized ? '認証中...' : 'ユーザー情報取得中...'} 
+              inCard 
+            />
           </CardContent>
         </Card>
       </div>

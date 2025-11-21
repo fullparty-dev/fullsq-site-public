@@ -11,6 +11,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
@@ -234,15 +235,10 @@ export default function AdminPartiesPage() {
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-              <h2 className="text-xl font-semibold mb-2 text-foreground">
-                {!isInitialized ? '認証中...' : 'ユーザー情報取得中...'}
-              </h2>
-              <p className="text-muted-foreground">
-                {!isInitialized ? '認証状態を確認しています' : 'ユーザー情報を読み込んでいます'}
-              </p>
-            </div>
+            <LoadingSpinner 
+              text={!isInitialized ? '認証中...' : 'ユーザー情報取得中...'} 
+              inCard 
+            />
           </CardContent>
         </Card>
       </div>
@@ -323,10 +319,7 @@ export default function AdminPartiesPage() {
 
         {/* パーティ一覧 */}
         {loading ? (
-          <div className="text-center py-8">
-            <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-            <p className="mt-2 text-muted-foreground">読み込み中...</p>
-          </div>
+          <LoadingSpinner text="読み込み中..." />
         ) : (
           <>
             <div className="mb-4">

@@ -7,6 +7,7 @@ import { CommonHeader } from '@/components/home/HomeHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useAuthStore } from '@/store/authStore';
 import { requestJsonWithAuth } from '@/lib/http';
 import { cn } from '@/lib/utils';
@@ -143,7 +144,7 @@ export default function InvitePage() {
           </CardHeader>
           <CardContent className="space-y-6 text-sm">
             {loading ? (
-              <p className="text-muted-foreground">読み込み中です...</p>
+              <LoadingSpinner text="読み込み中です..." size="sm" />
             ) : !isAuthenticated ? (
               <p className="text-muted-foreground">ログインすると友達紹介機能が利用できます。</p>
             ) : (

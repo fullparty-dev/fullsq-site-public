@@ -1,11 +1,12 @@
 'use client';
 
 import * as Sentry from '@sentry/nextjs';
-import { AlertTriangle, RefreshCw, Home } from 'lucide-react';
+import { AlertTriangle, Home } from 'lucide-react';
 import { useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { RefreshSpinner } from '@/components/ui/refresh-spinner';
 
 export default function GlobalError({
   error,
@@ -54,7 +55,7 @@ export default function GlobalError({
               )}
               <div className="flex flex-col gap-2">
                 <Button onClick={reset} className="w-full">
-                  <RefreshCw className="mr-2 h-4 w-4" />
+                  <RefreshSpinner size="md" spinning={false} className="mr-2" />
                   再試行
                 </Button>
                 <Button

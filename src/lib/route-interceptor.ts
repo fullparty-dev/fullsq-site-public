@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import * as Sentry from '@sentry/nextjs';
 
 import { logger } from '@/lib/logger';
 import { checkMaintenanceStatus } from '@/lib/maintenance-check';
@@ -118,6 +119,30 @@ export async function interceptRoute(
       const supabase = createServerSupabaseClient();
       const { data: { user } } = await supabase.auth.getUser(token);
       userId = user?.id;
+      
+      // Sentryにユーザーコンテキストを設定
+      if (userId) {
+        try {
+          Sentry.setUser({
+            id: userId,
+          });
+          
+          // リクエスト情報も設定
+          const url = new URL(request.url);
+          Sentry.setContext('request', {
+            method: request.method,
+            url: request.url,
+            pathname: url.pathname,
+            search: url.search,
+            headers: {
+              'user-agent': request.headers.get('user-agent') || undefined,
+              'x-forwarded-for': request.headers.get('x-forwarded-for') || undefined,
+            },
+          });
+        } catch {
+          // Sentryの設定に失敗しても処理は続行
+        }
+      }
     } catch {
       // 認証エラーは無視
     }
@@ -163,7 +188,14 @@ export async function interceptRoute(
         );
       }
     } catch (error) {
-      logger.error('BAN check failed', error as Error);
+      logger.error('BAN check failed', error as Error, {
+        userId,
+        request: {
+          method: request.method,
+          url: request.url,
+          pathname,
+        },
+      });
       return NextResponse.json(
         { 
           error: 'Account verification failed',
@@ -203,7 +235,14 @@ export async function interceptRoute(
         );
       }
     } catch (error) {
-      logger.error('Admin check failed', error as Error);
+      logger.error('Admin check failed', error as Error, {
+        userId,
+        request: {
+          method: request.method,
+          url: request.url,
+          pathname,
+        },
+      });
       return NextResponse.json(
         { error: 'Authorization failed' },
         { status: 500 }
@@ -241,7 +280,14 @@ export async function interceptRoute(
         );
       }
     } catch (error) {
-      logger.error('Developer check failed', error as Error);
+      logger.error('Developer check failed', error as Error, {
+        userId,
+        request: {
+          method: request.method,
+          url: request.url,
+          pathname,
+        },
+      });
       return NextResponse.json(
         { error: 'Authorization failed' },
         { status: 500 }

@@ -9,6 +9,7 @@ import { useState, useRef, useEffect } from "react";
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
 import { ImageCropModal } from "@/components/ui/image-crop-modal";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
@@ -184,7 +185,7 @@ export default function ProfileForm() {
   if (loading) {
     return (
       <div className="p-4 bg-background">
-        <p className="text-sm text-muted-foreground">読み込み中...</p>
+        <LoadingSpinner text="読み込み中..." size="sm" />
       </div>
     );
   }

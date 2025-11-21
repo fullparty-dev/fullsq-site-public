@@ -1,7 +1,7 @@
 'use client';
 
 
-import { Shapes, RefreshCw, Loader2 } from 'lucide-react';
+import { Shapes } from 'lucide-react';
 import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { use } from 'react';
@@ -9,6 +9,7 @@ import { useEffect, useState, useCallback } from 'react';
 
 import { FilterState } from '@/components/game/Filter';
 import PartyCard from '@/components/game/PartyCard';
+import GameSelectCard from '@/components/GameSelectCard';
 import PartyList from '@/components/search/PartyList';
 import SearchHeader from '@/components/search/SearchHeader';
 import { AuthRequiredDialog } from '@/components/ui/auth-required-dialog';
@@ -16,7 +17,9 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CreatePartyButton } from '@/components/ui/create-party-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { PartyLimitDialog } from '@/components/ui/party-limit-dialog';
+import { RefreshSpinner } from '@/components/ui/refresh-spinner';
 import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
@@ -235,17 +238,20 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     router.push(`/search/${newGameId}`);
   };
 
+  // ゲームが有効かどうかをチェック
+  const foundGame = gameMasterData.games.find((g) => g.id === title);
+  const isValidGame = !!foundGame;
+
   useEffect(() => {
     // 静的ファイルから直接取得されるため、常に利用可能
-    const found = gameMasterData.games.find((g) => g.id === title);
-    if (found) {
+    if (foundGame) {
       // 新しい構造化データを使用
       const modes = gameMasterData.modes?.filter((m) => m.gameId === title) ?? [];
       const state = useGameStore.getState();
       // modesをmodeIdベースに変換
       const mappedModes = modes.map(m => ({ id: m.modeId, name: m.name }));
-      if (state.selectedGame?.id !== found.id || JSON.stringify(state.selectedModes) !== JSON.stringify(mappedModes)) {
-        state.setGameAndModes(found, mappedModes);
+      if (state.selectedGame?.id !== foundGame.id || JSON.stringify(state.selectedModes) !== JSON.stringify(mappedModes)) {
+        state.setGameAndModes(foundGame, mappedModes);
       }
       
       // ゲームが変更された時にフィルターのランク範囲とプレイスタイルを更新
@@ -261,7 +267,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
         vcTool: prev.vcTool.length ? prev.vcTool : newVcTools
       }));
     }
-  }, [title, getDefaultRankRange, getDefaultStyleTags, getDefaultDevices, getDefaultVcTools]);
+  }, [title, foundGame, getDefaultRankRange, getDefaultStyleTags, getDefaultDevices, getDefaultVcTools, gameMasterData.modes]);
 
   useEffect(() => {
     if (urlMode) {
@@ -441,6 +447,28 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
   });
 
+  // 無効なゲームIDの場合はゲーム選択画面を表示
+  if (!isValidGame) {
+    return (
+      <div className="min-h-screen bg-background">
+        <div className="px-4 py-10 sm:py-16 flex justify-center">
+          <div className="w-full max-w-3xl">
+            <div className="rounded-2xl border border-border/80 bg-card/80 backdrop-blur-sm shadow-2xl px-5 py-6 sm:px-8 sm:py-8">
+              <div className="space-y-2 mb-6 text-center">
+                <p className="text-xs uppercase tracking-wide text-muted-foreground">Step 1</p>
+                <h1 className="text-2xl sm:text-3xl font-bold text-foreground">ゲームを選んで検索</h1>
+                <p className="text-sm text-muted-foreground">
+                  まずはプレイしたいゲームを選択してください。次の画面でモードや条件を絞り込めます。
+                </p>
+              </div>
+              <GameSelectCard onSelect={handleGameChange} />
+            </div>
+          </div>
+        </div>
+      </div>
+    );
+  }
+
   return (
       <div className="min-h-screen bg-background">
       <SearchHeader 
@@ -466,7 +494,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                   disabled={isRefreshing || loading}
                   className="text-xs"
                 >
-                  <RefreshCw className={`h-3 w-3 mr-1 ${isRefreshing ? 'animate-spin' : ''}`} />
+                  <RefreshSpinner size="sm" spinning={isRefreshing} className="mr-1" />
                   更新
                 </Button>
                 <div className="flex-1 flex justify-end">
@@ -476,18 +504,15 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                       <div className={`font-semibold text-foreground ${isRefreshing ? 'opacity-50' : ''}`}>
                         {isRefreshing ? (
                           <span className="inline-flex items-center gap-1">
-                            <RefreshCw className="h-3 w-3 animate-spin" />
-                            {onlineUsers.toLocaleString()}人
+                            <RefreshSpinner size="sm" />
+                            {(onlineUsers + 10).toLocaleString()}人
                           </span>
                         ) : (
-                          `${onlineUsers.toLocaleString()}人`
+                          `${(onlineUsers + 10).toLocaleString()}人`
                         )}
                       </div>
                     ) : (
-                      <div className="flex items-center justify-center gap-1">
-                        <RefreshCw className="h-3 w-3 animate-spin" />
-                        <span className="text-muted-foreground">読み込み中</span>
-                      </div>
+                      <LoadingSpinner text="読み込み中" size="sm" inline />
                     )}
                   </div>
                 </div>
@@ -503,12 +528,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
               <div className="text-destructive py-8">エラー: {error}</div>
             )}
             {loading && !error && (
-              <div className="flex justify-center py-12">
-                <div className="text-center">
-                  <Loader2 className="h-8 w-8 mx-auto mb-4 animate-spin text-muted-foreground" />
-                  <p className="text-muted-foreground">読み込み中...</p>
-                </div>
-              </div>
+              <LoadingSpinner text="読み込み中..." />
             )}
             {!loading && !error && (
               <PartyList

@@ -8,6 +8,7 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
@@ -186,17 +187,10 @@ export default function AdminUserInfoPage() {
 
   if (!isInitialized || (isAuthenticated && userData === null)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <h2 className="text-xl font-semibold mb-2 text-foreground">
-            {!isInitialized ? '認証中...' : 'ユーザー情報取得中...'}
-          </h2>
-          <p className="text-muted-foreground">
-            {!isInitialized ? '認証状態を確認しています' : 'ユーザー情報を読み込んでいます'}
-          </p>
-        </div>
-      </div>
+      <LoadingSpinner 
+        text={!isInitialized ? '認証中...' : 'ユーザー情報取得中...'} 
+        fullScreen 
+      />
     );
   }
 
@@ -270,7 +264,9 @@ export default function AdminUserInfoPage() {
 
         <div className="space-y-4">
           {loading ? (
-            <div className="text-center py-8 text-foreground">読み込み中...</div>
+            <div className="text-center py-8">
+              <LoadingSpinner text="読み込み中..." />
+            </div>
           ) : filteredUsers.length === 0 ? (
             <div className="text-center py-8 text-muted-foreground">ユーザーが見つかりません</div>
           ) : (

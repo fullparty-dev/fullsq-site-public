@@ -5,6 +5,11 @@ interface LogContext {
   userId?: string;
   action?: string;
   resource?: string;
+  request?: {
+    method?: string;
+    url?: string;
+    pathname?: string;
+  };
   [key: string]: unknown;
 }
 
@@ -23,7 +28,23 @@ class Logger {
     try {
       // 動的インポートでSentryを読み込む（サーバー側・クライアント側両対応）
       // 非同期で送信（エラー送信の失敗でログ処理をブロックしない）
-      const sentryPromise = import('@sentry/nextjs').then((Sentry) => {
+      const sentryPromise = import('@sentry/nextjs').then(async (Sentry) => {
+        // ユーザーコンテキストを設定（userIdがある場合）
+        if (context?.userId) {
+          Sentry.setUser({
+            id: context.userId,
+          });
+        }
+
+        // リクエスト情報を追加（contextにrequestがある場合）
+        if (context?.request) {
+          Sentry.setContext('request', {
+            method: context.request.method,
+            url: context.request.url,
+            pathname: context.request.pathname,
+          });
+        }
+
         Sentry.captureException(error, {
           tags: {
             logger: 'true',

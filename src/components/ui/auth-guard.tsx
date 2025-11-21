@@ -1,8 +1,7 @@
 'use client';
 
-import { Loader2 } from 'lucide-react';
-
 import { Card, CardContent } from '@/components/ui/card';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useAuth } from '@/hooks/useAuth';
 
 interface AuthGuardProps {
@@ -28,9 +27,8 @@ export function AuthGuard({
     return loadingComponent || (
       <div className="flex items-center justify-center p-4">
         <Card className="w-full max-w-md">
-          <CardContent className="p-6 text-center">
-            <Loader2 className="h-8 w-8 mx-auto mb-4 animate-spin text-muted-foreground" />
-            <p className="text-muted-foreground">読み込み中...</p>
+          <CardContent className="p-6">
+            <LoadingSpinner text="読み込み中..." inCard />
           </CardContent>
         </Card>
       </div>

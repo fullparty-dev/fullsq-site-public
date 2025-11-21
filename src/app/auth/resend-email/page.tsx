@@ -1,6 +1,6 @@
 'use client';
 
-import { Mail, Loader2, ArrowLeft } from 'lucide-react';
+import { Mail, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
 import React, { useState } from 'react';
 
@@ -8,6 +8,7 @@ import React, { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useToast } from '@/components/ui/toast';
 
 
@@ -162,15 +163,9 @@ export default function ResendEmailPage() {
               disabled={isLoading || rateLimitCooldown > 0}
             >
               {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  送信中...
-                </>
+                <LoadingSpinner text="送信中..." size="sm" inline />
               ) : rateLimitCooldown > 0 ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  {rateLimitCooldown}秒後に再試行可能
-                </>
+                <LoadingSpinner text={`${rateLimitCooldown}秒後に再試行可能`} size="sm" inline />
               ) : (
                 '確認メールを再送信'
               )}

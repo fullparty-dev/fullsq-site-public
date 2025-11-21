@@ -7,8 +7,7 @@ import {
   User,
   Copy,
   Crown,
-  LogOut,
-  RefreshCw
+  LogOut
 } from 'lucide-react'
 import { useCallback, useState } from 'react'
 
@@ -16,6 +15,7 @@ import { SmartAvatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { RefreshSpinner } from '@/components/ui/refresh-spinner'
 import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/components/ui/toast'
 import type { PartyWithStringDates } from '@/types/schema'
@@ -162,7 +162,7 @@ export default function PartyIdExchangeCard({
               className="h-8 w-8 p-0 ml-2"
               title="状態を更新"
             >
-              <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <RefreshSpinner size="md" spinning={isRefreshing} />
             </Button>
           )}
         </div>

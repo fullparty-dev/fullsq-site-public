@@ -5,13 +5,13 @@ import {
   UserX, 
   Timer,
   Info,
-  LogOut,
-  RefreshCw
+  LogOut
 } from 'lucide-react'
 import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
+import { RefreshSpinner } from '@/components/ui/refresh-spinner'
 import type { PartyWaitingCardProps } from '@/types/schema'
 
 
@@ -136,7 +136,7 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, onRef
               className="h-8 w-8 p-0 ml-2"
               title="状態を更新"
             >
-              <RefreshCw className={`h-4 w-4 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <RefreshSpinner size="md" spinning={isRefreshing} />
             </Button>
           )}
         </div>
