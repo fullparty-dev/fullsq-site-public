@@ -1,12 +1,13 @@
 'use client';
 
-import { CheckCircle, XCircle, Loader2, Mail } from 'lucide-react';
+import { CheckCircle, XCircle, Mail } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect, Suspense } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useToast } from '@/components/ui/toast';
 import { supabase } from '@/lib/supabase';
 
@@ -149,8 +150,7 @@ function VerifyEmailChangeContent() {
             </CardDescription>
           </CardHeader>
           <CardContent className="text-center">
-            <Loader2 className="h-12 w-12 animate-spin text-secondary mx-auto" />
-            <p className="text-muted-foreground mt-4">しばらくお待ちください...</p>
+            <LoadingSpinner text="しばらくお待ちください..." size="lg" />
           </CardContent>
         </Card>
       </div>
@@ -241,9 +241,8 @@ export default function VerifyEmailChangePage() {
               メール変更確認中
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-secondary mx-auto" />
-            <p className="text-muted-foreground mt-2">読み込み中...</p>
+          <CardContent>
+            <LoadingSpinner text="読み込み中..." inCard />
           </CardContent>
         </Card>
       </div>

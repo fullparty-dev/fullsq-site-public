@@ -4,12 +4,14 @@ export const dynamic = 'force-dynamic';
 
 import { format } from 'date-fns';
 import { ja } from 'date-fns/locale';
-import { Wrench, Clock, MessageSquareWarning, ExternalLink, RefreshCw } from 'lucide-react';
+import { Wrench, Clock, MessageSquareWarning, ExternalLink } from 'lucide-react';
 import { useEffect, useState, Suspense } from 'react';
 
 // import { useRouter } from 'next/navigation';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { RefreshSpinner } from '@/components/ui/refresh-spinner';
 
 interface MaintenanceInfo {
   isMaintenance: boolean;
@@ -144,12 +146,11 @@ function MaintenancePageContent() {
 
   if (isLoading) {
     return (
-      <div className="min-h-screen bg-[hsl(var(--theme-background))] flex items-center justify-center p-4">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-[hsl(var(--theme-primary))] mx-auto mb-4"></div>
-          <p className="text-[hsl(var(--theme-muted-foreground))]">読み込み中...</p>
-        </div>
-      </div>
+      <LoadingSpinner 
+        text="読み込み中..." 
+        fullScreen 
+        className="bg-[hsl(var(--theme-background))]"
+      />
     );
   }
 
@@ -246,7 +247,7 @@ function MaintenancePageContent() {
                 disabled={isRefreshing}
                 className="w-full"
               >
-                <RefreshCw className={`w-4 h-4 mr-2 ${isRefreshing ? 'animate-spin' : ''}`} />
+                <RefreshSpinner size="md" spinning={isRefreshing} className="mr-2" />
                 {isRefreshing ? '確認中...' : '状態を確認'}
               </Button>
             </div>
@@ -259,7 +260,7 @@ function MaintenancePageContent() {
 
 export default function MaintenancePage() {
   return (
-    <Suspense fallback={<div>読み込み中...</div>}>
+    <Suspense fallback={<LoadingSpinner text="読み込み中..." fullScreen />}>
       <MaintenancePageContent />
     </Suspense>
   );

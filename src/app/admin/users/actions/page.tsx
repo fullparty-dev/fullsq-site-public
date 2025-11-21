@@ -10,6 +10,7 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
@@ -392,17 +393,10 @@ export default function AdminUserActionsPage() {
 
   if (!isInitialized || (isAuthenticated && userData === null)) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <h2 className="text-xl font-semibold mb-2 text-foreground">
-            {!isInitialized ? '認証中...' : 'ユーザー情報取得中...'}
-          </h2>
-          <p className="text-muted-foreground">
-            {!isInitialized ? '認証状態を確認しています' : 'ユーザー情報を読み込んでいます'}
-          </p>
-        </div>
-      </div>
+      <LoadingSpinner 
+        text={!isInitialized ? '認証中...' : 'ユーザー情報取得中...'} 
+        fullScreen 
+      />
     );
   }
 
@@ -482,7 +476,9 @@ export default function AdminUserActionsPage() {
         {activeTab === 'database' && (
           <div className="space-y-4">
             {loading ? (
-              <div className="text-center py-8 text-foreground">読み込み中...</div>
+              <div className="text-center py-8">
+                <LoadingSpinner text="読み込み中..." />
+              </div>
             ) : filteredUsers.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">ユーザーが見つかりません</div>
             ) : (
@@ -599,7 +595,9 @@ export default function AdminUserActionsPage() {
         {activeTab === 'auth' && (
           <div className="space-y-4">
             {loading ? (
-              <div className="text-center py-8 text-foreground">読み込み中...</div>
+              <div className="text-center py-8">
+                <LoadingSpinner text="読み込み中..." />
+              </div>
             ) : filteredAuthUsers.length === 0 ? (
               <div className="text-center py-8 text-muted-foreground">Authユーザーが見つかりません</div>
             ) : (

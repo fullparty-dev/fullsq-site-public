@@ -11,6 +11,7 @@ import { SmartAvatar } from '@/components/ui/avatar'
 import { Button } from '@/components/ui/button'
 import { Card } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
+import { LoadingSpinner } from '@/components/ui/loading-spinner'
 import { useToast } from '@/components/ui/toast'
 import { useAuth } from '@/hooks/useAuth'
 import { getAuthToken } from '@/lib/auth'
@@ -224,8 +225,8 @@ export default function PartyEvaluationModal({
 
         <div className="space-y-4">
           {isLoadingPastEvaluations ? (
-            <div className="text-center py-4 text-muted-foreground">
-              <p>過去の評価を読み込み中...</p>
+            <div className="text-center py-4">
+              <LoadingSpinner text="過去の評価を読み込み中..." size="sm" />
             </div>
           ) : evaluationTargets.length === 0 ? (
             <div className="text-center py-4 text-muted-foreground">

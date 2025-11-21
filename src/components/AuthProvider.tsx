@@ -2,6 +2,7 @@
 
 import { usePathname, useRouter } from 'next/navigation';
 import { useEffect } from 'react';
+import * as Sentry from '@sentry/nextjs';
 
 import { resetAuthOnPageLoad } from '@/lib/auth';
 import { useAuthStore } from '@/store/authStore';
@@ -17,6 +18,26 @@ export default function AuthProvider({
   const { info: maintenanceInfo, fetchMaintenanceInfo } = useMaintenanceStore();
   const pathname = usePathname();
   const router = useRouter();
+
+  // Sentryにユーザーコンテキストを設定
+  useEffect(() => {
+    if (isAuthenticated && userData) {
+      try {
+        Sentry.setUser({
+          id: userData.id,
+          username: userData.displayID,
+        });
+      } catch {
+        // Sentryが利用できない場合は無視
+      }
+    } else {
+      try {
+        Sentry.setUser(null);
+      } catch {
+        // Sentryが利用できない場合は無視
+      }
+    }
+  }, [isAuthenticated, userData]);
 
   // メンテナンス情報の取得（グローバルストアを使用）
   useEffect(() => {

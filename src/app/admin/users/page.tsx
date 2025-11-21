@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import { Search, Trash2, User, AlertTriangle, Database, Users, CheckCircle, RefreshCw, BarChart3, Ban, Unlock } from 'lucide-react';
+import { Search, Trash2, User, AlertTriangle, Database, Users, CheckCircle, BarChart3, Ban, Unlock } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -11,6 +11,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog';
 import { Input } from '@/components/ui/input';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
+import { RefreshSpinner } from '@/components/ui/refresh-spinner';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
@@ -376,15 +378,10 @@ export default function AdminUsersPage() {
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
-            <div className="text-center">
-              <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-              <h2 className="text-xl font-semibold mb-2 text-foreground">
-                {!isInitialized ? '認証中...' : 'ユーザー情報取得中...'}
-              </h2>
-              <p className="text-muted-foreground">
-                {!isInitialized ? '認証状態を確認しています' : 'ユーザー情報を読み込んでいます'}
-              </p>
-            </div>
+            <LoadingSpinner 
+              text={!isInitialized ? '認証中...' : 'ユーザー情報取得中...'} 
+              inCard 
+            />
           </CardContent>
         </Card>
       </div>
@@ -430,7 +427,7 @@ export default function AdminUsersPage() {
             >
               <BarChart3 className="h-4 w-4" />
               {syncChecking ? '同期チェック中...' : 'ユーザー同期チェック'}
-              {syncChecking && <RefreshCw className="h-4 w-4 animate-spin" />}
+              {syncChecking && <RefreshSpinner size="md" className="ml-1" />}
             </Button>
             
             {syncStatus && (
@@ -566,10 +563,7 @@ export default function AdminUsersPage() {
 
       {/* ユーザー一覧 */}
       {loading ? (
-        <div className="text-center py-8">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto"></div>
-          <p className="mt-2 text-muted-foreground">読み込み中...</p>
-        </div>
+        <LoadingSpinner text="読み込み中..." />
       ) : (
         <>
           {activeTab === 'database' && (

@@ -1,6 +1,6 @@
 'use client';
 
-import { Eye, EyeOff, Lock, Loader2, CheckCircle, XCircle } from 'lucide-react';
+import { Eye, EyeOff, Lock, CheckCircle, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect, Suspense } from 'react';
@@ -8,6 +8,7 @@ import React, { useState, useEffect, Suspense } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useToast } from '@/components/ui/toast';
 import { supabase } from '@/lib/supabase';
 
@@ -310,10 +311,7 @@ function ResetPasswordContent() {
               disabled={isLoading}
             >
               {isLoading ? (
-                <>
-                  <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                  変更中...
-                </>
+                <LoadingSpinner text="変更中..." size="sm" inline />
               ) : (
                 'パスワードを変更'
               )}
@@ -341,9 +339,8 @@ export default function ResetPasswordPage() {
               パスワードを再設定
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-secondary mx-auto" />
-            <p className="text-muted-foreground mt-2">読み込み中...</p>
+          <CardContent>
+            <LoadingSpinner text="読み込み中..." inCard />
           </CardContent>
         </Card>
       </div>

@@ -8,6 +8,7 @@ import { useState, useEffect } from 'react';
 import { CommonHeader } from '@/components/home/HomeHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/lib/supabase';
@@ -111,14 +112,7 @@ export default function AccessAnalyticsPage() {
   }, [isInitialized, userData, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
 
   if (!isInitialized || (isAuthenticated && userData === null)) {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-4"></div>
-          <h2 className="text-xl font-semibold mb-2 text-foreground">読み込み中...</h2>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner text="読み込み中..." fullScreen />;
   }
 
   if (userData?.account?.role !== 'admin') {
@@ -172,10 +166,7 @@ export default function AccessAnalyticsPage() {
         </div>
 
         {loading ? (
-          <div className="text-center py-12">
-            <div className="animate-spin rounded-full h-12 w-12 border-b-2 border-primary mx-auto mb-4"></div>
-            <p className="text-muted-foreground">アクセス統計を読み込んでいます...</p>
-          </div>
+          <LoadingSpinner text="アクセス統計を読み込んでいます..." size="lg" />
         ) : analytics ? (
           <div className="space-y-8">
             {/* GA4データ */}

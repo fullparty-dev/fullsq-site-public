@@ -3,7 +3,6 @@
 import { 
   History, 
   Users, 
-  Loader2,
   ThumbsUp,
   ThumbsDown
 } from 'lucide-react';
@@ -14,6 +13,7 @@ import { SmartAvatar } from '@/components/ui/avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthToken } from '@/lib/auth';
@@ -330,10 +330,7 @@ export default function HistoryTab() {
             className="w-full"
           >
             {loading ? (
-              <>
-                <Loader2 className="h-4 w-4 mr-2 animate-spin" />
-                読み込み中...
-              </>
+              <LoadingSpinner text="読み込み中..." size="sm" inline />
             ) : (
               'さらに読み込む'
             )}

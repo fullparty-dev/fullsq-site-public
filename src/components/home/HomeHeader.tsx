@@ -7,6 +7,7 @@ import { useRouter, usePathname } from 'next/navigation';
 import { useState, useEffect } from 'react';
 
 import { Button } from '@/components/ui/button';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Separator } from '@/components/ui/separator';
 import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/components/ui/sheet';
 import { TabHeader } from '@/components/ui/tab-header';
@@ -64,12 +65,6 @@ export function CommonHeader({
 
   // 表示名を生成（displayIdまたは一時的な表示名のみ）
   const displayName = (() => {
-    // 読み込み中の場合
-    if (isLoading && isAuthenticated) {
-      // キャッシュがあれば表示、なければ「読み込み中...」
-      return cachedDisplayID ? `@${cachedDisplayID}` : '読み込み中...';
-    }
-    
     // 通常の表示ロジック
     if (isAuthenticated && userData?.displayID) {
       return `@${userData.displayID}`;
@@ -80,11 +75,11 @@ export function CommonHeader({
     if (isAuthenticated && userData?.name) {
       return userData.name;
     }
-    if (isAuthenticated) {
-      return '読み込み中...';
-    }
     return null;
   })();
+
+  // 読み込み中かどうかを判定
+  const isDisplayNameLoading = isAuthenticated && isLoading && !displayName;
 
   const handleLogout = async () => {
     try {
@@ -161,7 +156,11 @@ export function CommonHeader({
               </SheetHeader>
               <div className="mt-6 space-y-4">
                 <div className="text-sm text-muted-foreground">
-                  {displayName}
+                  {isDisplayNameLoading ? (
+                    <LoadingSpinner size="sm" inline />
+                  ) : (
+                    displayName
+                  )}
                 </div>
                 <Separator />
                 <div className="space-y-2">

@@ -5,6 +5,7 @@ import ReactCrop, { Crop, PixelCrop, centerCrop, makeAspectCrop } from 'react-im
 
 import { Button } from '@/components/ui/button';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import 'react-image-crop/dist/ReactCrop.css';
 
 interface ImageCropModalProps {
@@ -190,10 +191,7 @@ export function ImageCropModal({
         <div className="space-y-4">
           {isImageLoading ? (
             <div className="flex justify-center items-center h-[400px]">
-              <div className="text-center">
-                <div className="animate-spin rounded-full h-8 w-8 border-b-2 border-primary mx-auto mb-2"></div>
-                <p className="text-sm text-muted-foreground">画像を読み込み中...</p>
-              </div>
+              <LoadingSpinner text="画像を読み込み中..." size="sm" />
             </div>
           ) : imgSrc ? (
             <div className="flex justify-center">

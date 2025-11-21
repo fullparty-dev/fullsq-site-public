@@ -1,9 +1,10 @@
 'use client';
 
-import { Users, Loader2, AlertCircle } from 'lucide-react';
+import { Users, AlertCircle } from 'lucide-react';
 import { useEffect } from 'react';
 
 import PartyStatusManager from '@/components/party/PartyStatusManager';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useAuth } from '@/hooks/useAuth';
 import { useParties as useParticipatingParties } from '@/hooks/useParticipatingParties';
 
@@ -52,23 +53,13 @@ export default function ParticipatingTab() {
   if (isLoggingOut) {
     return (
       <div className="flex items-center justify-center py-12">
-        <div className="flex items-center gap-2 text-muted-foreground">
-          <Loader2 className="h-5 w-5 animate-spin" />
-          <span>ログアウト中...</span>
-        </div>
+        <LoadingSpinner text="ログアウト中..." size="sm" inline />
       </div>
     );
   }
 
   if (loading) {
-    return (
-      <div className="flex justify-center py-12">
-        <div className="text-center">
-          <Loader2 className="h-8 w-8 mx-auto mb-4 animate-spin text-muted-foreground" />
-          <p className="text-muted-foreground">読み込み中...</p>
-        </div>
-      </div>
-    );
+    return <LoadingSpinner text="読み込み中..." />;
   }
 
   if (error) {

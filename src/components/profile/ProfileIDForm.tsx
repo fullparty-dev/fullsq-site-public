@@ -6,6 +6,7 @@ import { useEffect, useState } from "react";
 
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/useAuth";
 import { useGameMasterData } from "@/hooks/useGameMasterData";
@@ -173,7 +174,7 @@ export function ProfileIDForm() {
   if (loading) {
     return (
       <div className="p-4">
-        <p className="text-sm text-muted-foreground">読み込み中...</p>
+        <LoadingSpinner text="読み込み中..." size="sm" />
       </div>
     );
   }

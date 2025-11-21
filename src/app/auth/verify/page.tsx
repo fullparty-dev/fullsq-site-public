@@ -1,6 +1,6 @@
 'use client';
 
-import { Mail, Loader2, CheckCircle, XCircle } from 'lucide-react';
+import { Mail, CheckCircle, XCircle } from 'lucide-react';
 import Link from 'next/link';
 import { useRouter, useSearchParams } from 'next/navigation';
 import React, { useState, useEffect, Suspense, useCallback } from 'react';
@@ -8,6 +8,7 @@ import React, { useState, useEffect, Suspense, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useToast } from '@/components/ui/toast';
 
 
@@ -247,10 +248,7 @@ function VerifyPageContent() {
       return (
         <div className="text-center space-y-4">
           {isLoading ? (
-            <>
-              <Loader2 className="h-12 w-12 animate-spin text-secondary mx-auto" />
-              <p className="text-foreground">認証中...</p>
-            </>
+            <LoadingSpinner text="認証中..." size="lg" />
           ) : verificationStatus === 'success' ? (
             <>
               <CheckCircle className="h-12 w-12 text-[hsl(var(--state-success))] mx-auto" />
@@ -270,15 +268,9 @@ function VerifyPageContent() {
                     disabled={isLoading || rateLimitCooldown > 0}
                   >
                     {isLoading ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        送信中...
-                      </>
+                      <LoadingSpinner text="送信中..." size="sm" inline />
                     ) : rateLimitCooldown > 0 ? (
-                      <>
-                        <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                        {rateLimitCooldown}秒後に再試行可能
-                      </>
+                      <LoadingSpinner text={`${rateLimitCooldown}秒後に再試行可能`} size="sm" inline />
                     ) : (
                       '新しい確認メールを送信'
                     )}
@@ -354,15 +346,9 @@ function VerifyPageContent() {
             disabled={isLoading || rateLimitCooldown > 0 || !email}
           >
             {isLoading ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                送信中...
-              </>
+              <LoadingSpinner text="送信中..." size="sm" inline />
             ) : rateLimitCooldown > 0 ? (
-              <>
-                <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-                {rateLimitCooldown}秒後に再試行可能
-              </>
+              <LoadingSpinner text={`${rateLimitCooldown}秒後に再試行可能`} size="sm" inline />
             ) : (
               '確認メールを再送信'
             )}
@@ -409,9 +395,8 @@ export default function VerifyPage() {
               メール認証
             </CardTitle>
           </CardHeader>
-          <CardContent className="text-center">
-            <Loader2 className="h-8 w-8 animate-spin text-secondary mx-auto" />
-            <p className="text-muted-foreground mt-2">読み込み中...</p>
+          <CardContent>
+            <LoadingSpinner text="読み込み中..." inCard />
           </CardContent>
         </Card>
       </div>

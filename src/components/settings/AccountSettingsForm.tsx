@@ -8,6 +8,7 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle } from '@/components/ui/dialog'
 import { Input } from '@/components/ui/input'
 import { Label } from '@/components/ui/label'
+import { LoadingSpinner } from '@/components/ui/loading-spinner'
 import { useToast } from '@/components/ui/toast'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/lib/supabase'
@@ -56,7 +57,13 @@ export default function AccountSettingsForm() {
           <div className="flex items-center justify-between">
             <div>
               <p className="font-medium">メールアドレス</p>
-              <p className="text-sm text-muted-foreground">{user?.email || '読み込み中...'}</p>
+              <p className="text-sm text-muted-foreground">
+                {user?.email ? (
+                  user.email
+                ) : (
+                  <LoadingSpinner size="sm" inline />
+                )}
+              </p>
             </div>
             <Button
               variant="default"
@@ -84,7 +91,13 @@ export default function AccountSettingsForm() {
           <div className="flex items-center justify-between">
             <div>
               <p className="font-medium">サービスID</p>
-              <p className="text-sm text-muted-foreground">@{userData?.displayID || '読み込み中...'}</p>
+              <p className="text-sm text-muted-foreground">
+                {userData?.displayID ? (
+                  `@${userData.displayID}`
+                ) : (
+                  <LoadingSpinner size="sm" inline />
+                )}
+              </p>
             </div>
             <Button
               variant="default"

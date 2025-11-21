@@ -11,6 +11,7 @@ import MyProfileView from "@/components/profile/MyProfileView";
 import UserProfileView from "@/components/profile/UserProfileView";
 import { PublicAuthGuard } from "@/components/ui/auth-guard";
 import { Button } from "@/components/ui/button";
+import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { UserSearchButton } from "@/components/ui/user-search-button";
 
 import { useAuth } from "@/hooks/useAuth";
@@ -218,7 +219,7 @@ export default function UserProfilePage() {
         <main className="pt-16 px-4 py-8">
           <div className="max-w-4xl mx-auto">
             <div className="pt-6 flex justify-center">
-              <div className="text-muted-foreground">読み込み中...</div>
+              <LoadingSpinner text="読み込み中..." />
             </div>
           </div>
         </main>
