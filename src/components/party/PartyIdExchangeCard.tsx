@@ -61,7 +61,7 @@ export default function PartyIdExchangeCard({
     name: string;
     displayID: string;
     avatarUrl: string | undefined;
-    devices: string | null;
+    userDevice: string | null;
     isCurrentUser: boolean;
     getGameId: (gameId: string) => string;
     getVcId: (vcToolId: string) => string;
@@ -83,7 +83,7 @@ export default function PartyIdExchangeCard({
         name: user.name,
         displayID: user.displayID,
         avatarUrl: user.avatarUrl,
-        devices: null,
+        userDevice: null,
         isCurrentUser: user.id === currentUserId,
         getGameId: (gameId: string) => gameIds[gameId] || '',
         getVcId: (vcToolId: string) => vcIds[vcToolId] || ''
@@ -250,27 +250,27 @@ export default function PartyIdExchangeCard({
                   </div>
 
                   {/* VCツールID */}
-                  {party.vcTool && party.vcTool !== 'なし' && party.vcTool.toLowerCase() !== 'none' && (
+                  {party.vcTool && party.vcTool !== 'none' && (
                     <>
                       <Separator className="my-2" />
                       <div className="space-y-2">
                         <div className="flex items-center space-x-2">
                           <Headset className="h-4 w-4 text-muted-foreground" />
-                          {party.vcTool.toLowerCase() === 'in_game' ? (
+                          {party.vcTool === 'in_game' ? (
                             <p className="text-xs text-secondary">
                               上記ゲームID内で交換してください
                             </p>
                           ) : (
                             <div className="relative inline-block">
                               <code className="text-xs sm:text-sm bg-muted px-2 py-1 pr-8 rounded font-mono">
-                                {member.getVcId?.(party.vcTool.toLowerCase()) || '未設定'}
+                                {member.getVcId?.(party.vcTool) || '未設定'}
                               </code>
-                              {member.getVcId?.(party.vcTool.toLowerCase()) && (
+                              {member.getVcId?.(party.vcTool) && (
                                 <Button
                                   variant="ghost"
                                   size="sm"
                                   onClick={() => copyToClipboard(
-                                    member.getVcId?.(party.vcTool.toLowerCase()) || '', 
+                                    member.getVcId?.(party.vcTool) || '', 
                                     'VCツールID'
                                   )}
                                   className="absolute right-1 top-1/2 transform -translate-y-1/2 h-5 w-5 p-0 hover:bg-accent"
@@ -281,7 +281,7 @@ export default function PartyIdExchangeCard({
                             </div>
                           )}
                         </div>
-                        {party.vcTool.toLowerCase() !== 'in_game' && !member.getVcId?.(party.vcTool.toLowerCase()) && member.isCurrentUser && (
+                        {party.vcTool !== 'in_game' && !member.getVcId?.(party.vcTool) && member.isCurrentUser && (
                           <p className="text-xs text-destructive">
                             プロフィールで設定してください
                           </p>

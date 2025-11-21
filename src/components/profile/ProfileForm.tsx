@@ -13,7 +13,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
 import { useAuth } from "@/hooks/useAuth";
-import { useMasterData } from "@/hooks/useMasterData";
+import { useGameMasterData } from '@/hooks/useGameMasterData';
 import { getImageUrl } from "@/lib/constants/defaultImages";
 import { uploadProfileImage, uploadProfileVideo } from "@/lib/storage";
 
@@ -49,7 +49,7 @@ export default function ProfileForm() {
   const [bannerUrl, setBannerUrl] = useState("");
   const [clipUrl, setClipUrl] = useState("");
 
-  const { data: masterData, loading: masterDataLoading } = useMasterData();
+  const { data: masterData } = useGameMasterData();
 
   const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
@@ -69,11 +69,11 @@ export default function ProfileForm() {
       setName(userData.name || "");
       setBio(enforceBioConstraints(userData.bio || ""));
       // 既存データが配列の場合、最初の要素を取得（マイグレーション前のデータ対応）
-      const userDevices = userData.devices;
-      if (Array.isArray(userDevices)) {
-        setDevice(userDevices.length > 0 ? userDevices[0] : undefined);
+      const userDevice = userData.userDevice;
+      if (Array.isArray(userDevice)) {
+        setDevice(userDevice.length > 0 ? userDevice[0] : undefined);
       } else {
-        setDevice(userDevices || undefined);
+        setDevice(userDevice || undefined);
       }
       setAvatarUrl(userData.avatarUrl || "");
       setBannerUrl(userData.bannerUrl || "");
@@ -156,7 +156,7 @@ export default function ProfileForm() {
       const profileData = {
         name: (name || "").trim(),
         ...(bio !== undefined ? { bio: normalizedBio } : {}),
-        ...(device ? { devices: device } : {}),
+        ...(device && device !== "none" ? { userDevice: device } : {}),
         ...(finalAvatarUrl ? { avatarUrl: finalAvatarUrl } : {}),
         ...(finalBannerUrl ? { bannerUrl: finalBannerUrl } : {}),
         ...(finalClipUrl ? { clipUrl: finalClipUrl } : {}),
@@ -181,7 +181,7 @@ export default function ProfileForm() {
     }
   };
 
-  if (loading || masterDataLoading) {
+  if (loading) {
     return (
       <div className="p-4 bg-background">
         <p className="text-sm text-muted-foreground">読み込み中...</p>
@@ -296,19 +296,48 @@ export default function ProfileForm() {
           <label className="text-xs font-medium text-foreground w-24 pt-1">ゲーム環境</label>
           <div className="w-full">
             <Select
-              value={device || ""}
-              onValueChange={(value) => setDevice(value || undefined)}
+              value={device || "none"}
+              onValueChange={(value) => setDevice(value === "none" ? undefined : value)}
             >
               <SelectTrigger className="w-full text-xs sm:text-sm">
-                <SelectValue placeholder="デバイスを選択" />
+                <SelectValue placeholder="デバイスを選択">
+                  {device && masterData?.devices ? (
+                    (() => {
+                      const selectedDevice = masterData.devices.find(d => d.id === device);
+                      return selectedDevice ? (
+                        <div className="flex items-center gap-2">
+                          <Image
+                            src={selectedDevice.iconUrl}
+                            alt={selectedDevice.name}
+                            width={16}
+                            height={16}
+                            className="h-4 w-4"
+                          />
+                          <span>{selectedDevice.name}</span>
+                        </div>
+                      ) : (
+                        device
+                      );
+                    })()
+                  ) : null}
+                </SelectValue>
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="">未選択</SelectItem>
+                <SelectItem value="none">未選択</SelectItem>
                 {masterData?.devices.map((d) => (
-                  <SelectItem key={d.id} value={d.id.toLowerCase()}>
-                    {d.name}
+                  <SelectItem key={d.id} value={d.id}>
+                    <div className="flex items-center gap-2">
+                  <Image
+                        src={d.iconUrl}
+                        alt={d.name}
+                    width={16}
+                    height={16}
+                        className="h-4 w-4"
+                  />
+                      <span>{d.name}</span>
+                </div>
                   </SelectItem>
-                ))}
+            ))}
               </SelectContent>
             </Select>
           </div>

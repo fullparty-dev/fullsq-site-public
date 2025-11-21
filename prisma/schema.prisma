@@ -15,7 +15,7 @@ model User {
   bannerUrl            String?
   bio                  String?
   clipUrl              String?
-  devices              String?
+  userDevice           String?
   createdAt            DateTime           @default(now())
   updatedAt            DateTime           @updatedAt
   createdBy            String
@@ -339,88 +339,8 @@ model Notification {
   @@map("notifications")
 }
 
-model Game {
-  id              String           @id @default(cuid())
-  name            String
-  short           String
-  iconUrl         String
-  ranks           Rank[]
-  roles           Role[]
-  modes           GameModeInfo[]
-  styleTags       StyleTag[]
-  maxMembersRules MaxMembersRule[]
-
-  @@map("games")
-}
-
-model Rank {
-  id     String @id @default(cuid())
-  gameId String
-  rankId String // "bronze", "silver" など
-  name   String // "ブロンズ"
-  color  String
-  order  Int
-  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
-
-  @@unique([gameId, rankId])
-  @@index([gameId])
-  @@map("ranks")
-}
-
-model Role {
-  id           String  @id @default(cuid())
-  gameId       String
-  roleId       String // "tank", "dps" など
-  name         String // "タンク"
-  displayOrder Int
-  iconType     String? // 'material' | 'svg' | 'url'
-  iconUrl      String?
-  game         Game    @relation(fields: [gameId], references: [id], onDelete: Cascade)
-
-  @@unique([gameId, roleId])
-  @@index([gameId])
-  @@map("roles")
-}
-
-model GameModeInfo {
-  id              String           @id @default(cuid())
-  gameId          String
-  modeId          String // "ranked", "casual" など
-  name            String // "ランクマッチ"
-  displayOrder    Int              @default(999)
-  game            Game             @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  maxMembersRules MaxMembersRule[]
-
-  @@unique([gameId, modeId])
-  @@index([gameId])
-  @@map("game_modes_info")
-}
-
-model MaxMembersRule {
-  id         String       @id @default(cuid())
-  gameId     String
-  modeId     String
-  maxMembers Int
-  game       Game         @relation(fields: [gameId], references: [id], onDelete: Cascade)
-  mode       GameModeInfo @relation(fields: [gameId, modeId], references: [gameId, modeId], onDelete: Cascade)
-
-  @@unique([gameId, modeId])
-  @@index([gameId])
-  @@map("max_members_rules")
-}
-
-model StyleTag {
-  id     String @id @default(cuid())
-  gameId String
-  tagId  String // "enjoy", "aggressive" など
-  name   String // "エンジョイ"
-  order  Int    @default(0)
-  game   Game   @relation(fields: [gameId], references: [id], onDelete: Cascade)
-
-  @@unique([gameId, tagId])
-  @@index([gameId])
-  @@map("style_tags")
-}
+// ゲーム関連マスターデータは静的ファイル（src/lib/masterData）に移行済み
+// Game, Rank, Role, GameModeInfo, MaxMembersRule, StyleTag テーブルは削除
 
 model Plan {
   id       String   @id
@@ -439,28 +359,8 @@ model Badge {
   @@map("badges")
 }
 
-model VcTool {
-  id      String @id @default(cuid())
-  name    String
-  iconUrl String
-
-  @@map("vc_tools")
-}
-
-model Device {
-  id      String @id
-  name    String
-  iconUrl String
-
-  @@map("devices")
-}
-
-model AgeGroup {
-  id   String @id
-  name String
-
-  @@map("age_groups")
-}
+// ゲーム関連マスターデータは静的ファイル（src/lib/masterData）に移行済み
+// VcTool, Device, AgeGroup テーブルは削除
 
 model PartyStatus {
   id   String @id

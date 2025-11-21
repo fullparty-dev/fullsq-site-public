@@ -87,7 +87,7 @@ export const profileUpdateSchema = z.object({
     })
     .transform(val => sanitizedBio.parse(val))
     .optional(),
-  devices: z.string().optional(),
+  userDevice: z.string().nullable().optional(),
   avatarUrl: profileUrlSchema,
   bannerUrl: profileUrlSchema,
   clipUrl: profileUrlSchema,

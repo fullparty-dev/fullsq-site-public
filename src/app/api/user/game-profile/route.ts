@@ -169,12 +169,12 @@ export async function PUT(request: NextRequest) {
         where: { userId: user.id }
       });
       
-      // 新しいゲームIDを挿入
+      // 新しいゲームIDを挿入（gameIdはマスターデータの形式で保存）
       if (ingameId && Object.keys(ingameId).length > 0) {
         await tx.userGameId.createMany({
           data: Object.entries(ingameId).map(([gameId, value]) => ({
             userId: user.id,
-            gameId,
+            gameId, // マスターデータの形式（Apex, VALO, OW2）で保存
             value: value.trim()
           }))
         });

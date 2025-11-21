@@ -49,7 +49,7 @@ export const useAuth = () => {
     return error;
   }, [signup]);
 
-  const handleUpdateProfile = useCallback(async (data: { name: string; bio?: string; devices?: string }) => {
+  const handleUpdateProfile = useCallback(async (data: { name: string; bio?: string; userDevice?: string }) => {
     return await updateProfile(data);
   }, [updateProfile]);
 

@@ -11,6 +11,7 @@ import type { User, UserGameProfile } from "@prisma/client";
 import { Button } from "@/components/ui/button";
 
 import { getImageUrl } from "@/lib/constants/defaultImages";
+import { useGameMasterData } from '@/hooks/useGameMasterData';
 
 type UserWithFlags = User & {
   account?: {
@@ -53,6 +54,7 @@ type ProfileLayoutProps = {
 
 export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
   const router = useRouter();
+  const { data: masterData } = useGameMasterData();
 
   if (!user) {
     return <div className="p-4">ユーザー情報を取得できませんでした。</div>;
@@ -60,6 +62,20 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
 
   const specialFlags = user.account?.specialFlags ?? [];
   const isBetaTester = specialFlags.includes("beta_tester");
+
+  // デバイス情報を取得（マスターデータから正式な名前とアイコンを取得）
+  const getDeviceInfo = (deviceId: string | null | undefined) => {
+    // 静的ファイルから直接取得されるため、常に利用可能
+    if (!deviceId || !masterData.devices) return null;
+    const device = masterData.devices.find(d => d.id === deviceId);
+    if (device) {
+      return {
+        name: device.name,
+        iconUrl: device.iconUrl,
+      };
+    }
+    return null;
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -139,33 +155,35 @@ export function ProfileLayout({ user, isSelf, children }: ProfileLayoutProps) {
           </div>
 
           {/* サービスID + デバイス */}
-          {user.devices && (
-            <div className="mt-4 mb-4">
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm text-foreground flex items-center gap-2">
-                  <span className="w-1 h-4 bg-secondary rounded-full"></span>
+          {user.userDevice && (
+          <div className="mt-4 mb-4">
+            <div className="flex items-center gap-2">
+              <h3 className="text-sm text-foreground flex items-center gap-2">
+                <span className="w-1 h-4 bg-secondary rounded-full"></span>
                   ゲーム環境
-                </h3>
-                <div className="flex items-center gap-1">
+              </h3>
+                <div className="flex items-center gap-2">
                   {/* 既存データが配列の場合、最初の要素を表示（マイグレーション前のデータ対応） */}
-                  {Array.isArray(user.devices) ? (
-                    user.devices.length > 0 && (
-                      <Image
-                        key={user.devices[0]}
-                        src={`/assets/icons/devices/${user.devices[0]}.png`}
-                        alt={user.devices[0]}
-                        width={20}
-                        height={20}
-                      />
-                    )
-                  ) : (
-                    <Image
-                      src={`/assets/icons/devices/${user.devices}.png`}
-                      alt={user.devices}
-                      width={20}
-                      height={20}
-                    />
-                  )}
+                  {(() => {
+                    const deviceId = Array.isArray(user.userDevice) 
+                      ? (user.userDevice.length > 0 ? user.userDevice[0] : null)
+                      : user.userDevice;
+                    const deviceInfo = getDeviceInfo(deviceId);
+                    
+                    if (!deviceInfo) return null;
+                    
+                    return (
+                      <>
+                  <Image
+                          src={deviceInfo.iconUrl}
+                          alt={deviceInfo.name}
+                    width={20}
+                    height={20}
+                  />
+                        <span className="text-sm text-foreground">{deviceInfo.name}</span>
+                      </>
+                    );
+                  })()}
                 </div>
               </div>
             </div>

@@ -18,7 +18,7 @@ import { SmartAvatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
-import { useMasterData } from '@/hooks/useMasterData';
+import { useGameMasterData } from '@/hooks/useGameMasterData';
 import type { PartyCardProps } from '@/types/schema';
 // colors.tsは削除され、globals.cssで一元管理
 
@@ -40,28 +40,9 @@ const PartyCard = React.memo(function PartyCard({
   isJoinPreview = false,
   currentUserId
 }: PartyCardUIProps) {
-  const { data: masterData, loading: masterDataLoading } = useMasterData();
+  const { data: gameMasterData } = useGameMasterData();
 
-  if (masterDataLoading) {
-    return (
-      <div className={`bg-card rounded-lg shadow-sm border border-border animate-pulse ${className}`}>
-        <div className="p-4">
-          <div className="h-4 bg-muted rounded w-1/2 mb-2"></div>
-          <div className="h-3 bg-muted rounded w-3/4"></div>
-        </div>
-      </div>
-    );
-  }
-
-  if (!masterData) {
-    return (
-      <div className={`bg-card rounded-lg shadow-sm border border-border ${className}`}>
-        <div className="p-4">
-          <p className="text-destructive text-sm">データの読み込みに失敗しました</p>
-        </div>
-      </div>
-    );
-  }
+  // ゲーム関連データは静的ファイルから直接取得されるため、常に利用可能
   
   // 参加者データの取得（party.members > 空配列の順で優先）
   const allMembers: Array<{ id: string; userId: string; user: { id: string; name: string; displayID: string; avatarUrl?: string } }> = party.members || [];
@@ -137,15 +118,11 @@ const PartyCard = React.memo(function PartyCard({
 
 
 
-  // デバイスアイコンの取得
-  const getDeviceIcon = (device: string) => {
-    const mapping: { [key: string]: string } = {
-      pc: '/assets/icons/devices/PC.png',
-      ps: '/assets/icons/devices/PS.png',
-      switch: '/assets/icons/devices/Switch.png',
-      xbox: '/assets/icons/devices/Xbox.png',
-    };
-    return mapping[device] || null;
+  // デバイス情報の取得（マスターデータから）
+  const getDeviceInfo = (deviceId: string) => {
+    if (!gameMasterData) return null;
+    const device = gameMasterData.devices.find(d => d.id === deviceId);
+    return device || null;
   };
 
   // ランク色の取得
@@ -156,31 +133,31 @@ const PartyCard = React.memo(function PartyCard({
 
   // ランク情報の取得
   const getRankInfo = (rankId: string) => {
-    if (!masterData) return null;
+    if (!gameMasterData) return null;
     // idまたはrankIdで検索（互換性のため両方対応）
-    const rankInfo = masterData.ranks?.find(rank => rank.id === rankId || rank.rankId === rankId);
+    const rankInfo = gameMasterData.ranks?.find(rank => rank.id === rankId || rank.rankId === rankId);
     return rankInfo;
   };
 
   // VCツール情報の取得
   const getVcToolInfo = (vcToolId: string) => {
-    if (!masterData) return null;
-    const vcTool = masterData.vcTools.find(vc => vc.id === vcToolId);
+    if (!gameMasterData) return null;
+    const vcTool = gameMasterData.vcTools.find(vc => vc.id === vcToolId);
     return vcTool;
   };
 
   // 年齢スタンス情報の取得
   const getAgeStanceInfo = (ageGroup: string) => {
-    if (!masterData) return null;
-    const stance = masterData.ageGroups.find(age => age.id === ageGroup);
+    if (!gameMasterData) return null;
+    const stance = gameMasterData.ageGroups.find(age => age.id === ageGroup);
     return stance;
   };
 
   // プレイスタイル情報の取得
   const getStyleInfo = (styleId: string) => {
-    if (!masterData) return null;
+    if (!gameMasterData) return null;
     // idまたはtagIdで検索（互換性のため両方対応）
-    const styleInfo = masterData.styleTags?.find(style => style.id === styleId || style.tagId === styleId);
+    const styleInfo = gameMasterData.styleTags?.find(style => style.id === styleId || style.tagId === styleId);
     return styleInfo;
   };
 
@@ -222,9 +199,9 @@ const PartyCard = React.memo(function PartyCard({
 
   // ロール情報を取得
   const getRoleInfo = (roleId: string) => {
-    if (!masterData) return null;
+    if (!gameMasterData) return null;
     // idまたはroleIdで検索（互換性のため両方対応）
-    const roleInfo = masterData.roles?.find(role => role.id === roleId || role.roleId === roleId);
+    const roleInfo = gameMasterData.roles?.find(role => role.id === roleId || role.roleId === roleId);
     return roleInfo;
   };
 
@@ -246,10 +223,11 @@ const PartyCard = React.memo(function PartyCard({
     const roleId = roleInfo?.roleId || userRole;
     
     if (roleInfo?.iconType === 'material' || roleInfo?.iconType === 'svg') {
-      // 新しい構造化データからgameIdを取得
-      const gameId = roleInfo?.gameId;
+      // ゲーム情報を取得してロールアイコンタイプを確認
+      const roleGameId = roleInfo?.gameId;
+      const roleGame = gameMasterData.games?.find(g => g.id === roleGameId);
       
-      if (gameId === 'valorant') {
+      if (roleGame?.roleIconType === 'valorant') {
         return (
           <ValorantRoleIcon 
             roleId={roleId} 
@@ -508,13 +486,13 @@ const PartyCard = React.memo(function PartyCard({
                   <Gamepad2 className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-foreground" />
                 </div>
                 <div className="flex gap-1">
-                  {party.acceptedDevices?.map(device => {
-                    const iconPath = getDeviceIcon(device);
-                    return iconPath ? (
-                      <Image key={device} src={iconPath} alt={device} width={14} height={14} className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
+                  {party.acceptedDevices?.map(deviceId => {
+                    const deviceInfo = getDeviceInfo(deviceId);
+                    return deviceInfo ? (
+                      <Image key={deviceId} src={deviceInfo.iconUrl} alt={deviceInfo.name} width={14} height={14} className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
                     ) : (
-                      <span key={device} className="text-xs sm:text-sm text-foreground">
-                        {device.toUpperCase()}
+                      <span key={deviceId} className="text-xs sm:text-sm text-foreground">
+                        {deviceId}
                       </span>
                     );
                   })}

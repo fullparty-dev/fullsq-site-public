@@ -26,7 +26,7 @@ import {
 
 } from "@/components/ui/sheet";
 import { TabHeader } from '@/components/ui/tab-header';
-import { useMasterData } from '@/hooks/useMasterData';
+import { useGameMasterData } from '@/hooks/useGameMasterData';
 import { useGameStore } from '@/store/useGameStore';
 
 type SearchHeaderProps = {
@@ -50,11 +50,11 @@ export default function SearchHeader({
   modeId: propModeId,
   onGameChange,
 }: SearchHeaderProps) {
-  const { data: masterData } = useMasterData();
+  const { data: gameMasterData } = useGameMasterData();
   
   // URLパラメータから直接取得（ストア依存を削除）
-  const game = gameId ? (masterData?.games.find((g) => g.id === gameId) || null) : null;
-  const rawModes = game ? (masterData?.modes?.filter((m) => m.gameId === gameId) ?? []) : [];
+  const game = gameId ? (gameMasterData?.games.find((g) => g.id === gameId) || null) : null;
+  const rawModes = game ? (gameMasterData?.modes?.filter((m) => m.gameId === gameId) ?? []) : [];
   // modesをdisplayOrderでソートしてからmodeIdベースに変換（TabHeaderで使用するため）
   const modes = rawModes
     .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
@@ -80,37 +80,39 @@ export default function SearchHeader({
     if (!gameId) {
       return [0, 7];
     }
-    const gameRanks = masterData?.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
+    const gameRanks = gameMasterData?.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
     const maxRankIndex = gameRanks.length > 0 ? gameRanks.length - 1 : 7;
     return [0, maxRankIndex];
-  }, [masterData]);
+  }, [gameMasterData]);
 
   // ゲームに応じたプレイスタイルを取得する関数
   const getDefaultStyleTags = useCallback((gameId?: string): string[] => {
-    const gameStyles = masterData?.styleTags?.filter(tag => tag.gameId === gameId) || [];
+    const gameStyles = gameMasterData?.styleTags?.filter(tag => tag.gameId === gameId) || [];
     return gameStyles.map(style => style.tagId);
-  }, [masterData]);
+  }, [gameMasterData?.styleTags]);
 
   const getDefaultDevices = useCallback((): string[] => {
-    if (masterData?.devices?.length) {
-      return masterData.devices.map((device) => device.id);
+    // 静的ファイルから直接取得されるため、常に利用可能
+    if (!gameMasterData.devices?.length) {
+      return [];
     }
-    return ['pc', 'ps', 'xbox', 'switch'];
-  }, [masterData]);
+    return gameMasterData.devices.map((device) => device.id);
+  }, [gameMasterData?.devices]);
 
   const getDefaultVcTools = useCallback((): string[] => {
-    if (masterData?.vcTools?.length) {
-      return masterData.vcTools.map((tool) => tool.id);
+    // 静的ファイルから直接取得されるため、常に利用可能
+    if (!gameMasterData.vcTools?.length) {
+      return [];
     }
-    return ['discord', 'in_game', 'ps_party', 'xbox_party', 'switch', 'none'];
-  }, [masterData]);
+    return gameMasterData.vcTools.map((tool) => tool.id);
+  }, [gameMasterData?.vcTools]);
 
   const getDefaultAgeGroups = useCallback((): string[] => {
-    if (masterData?.ageGroups?.length) {
-      return masterData.ageGroups.map((group) => group.id);
+    if (gameMasterData?.ageGroups?.length) {
+      return gameMasterData.ageGroups.map((group) => group.id);
     }
     return ['10s', '20s', '30s', 'any'];
-  }, [masterData]);
+  }, [gameMasterData?.ageGroups]);
 
   // URLクエリを書き換えるユーティリティ（メモ化）
   const replaceQuery = useCallback(
@@ -144,8 +146,8 @@ export default function SearchHeader({
   // フィルター状態管理
   const [internalFilters, setInternalFilters] = useState<FilterState>({
     rankRange: [0, 7], // 初期値（後で動的に更新）
-    devices: ['pc', 'ps', 'xbox', 'switch'],
-    vcTool: ['discord', 'in_game', 'ps_party', 'xbox_party', 'switch', 'none'],
+    devices: [], // 初期値（後で動的に更新）
+    vcTool: [], // 初期値（後で動的に更新）
     styleTags: [], // 初期値（後で動的に更新）
     ageGroup: ['10s', '20s', '30s', 'any'],
     requireFull: []
@@ -159,9 +161,9 @@ export default function SearchHeader({
     }
   }, [externalFilters]);
 
-  // masterDataが読み込まれた後にフィルタを更新
+  // gameMasterDataが読み込まれた後にフィルタを更新
   useEffect(() => {
-    if (masterData) {
+    if (gameMasterData) {
       setInternalFilters(prev => ({
         ...prev,
         devices: prev.devices.length ? prev.devices : getDefaultDevices(),
@@ -169,10 +171,10 @@ export default function SearchHeader({
         ageGroup: prev.ageGroup.length ? prev.ageGroup : getDefaultAgeGroups(),
       }));
     }
-  }, [masterData, getDefaultDevices, getDefaultVcTools, getDefaultAgeGroups]);
+  }, [gameMasterData, getDefaultDevices, getDefaultVcTools, getDefaultAgeGroups]);
 
   useEffect(() => {
-    if (masterData && gameId) {
+    if (gameMasterData && gameId) {
       const newRankRange = getDefaultRankRange(gameId);
       const newStyleTags = getDefaultStyleTags(gameId);
       
@@ -182,7 +184,7 @@ export default function SearchHeader({
         styleTags: newStyleTags
       }));
     }
-  }, [masterData, gameId, getDefaultRankRange, getDefaultStyleTags]);
+  }, [gameMasterData, gameId, getDefaultRankRange, getDefaultStyleTags]);
   
   const handleFiltersChange = (newFilters: FilterState) => {
     if (onFiltersChange) {
@@ -330,7 +332,7 @@ export default function SearchHeader({
                   </div>
                   <div className="py-4 px-4 overflow-y-auto max-h-[calc(100vh-120px)]">
                     <Filter
-                      gameId={gameId || 'apex'}
+                      gameId={gameId || ''}
                       filters={filters}
                       onFiltersChange={handleFiltersChange}
                       onReset={resetFilters}

@@ -128,7 +128,7 @@ export async function POST(request: NextRequest) {
           createdBy: 'email',
           termsAcceptedAt: new Date(),
           inviteCode: inviteCode,
-          devices: '',
+          userDevice: null,
         }
       });
 

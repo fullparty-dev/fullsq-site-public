@@ -109,7 +109,7 @@ export async function GET(request: NextRequest) {
         bannerUrl: user.bannerUrl,
         bio: user.bio,
         clipUrl: user.clipUrl,
-        devices: user.devices,
+        userDevice: user.userDevice,
         createdAt: user.createdAt.toISOString(),
         updatedAt: user.updatedAt.toISOString(),
         createdBy: user.createdBy,

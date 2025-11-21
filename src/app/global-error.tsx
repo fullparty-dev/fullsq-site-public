@@ -50,7 +50,7 @@ export default function GlobalError({
                 </Button>
                 <Button
                   variant="outline"
-                  onClick={() => window.location.href = '/'}
+                  onClick={() => window.location.href = '/home/participating'}
                   className="w-full"
                 >
                   <Home className="mr-2 h-4 w-4" />
