@@ -142,7 +142,6 @@ export default function PartyStatusManager({
           currentUserId={user?.id || ''}
           onLeaveParty={handleShowLeaveConfirmation}
           partyCard={partyCard}
-          onRefresh={refetchParties}
         />
         {leaveDialog}
       </>
@@ -155,7 +154,6 @@ export default function PartyStatusManager({
         party={party}
         onLeaveParty={handleShowLeaveConfirmation}
         partyCard={partyCard}
-        onRefresh={refetchParties}
       />
       {leaveDialog}
     </>

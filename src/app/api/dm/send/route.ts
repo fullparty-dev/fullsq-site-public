@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from "next/server";
 
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
+import { sendEventToUser } from "@/lib/realtime";
 import { createServerSupabaseClient } from "@/lib/supabase";
 import { NotificationPriority } from "@/types/schema";
 
@@ -72,7 +73,7 @@ export async function POST(request: NextRequest) {
 
     const now = new Date();
 
-    const message = await prisma.$transaction(async (tx) => {
+    const result = await prisma.$transaction(async (tx) => {
       const created = await tx.directMessage.create({
         data: {
           senderId: user.id,
@@ -121,13 +122,18 @@ export async function POST(request: NextRequest) {
           ? `${senderName} (@${senderDisplayId}) からメッセージが届いています`
           : `${senderName} からメッセージが届いています`;
 
-      await tx.notification.create({
+      // displayIDが存在する場合はdisplayIDを使用、なければuserIdを使用（フォールバック）
+      const dmLinkUrl = senderDisplayId && senderDisplayId.length > 0
+        ? `/dm/${senderDisplayId}`
+        : `/dm/${user.id}`;
+
+      const notification = await tx.notification.create({
         data: {
           userId: receiverId,
           type: "dm_received",
           title: "DMが届きました",
           body: bodyText,
-          linkUrl: `/dm/${user.id}`,
+          linkUrl: dmLinkUrl,
           priority: NotificationPriority.NORMAL,
           category: "dm",
           metadata: {
@@ -138,7 +144,48 @@ export async function POST(request: NextRequest) {
         },
       });
 
-      return created;
+      return { message: created, notification };
+    });
+
+    const message = result.message;
+    const notification = result.notification;
+
+    // リアルタイムイベントを送信（受信者に）
+    logger.userAction('dm_sent', user.id, 'dm', {
+      receiverId,
+      messageId: message.id
+    });
+
+    // DMイベントを送信
+    sendEventToUser(receiverId, {
+      type: 'dm',
+      data: {
+        id: message.id,
+        senderId: message.senderId,
+        receiverId: message.receiverId,
+        content: message.content,
+        sentAt: message.sentAt.toISOString(),
+        isOwn: false
+      }
+    });
+
+    // 通知イベントを送信（通知バッジの未読数を更新するため）
+    sendEventToUser(receiverId, {
+      type: 'notification',
+      data: {
+        id: notification.id,
+        userId: notification.userId,
+        type: notification.type,
+        title: notification.title,
+        body: notification.body,
+        linkUrl: notification.linkUrl,
+        isRead: notification.isRead,
+        createdAt: notification.createdAt.toISOString(),
+        priority: notification.priority,
+        category: notification.category,
+        metadata: notification.metadata,
+        expiresAt: notification.expiresAt?.toISOString()
+      }
     });
 
     return NextResponse.json({

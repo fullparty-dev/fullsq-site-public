@@ -19,3 +19,4 @@ CREATE INDEX IF NOT EXISTS "parties_createdAt_idx" ON "public"."parties"("create
 -- CreateIndex
 CREATE INDEX IF NOT EXISTS "user_accounts_accountStatus_idx" ON "public"."user_accounts"("accountStatus");
 
+

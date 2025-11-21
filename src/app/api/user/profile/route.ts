@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server'
 import { withAutoRestrictions } from '@/lib/api-wrapper'
 import { logger } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
+import { notifyPartyMembersOfProfileUpdate } from '@/lib/realtime'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { profileUpdateSchema } from '@/lib/validation/auth'
 import { convertGameIdsToRecord, convertVcIdsToRecord } from '@/types/schema'
@@ -299,6 +300,9 @@ async function handlePUT(request: NextRequest) {
       where: { id: user.id },
       data: updates
     });
+
+    // プロフィール更新をパーティメンバーに通知（非同期で実行、エラーは無視）
+    void notifyPartyMembersOfProfileUpdate(user.id);
 
     return NextResponse.json({
       success: true,

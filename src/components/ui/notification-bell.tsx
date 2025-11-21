@@ -12,6 +12,7 @@ import { Sheet, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from '@/co
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useApiDebounce } from '@/hooks/useDebounce';
+import { useRealtime } from '@/hooks/useRealtime';
 import { getAuthToken } from '@/lib/auth';
 import { analytics } from '@/lib/analytics';
 import type { Notification } from '@prisma/client';
@@ -238,8 +239,18 @@ export function NotificationBell() {
   };
 
 
-  // 🚀 ポーリング削除: リアルタイム更新のみを使用
-  // 定期的なポーリングは削除し、リアルタイム通知のみで未読数を管理
+  // 🚀 リアルタイム更新: SSEを使用
+  useRealtime(
+    {
+      notification: (data: unknown) => {
+        // eslint-disable-next-line no-console
+        console.log("[NotificationBell] Received notification event:", data);
+        // 通知が来たら未読数を更新
+        void fetchUnreadCount();
+      },
+    },
+    isAuthenticated
+  );
 
   useEffect(() => {
     if (isAuthenticated) {

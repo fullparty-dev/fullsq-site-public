@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
+import { sendEventToUser, sendEventToUsers } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
 
 
@@ -267,7 +268,29 @@ export async function POST(
         });
       });
 
-      await Promise.all(notificationPromises);
+      const createdNotifications = await Promise.all(notificationPromises);
+      
+      // リアルタイムイベントを送信
+      createdNotifications.forEach((notification) => {
+        sendEventToUser(notification.userId, {
+          type: 'notification',
+          data: {
+            id: notification.id,
+            userId: notification.userId,
+            type: notification.type,
+            title: notification.title,
+            body: notification.body,
+            linkUrl: notification.linkUrl,
+            isRead: notification.isRead,
+            createdAt: notification.createdAt.toISOString(),
+            priority: notification.priority,
+            category: notification.category,
+            metadata: notification.metadata,
+            expiresAt: notification.expiresAt?.toISOString()
+          }
+        });
+      });
+      
       logger.database('CREATE', 'notifications', { 
         userId: user.id, 
         recordCount: notificationTargets.length, 
@@ -301,6 +324,19 @@ export async function POST(
       gameTitle: party.gameTitle,
       hostId: party.hostId
     });
+
+    // リアルタイムイベントを送信（残っているメンバー全員に）
+    const remainingMemberIds = remainingActiveMembers.map(m => m.userId);
+    if (remainingMemberIds.length > 0) {
+      sendEventToUsers(remainingMemberIds, {
+        type: 'party-update',
+        data: {
+          partyId,
+          action: 'member_left',
+          leftUserId: user.id
+        }
+      });
+    }
 
     return NextResponse.json({
       success: true,

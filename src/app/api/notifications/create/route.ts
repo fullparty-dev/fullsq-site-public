@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
+import { sendEventToUser } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
 import { NotificationPriority } from '@/types/schema';
 
@@ -75,6 +76,25 @@ export async function POST(request: NextRequest) {
       type,
       category,
       priority
+    });
+
+    // リアルタイムイベントを送信
+    sendEventToUser(targetUserId, {
+      type: 'notification',
+      data: {
+        id: notification.id,
+        userId: notification.userId,
+        type: notification.type,
+        title: notification.title,
+        body: notification.body,
+        linkUrl: notification.linkUrl,
+        isRead: notification.isRead,
+        createdAt: notification.createdAt.toISOString(),
+        priority: notification.priority,
+        category: notification.category,
+        metadata: notification.metadata,
+        expiresAt: notification.expiresAt?.toISOString()
+      }
     });
 
     return NextResponse.json({

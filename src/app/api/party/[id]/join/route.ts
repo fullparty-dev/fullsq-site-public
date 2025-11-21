@@ -3,6 +3,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { logger } from '@/lib/logger';
 import { isPartyEstablished } from '@/lib/partyUtils';
 import { prisma } from '@/lib/prisma';
+import { sendEventToUser, sendEventToUsers } from '@/lib/realtime';
 import { supabase } from '@/lib/supabase';
 // import { checkMaintenanceStatus } from '@/lib/maintenance-check';
 
@@ -252,7 +253,28 @@ export async function POST(
           });
         });
 
-        await Promise.all(establishmentNotificationPromises);
+        const establishmentNotifications = await Promise.all(establishmentNotificationPromises);
+        
+        // リアルタイムイベントを送信
+        establishmentNotifications.forEach((notification) => {
+          sendEventToUser(notification.userId, {
+            type: 'notification',
+            data: {
+              id: notification.id,
+              userId: notification.userId,
+              type: notification.type,
+              title: notification.title,
+              body: notification.body,
+              linkUrl: notification.linkUrl,
+              isRead: notification.isRead,
+              createdAt: notification.createdAt.toISOString(),
+              priority: notification.priority,
+              category: notification.category,
+              metadata: notification.metadata,
+              expiresAt: notification.expiresAt?.toISOString()
+            }
+          });
+        });
       }
     }
 
@@ -304,7 +326,28 @@ export async function POST(
         });
       });
 
-      await Promise.all(notificationPromises);
+      const createdNotifications = await Promise.all(notificationPromises);
+      
+      // リアルタイムイベントを送信
+      createdNotifications.forEach((notification) => {
+        sendEventToUser(notification.userId, {
+          type: 'notification',
+          data: {
+            id: notification.id,
+            userId: notification.userId,
+            type: notification.type,
+            title: notification.title,
+            body: notification.body,
+            linkUrl: notification.linkUrl,
+            isRead: notification.isRead,
+            createdAt: notification.createdAt.toISOString(),
+            priority: notification.priority,
+            category: notification.category,
+            metadata: notification.metadata,
+            expiresAt: notification.expiresAt?.toISOString()
+          }
+        });
+      });
     }
 
     // セキュリティログ
@@ -315,6 +358,25 @@ export async function POST(
       partyId: partyId,
       gameTitle: party.gameTitle,
       hostId: party.hostId
+    });
+
+    // リアルタイムイベントを送信（参加者全員に）
+    const allMemberIds = [
+      ...existingMembers.map(m => m.userId),
+      user.id
+    ];
+    sendEventToUsers(allMemberIds, {
+      type: 'party-update',
+      data: {
+        partyId,
+        action: 'member_joined',
+        member: {
+          id: partyMember.id,
+          userId: partyMember.userId,
+          joinedAt: partyMember.joinedAt.toISOString(),
+          user: partyMember.user
+        }
+      }
     });
 
     return NextResponse.json({
