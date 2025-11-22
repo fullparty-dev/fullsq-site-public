@@ -356,6 +356,60 @@ export const fetchTodayPageViews = async (): Promise<number | null> => {
 };
 
 /**
+ * 累積セッション数を取得
+ * @returns 累積セッション数（取得失敗時はnull）
+ */
+export const fetchTotalSessions = async (): Promise<number | null> => {
+  const propertyId = process.env.GA4_PROPERTY_ID;
+  const credentials = getServiceAccountCredentials();
+
+  if (!propertyId || !credentials) {
+    logger.info('GA4 credentials or property id not configured, skipping total sessions fetch', {
+      propertyConfigured: Boolean(propertyId),
+      credentialsConfigured: Boolean(credentials)
+    });
+    return null;
+  }
+
+  try {
+    const auth = new google.auth.JWT({
+      email: credentials.clientEmail,
+      key: credentials.privateKey.replace(/\\n/g, '\n'),
+      scopes: SCOPES
+    });
+
+    const analyticsData = google.analyticsdata({
+      version: 'v1beta',
+      auth
+    });
+
+    // 全期間のセッション数を取得
+    const response = await analyticsData.properties.runReport({
+      property: `properties/${propertyId}`,
+      requestBody: {
+        dateRanges: [
+          {
+            startDate: '2020-01-01', // GA4の開始日
+            endDate: 'today'
+          }
+        ],
+        metrics: [
+          { name: 'sessions' }
+        ]
+      }
+    });
+
+    const valueString = response.data.rows?.[0]?.metricValues?.[0]?.value;
+    const parsed = valueString ? Number(valueString) : null;
+
+    return Number.isFinite(parsed) ? parsed : null;
+  } catch (error) {
+    logger.error('Failed to fetch GA4 total sessions', error as Error);
+    return null;
+  }
+};
+
+/**
  * 本日のセッション数を取得
  * @returns 本日のセッション数（取得失敗時はnull）
  */
@@ -406,6 +460,93 @@ export const fetchTodaySessions = async (): Promise<number | null> => {
   } catch (error) {
     logger.error('Failed to fetch GA4 today sessions', error as Error);
     return null;
+  }
+};
+
+/**
+ * 過去7日間の日別統計を取得
+ * @returns 日別統計データ（取得失敗時は空配列）
+ */
+export interface DailyStats {
+  date: string; // YYYY-MM-DD形式
+  pageViews: number;
+  sessions: number;
+  activeUsers: number;
+}
+
+export const fetchDailyStats = async (days: number = 7): Promise<DailyStats[]> => {
+  const propertyId = process.env.GA4_PROPERTY_ID;
+  const credentials = getServiceAccountCredentials();
+
+  if (!propertyId || !credentials) {
+    logger.info('GA4 credentials or property id not configured, skipping daily stats fetch', {
+      propertyConfigured: Boolean(propertyId),
+      credentialsConfigured: Boolean(credentials)
+    });
+    return [];
+  }
+
+  try {
+    const auth = new google.auth.JWT({
+      email: credentials.clientEmail,
+      key: credentials.privateKey.replace(/\\n/g, '\n'),
+      scopes: SCOPES
+    });
+
+    const analyticsData = google.analyticsdata({
+      version: 'v1beta',
+      auth
+    });
+
+    // 過去N日間の日別統計を取得
+    const endDate: string = new Date().toISOString().split('T')[0]!;
+    const startDate: string = new Date(Date.now() - (days - 1) * 24 * 60 * 60 * 1000).toISOString().split('T')[0]!;
+
+    const response = await analyticsData.properties.runReport({
+      property: `properties/${propertyId}`,
+      requestBody: {
+        dateRanges: [
+          {
+            startDate,
+            endDate
+          }
+        ],
+        dimensions: [
+          { name: 'date' }
+        ],
+        metrics: [
+          { name: 'screenPageViews' },
+          { name: 'sessions' },
+          { name: 'activeUsers' }
+        ],
+        orderBys: [
+          {
+            dimension: {
+              dimensionName: 'date'
+            }
+          }
+        ]
+      }
+    });
+
+    const rows = response.data.rows || [];
+    return rows.map(row => {
+      const dateValue = row.dimensionValues?.[0]?.value || '';
+      // YYYYMMDD形式をYYYY-MM-DDに変換
+      const formattedDate = dateValue.length === 8 
+        ? `${dateValue.substring(0, 4)}-${dateValue.substring(4, 6)}-${dateValue.substring(6, 8)}`
+        : dateValue;
+
+      return {
+        date: formattedDate,
+        pageViews: Number(row.metricValues?.[0]?.value || 0),
+        sessions: Number(row.metricValues?.[1]?.value || 0),
+        activeUsers: Number(row.metricValues?.[2]?.value || 0)
+      };
+    });
+  } catch (error) {
+    logger.error('Failed to fetch GA4 daily stats', error as Error);
+    return [];
   }
 };
 

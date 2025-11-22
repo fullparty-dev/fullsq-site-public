@@ -5,7 +5,7 @@
 
 import { getAuthToken } from "@/lib/auth";
 
-type RealtimeEventType = "notification" | "party-update" | "dm" | "match" | "connected";
+type RealtimeEventType = "notification" | "party-update" | "dm" | "match" | "connected" | "maintenance" | "ban";
 type EventHandler = (data: unknown) => void;
 
 // 定数定義

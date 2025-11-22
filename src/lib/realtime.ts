@@ -4,7 +4,7 @@
  * 接続管理とイベント送信を担当
  */
 
-type RealtimeEventType = 'notification' | 'party-update' | 'dm' | 'match';
+type RealtimeEventType = 'notification' | 'party-update' | 'dm' | 'match' | 'maintenance' | 'ban';
 
 interface RealtimeEvent {
   type: RealtimeEventType;
@@ -88,6 +88,15 @@ export function sendEventToUser(userId: string, event: RealtimeEvent): void {
  */
 export function sendEventToUsers(userIds: string[], event: RealtimeEvent): void {
   userIds.forEach((userId) => {
+    sendEventToUser(userId, event);
+  });
+}
+
+/**
+ * 全接続ユーザーにイベントを送信
+ */
+export function sendEventToAllUsers(event: RealtimeEvent): void {
+  connections.forEach((_userConnections, userId) => {
     sendEventToUser(userId, event);
   });
 }

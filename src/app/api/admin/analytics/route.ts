@@ -1,7 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 
-import { fetchAverageSessionDuration } from '@/lib/ga4';
+import { getCachedRealtimeActiveUsers, fetchTotalPageViews, fetchTodayPageViews, fetchTotalSessions, fetchTodaySessions, fetchAverageSessionDuration, fetchDailyStats } from '@/lib/ga4';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { getJSTTodayStart, getJSTDaysAgoStart } from '@/lib/utils';
@@ -59,8 +59,17 @@ export async function GET(request: NextRequest) {
     const todayStart = getJSTTodayStart();
     const sevenDaysAgo = getJSTDaysAgoStart(7);
     
-    // 平均セッション時間を取得（過去30日間、GA4から）
-    const averageSessionDuration = await fetchAverageSessionDuration();
+    // GA4データを取得
+    const refreshRealtime = request.nextUrl.searchParams.get('refreshRealtime') === 'true';
+    const [totalPageViews, todayPageViews, totalSessions, todaySessions, averageSessionDuration, realtimeActiveUsers, dailyStats] = await Promise.all([
+      fetchTotalPageViews(),
+      fetchTodayPageViews(),
+      fetchTotalSessions(),
+      fetchTodaySessions(),
+      fetchAverageSessionDuration(),
+      getCachedRealtimeActiveUsers(refreshRealtime),
+      fetchDailyStats(7)
+    ]);
     
     // UI操作イベントのデータを取得（過去7日間、DBから）
     // イベント名ごとに集計して、件数が多い順に上位10件を取得
@@ -163,6 +172,35 @@ export async function GET(request: NextRequest) {
         lastLoginAt: { gte: sevenDaysAgo }
       }
     });
+
+    // 過去7日間の日別登録者数を取得
+    const dailyUserCounts: Array<{ date: string; count: number }> = [];
+    for (let i = 6; i >= 0; i--) {
+      const dayStart = getJSTDaysAgoStart(i);
+      const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
+      
+      const count = await prisma.user.count({
+        where: {
+          deletedAt: null,
+          createdAt: {
+            gte: dayStart,
+            lt: dayEnd
+          }
+        }
+      });
+
+      const dateStr = new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Tokyo',
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit'
+      }).format(dayStart);
+
+      dailyUserCounts.push({
+        date: dateStr,
+        count
+      });
+    }
 
     // 2. パーティ統計
     const totalParties = await prisma.party.count();
@@ -284,12 +322,18 @@ export async function GET(request: NextRequest) {
         goodRate: goodRate,
         todayTotal: todayEvaluations
       },
-      // アクセス統計（GA4データは削除、DBから取得する統計のみ）
+      // アクセス統計
       access: {
+        totalPageViews: totalPageViews ?? 0,
+        totalSessions: totalSessions ?? 0,
+        uniqueVisitors: realtimeActiveUsers ?? 0,
+        todayPageViews: todayPageViews ?? 0,
+        todaySessions: todaySessions ?? 0,
         averageSessionDuration: averageSessionDuration ?? 0,
+        dailyStats: dailyStats || [],
+        dailyUserCounts: dailyUserCounts || [],
         topPages: [], // 将来の機能用
         // 将来の機能用データ
-        dailyStats: [],
         hourlyStats: [],
         referrers: [],
         deviceStats: []

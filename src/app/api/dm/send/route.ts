@@ -105,7 +105,28 @@ export async function POST(request: NextRequest) {
       });
 
       // 受信側ユーザー向けのDM通知を作成
-      // 文言例: 「XXX(@YYY)からメッセージが届いています」
+      // 同じ送信者から短時間（5分以内）の未読通知があるかチェック
+      const fiveMinutesAgo = new Date(now.getTime() - 5 * 60 * 1000);
+      
+      const existingNotification = await tx.notification.findFirst({
+        where: {
+          userId: receiverId,
+          type: "dm_received",
+          category: "dm",
+          isRead: false,
+          createdAt: {
+            gte: fiveMinutesAgo,
+          },
+          metadata: {
+            path: ["senderId"],
+            equals: user.id,
+          },
+        },
+        orderBy: {
+          createdAt: "desc",
+        },
+      });
+
       const senderRecord = await tx.user.findUnique({
         where: { id: user.id },
         select: {
@@ -117,32 +138,65 @@ export async function POST(request: NextRequest) {
       const senderName = senderRecord?.name || "ユーザー";
       const senderDisplayId = senderRecord?.displayID || "";
 
-      const bodyText =
-        senderDisplayId && senderDisplayId.length > 0
-          ? `${senderName} (@${senderDisplayId}) からメッセージが届いています`
-          : `${senderName} からメッセージが届いています`;
-
       // displayIDが存在する場合はdisplayIDを使用、なければuserIdを使用（フォールバック）
       const dmLinkUrl = senderDisplayId && senderDisplayId.length > 0
         ? `/dm/${senderDisplayId}`
         : `/dm/${user.id}`;
 
-      const notification = await tx.notification.create({
-        data: {
-          userId: receiverId,
-          type: "dm_received",
-          title: "DMが届きました",
-          body: bodyText,
-          linkUrl: dmLinkUrl,
-          priority: NotificationPriority.NORMAL,
-          category: "dm",
-          metadata: {
-            senderId: user.id,
-            senderDisplayId,
+      let notification;
+      
+      if (existingNotification) {
+        // 既存の通知を更新（件数を増やす）
+        const existingMetadata = existingNotification.metadata as {
+          senderId?: string;
+          senderDisplayId?: string;
+          messageCount?: number;
+        };
+        const messageCount = (existingMetadata?.messageCount || 1) + 1;
+        
+        const bodyText =
+          senderDisplayId && senderDisplayId.length > 0
+            ? `${senderName} (@${senderDisplayId}) から${messageCount}件のメッセージがあります`
+            : `${senderName} から${messageCount}件のメッセージがあります`;
+
+        notification = await tx.notification.update({
+          where: { id: existingNotification.id },
+          data: {
+            body: bodyText,
+            linkUrl: dmLinkUrl, // linkUrlも更新（displayIDが変更された場合に備えて）
+            createdAt: now, // 最新のメッセージ時刻に更新
+            metadata: {
+              senderId: user.id,
+              senderDisplayId,
+              messageCount,
+            },
           },
-          expiresAt: null,
-        },
-      });
+        });
+      } else {
+        // 新規通知を作成
+        const bodyText =
+          senderDisplayId && senderDisplayId.length > 0
+            ? `${senderName} (@${senderDisplayId}) からメッセージが届いています`
+            : `${senderName} からメッセージが届いています`;
+
+        notification = await tx.notification.create({
+          data: {
+            userId: receiverId,
+            type: "dm_received",
+            title: "DMが届きました",
+            body: bodyText,
+            linkUrl: dmLinkUrl,
+            priority: NotificationPriority.NORMAL,
+            category: "dm",
+            metadata: {
+              senderId: user.id,
+              senderDisplayId,
+              messageCount: 1,
+            },
+            expiresAt: null,
+          },
+        });
+      }
 
       return { message: created, notification };
     });

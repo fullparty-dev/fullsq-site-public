@@ -10,7 +10,7 @@ import type { User } from "@prisma/client";
 
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
+import { Textarea } from "@/components/ui/textarea";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
 import { RefreshSpinner } from "@/components/ui/refresh-spinner";
 import { useAuth } from "@/hooks/useAuth";
@@ -40,6 +40,7 @@ export function DMChat({ targetUser }: DMChatProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const bottomRef = useRef<HTMLDivElement | null>(null);
+  const textareaRef = useRef<HTMLTextAreaElement | null>(null);
   const sendingRef = useRef(false); // 送信処理の進行中フラグ（重複実行防止）
   const fetchMessages = useCallback(async () => {
     try {
@@ -66,6 +67,29 @@ export function DMChat({ targetUser }: DMChatProps) {
   useEffect(() => {
     void fetchMessages();
   }, [fetchMessages]);
+
+  // DMを開いた時に、その送信者からの未読通知を既読にする
+  useEffect(() => {
+    const markNotificationsAsRead = async () => {
+      if (!userData?.id || !targetUser.id) return;
+      
+      try {
+        await authFetch('/api/notifications/mark-dm-read-by-sender', {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+          },
+          body: JSON.stringify({
+            senderId: targetUser.id,
+          }),
+        });
+      } catch {
+        // エラーは無視（通知の既読化は重要ではない）
+      }
+    };
+
+    void markNotificationsAsRead();
+  }, [targetUser.id, userData?.id]);
 
   // 🚀 リアルタイム更新: SSEを使用
   // useCallbackでハンドラーをメモ化して再レンダリングを防ぐ
@@ -108,11 +132,13 @@ export function DMChat({ targetUser }: DMChatProps) {
       return;
     }
 
-    if (!input.trim() || isSending) {
+    // 改行を許可するため、先頭・末尾の空白のみ削除（改行は保持）
+    const trimmedInput = input.trim();
+    if (!trimmedInput || isSending) {
       return;
     }
 
-    const contentToSend = input.trim();
+    const contentToSend = input; // 改行を含む内容をそのまま送信
 
     // 送信開始フラグを設定
     sendingRef.current = true;
@@ -168,12 +194,25 @@ export function DMChat({ targetUser }: DMChatProps) {
     }
   };
 
-  const handleKeyDown = (e: React.KeyboardEvent<HTMLInputElement>) => {
+  const handleKeyDown = (e: React.KeyboardEvent<HTMLTextAreaElement>) => {
     if (e.key === "Enter" && !e.shiftKey) {
       e.preventDefault();
       void handleSend();
     }
+    // Shift+Enter は改行として動作（デフォルト動作のまま）
   };
+
+  // Textareaの高さを自動調整
+  useEffect(() => {
+    const textarea = textareaRef.current;
+    if (!textarea) return;
+
+    // 高さをリセットしてからスクロール高さを取得
+    textarea.style.height = 'auto';
+    const scrollHeight = textarea.scrollHeight;
+    const maxHeight = 120; // max-h-[120px]に対応
+    textarea.style.height = `${Math.min(scrollHeight, maxHeight)}px`;
+  }, [input]);
 
   const myUserId = userData?.id;
   const goToProfile = (e?: React.MouseEvent) => {
@@ -298,17 +337,21 @@ export function DMChat({ targetUser }: DMChatProps) {
         <div ref={bottomRef} />
       </div>
 
-      <div className="px-3 py-2 border-t bg-card flex items-center gap-2">
-        <Input
+      <div className="px-3 py-2 border-t bg-card flex items-end gap-2">
+        <Textarea
+          ref={textareaRef}
           placeholder={`${targetUser.name}さんにメッセージを送る`}
           value={input}
           onChange={(e) => setInput(e.target.value)}
           onKeyDown={handleKeyDown}
+          rows={1}
+          className="min-h-[40px] max-h-[120px] resize-none text-xs overflow-y-auto"
         />
         <Button
           size="sm"
           disabled={isSending || !input.trim()}
           onClick={() => void handleSend()}
+          className="shrink-0"
         >
           送信
         </Button>
