@@ -55,16 +55,7 @@ export function registerHandler(
   // 接続が存在しない、または接続が閉じられている場合は接続を開始
   // ただし、既に接続中または接続が存在する場合は何もしない
   if (!connectionState.reader && !connectionState.isConnecting) {
-    // eslint-disable-next-line no-console
-    console.log("[RealtimeClient] No active connection, starting connection...");
     void connect();
-  } else {
-    // eslint-disable-next-line no-console
-    console.log("[RealtimeClient] Connection status:", {
-      hasReader: !!connectionState.reader,
-      isConnecting: connectionState.isConnecting,
-      handlerCount: connectionState.handlers.size
-    });
   }
 
   // 登録解除関数を返す
@@ -113,32 +104,21 @@ async function connect(): Promise<void> {
 
   // 既に接続中、または接続が存在する場合は何もしない
   if (connectionState.isConnecting) {
-    // eslint-disable-next-line no-console
-    console.log("[RealtimeClient] Connection already in progress, skipping...");
     return;
   }
 
   if (connectionState.reader) {
-    // eslint-disable-next-line no-console
-    console.log("[RealtimeClient] Connection already exists, skipping...");
     return;
   }
 
   connectionState.isConnecting = true;
 
   try {
-    // eslint-disable-next-line no-console
-    console.log("[RealtimeClient] Attempting to connect...");
     const token = await getAuthToken();
     if (!token) {
-      // eslint-disable-next-line no-console
-      console.warn("[RealtimeClient] No auth token available");
       connectionState.isConnecting = false;
       return;
     }
-
-    // eslint-disable-next-line no-console
-    console.log("[RealtimeClient] Auth token obtained, connecting to SSE endpoint...");
 
     // 既存の接続を閉じる
     if (connectionState.abortController) {
@@ -149,8 +129,6 @@ async function connect(): Promise<void> {
     connectionState.abortController = abortController;
 
     const url = `/api/realtime`;
-    // eslint-disable-next-line no-console
-    console.log("[RealtimeClient] Fetching:", url);
     
     let response: Response;
     try {
@@ -164,9 +142,7 @@ async function connect(): Promise<void> {
       // fetch自体が失敗した場合（ネットワークエラーなど）
       if (fetchError instanceof Error) {
         if (fetchError.name === "AbortError") {
-          // 意図的な中断（Fast Refreshなど）は正常な動作なので、デバッグログのみ
-          // eslint-disable-next-line no-console
-          console.log("[RealtimeClient] Fetch aborted (likely due to Fast Refresh or component unmount)");
+          // 意図的な中断（Fast Refreshなど）は正常な動作
           return; // エラーを再スローせずに終了
         }
         // その他のエラーはエラーログに出力
@@ -187,9 +163,6 @@ async function connect(): Promise<void> {
       scheduleReconnect();
       return;
     }
-
-    // eslint-disable-next-line no-console
-    console.log("[RealtimeClient] Connected successfully");
 
     const reader = response.body?.getReader();
     if (!reader) {
@@ -212,8 +185,6 @@ async function connect(): Promise<void> {
     while (true) {
       const { done, value } = await reader.read();
       if (done) {
-        // eslint-disable-next-line no-console
-        console.log("[RealtimeClient] Stream closed");
         connectionState.reader = null;
         break;
       }
@@ -222,8 +193,6 @@ async function connect(): Promise<void> {
 
       // バッファサイズの制限（メモリリーク防止）
       if (buffer.length > MAX_BUFFER_SIZE) {
-        // eslint-disable-next-line no-console
-        console.warn(`[RealtimeClient] Buffer size exceeded ${MAX_BUFFER_SIZE} bytes, truncating...`);
         // 最新のMAX_BUFFER_SIZE分だけを保持
         buffer = buffer.slice(-MAX_BUFFER_SIZE);
       }
@@ -256,8 +225,6 @@ async function connect(): Promise<void> {
         if (eventType && eventData) {
           try {
             const data = JSON.parse(eventData);
-            // eslint-disable-next-line no-console
-            console.log("[RealtimeClient] Received event:", eventType, data);
 
             // すべてのハンドラーにイベントを配信
             const handlers = connectionState.handlers.get(
@@ -330,8 +297,6 @@ function scheduleReconnect(): void {
 
   // ハンドラーが存在しない場合は再接続しない
   if (connectionState.handlers.size === 0) {
-    // eslint-disable-next-line no-console
-    console.log("[RealtimeClient] No handlers registered, skipping reconnect");
     return;
   }
 
@@ -348,14 +313,7 @@ function scheduleReconnect(): void {
   connectionState.reconnectAttempts++;
   const delay = getReconnectDelay(connectionState.reconnectAttempts - 1);
 
-  // eslint-disable-next-line no-console
-  console.log(
-    `[RealtimeClient] Scheduling reconnect attempt ${connectionState.reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS} in ${delay}ms...`
-  );
-
   connectionState.reconnectTimeout = setTimeout(() => {
-    // eslint-disable-next-line no-console
-    console.log(`[RealtimeClient] Attempting reconnect (attempt ${connectionState?.reconnectAttempts}/${MAX_RECONNECT_ATTEMPTS})...`);
     void connect();
   }, delay);
 }
@@ -405,8 +363,6 @@ export function ensureConnection(): void {
 
   // 既に接続中、または接続が存在する場合は明示的な接続としてマーク
   if (connectionState.isConnecting || connectionState.reader) {
-    // eslint-disable-next-line no-console
-    console.log("[RealtimeClient] Connection already exists or in progress, marking as explicit");
     connectionState.isExplicitlyConnected = true;
     return;
   }
@@ -415,8 +371,6 @@ export function ensureConnection(): void {
   connectionState.isExplicitlyConnected = true;
 
   // 接続を確立
-  // eslint-disable-next-line no-console
-  console.log("[RealtimeClient] Ensuring connection from AuthProvider...");
   void connect();
 }
 
@@ -424,8 +378,6 @@ export function ensureConnection(): void {
  * 接続を明示的に切断（ログアウト時に使用）
  */
 export function disconnectConnection(): void {
-  // eslint-disable-next-line no-console
-  console.log("[RealtimeClient] Disconnecting connection from AuthProvider...");
   if (connectionState) {
     // 明示的な接続フラグを解除
     connectionState.isExplicitlyConnected = false;

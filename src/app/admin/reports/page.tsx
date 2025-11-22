@@ -1,6 +1,6 @@
 'use client';
 
-import { BarChart3, Users, Gamepad2, TrendingUp, Star, Activity } from 'lucide-react';
+import { BarChart3, Users, Gamepad2, TrendingUp, Star, Activity, MousePointerClick } from 'lucide-react';
 import { useState, useEffect } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -15,6 +15,35 @@ import { supabase } from '@/lib/supabase';
 // 認証が必要な管理画面のため、ビルド時の静的プリレンダリングを無効化し、
 // リクエストごとにサーバーで動的レンダリングする
 export const dynamic = 'force-dynamic';
+
+interface UIEventSummary {
+  totalEvents: number;
+  totalUniqueUsers: number;
+  averageEventsPerDay: number;
+  averageUsersPerDay: number;
+}
+
+interface RawUIEvent {
+  id: string;
+  eventName: string;
+  eventData: Record<string, unknown>;
+  location: string | null;
+  userId: string | null;
+  createdAt: string;
+  count: number;
+}
+
+interface UIAnalytics {
+  eventData: Record<string, Array<{
+    eventName: string;
+    eventCount: number;
+    uniqueUsers: number;
+    date: string;
+  }>>;
+  eventSummaries: Record<string, UIEventSummary>;
+  rawEvents?: RawUIEvent[];
+  totalCount?: number;
+}
 
 interface Analytics {
   users: {
@@ -44,11 +73,10 @@ interface Analytics {
     todayTotal: number;
   };
   access: {
-    totalPageViews: number;
-    uniqueVisitors: number;
-    todayPageViews: number;
+    averageSessionDuration: number;
     topPages: Array<{ page: string; views: number }>;
   };
+  uiEvents?: UIAnalytics;
 }
 
 export default function ReportsPage() {
@@ -134,7 +162,7 @@ export default function ReportsPage() {
           <div className="flex items-center justify-between">
             <div>
               <h1 className="text-3xl font-bold text-foreground mb-2">統計・レポート</h1>
-              <p className="text-muted-foreground">サービス全体の統計データを確認します</p>
+              <p className="text-muted-foreground">サービス全体の統計データとアクセス分析を確認します</p>
             </div>
             <Button onClick={fetchAnalytics} disabled={loading} variant="outline">
               <Activity className="h-4 w-4 mr-2" />
@@ -428,6 +456,128 @@ export default function ReportsPage() {
                 </Card>
               </div>
             </div>
+
+            {/* アクセス統計 */}
+            <div>
+              <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center gap-2">
+                <Activity className="h-5 w-5" />
+                アクセス統計
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <Card>
+                  <CardHeader className="pb-2">
+                    <CardTitle className="text-sm font-medium text-muted-foreground">
+                      平均セッション時間
+                    </CardTitle>
+                  </CardHeader>
+                  <CardContent>
+                    <div className="text-3xl font-bold text-cyan-600">
+                      {analytics.access.averageSessionDuration > 0 
+                        ? `${Math.floor(analytics.access.averageSessionDuration / 60)}分${Math.floor(analytics.access.averageSessionDuration % 60)}秒`
+                        : '0秒'}
+                    </div>
+                    <p className="text-xs text-muted-foreground mt-1">
+                      過去30日間平均（GA4）
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            </div>
+
+            {/* UI操作分析 */}
+            {analytics.uiEvents && analytics.uiEvents.rawEvents && analytics.uiEvents.rawEvents.length > 0 ? (
+              <div>
+                <div className="flex items-center justify-between mb-4">
+                  <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
+                    <MousePointerClick className="h-5 w-5" />
+                    UI操作分析（過去7日間・上位10件）
+                  </h2>
+                  <div className="text-sm text-muted-foreground">
+                    全{analytics.uiEvents.totalCount?.toLocaleString() || 0}件中、上位10件を表示
+                  </div>
+                </div>
+                
+                <Card>
+                  <CardContent className="p-0">
+                    <div className="overflow-x-auto">
+                      <table className="w-full">
+                        <thead className="bg-muted/50 border-b border-border">
+                          <tr>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">件数</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">イベント名</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">最新データ</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">最新日時</th>
+                            <th className="px-4 py-3 text-left text-xs font-medium text-muted-foreground">ページ</th>
+                          </tr>
+                        </thead>
+                        <tbody className="divide-y divide-border">
+                          {analytics.uiEvents.rawEvents.map((event) => {
+                            const eventDisplayName: Record<string, string> = {
+                              'ui_button_click': 'ボタンクリック',
+                              'ui_filter_change': 'フィルタ変更',
+                              'ui_mode_change': 'モード切替',
+                              'ui_page_transition': 'ページ遷移',
+                              'ui_tab_switch': 'タブ切替',
+                              'ui_dialog_open': 'ダイアログ表示',
+                              'ui_dialog_close': 'ダイアログ閉じる',
+                              'ui_error': 'UIエラー',
+                              'ui_select_change': 'セレクト変更',
+                              'ui_switch_change': 'スイッチ変更',
+                              'ui_link_click': 'リンククリック',
+                              'ui_slider_change': 'スライダー操作',
+                              'ui_notification_click': '通知クリック',
+                              'ui_notification_read': '通知既読',
+                              'ui_carousel_swipe': 'カルーセルスワイプ',
+                              'ui_scroll_depth': 'スクロール深度'
+                            };
+                            
+                            return (
+                              <tr key={event.id} className="hover:bg-muted/30 transition-colors">
+                                <td className="px-4 py-3 text-sm text-foreground">
+                                  <span className="font-bold text-lg">{event.count.toLocaleString()}</span>
+                                  <span className="text-xs text-muted-foreground block">件</span>
+                                </td>
+                                <td className="px-4 py-3 text-sm text-foreground">
+                                  <span className="font-medium">{eventDisplayName[event.eventName] || event.eventName}</span>
+                                </td>
+                                <td className="px-4 py-3 text-sm text-muted-foreground">
+                                  <pre className="text-xs bg-muted/50 p-2 rounded overflow-x-auto max-w-md">
+                                    {JSON.stringify(event.eventData, null, 2)}
+                                  </pre>
+                                </td>
+                                <td className="px-4 py-3 text-sm text-muted-foreground whitespace-nowrap">
+                                  {new Date(event.createdAt).toLocaleString('ja-JP', { timeZone: 'Asia/Tokyo' })}
+                                </td>
+                                <td className="px-4 py-3 text-sm text-muted-foreground">
+                                  {event.location || '-'}
+                                </td>
+                              </tr>
+                            );
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </CardContent>
+                </Card>
+              </div>
+            ) : (
+              <div>
+                <h2 className="text-xl font-semibold mb-4 text-foreground flex items-center gap-2">
+                  <MousePointerClick className="h-5 w-5" />
+                  UI操作分析
+                </h2>
+                <Card>
+                  <CardContent className="p-8 text-center">
+                    <BarChart3 className="h-16 w-16 mx-auto mb-4 opacity-50 text-muted-foreground" />
+                    <h3 className="text-lg font-semibold mb-2 text-foreground">データ収集中</h3>
+                    <p className="text-muted-foreground">
+                      UI操作イベントのデータがまだありません。<br />
+                      ユーザーがUI操作を行うと、ここにデータが表示されます。
+                    </p>
+                  </CardContent>
+                </Card>
+              </div>
+            )}
           </div>
         ) : (
           <div className="text-center py-12">

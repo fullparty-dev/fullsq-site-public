@@ -40,8 +40,6 @@ export function useRealtime(
     const unregisters: Array<() => void> = [];
     Object.entries(handlersRef.current).forEach(([eventType, handler]) => {
       if (handler !== undefined && handler !== null) {
-        // eslint-disable-next-line no-console
-        console.log(`[useRealtime] Registering handler for ${eventType}`);
         const unregister = registerHandler(
           eventType as RealtimeEventType,
           (data) => {
@@ -60,8 +58,6 @@ export function useRealtime(
 
     return () => {
       // クリーンアップ: すべてのハンドラーを登録解除
-      // eslint-disable-next-line no-console
-      console.log(`[useRealtime] Unregistering ${unregisters.length} handlers`);
       unregisters.forEach((unregister) => unregister());
     };
   }, [enabled]);

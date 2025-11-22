@@ -14,25 +14,15 @@ interface RealtimeEvent {
 // グローバルスコープで接続管理を行う（モジュールの再読み込みに対応）
 // Node.jsのグローバルオブジェクトを使用して、モジュール間で接続状態を共有
 declare global {
-  // eslint-disable-next-line no-var, vars-on-top
   var __realtime_connections: Map<string, ReadableStreamDefaultController<Uint8Array>[]> | undefined;
-  // eslint-disable-next-line no-var, vars-on-top
-  var __realtime_module_id: string | undefined;
 }
 
 // グローバル接続マップを初期化（既に存在する場合は再利用）
 if (!global.__realtime_connections) {
   global.__realtime_connections = new Map<string, ReadableStreamDefaultController<Uint8Array>[]>();
-  global.__realtime_module_id = Math.random().toString(36).substring(7);
-  // eslint-disable-next-line no-console
-  console.log(`[Realtime] Global connections map initialized with ID: ${global.__realtime_module_id}`);
-} else {
-  // eslint-disable-next-line no-console
-  console.log(`[Realtime] Using existing global connections map (ID: ${global.__realtime_module_id})`);
 }
 
 const connections = global.__realtime_connections;
-const MODULE_ID = global.__realtime_module_id!;
 
 /**
  * ユーザーのSSE接続を登録
@@ -45,15 +35,6 @@ export function registerConnection(
     connections.set(userId, []);
   }
   connections.get(userId)!.push(controller);
-  
-  // デバッグログ
-  // eslint-disable-next-line no-console
-  console.log(`[Realtime] Connection registered for user ${userId}:`, {
-    moduleId: MODULE_ID,
-    connectionCount: connections.get(userId)!.length,
-    allUsers: Array.from(connections.keys()),
-    totalConnections: getConnectionCount(),
-  });
 }
 
 /**
@@ -65,28 +46,16 @@ export function removeConnection(
 ): void {
   const userConnections = connections.get(userId);
   if (!userConnections) {
-    // eslint-disable-next-line no-console
-    console.warn(`[Realtime] Attempted to remove connection for user ${userId}, but no connections found`);
     return;
   }
 
   const index = userConnections.indexOf(controller);
   if (index > -1) {
     userConnections.splice(index, 1);
-    // eslint-disable-next-line no-console
-    console.log(`[Realtime] Connection removed for user ${userId}:`, {
-      remainingConnections: userConnections.length,
-      allUsers: Array.from(connections.keys()),
-    });
-  } else {
-    // eslint-disable-next-line no-console
-    console.warn(`[Realtime] Attempted to remove connection for user ${userId}, but controller not found in connections`);
   }
 
   if (userConnections.length === 0) {
     connections.delete(userId);
-    // eslint-disable-next-line no-console
-    console.log(`[Realtime] All connections removed for user ${userId}`);
   }
 }
 
@@ -95,40 +64,20 @@ export function removeConnection(
  */
 export function sendEventToUser(userId: string, event: RealtimeEvent): void {
   const userConnections = connections.get(userId);
-  
-  // デバッグ: 接続状態をログに出力
-  // eslint-disable-next-line no-console
-  console.log(`[Realtime] Attempting to send event to user ${userId}:`, {
-    moduleId: MODULE_ID,
-    eventType: event.type,
-    hasConnections: !!userConnections,
-    connectionCount: userConnections?.length || 0,
-    allConnections: Array.from(connections.keys()),
-    totalConnections: getConnectionCount(),
-  });
 
   if (!userConnections || userConnections.length === 0) {
-    // eslint-disable-next-line no-console
-    console.warn(`[Realtime] No active connections for user ${userId}, event not sent:`, event.type);
     return;
   }
 
   const message = `event: ${event.type}\ndata: ${JSON.stringify(event.data)}\n\n`;
 
-  // eslint-disable-next-line no-console
-  console.log(`[Realtime] Sending event to user ${userId}:`, event.type, event.data);
-
   // 全ての接続に送信
-  userConnections.forEach((controller, index) => {
+  userConnections.forEach((controller) => {
     try {
       const encoder = new TextEncoder();
       controller.enqueue(encoder.encode(message));
-      // eslint-disable-next-line no-console
-      console.log(`[Realtime] Event sent successfully to user ${userId} (connection ${index + 1}/${userConnections.length})`);
-    } catch (error) {
+    } catch (_error) {
       // 接続が閉じられている場合は削除
-      // eslint-disable-next-line no-console
-      console.error(`[Realtime] Failed to send SSE event to user ${userId} (connection ${index + 1}):`, error);
       removeConnection(userId, controller);
     }
   });
@@ -222,14 +171,9 @@ export async function notifyPartyMembersOfProfileUpdate(userId: string): Promise
       });
     }
 
-    if (notifiedUserIds.size > 0) {
-      // eslint-disable-next-line no-console
-      console.log(`[Realtime] Notified ${notifiedUserIds.size} party members of profile update for user ${userId}`);
-    }
-  } catch (error) {
+  } catch (_error) {
     // エラーが発生してもプロフィール更新は続行
-    // eslint-disable-next-line no-console
-    console.error(`[Realtime] Failed to notify party members of profile update for user ${userId}:`, error);
+    // エラーログはloggerを使用（必要に応じて）
   }
 }
 

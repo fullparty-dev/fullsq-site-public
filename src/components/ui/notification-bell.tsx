@@ -242,9 +242,7 @@ export function NotificationBell() {
   // 🚀 リアルタイム更新: SSEを使用
   useRealtime(
     {
-      notification: (data: unknown) => {
-        // eslint-disable-next-line no-console
-        console.log("[NotificationBell] Received notification event:", data);
+      notification: () => {
         // 通知が来たら未読数を更新
         void fetchUnreadCount();
       },

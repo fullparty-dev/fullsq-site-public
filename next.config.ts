@@ -23,8 +23,9 @@ const nextConfig: NextConfig = {
       'date-fns'
     ],
   },
-  // 本番ビルドでのソースマップを無効化してバンドルサイズを削減
-  productionBrowserSourceMaps: false,
+  // 本番ビルドでのソースマップを有効化（Sentryでデバッグしやすくするため）
+  // 注意: バンドルサイズが増加しますが、Sentryでエラーの詳細を確認できます
+  productionBrowserSourceMaps: true,
   // Next.js 15ではデフォルトで最適化されるため指定不要
   images: {
     formats: ['image/webp', 'image/avif'],
@@ -102,7 +103,10 @@ const sentryConfig = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DS
       nextConfig,
       {
         // SentryのWebpackプラグイン設定
-        silent: true, // ビルド時のログを抑制
+        silent: false, // ビルド時のログを表示（デバッグ用）
+        
+        // ソースマップアップロード用の設定（オプション）
+        // SENTRY_ORGとSENTRY_PROJECTが設定されている場合のみ有効化
         ...(process.env.SENTRY_ORG && { org: process.env.SENTRY_ORG }),
         ...(process.env.SENTRY_PROJECT && { project: process.env.SENTRY_PROJECT }),
         
@@ -110,8 +114,12 @@ const sentryConfig = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DS
         widenClientFileUpload: true,
         // 注意: transpileClientSDKとhideSourceMapsはSentry v10では削除されました
         tunnelRoute: '/monitoring',
-        disableLogger: true,
+        disableLogger: false, // ロガーを有効化（デバッグ用）
         automaticVercelMonitors: true,
+        
+        // ソースマップアップロードの設定
+        // SENTRY_ORGとSENTRY_PROJECTが設定されている場合、自動的にアップロードされます
+        // 設定されていない場合、ソースマップは生成されますが、アップロードはスキップされます
       }
     )
   : nextConfig;

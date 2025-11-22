@@ -70,41 +70,24 @@ export function DMChat({ targetUser }: DMChatProps) {
   // 🚀 リアルタイム更新: SSEを使用
   // useCallbackでハンドラーをメモ化して再レンダリングを防ぐ
   const handleDM = useCallback((data: unknown) => {
-    // eslint-disable-next-line no-console
-    console.log("[DMChat] Received DM event:", data);
     // DMが来たらメッセージを追加
     const dmData = data as DirectMessageDto;
-    // eslint-disable-next-line no-console
-    console.log("[DMChat] DM data:", dmData, "targetUser:", targetUser.id, "userData:", userData?.id);
     // 現在のチャット相手とのメッセージか確認
     if (
       (dmData.senderId === targetUser.id && dmData.receiverId === userData?.id) ||
       (dmData.receiverId === targetUser.id && dmData.senderId === userData?.id)
     ) {
-      // eslint-disable-next-line no-console
-      console.log("[DMChat] Adding message to state");
       setMessages((prev) => {
         if (prev.some((msg) => msg.id === dmData.id)) {
-          // eslint-disable-next-line no-console
-          console.log("[DMChat] Message already exists, skipping");
           return prev;
         }
-        // eslint-disable-next-line no-console
-        console.log("[DMChat] Adding new message:", dmData);
         return [...prev, { ...dmData, isOwn: dmData.senderId === userData?.id }];
       });
-    } else {
-      // eslint-disable-next-line no-console
-      console.log("[DMChat] Message not for current chat, ignoring");
     }
   }, [targetUser.id, userData?.id]);
 
   useRealtime(
     {
-      connected: (data: unknown) => {
-        // eslint-disable-next-line no-console
-        console.log("[DMChat] SSE connected:", data);
-      },
       dm: handleDM,
     },
     !!userData?.id
@@ -122,20 +105,14 @@ export function DMChat({ targetUser }: DMChatProps) {
   const handleSend = async () => {
     // 重複実行防止: useRefでチェック
     if (sendingRef.current) {
-      // eslint-disable-next-line no-console
-      console.log("[DMChat] Send blocked: already sending");
       return;
     }
 
     if (!input.trim() || isSending) {
-      // eslint-disable-next-line no-console
-      console.log("[DMChat] Send blocked:", { hasInput: !!input.trim(), isSending });
       return;
     }
 
     const contentToSend = input.trim();
-    // eslint-disable-next-line no-console
-    console.log("[DMChat] Sending message:", { receiverId: targetUser.id, content: contentToSend });
 
     // 送信開始フラグを設定
     sendingRef.current = true;
@@ -144,8 +121,6 @@ export function DMChat({ targetUser }: DMChatProps) {
 
     // 安全策: タイムアウトで強制的にリセット（30秒後）
     const timeoutId = setTimeout(() => {
-      // eslint-disable-next-line no-console
-      console.warn("[DMChat] Send timeout, forcing reset");
       sendingRef.current = false;
       setIsSending(false);
     }, 30000);
@@ -171,14 +146,9 @@ export function DMChat({ targetUser }: DMChatProps) {
         throw new Error("メッセージの送信に失敗しました: レスポンスが不正です");
       }
 
-      // eslint-disable-next-line no-console
-      console.log("[DMChat] Message sent successfully:", data.message);
-
       // メッセージを追加（重複チェック）
       setMessages((prev) => {
         if (prev.some((msg) => msg.id === data.message.id)) {
-          // eslint-disable-next-line no-console
-          console.log("[DMChat] Message already exists, skipping");
           return prev;
         }
         return [...prev, { ...data.message, isOwn: true }];
@@ -188,8 +158,6 @@ export function DMChat({ targetUser }: DMChatProps) {
       const errorMessage = error instanceof Error 
         ? error.message 
         : "メッセージの送信に失敗しました";
-      // eslint-disable-next-line no-console
-      console.error("[DMChat] Send error:", error);
       setError(errorMessage);
     } finally {
       // タイムアウトをクリア
@@ -197,8 +165,6 @@ export function DMChat({ targetUser }: DMChatProps) {
       // 送信完了フラグをリセット
       sendingRef.current = false;
       setIsSending(false);
-      // eslint-disable-next-line no-console
-      console.log("[DMChat] Send completed, resetting isSending");
     }
   };
 
