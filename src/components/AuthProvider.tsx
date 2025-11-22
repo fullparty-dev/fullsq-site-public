@@ -6,6 +6,7 @@ import * as Sentry from '@sentry/nextjs';
 
 import { resetAuthOnPageLoad } from '@/lib/auth';
 import { ensureConnection, disconnectConnection } from '@/lib/realtime-client';
+import { useRealtime } from '@/hooks/useRealtime';
 import { useAuthStore } from '@/store/authStore';
 import { useMaintenanceStore } from '@/store/useMaintenanceStore';
 
@@ -51,12 +52,72 @@ export default function AuthProvider({
     }
   }, [isAuthenticated, userData]);
 
-  // メンテナンス情報の取得（グローバルストアを使用）
+  // SSEイベント: メンテナンス通知
+  useRealtime(
+    {
+      maintenance: (data: unknown) => {
+        const maintenanceData = data as {
+          isMaintenance: boolean;
+          isAnnouncement: boolean;
+          status?: string;
+          startAt?: string | null;
+          endAt?: string | null;
+          message?: string | null;
+        };
+
+        // メンテナンスストアを更新（最新の状態を取得）
+        const { setMaintenanceInfo: setInfo } = useMaintenanceStore.getState();
+        setInfo({
+          id: '',
+          isMaintenance: maintenanceData.isMaintenance,
+          isAnnouncement: maintenanceData.isAnnouncement,
+          status: maintenanceData.status || 'active',
+          startAt: maintenanceData.startAt ?? null,
+          endAt: maintenanceData.endAt ?? null,
+          message: maintenanceData.message ?? null,
+          createdAt: new Date().toISOString(),
+          updatedAt: new Date().toISOString()
+        });
+
+        // メンテナンス開始時はリダイレクト（管理者・開発者は除外）
+        // 最新の認証状態を取得
+        const { isAuthenticated: currentAuth, userData: currentUserData } = useAuthStore.getState();
+        const currentPathname = window.location.pathname;
+        
+        if (maintenanceData.isMaintenance && currentAuth && currentUserData) {
+          const isAdmin = currentUserData.account?.role === 'admin';
+          const isDeveloper = currentUserData.account?.specialFlags?.includes('developer');
+          
+          if (!isAdmin && !isDeveloper && currentPathname !== '/maintenance') {
+            router.push('/maintenance');
+          }
+        }
+      },
+      ban: (data: unknown) => {
+        const banData = data as {
+          action: 'ban' | 'unban';
+          accountStatus: string;
+          reason?: string | null;
+        };
+
+        // BANされた場合は即座にリダイレクト
+        const currentPathname = window.location.pathname;
+        if (banData.action === 'ban' && banData.accountStatus === 'banned') {
+          if (currentPathname !== '/banned') {
+            router.push(`/banned?status=banned&reason=${encodeURIComponent(banData.reason || '')}`);
+          }
+        }
+      }
+    },
+    isAuthenticated && !!userData
+  );
+
+  // メンテナンス情報の初回取得（SSEが接続される前のフォールバック）
   useEffect(() => {
-    if (!maintenanceInfo) {
+    if (!maintenanceInfo && isAuthenticated) {
       fetchMaintenanceInfo();
     }
-  }, [maintenanceInfo, fetchMaintenanceInfo]);
+  }, [isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
 
   // BANチェック
   useEffect(() => {

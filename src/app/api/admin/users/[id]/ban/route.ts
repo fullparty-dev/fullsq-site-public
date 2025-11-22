@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
+import { sendEventToUser } from '@/lib/realtime';
 import { createServerSupabaseClient } from '@/lib/supabase';
 
 export async function POST(
@@ -248,6 +249,21 @@ export async function POST(
       partiesAffected: action === 'ban' ? activeParties.length : 0,
       userAgent: request.headers.get('user-agent')
     });
+
+    // BAN/UNBAN時に該当ユーザーにSSE通知を送信
+    try {
+      sendEventToUser(targetUserId, {
+        type: 'ban',
+        data: {
+          action,
+          accountStatus: newStatus,
+          reason: reason || null
+        }
+      });
+    } catch (error) {
+      // SSE通知の送信に失敗してもBAN処理は成功とする
+      logger.error('Failed to send ban SSE notification', error as Error);
+    }
 
     return NextResponse.json({
       success: true,

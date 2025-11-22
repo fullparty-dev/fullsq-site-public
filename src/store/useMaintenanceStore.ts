@@ -16,32 +16,23 @@ interface MaintenanceState {
   info: MaintenanceInfo | null;
   loading: boolean;
   error: string | null;
-  lastFetched: number | null;
   
   // アクション
-  fetchMaintenanceInfo: (forceRefresh?: boolean) => Promise<void>;
+  setMaintenanceInfo: (info: MaintenanceInfo | null) => void;
+  fetchMaintenanceInfo: () => Promise<void>;
   clearError: () => void;
 }
 
-const CACHE_DURATION = 5 * 60 * 1000; // 5分
-
-export const useMaintenanceStore = create<MaintenanceState>((set, get) => ({
+export const useMaintenanceStore = create<MaintenanceState>((set) => ({
   info: null,
   loading: false,
   error: null,
-  lastFetched: null,
 
-  fetchMaintenanceInfo: async (forceRefresh = false) => {
-    const state = get();
-    
-    // キャッシュが有効で、強制更新でない場合はスキップ
-    if (!forceRefresh && state.info && state.lastFetched) {
-      const elapsed = Date.now() - state.lastFetched;
-      if (elapsed < CACHE_DURATION) {
-        return;
-      }
-    }
+  setMaintenanceInfo: (info: MaintenanceInfo | null) => {
+    set({ info });
+  },
 
+  fetchMaintenanceInfo: async () => {
     set({ loading: true, error: null });
 
     try {
@@ -56,8 +47,7 @@ export const useMaintenanceStore = create<MaintenanceState>((set, get) => ({
       set({
         info: data.success && data.data ? data.data : null,
         loading: false,
-        error: null,
-        lastFetched: Date.now()
+        error: null
       });
 
     } catch (err) {
@@ -70,14 +60,3 @@ export const useMaintenanceStore = create<MaintenanceState>((set, get) => ({
 
   clearError: () => set({ error: null })
 }));
-
-// グローバル初期化（アプリ起動時に1回だけ実行）
-if (typeof window !== 'undefined') {
-  const initMaintenanceInfo = async () => {
-    const store = useMaintenanceStore.getState();
-    await store.fetchMaintenanceInfo();
-  };
-  
-  // 初回ロード
-  initMaintenanceInfo();
-}

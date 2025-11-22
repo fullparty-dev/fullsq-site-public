@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
+import { sendEventToAllUsers } from '@/lib/realtime';
 import { createServerSupabaseClient } from '@/lib/supabase';
 
 // メンテナンス情報取得
@@ -157,6 +158,24 @@ export async function POST(request: NextRequest) {
       ipAddress: request.headers.get('x-forwarded-for') || 'unknown',
       userAgent: request.headers.get('user-agent') || 'unknown'
     });
+
+    // 全接続ユーザーにメンテナンス通知を送信
+    try {
+      sendEventToAllUsers({
+        type: 'maintenance',
+        data: {
+          isMaintenance,
+          isAnnouncement,
+          status,
+          startAt: maintenanceInfo.startAt?.toISOString() || null,
+          endAt: maintenanceInfo.endAt?.toISOString() || null,
+          message: maintenanceInfo.message
+        }
+      });
+    } catch (error) {
+      // SSE通知の送信に失敗してもメンテナンス設定は成功とする
+      logger.error('Failed to send maintenance SSE notification', error as Error);
+    }
 
     return NextResponse.json({
       success: true,
