@@ -219,9 +219,13 @@ export async function POST(
     
     // 成立した場合はhasBeenEstablishedをtrueに設定
     if (partyEstablished && !party.hasBeenEstablished) {
+      const establishmentTime = new Date();
       await prisma.party.update({
         where: { id: partyId },
-        data: { hasBeenEstablished: true }
+        data: { 
+          hasBeenEstablished: true,
+          establishedAt: establishmentTime
+        }
       });
 
       // パーティ成立通知を全メンバーに送信（自分も含む）
@@ -274,6 +278,47 @@ export async function POST(
               expiresAt: notification.expiresAt?.toISOString()
             }
           });
+        });
+
+        // 成立をリアルタイムで通知（全メンバーにparty-updateイベントを送信）
+        const allMemberIdsForUpdate = allMembersWithSelf.map(m => m.userId);
+        sendEventToUsers(allMemberIdsForUpdate, {
+          type: 'party-update',
+          data: {
+            partyId,
+            action: 'party_established',
+          }
+        });
+
+        // 成立をチャットにシステムメッセージとして送信
+        const systemMessage: {
+          id: string;
+          type: "system";
+          senderId: string;
+          senderName: string;
+          senderDisplayID: string;
+          senderAvatarUrl: string | null;
+          content: string;
+          sentAt: string;
+          systemEventType: "established";
+        } = {
+          id: `established-${partyId}-${establishmentTime.getTime()}`,
+          type: "system",
+          senderId: '', // システムメッセージなので空
+          senderName: 'システム',
+          senderDisplayID: '',
+          senderAvatarUrl: null,
+          content: 'パーティが成立しました！',
+          sentAt: establishmentTime.toISOString(),
+          systemEventType: "established",
+        };
+
+        sendEventToUsers(allMemberIdsForUpdate, {
+          type: "party-chat",
+          data: {
+            partyId,
+            message: systemMessage,
+          },
         });
       }
     }
@@ -378,6 +423,39 @@ export async function POST(
         }
       }
     });
+
+    // 成立済みパーティの場合はチャットに参加システムメッセージを送信
+    if (party.hasBeenEstablished) {
+      const systemMessage: {
+        id: string;
+        type: "system";
+        senderId: string;
+        senderName: string;
+        senderDisplayID: string;
+        senderAvatarUrl: string | null;
+        content: string;
+        sentAt: string;
+        systemEventType: "join";
+      } = {
+        id: `join-${partyMember.id}-${partyMember.joinedAt.getTime()}`,
+        type: "system",
+        senderId: partyMember.userId,
+        senderName: partyMember.user.name,
+        senderDisplayID: partyMember.user.displayID,
+        senderAvatarUrl: partyMember.user.avatarUrl,
+        content: `${partyMember.user.name} (@${partyMember.user.displayID}) が参加しました`,
+        sentAt: partyMember.joinedAt.toISOString(),
+        systemEventType: "join",
+      };
+
+      sendEventToUsers(allMemberIds, {
+        type: "party-chat",
+        data: {
+          partyId,
+          message: systemMessage,
+        },
+      });
+    }
 
     return NextResponse.json({
       success: true,

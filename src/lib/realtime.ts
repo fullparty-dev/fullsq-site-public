@@ -4,7 +4,7 @@
  * 接続管理とイベント送信を担当
  */
 
-type RealtimeEventType = 'notification' | 'party-update' | 'dm' | 'match' | 'maintenance' | 'ban';
+type RealtimeEventType = 'notification' | 'party-update' | 'dm' | 'match' | 'maintenance' | 'ban' | 'party-chat';
 
 interface RealtimeEvent {
   type: RealtimeEventType;

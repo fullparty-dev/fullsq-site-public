@@ -1,13 +1,14 @@
 'use client'
 
-import { useState } from 'react'
+import { useState, useCallback, useEffect } from 'react'
 import PartyCard from '@/components/game/PartyCard'
 import { useAuth } from '@/hooks/useAuth'
 import { useParties } from '@/hooks/useParticipatingParties'
 import { usePartyStatus } from '@/hooks/usePartyStatus'
+import { useRealtime } from '@/hooks/useRealtime'
 import type { PartyStatusManagerProps, PartyWithStringDates } from '@/types/schema'
 import { useToast } from '@/components/ui/toast'
-import { getAuthToken } from '@/lib/auth'
+import { getAuthToken, authFetch } from '@/lib/auth'
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import { Button } from '@/components/ui/button'
 
@@ -17,16 +18,88 @@ import PartyWaitingCard from './PartyWaitingCard'
 export default function PartyStatusManager({ 
   partyId
 }: PartyStatusManagerProps) {
-  const { user } = useAuth()
+  const { user, isAuthenticated } = useAuth()
   const { parties, refetch: refetchPartiesRaw } = useParties()
   const { refetch: refetchPartyStatus } = usePartyStatus()
   const toast = useToast()
   const [isLeaveConfirmDialogOpen, setIsLeaveConfirmDialogOpen] = useState(false)
   
   // 型安全なrefetch関数
-  const refetchParties = async () => {
+  const refetchParties = useCallback(async () => {
     await refetchPartiesRaw();
-  }
+  }, [refetchPartiesRaw])
+
+  // 入退室通知を既読化する関数
+  const markJoinLeaveNotificationsAsRead = useCallback(async () => {
+    if (!user?.id) return;
+
+    try {
+      // 未読の入退室通知を取得
+      const res = await authFetch('/api/notifications', {
+        method: 'GET',
+      });
+      const data = await res.json() as {
+        notifications: Array<{
+          id: string;
+          type: string;
+          isRead: boolean;
+          metadata?: {
+            partyId?: string;
+          };
+        }>;
+      };
+
+      // このパーティの未読入退室通知をフィルタ
+      const joinLeaveNotifications = data.notifications.filter(
+        (n) =>
+          (n.type === 'party_member_joined' || n.type === 'party_member_left') &&
+          !n.isRead &&
+          n.metadata?.partyId === partyId
+      );
+
+      // 各通知を既読にする
+      if (joinLeaveNotifications.length > 0) {
+        await Promise.all(
+          joinLeaveNotifications.map((n) =>
+            authFetch(`/api/notifications/${n.id}/read`, {
+              method: 'POST',
+            })
+          )
+        );
+      }
+    } catch {
+      // エラーは無視
+    }
+  }, [partyId, user?.id]);
+
+  // ページマウント時に未読入退室通知を既読化
+  useEffect(() => {
+    if (isAuthenticated && user?.id) {
+      void markJoinLeaveNotificationsAsRead();
+    }
+  }, [isAuthenticated, user?.id, markJoinLeaveNotificationsAsRead]);
+
+  // リアルタイム更新: party-updateイベントを受信したらパーティ情報を更新
+  useRealtime(
+    {
+      'party-update': useCallback((data: unknown) => {
+        const eventData = data as { partyId?: string; action?: string };
+        // このパーティに関連するイベントの場合のみ更新
+        if (eventData.partyId === partyId) {
+          void Promise.all([
+            refetchPartyStatus(),
+            refetchParties()
+          ]);
+
+          // 入退室イベントの場合は通知を既読化
+          if (eventData.action === 'member_joined' || eventData.action === 'member_left' || eventData.action === 'host_left') {
+            void markJoinLeaveNotificationsAsRead();
+          }
+        }
+      }, [partyId, refetchPartyStatus, refetchParties, markJoinLeaveNotificationsAsRead]),
+    },
+    isAuthenticated
+  )
   
   // 指定されたpartyIdに対応するパーティを取得
   const rawParty = parties.find(p => p.id === partyId)

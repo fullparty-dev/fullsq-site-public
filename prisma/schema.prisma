@@ -157,6 +157,7 @@ model Party {
   styleTags          String[]           @default([])
   ageGroup           String?
   hasBeenEstablished Boolean            @default(false)
+  establishedAt      DateTime?
   roles              String[]           @default([])
   partyStatus        String?            @default("open") @map("party_status") @db.VarChar(20)
   recruitmentStatus  String?            @default("available") @map("recruitment_status") @db.VarChar(20)

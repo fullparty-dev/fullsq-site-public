@@ -6,6 +6,7 @@ interface ParticipatingPartiesState {
   loading: boolean;
   error: string | null;
   isFetching: boolean;
+  hasInitialized: boolean;
   fetchParties: () => Promise<void>;
 }
 
@@ -18,6 +19,7 @@ export const useParticipatingPartiesStore = create<ParticipatingPartiesState>((s
   loading: false,
   error: null,
   isFetching: false,
+  hasInitialized: false,
 
   fetchParties: async () => {
     const state = get();
@@ -42,12 +44,13 @@ export const useParticipatingPartiesStore = create<ParticipatingPartiesState>((s
         parties: newParties, 
         loading: false, 
         error: null,
-        isFetching: false
+        isFetching: false,
+        hasInitialized: true
       });
       
     } catch (err) {
       const errorMessage = err instanceof Error ? err.message : 'パーティの取得に失敗しました';
-      set({ error: errorMessage, parties: [], loading: false, isFetching: false });
+      set({ error: errorMessage, parties: [], loading: false, isFetching: false, hasInitialized: true });
     }
   }
 }));

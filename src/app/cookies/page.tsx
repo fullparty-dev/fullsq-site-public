@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { BackButton } from '@/components/ui/back-button';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 function CookiesContent() {
   const searchParams = useSearchParams();
@@ -96,7 +97,7 @@ function CookiesContent() {
 
 export default function CookiesPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<LoadingSpinner text="読み込み中..." fullScreen />}>
       <CookiesContent />
     </Suspense>
   );

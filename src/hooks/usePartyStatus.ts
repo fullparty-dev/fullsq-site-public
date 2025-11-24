@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 
 import { getAuthToken } from '@/lib/auth';
 import type { PartyStatusState, UsePartyStatusReturn } from '@/types/schema';
@@ -84,6 +84,13 @@ export function usePartyStatus(): UsePartyStatusReturn {
       setLoading(false);
     }
   }, [isAuthenticated, user]);
+
+  // 認証済みで初期ロード時にデータがない場合は自動取得
+  useEffect(() => {
+    if (isAuthenticated && user?.id && status === null && !loading) {
+      void checkPartyStatus();
+    }
+  }, [isAuthenticated, user?.id, status, loading, checkPartyStatus]);
 
   return {
     status,

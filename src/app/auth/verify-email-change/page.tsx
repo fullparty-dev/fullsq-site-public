@@ -54,17 +54,10 @@ function VerifyEmailChangeContent() {
           toast.success('メール変更完了', 'メールアドレスが正常に変更されました');
           
           // フロントエンドの状態を強制的に更新
-          try {
-            // ページをリロードしてフロントエンドの状態を更新
-            setTimeout(() => {
-              window.location.href = '/account';
-            }, 2000);
-          } catch {
-            // フォールバック: 通常のリダイレクト
-            setTimeout(() => {
-              router.push('/account');
-            }, 3000);
-          }
+          // ページをリロードしてフロントエンドの状態を更新
+          setTimeout(() => {
+            window.location.href = '/account';
+          }, 2000);
           
         } catch (_error) {
           setStatus('error');
@@ -115,17 +108,10 @@ function VerifyEmailChangeContent() {
         toast.success('メール変更完了', 'メールアドレスが正常に変更されました');
         
         // フロントエンドの状態を強制的に更新
-        try {
-          // ページをリロードしてフロントエンドの状態を更新
-          setTimeout(() => {
-            window.location.href = '/account';
-          }, 2000);
-        } catch {
-          // フォールバック: 通常のリダイレクト
-          setTimeout(() => {
-            router.push('/account');
-          }, 3000);
-        }
+        // ページをリロードしてフロントエンドの状態を更新
+        setTimeout(() => {
+          window.location.href = '/account';
+        }, 2000);
         
       } catch (_error) {
         setStatus('error');

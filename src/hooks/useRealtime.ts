@@ -4,7 +4,7 @@ import { useEffect, useRef } from "react";
 
 import { registerHandler } from "@/lib/realtime-client";
 
-type RealtimeEventType = "notification" | "party-update" | "dm" | "match" | "connected" | "maintenance" | "ban";
+type RealtimeEventType = "notification" | "party-update" | "dm" | "match" | "connected" | "maintenance" | "ban" | "party-chat";
 
 type EventHandler = (data: unknown) => void;
 

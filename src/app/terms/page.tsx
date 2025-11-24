@@ -6,6 +6,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { BackButton } from '@/components/ui/back-button';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 function TermsContent() {
   const searchParams = useSearchParams();
@@ -73,7 +74,7 @@ function TermsContent() {
 
 export default function TermsPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<LoadingSpinner text="読み込み中..." fullScreen />}>
       <TermsContent />
     </Suspense>
   );

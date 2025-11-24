@@ -4,6 +4,7 @@ import { useSearchParams } from 'next/navigation';
 import { Suspense } from 'react';
 
 import { BackButton } from '@/components/ui/back-button';
+import { LoadingSpinner } from '@/components/ui/loading-spinner';
 
 function PrivacyPolicyContent() {
   const searchParams = useSearchParams();
@@ -135,7 +136,7 @@ function PrivacyPolicyContent() {
 
 export default function PrivacyPolicyPage() {
   return (
-    <Suspense fallback={<div>Loading...</div>}>
+    <Suspense fallback={<LoadingSpinner text="読み込み中..." fullScreen />}>
       <PrivacyPolicyContent />
     </Suspense>
   );

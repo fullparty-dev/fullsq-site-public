@@ -163,7 +163,7 @@ function DMUserSearchPageContent() {
 
 export default function DMUserSearchPage() {
   return (
-    <Suspense fallback={<div className="bg-background min-h-screen" />}>
+    <Suspense fallback={null}>
       <DMUserSearchPageContent />
     </Suspense>
   );

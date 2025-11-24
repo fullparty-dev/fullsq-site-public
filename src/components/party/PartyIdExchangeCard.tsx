@@ -7,9 +7,10 @@ import {
   User,
   Copy,
   Crown,
-  LogOut
+  LogOut,
+  MessageSquare
 } from 'lucide-react'
-import { useCallback, useState } from 'react'
+import { useCallback, useState, useEffect } from 'react'
 
 import { SmartAvatar } from '@/components/ui/avatar'
 import { Badge } from '@/components/ui/badge'
@@ -18,7 +19,12 @@ import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
 import { RefreshSpinner } from '@/components/ui/refresh-spinner'
 import { Separator } from '@/components/ui/separator'
 import { useToast } from '@/components/ui/toast'
+import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog'
 import type { PartyWithStringDates } from '@/types/schema'
+import { PartyChat } from './PartyChat'
+import { useAuth } from '@/hooks/useAuth'
+import { useRealtime } from '@/hooks/useRealtime'
+import { authFetch } from '@/lib/auth'
 
 interface PartyIdExchangeCardProps {
   party: PartyWithStringDates
@@ -36,6 +42,9 @@ export default function PartyIdExchangeCard({
   onRefresh
 }: PartyIdExchangeCardProps) {
   const [isRefreshing, setIsRefreshing] = useState(false);
+  const [isChatOpen, setIsChatOpen] = useState(false);
+  const [unreadCount, setUnreadCount] = useState(0);
+  const { userData } = useAuth();
   
   // プレイ終了ボタンのクリックハンドラーを安定化
   const handleLeaveClick = useCallback(() => {
@@ -54,6 +63,141 @@ export default function PartyIdExchangeCard({
   };
   
   const toast = useToast()
+
+  // パーティチャットの未読数を取得
+  const fetchUnreadCount = useCallback(async () => {
+    if (!userData?.id) return;
+
+    try {
+      const res = await authFetch('/api/notifications', {
+        method: 'GET',
+      });
+      const data = await res.json() as {
+        notifications: Array<{
+          id: string;
+          type: string;
+          isRead: boolean;
+          metadata?: {
+            partyId?: string;
+            messageCount?: number;
+          };
+        }>;
+      };
+
+      // このパーティの未読通知をカウント
+      const partyUnreadNotifications = data.notifications.filter(
+        (n) =>
+          n.type === 'party_chat_message' &&
+          !n.isRead &&
+          n.metadata?.partyId === party.id
+      );
+
+      // メッセージ数を合計
+      const totalUnread = partyUnreadNotifications.reduce((sum, n) => {
+        return sum + (n.metadata?.messageCount || 1);
+      }, 0);
+
+      setUnreadCount(totalUnread);
+    } catch {
+      // エラーは無視
+    }
+  }, [party.id, userData?.id]);
+
+  useEffect(() => {
+    void fetchUnreadCount();
+  }, [fetchUnreadCount]);
+
+  // リアルタイム更新: 通知が来たら未読数を更新
+  const handleNotification = useCallback(
+    (data: unknown) => {
+      const notification = data as {
+        type?: string;
+        metadata?: {
+          partyId?: string;
+          messageCount?: number;
+        };
+      };
+      if (
+        notification.type === 'party_chat_message' &&
+        notification.metadata?.partyId === party.id
+      ) {
+        void fetchUnreadCount();
+      }
+    },
+    [party.id, fetchUnreadCount]
+  );
+
+  // リアルタイム更新: party-chatイベントが来たら未読数を更新
+  const handlePartyChat = useCallback(
+    (data: unknown) => {
+      const eventData = data as {
+        partyId?: string;
+        message?: {
+          type?: string;
+          senderId?: string;
+        };
+      };
+      // このパーティのメッセージで、自分が送信したもの以外の場合のみ更新
+      if (
+        eventData.partyId === party.id &&
+        eventData.message?.senderId !== userData?.id
+      ) {
+        void fetchUnreadCount();
+      }
+    },
+    [party.id, userData?.id, fetchUnreadCount]
+  );
+
+  useRealtime(
+    {
+      notification: handleNotification,
+      'party-chat': handlePartyChat,
+    },
+    !!userData?.id
+  );
+
+  // チャットを開いた時に未読通知を既読にする
+  const handleOpenChat = useCallback(async () => {
+    setIsChatOpen(true);
+    // チャットを開いた時に未読通知を既読にする
+    if (unreadCount > 0) {
+      try {
+        const res = await authFetch('/api/notifications', {
+          method: 'GET',
+        });
+        const data = await res.json() as {
+          notifications: Array<{
+            id: string;
+            type: string;
+            isRead: boolean;
+            metadata?: {
+              partyId?: string;
+            };
+          }>;
+        };
+
+        const partyNotifications = data.notifications.filter(
+          (n) =>
+            n.type === 'party_chat_message' &&
+            !n.isRead &&
+            n.metadata?.partyId === party.id
+        );
+
+        // 各通知を既読にする
+        await Promise.all(
+          partyNotifications.map((n) =>
+            authFetch(`/api/notifications/${n.id}/read`, {
+              method: 'POST',
+            })
+          )
+        );
+
+        setUnreadCount(0);
+      } catch {
+        // エラーは無視
+      }
+    }
+  }, [party.id, unreadCount]);
 
   // メンバーの型定義
   type MemberType = {
@@ -152,19 +296,39 @@ export default function PartyIdExchangeCard({
               {isFullParty ? "フルパーティ成立!" : "パーティ成立!"}
             </CardTitle>
           </div>
-          {/* 更新ボタン */}
-          {onRefresh && (
+          <div className="flex items-center gap-2">
+            {/* チャットボタン */}
             <Button
-              onClick={handleRefresh}
-              disabled={isRefreshing}
+              onClick={handleOpenChat}
               variant="secondary"
-              size="sm"
-              className="h-8 w-8 p-0 ml-2"
-              title="状態を更新"
+              size="icon"
+              className="h-8 w-8 p-0 relative"
+              title="チャットを開く"
             >
-              <RefreshSpinner size="md" spinning={isRefreshing} />
+              <MessageSquare className="h-5 w-5" />
+              {unreadCount > 0 && (
+                <Badge
+                  variant="destructive"
+                  className="absolute -top-1 -right-1 h-5 min-w-5 px-1 flex items-center justify-center text-[10px] rounded-full"
+                >
+                  {unreadCount > 99 ? '99+' : unreadCount}
+                </Badge>
+              )}
             </Button>
-          )}
+            {/* 更新ボタン */}
+            {onRefresh && (
+              <Button
+                onClick={handleRefresh}
+                disabled={isRefreshing}
+                variant="secondary"
+                size="sm"
+                className="h-8 w-8 p-0"
+                title="状態を更新"
+              >
+                <RefreshSpinner size="md" spinning={isRefreshing} />
+              </Button>
+            )}
+          </div>
         </div>
 
         {party.requireFull && !isFullParty && (
@@ -301,7 +465,7 @@ export default function PartyIdExchangeCard({
         {partyCard}
 
         {/* 退出ボタン */}
-        <div className="text-center pt-4 border-t border-border">
+        <div className="pt-4 border-t border-border">
           <Button 
             onClick={handleLeaveClick}
             disabled={isRefreshing}
@@ -318,6 +482,23 @@ export default function PartyIdExchangeCard({
         </div>
 
       </CardContent>
+      
+      {/* チャットモーダル */}
+      <Dialog open={isChatOpen} onOpenChange={(open) => {
+        setIsChatOpen(open);
+        if (!open) {
+          // チャットを閉じた時に未読数を再取得
+          void fetchUnreadCount();
+        }
+      }}>
+        <DialogContent className="max-w-2xl h-[80vh] p-0 flex flex-col">
+          <DialogTitle className="sr-only">パーティチャット</DialogTitle>
+          <DialogDescription className="sr-only">
+            パーティメンバーとのチャットルーム
+          </DialogDescription>
+          <PartyChat partyId={party.id} onClose={() => setIsChatOpen(false)} />
+        </DialogContent>
+      </Dialog>
     </Card>
   )
 }
