@@ -15,7 +15,7 @@ export default function ParticipatingPage() {
         <ParticipatingTab />
       </main>
 
-      <CreatePartyButton />
+      <CreatePartyButton hideWhenParticipating />
     </div>
   );
 }

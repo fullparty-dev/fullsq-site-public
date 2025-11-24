@@ -243,6 +243,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       terminationReason: null,
       isRated: false,
       hasBeenEstablished: false,
+      establishedAt: null,
       styleTags: formData.styleTags,
       ageGroup: formData.ageGroup || null,
       roles: formData.roles.length > 0 ? formData.roles : []

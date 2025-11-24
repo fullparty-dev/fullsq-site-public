@@ -211,6 +211,66 @@ export async function POST(
           oldHostId: party.hostId,
           newHostId: newHost.userId
         });
+
+        // ホスト変更をリアルタイムイベントで通知（残っているメンバー全員に）
+        const remainingMemberIds = remainingActiveMembers.map(m => m.userId);
+        if (remainingMemberIds.length > 0) {
+          sendEventToUsers(remainingMemberIds, {
+            type: 'party-update',
+            data: {
+              partyId,
+              action: 'host_left',
+              leftUserId: user.id,
+              newHostId: newHost.userId
+            }
+          });
+
+          // 成立済みパーティの場合はチャットに退出システムメッセージを送信
+          if (party.hasBeenEstablished) {
+            const leavingUser = await prisma.user.findUnique({
+              where: { id: user.id },
+              select: {
+                id: true,
+                name: true,
+                displayID: true,
+                avatarUrl: true,
+              },
+            });
+
+            if (leavingUser) {
+              const leftAtTime = new Date();
+              const systemMessage: {
+                id: string;
+                type: "system";
+                senderId: string;
+                senderName: string;
+                senderDisplayID: string;
+                senderAvatarUrl: string | null;
+                content: string;
+                sentAt: string;
+                systemEventType: "leave";
+              } = {
+                id: `leave-${memberRecord.id}-${leftAtTime.getTime()}`,
+                type: "system",
+                senderId: leavingUser.id,
+                senderName: leavingUser.name,
+                senderDisplayID: leavingUser.displayID,
+                senderAvatarUrl: leavingUser.avatarUrl,
+                content: `${leavingUser.name} (@${leavingUser.displayID}) が退出しました`,
+                sentAt: leftAtTime.toISOString(),
+                systemEventType: "leave",
+              };
+
+              sendEventToUsers(remainingMemberIds, {
+                type: "party-chat",
+                data: {
+                  partyId,
+                  message: systemMessage,
+                },
+              });
+            }
+          }
+        }
       } else {
         // 新しいホストが存在しない場合（最後のメンバー）はパーティを解散
         await prisma.party.update({
@@ -328,6 +388,7 @@ export async function POST(
     // リアルタイムイベントを送信（残っているメンバー全員に）
     const remainingMemberIds = remainingActiveMembers.map(m => m.userId);
     if (remainingMemberIds.length > 0) {
+      // パーティ更新イベント
       sendEventToUsers(remainingMemberIds, {
         type: 'party-update',
         data: {
@@ -336,6 +397,51 @@ export async function POST(
           leftUserId: user.id
         }
       });
+
+      // 成立済みパーティの場合はチャットに退出システムメッセージを送信
+      if (party.hasBeenEstablished) {
+        const leavingUser = await prisma.user.findUnique({
+          where: { id: user.id },
+          select: {
+            id: true,
+            name: true,
+            displayID: true,
+            avatarUrl: true,
+          },
+        });
+
+        if (leavingUser) {
+          const systemMessage: {
+            id: string;
+            type: "system";
+            senderId: string;
+            senderName: string;
+            senderDisplayID: string;
+            senderAvatarUrl: string | null;
+            content: string;
+            sentAt: string;
+            systemEventType: "leave";
+          } = {
+            id: `leave-${memberRecord.id}-${leftAtTime.getTime()}`,
+            type: "system",
+            senderId: leavingUser.id,
+            senderName: leavingUser.name,
+            senderDisplayID: leavingUser.displayID,
+            senderAvatarUrl: leavingUser.avatarUrl,
+            content: `${leavingUser.name} (@${leavingUser.displayID}) が退出しました`,
+            sentAt: leftAtTime.toISOString(),
+            systemEventType: "leave",
+          };
+
+          sendEventToUsers(remainingMemberIds, {
+            type: "party-chat",
+            data: {
+              partyId,
+              message: systemMessage,
+            },
+          });
+        }
+      }
     }
 
     return NextResponse.json({

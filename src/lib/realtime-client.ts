@@ -4,8 +4,9 @@
  */
 
 import { getAuthToken } from "@/lib/auth";
+import { logger } from "@/lib/logger";
 
-type RealtimeEventType = "notification" | "party-update" | "dm" | "match" | "connected" | "maintenance" | "ban";
+type RealtimeEventType = "notification" | "party-update" | "dm" | "match" | "connected" | "maintenance" | "ban" | "party-chat";
 type EventHandler = (data: unknown) => void;
 
 // 定数定義
@@ -146,18 +147,19 @@ async function connect(): Promise<void> {
           return; // エラーを再スローせずに終了
         }
         // その他のエラーはエラーログに出力
-        // eslint-disable-next-line no-console
-        console.error("[RealtimeClient] Fetch failed:", {
-          name: fetchError.name,
-          message: fetchError.message,
+        logger.error("[RealtimeClient] Fetch failed", fetchError, {
+          action: "realtime_connect",
+          errorName: fetchError.name,
         });
       }
       throw fetchError; // 上位のcatchブロックで処理
     }
 
     if (!response.ok) {
-      // eslint-disable-next-line no-console
-      console.error("[RealtimeClient] Failed to connect:", response.status);
+      logger.error("[RealtimeClient] Failed to connect", undefined, {
+        action: "realtime_connect",
+        statusCode: response.status,
+      });
       connectionState.isConnecting = false;
       // 再接続を試みる（最大試行回数をチェック）
       scheduleReconnect();
@@ -166,8 +168,9 @@ async function connect(): Promise<void> {
 
     const reader = response.body?.getReader();
     if (!reader) {
-      // eslint-disable-next-line no-console
-      console.error("[RealtimeClient] No reader available");
+      logger.error("[RealtimeClient] No reader available", undefined, {
+        action: "realtime_connect",
+      });
       connectionState.isConnecting = false;
       scheduleReconnect();
       return;
@@ -235,21 +238,27 @@ async function connect(): Promise<void> {
                 try {
                   handler(data);
                 } catch (error) {
-                  // eslint-disable-next-line no-console
-                  console.error(
-                    "[RealtimeClient] Handler error:",
-                    error,
-                    eventType
+                  logger.error(
+                    "[RealtimeClient] Handler error",
+                    error instanceof Error ? error : new Error(String(error)),
+                    {
+                      action: "realtime_handler",
+                      eventType,
+                    }
                   );
                 }
               });
             }
           } catch (error) {
-            // eslint-disable-next-line no-console
-            console.error("[RealtimeClient] Failed to parse event data:", error, {
-              eventType,
-              eventData,
-            });
+            logger.error(
+              "[RealtimeClient] Failed to parse event data",
+              error instanceof Error ? error : new Error(String(error)),
+              {
+                action: "realtime_parse",
+                eventType,
+                eventDataLength: eventData?.length,
+              }
+            );
           }
         }
       }
@@ -268,17 +277,13 @@ async function connect(): Promise<void> {
     }
     
     // エラーの詳細をログに出力
-    if (error instanceof Error) {
-      // eslint-disable-next-line no-console
-      console.error("[RealtimeClient] Connection error:", {
-        name: error.name,
-        message: error.message,
-        stack: error.stack,
-      });
-    } else {
-      // eslint-disable-next-line no-console
-      console.error("[RealtimeClient] Connection error:", error);
-    }
+    logger.error(
+      "[RealtimeClient] Connection error",
+      error instanceof Error ? error : new Error(String(error)),
+      {
+        action: "realtime_connect",
+      }
+    );
     
     if (connectionState) {
       connectionState.isConnecting = false;
@@ -302,9 +307,13 @@ function scheduleReconnect(): void {
 
   // 最大試行回数を超えた場合は再接続を停止
   if (connectionState.reconnectAttempts >= MAX_RECONNECT_ATTEMPTS) {
-    // eslint-disable-next-line no-console
-    console.error(
-      `[RealtimeClient] Maximum reconnect attempts (${MAX_RECONNECT_ATTEMPTS}) reached. Please refresh the page.`
+    logger.error(
+      `[RealtimeClient] Maximum reconnect attempts (${MAX_RECONNECT_ATTEMPTS}) reached. Please refresh the page.`,
+      undefined,
+      {
+        action: "realtime_reconnect",
+        maxAttempts: MAX_RECONNECT_ATTEMPTS,
+      }
     );
     return;
   }

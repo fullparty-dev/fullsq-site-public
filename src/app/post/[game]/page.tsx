@@ -7,6 +7,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import PostForm, { PostFormRef } from '@/components/post/PostForm';
 import PostHeader from '@/components/post/PostHeader';
 import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
+import { LoginRequiredFallback } from '@/components/ui/login-required-fallback';
 import { Button } from '@/components/ui/button';
 import { useToast } from '@/components/ui/toast';
 import { useGameMasterData } from '@/hooks/useGameMasterData';
@@ -118,17 +119,9 @@ export default function PostGamePage({ params }: { params: Promise<{ game: strin
   };
 
   const fallback = (
-    <div className="min-h-screen bg-background flex items-center justify-center p-4">
-      <div className="text-center">
-        <h2 className="text-xl font-semibold mb-2">ログインが必要です</h2>
-        <p className="text-muted-foreground mb-4">
-          パーティを投稿するにはアカウントが必要です。
-        </p>
-        <Button asChild>
-          <a href="/auth/login">ログイン</a>
-        </Button>
-      </div>
-    </div>
+    <LoginRequiredFallback
+      description="パーティを投稿するにはアカウントが必要です。"
+    />
   );
 
   // ゲーム関連データは静的ファイルから直接取得されるため、常に利用可能

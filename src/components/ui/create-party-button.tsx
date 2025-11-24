@@ -16,19 +16,18 @@ import { PartyLimitDialog } from './party-limit-dialog';
 interface CreatePartyButtonProps {
   gameId?: string; // 特定のゲームIDが指定されている場合（検索ページなど）
   className?: string;
+  hideWhenParticipating?: boolean; // 参加中の場合にボタンを非表示にするかどうか（デフォルト: false）
 }
 
-export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps) {
+export function CreatePartyButton({ gameId, className, hideWhenParticipating = false }: CreatePartyButtonProps) {
   const router = useRouter();
   const { isAuthenticated } = useAuth();
   const { selectedGame } = useGameStore();
-  const { refetch } = usePartyStatus();
+  const { status, refetch } = usePartyStatus();
   
   const [isAuthDialogOpen, setIsAuthDialogOpen] = useState(false);
   const [isPartyLimitDialogOpen, setIsPartyLimitDialogOpen] = useState(false);
   const [isCheckingStatus, setIsCheckingStatus] = useState(false);
-
-
 
   const handleCreateParty = useCallback(async () => {
     // イベント追跡はButtonコンポーネントで自動的に行われる
@@ -69,6 +68,10 @@ export function CreatePartyButton({ gameId, className }: CreatePartyButtonProps)
     }
   }, [isAuthenticated, router, selectedGame?.id, gameId, refetch]);
 
+  // 参加中の場合はボタンを非表示（hideWhenParticipatingがtrueの場合のみ）
+  if (hideWhenParticipating && status?.isParticipating) {
+    return null;
+  }
 
   return (
     <>
