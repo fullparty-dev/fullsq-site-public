@@ -23,6 +23,7 @@ export default function PartyStatusManager({
   const { refetch: refetchPartyStatus } = usePartyStatus()
   const toast = useToast()
   const [isLeaveConfirmDialogOpen, setIsLeaveConfirmDialogOpen] = useState(false)
+  const [isLeaving, setIsLeaving] = useState(false)
   
   // 型安全なrefetch関数
   const refetchParties = useCallback(async () => {
@@ -136,6 +137,7 @@ export default function PartyStatusManager({
 
   // パーティ退出処理（確認モーダルの「退出する」ボタンから呼ばれる）
   const handleConfirmLeave = async () => {
+    setIsLeaving(true);
     try {
       const token = await getAuthToken();
       
@@ -171,6 +173,8 @@ export default function PartyStatusManager({
       
     } catch (error) {
       toast.error('退出に失敗しました', error instanceof Error ? error.message : undefined);
+    } finally {
+      setIsLeaving(false);
     }
   };
 
@@ -192,13 +196,22 @@ export default function PartyStatusManager({
           <Button 
             onClick={handleConfirmLeave}
             className="w-full bg-destructive text-destructive-foreground hover:bg-destructive/80"
+            disabled={isLeaving}
           >
-            退出する
+            {isLeaving ? (
+              <div className="flex items-center gap-2">
+                <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                <span>退出中...</span>
+              </div>
+            ) : (
+              '退出する'
+            )}
           </Button>
           <Button 
             onClick={() => setIsLeaveConfirmDialogOpen(false)}
             variant="outline"
             className="w-full"
+            disabled={isLeaving}
           >
             キャンセル
           </Button>

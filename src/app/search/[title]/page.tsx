@@ -723,7 +723,14 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
               className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80"
               disabled={isJoining} // 参加処理中はボタンを無効化
             >
-              {isJoining ? '参加中...' : '参加する'}
+              {isJoining ? (
+                <div className="flex items-center gap-2">
+                  <div className="w-4 h-4 border-2 border-current border-t-transparent rounded-full animate-spin" />
+                  <span>参加中...</span>
+                </div>
+              ) : (
+                '参加する'
+              )}
             </Button>
             <Button 
               onClick={() => {
@@ -733,6 +740,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
               }}
               variant="outline"
               className="w-full"
+              disabled={isJoining}
             >
               キャンセル
             </Button>
