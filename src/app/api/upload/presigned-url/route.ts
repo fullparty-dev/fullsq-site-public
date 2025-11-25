@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+import { parseJsonBody } from '@/lib/api-helpers'
 import { logger } from '@/lib/logger'
 import { createServerSupabaseClient } from '@/lib/supabase'
 
@@ -26,7 +27,18 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    const { fileName, fileType, uploadType } = await request.json()
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      fileName?: string;
+      fileType?: string;
+      uploadType?: string;
+    }>(request, 'presigned URL');
+
+    if (parseError) {
+      return parseError;
+    }
+
+    const { fileName, fileType, uploadType } = body
 
     if (!fileName || !fileType || !uploadType) {
       return NextResponse.json(

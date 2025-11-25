@@ -1,9 +1,11 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { z } from 'zod';
 
+import { withAutoRestrictions } from '@/lib/api-wrapper';
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler';
+import { parseJsonBody, validateWithSafeParse } from '@/lib/api-helpers';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
-import { createServerSupabaseClient } from '@/lib/supabase';
 
 const PARTY_STATUS_OPEN = 'open' as const;
 const RECRUITMENT_STATUS_AVAILABLE = 'available' as const;
@@ -24,11 +26,13 @@ const createPartySchema = z.object({
   startTime: z.string().optional() // 開始時間を追加
 });
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       logger.security('Unauthorized party creation attempt', {
         userAgent: request.headers.get('user-agent')
       });
@@ -38,39 +42,29 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const token = authHeader.substring(7);
+    userId = user.id;
 
-    // Supabaseで認証確認
-    const supabase = createServerSupabaseClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    
-    if (authError || !user) {
-      logger.security('Invalid token for party creation', {
-        error: authError?.message,
-        userAgent: request.headers.get('user-agent')
-      });
-      return NextResponse.json(
-        { error: 'Invalid token', details: authError?.message },
-        { status: 401 }
-      );
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody(request, 'party creation');
+    if (parseError) {
+      return parseError;
     }
 
+    // バリデーション
+    const { data: validatedData, error: validationError } = validateWithSafeParse(
+      createPartySchema,
+      body,
+      request,
+      'party creation'
+    );
 
-    // リクエストボディの取得と検証
-    const body = await request.json();
-    
-    const validationResult = createPartySchema.safeParse(body);
-    
-    if (!validationResult.success) {
-      logger.warn('Invalid party creation data', {
-        userId: user.id,
-        errors: validationResult.error.issues
-      });
+    if (validationError) {
+      return validationError;
+    }
+
+    if (!validatedData) {
       return NextResponse.json(
-        { 
-          error: 'Validation failed', 
-          details: validationResult.error.issues 
-        },
+        { error: 'Validation failed' },
         { status: 400 }
       );
     }
@@ -88,7 +82,7 @@ export async function POST(request: NextRequest) {
       roles,
       rankRange,
       startTime
-    } = validationResult.data;
+    } = validatedData;
     
 
     // ユーザー存在確認
@@ -289,15 +283,12 @@ export async function POST(request: NextRequest) {
       }
     });
 
-  } catch (_error) {
-    
-    const errorResponse = {
-      error: 'Internal server error',
-      details: _error instanceof Error ? _error.message : 'Unknown error',
-      stack: _error instanceof Error ? _error.stack : undefined,
-      timestamp: new Date().toISOString()
-    };
-
-    return NextResponse.json(errorResponse, { status: 500 });
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'party_creation'
+    });
   }
 }
+
+// 自動制限適用でエクスポート
+export const POST = withAutoRestrictions(handlePOST);

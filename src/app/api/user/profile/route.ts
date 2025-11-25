@@ -1,59 +1,32 @@
 import { NextRequest, NextResponse } from 'next/server'
 
 import { withAutoRestrictions } from '@/lib/api-wrapper'
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler'
+import { createRequestInfo, parseAndValidate } from '@/lib/api-helpers'
 import { logger } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
 import { notifyPartyMembersOfProfileUpdate } from '@/lib/realtime'
-import { createServerSupabaseClient } from '@/lib/supabase'
 import { profileUpdateSchema } from '@/lib/validation/auth'
 import { convertGameIdsToRecord, convertVcIdsToRecord } from '@/types/schema'
 
 async function handleGET(request: NextRequest) {
-
-
-  
+  let user: { id: string } | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization')
-
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    user = await getUserFromRequest(request);
     
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-
+    if (!user) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
-      )
-    }
-
-    const token = authHeader.substring(7)
-
-    
-    // Supabaseで認証のみ実行
-    const supabase = createServerSupabaseClient()
-    const { data: { user }, error } = await supabase.auth.getUser(token)
-    
-    if (error || !user) {
-
-      return NextResponse.json(
-        { error: 'Invalid token', details: error?.message },
-        { status: 401 }
-      )
+      );
     }
 
 
     logger.userAction('profile_fetch', user.id, 'profile');
     
     // セキュリティログ - 認証成功
-    const requestInfo = {
-      method: request.method,
-      url: request.url,
-      path: new URL(request.url).pathname,
-      userAgent: request.headers.get('user-agent') || 'unknown',
-      ip: request.headers.get('x-forwarded-for') || 'unknown',
-      timestamp: new Date().toISOString(),
-      headers: {},
-      queryParams: {}
-    }
+    const requestInfo = createRequestInfo(request);
     logger.userAction('profile_access', user.id, 'user', requestInfo);
 
     // Prismaで型安全にデータを取得
@@ -209,82 +182,48 @@ async function handleGET(request: NextRequest) {
       throw transformError;
     }
     
-  } catch (_error) {
-    // エラーログを出力
-    logger.error('Profile fetch error', _error instanceof Error ? _error : new Error(String(_error)));
-    
-    // Prisma P1001エラー（データベース接続エラー）の特別処理
-    if (_error && typeof _error === 'object' && 'code' in _error && _error.code === 'P1001') {
-      return NextResponse.json(
-        { 
-          error: 'データベースに接続できません。WiFi環境やネットワーク設定を確認してください。',
-          type: 'network_connection_error',
-          hint: 'VPN、ファイアウォール、または制限されたWiFi環境が原因の可能性があります。モバイル回線でお試しください。',
-          timestamp: new Date().toISOString()
-        },
-        { status: 503 }
-      );
-    }
-    
-    const errorResponse: {
-      error: string;
-      details: string;
-      timestamp: string;
-      environment: string;
-      stack?: string;
-    } = {
-      error: 'Internal server error',
-      details: _error instanceof Error ? _error.message : 'Unknown error',
-      timestamp: new Date().toISOString(),
-      environment: process.env.NODE_ENV || 'unknown',
-    };
-    
-    if (process.env.NODE_ENV === 'development') {
-      if (_error instanceof Error && typeof _error.stack === 'string') {
-        errorResponse.stack = _error.stack;
-      }
-    }
-    
-    return NextResponse.json(errorResponse, { status: 500 })
+  } catch (error) {
+    return handleApiError(error, request, user?.id, {
+      action: 'profile_fetch'
+    });
   }
 }
 
 async function handlePUT(request: NextRequest) {
+  let userId: string | undefined;
   try {
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    const user = await getUserFromRequest(request);
     
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization')
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    if (!user) {
       logger.security('Unauthorized profile update attempt', {
         userAgent: request.headers.get('user-agent')
       });
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
-      )
+      );
     }
 
-    const token = authHeader.substring(7)
-    
-    // Supabaseで認証のみ実行
-    const supabase = createServerSupabaseClient()
-    const { data: { user }, error } = await supabase.auth.getUser(token)
-    
-    if (error || !user) {
-      logger.security('Invalid token used for profile update', {
-        userAgent: request.headers.get('user-agent')
-      });
+    userId = user.id;
+
+    // リクエストボディのパースとバリデーション
+    const { data: validatedData, error: validationError } = await parseAndValidate(
+      request,
+      profileUpdateSchema,
+      'profile update'
+    );
+
+    if (validationError) {
+      return validationError;
+    }
+
+    if (!validatedData) {
       return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      )
+        { error: 'Validation failed' },
+        { status: 400 }
+      );
     }
-
-
-    const body = await request.json()
-    
-    // バリデーション
-    const validatedData = profileUpdateSchema.parse(body)
     
     logger.userAction('profile_update', user.id, 'profile', {
       updatedFields: Object.keys(validatedData)
@@ -317,20 +256,10 @@ async function handlePUT(request: NextRequest) {
       }
     });
     
-  } catch (_error) {
-    if (_error instanceof Error) {
-      logger.error('Profile update validation error', _error);
-      return NextResponse.json(
-        { error: _error.message },
-        { status: 400 }
-      )
-    }
-    
-    logger.error('Profile update error', _error as Error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'profile_update'
+    });
   }
 }
 

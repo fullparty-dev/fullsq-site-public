@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { handleApiError } from '@/lib/api-error-handler';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { convertGameIdsToRecord, convertVcIdsToRecord } from '@/types/schema';
@@ -105,23 +106,9 @@ export async function GET(
       }
     });
 
-  } catch (_error) {
-    // Prisma P1001エラー（データベース接続エラー）の特別処理
-    if (_error && typeof _error === 'object' && 'code' in _error && _error.code === 'P1001') {
-      return NextResponse.json(
-        { 
-          error: 'データベースに接続できません。WiFi環境やネットワーク設定を確認してください。',
-          type: 'network_connection_error',
-          hint: 'VPN、ファイアウォール、または制限されたWiFi環境が原因の可能性があります。モバイル回線でお試しください。',
-          timestamp: new Date().toISOString()
-        },
-        { status: 503 }
-      );
-    }
-    
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, request, undefined, {
+      action: 'get_user_profile_by_display_id'
+    });
   }
 }

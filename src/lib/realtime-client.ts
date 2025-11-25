@@ -146,13 +146,57 @@ async function connect(): Promise<void> {
           // 意図的な中断（Fast Refreshなど）は正常な動作
           return; // エラーを再スローせずに終了
         }
-        // その他のエラーはエラーログに出力
-        logger.error("[RealtimeClient] Fetch failed", fetchError, {
-          action: "realtime_connect",
-          errorName: fetchError.name,
-        });
+        
+        // ネットワークエラー（Load failed、NetworkErrorなど）は警告レベルでログに記録
+        // Sentryには送信しない（一時的なネットワーク問題のため）
+        // SafariのLoad failedエラーは、messageが空の場合があるため、toString()も確認
+        const errorString = fetchError.toString();
+        const errorMessage = fetchError.message || "";
+        const isNetworkError = 
+          errorMessage.includes("Load failed") ||
+          errorString.includes("Load failed") ||
+          errorMessage.includes("NetworkError") ||
+          errorString.includes("NetworkError") ||
+          errorMessage.includes("Failed to fetch") ||
+          errorString.includes("Failed to fetch") ||
+          (fetchError.name === "TypeError" && (errorMessage.includes("Load failed") || errorString.includes("Load failed")));
+        
+        if (isNetworkError) {
+          // ネットワークエラーは警告として記録（Sentryには送信しない）
+          logger.warn("[RealtimeClient] Network error during connection", {
+            action: "realtime_connect",
+            errorName: fetchError.name,
+            errorMessage: errorMessage || errorString,
+          });
+        } else {
+          // その他のエラー（サーバーエラーなど）はエラーログに出力（Sentryに送信）
+          logger.error("[RealtimeClient] Fetch failed", fetchError, {
+            action: "realtime_connect",
+            errorName: fetchError.name,
+          });
+        }
       }
-      throw fetchError; // 上位のcatchブロックで処理
+      
+      // ネットワークエラーの場合は再接続を試みる（エラーを再スローしない）
+      if (fetchError instanceof Error) {
+        const errorString = fetchError.toString();
+        const errorMessage = fetchError.message || "";
+        const isNetworkErrorForReconnect = 
+          errorMessage.includes("Load failed") ||
+          errorString.includes("Load failed") ||
+          errorMessage.includes("NetworkError") ||
+          errorString.includes("NetworkError") ||
+          errorMessage.includes("Failed to fetch") ||
+          errorString.includes("Failed to fetch");
+        
+        if (isNetworkErrorForReconnect) {
+          connectionState.isConnecting = false;
+          scheduleReconnect();
+          return;
+        }
+      }
+      
+      throw fetchError; // その他のエラーは上位のcatchブロックで処理
     }
 
     if (!response.ok) {
@@ -276,14 +320,40 @@ async function connect(): Promise<void> {
       return;
     }
     
-    // エラーの詳細をログに出力
-    logger.error(
-      "[RealtimeClient] Connection error",
-      error instanceof Error ? error : new Error(String(error)),
-      {
-        action: "realtime_connect",
-      }
-    );
+    const errorObj = error instanceof Error ? error : new Error(String(error));
+    
+    // ネットワークエラーは警告レベルでログに記録（Sentryには送信しない）
+    // SafariのLoad failedエラーは、messageが空の場合があるため、toString()も確認
+    const errorString = errorObj.toString();
+    const errorMessage = errorObj.message || "";
+    const isNetworkError = 
+      errorMessage.includes("Load failed") ||
+      errorString.includes("Load failed") ||
+      errorMessage.includes("NetworkError") ||
+      errorString.includes("NetworkError") ||
+      errorMessage.includes("Failed to fetch") ||
+      errorString.includes("Failed to fetch") ||
+      (errorObj.name === "TypeError" && (errorMessage.includes("Load failed") || errorString.includes("Load failed")));
+    
+    if (isNetworkError) {
+      logger.warn(
+        "[RealtimeClient] Network error during connection",
+        {
+          action: "realtime_connect",
+          errorName: errorObj.name,
+          errorMessage: errorMessage || errorString,
+        }
+      );
+    } else {
+      // その他のエラーはエラーログに出力（Sentryに送信）
+      logger.error(
+        "[RealtimeClient] Connection error",
+        errorObj,
+        {
+          action: "realtime_connect",
+        }
+      );
+    }
     
     if (connectionState) {
       connectionState.isConnecting = false;

@@ -1,6 +1,7 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseJsonBody } from '@/lib/api-helpers';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 
@@ -61,8 +62,12 @@ export async function DELETE(
     }
 
     // リクエストボディから削除理由を取得
-    const body = await request.json().catch(() => ({}));
-    const reason = body.reason || '管理者による強制削除';
+    const { body, error: parseError } = await parseJsonBody<{
+      reason?: string;
+    }>(request, 'admin delete party');
+
+    // JSONパースエラーは無視してデフォルト値を使用
+    const reason = parseError ? '管理者による強制削除' : (body?.reason || '管理者による強制削除');
 
     // パーティ情報を取得
     const party = await prisma.party.findUnique({

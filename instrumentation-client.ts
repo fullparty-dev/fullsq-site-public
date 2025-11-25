@@ -57,13 +57,21 @@ Sentry.init({
   ],
   
   // エラー前処理
-  beforeSend(event, hint) {
-    // 開発環境ではコンソールに出力
+  beforeSend(event, _hint) {
+    // 開発環境では送信をスキップ（エラーログを減らす）
     if (process.env.NODE_ENV === 'development') {
-      console.error('Sentry Event:', event);
-      console.error('Sentry Hint:', hint);
+      // 開発環境では送信しない（nullを返すと送信がスキップされる）
+      return null;
     }
     
+    return event;
+  },
+  
+  // 開発環境でのネットワークエラーを無視
+  beforeSendTransaction(event) {
+    if (process.env.NODE_ENV === 'development') {
+      return null;
+    }
     return event;
   },
 });

@@ -1,52 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseJsonBody } from '@/lib/api-helpers';
+import { withAutoRestrictions } from '@/lib/api-wrapper';
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { sendEventToAllUsers } from '@/lib/realtime';
-import { createServerSupabaseClient } from '@/lib/supabase';
 
 // メンテナンス情報取得
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証・管理者権限チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    const token = authHeader.substring(7);
-
-    // Supabaseで認証
-    const supabase = createServerSupabaseClient();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    
-    if (error || !user) {
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      );
-    }
-
-    // 管理者権限チェック
-    const adminUser = await prisma.user.findUnique({
-      where: { id: user.id },
-      include: { account: true }
-    });
-
-    if (!adminUser || adminUser.account?.role !== 'admin') {
-      logger.security('Unauthorized maintenance access attempt', {
-        userId: user.id,
-        userAgent: request.headers.get('user-agent')
-      });
-      
-      return NextResponse.json(
-        { error: 'Admin access required' },
-        { status: 403 }
-      );
-    }
+    userId = user.id;
 
     // メンテナンス情報を取得
     const maintenanceInfo = await prisma.maintenanceInfo.findFirst({
@@ -58,59 +33,43 @@ export async function GET(request: NextRequest) {
       data: maintenanceInfo
     });
 
-  } catch (_error) {
-    logger.error('Maintenance info fetch error', _error as Error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'fetch_maintenance_info'
+    });
   }
 }
 
 // メンテナンス情報更新
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証・管理者権限チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    const token = authHeader.substring(7);
+    userId = user.id;
 
-    // Supabaseで認証
-    const supabase = createServerSupabaseClient();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    
-    if (error || !user) {
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      );
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      isAnnouncement?: boolean;
+      isMaintenance?: boolean;
+      status?: string;
+      startAt?: string;
+      endAt?: string;
+      message?: string;
+    }>(request, 'maintenance update');
+
+    if (parseError) {
+      return parseError;
     }
 
-    // 管理者権限チェック
-    const adminUser = await prisma.user.findUnique({
-      where: { id: user.id },
-      include: { account: true }
-    });
-
-    if (!adminUser || adminUser.account?.role !== 'admin') {
-      logger.security('Unauthorized maintenance update attempt', {
-        userId: user.id,
-        userAgent: request.headers.get('user-agent')
-      });
-      
-      return NextResponse.json(
-        { error: 'Admin access required' },
-        { status: 403 }
-      );
-    }
-
-    const body = await request.json();
     const { 
       isAnnouncement, 
       isMaintenance, 
@@ -137,12 +96,12 @@ export async function POST(request: NextRequest) {
     // 新しいメンテナンス情報を作成
     const maintenanceInfo = await prisma.maintenanceInfo.create({
       data: {
-        isAnnouncement,
-        isMaintenance,
-        status,
+        isAnnouncement: isAnnouncement ?? false,
+        isMaintenance: isMaintenance ?? false,
+        status: status ?? null,
         startAt: startAt ? new Date(startAt) : null,
         endAt: endAt ? new Date(endAt) : null,
-        message,
+        message: message ?? null,
         createdBy: user.id
       }
     });
@@ -182,11 +141,13 @@ export async function POST(request: NextRequest) {
       data: maintenanceInfo
     });
 
-  } catch (_error) {
-    logger.error('Maintenance update error', _error as Error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'update_maintenance'
+    });
   }
 }
+
+// 自動制限適用でエクスポート（管理者権限チェックはroute-interceptorで自動適用）
+export const GET = withAutoRestrictions(handleGET);
+export const POST = withAutoRestrictions(handlePOST);

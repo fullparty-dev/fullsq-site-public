@@ -1,75 +1,60 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { z } from 'zod'
 
+import { withAutoRestrictions } from '@/lib/api-wrapper'
+import { handleApiError } from '@/lib/api-error-handler'
+import { createRequestInfo, parseAndValidate } from '@/lib/api-helpers'
+import { cleanDisplayId, generateInviteCode } from '@/lib/display-id-utils'
 import { logger } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
 import { createServerSupabaseClient } from '@/lib/supabase'
 import { userCreateSchema } from '@/lib/validation/auth'
 
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization')
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    // user/create では email も必要なので、直接 Supabase から取得
+    const authHeader = request.headers.get('authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+
+    const token = authHeader.substring(7);
+    const supabase = createServerSupabaseClient();
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
+    
+    if (authError || !user) {
       logger.security('Unauthorized access attempt to user creation API', {
         userAgent: request.headers.get('user-agent')
       });
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
-      )
+      );
     }
 
-    const token = authHeader.substring(7)
-    
-    // Supabaseでトークンを検証
-    const supabase = createServerSupabaseClient()
-    const { data: { user }, error } = await supabase.auth.getUser(token)
-    
-    if (error || !user) {
-      logger.security('Invalid token used for user creation', {
-        userAgent: request.headers.get('user-agent')
-      });
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      )
+    userId = user.id;
+
+    // リクエストボディのパースとバリデーション
+    const { data: validatedData, error: validationError } = await parseAndValidate(
+      request,
+      userCreateSchema,
+      'user creation'
+    );
+
+    if (validationError) {
+      return validationError;
     }
 
-    // リクエストボディのバリデーション
-    let body
-    try {
-      body = await request.json()
-    } catch {
-      logger.security('Invalid JSON in user creation request', {
-        userAgent: request.headers.get('user-agent')
-      });
+    if (!validatedData) {
       return NextResponse.json(
-        { error: 'Invalid JSON format' },
+        { error: 'Validation failed' },
         { status: 400 }
-      )
-    }
-
-    // Zodスキーマでバリデーション
-    let validatedData
-    try {
-      validatedData = userCreateSchema.parse(body)
-    } catch (_error) {
-      if (_error instanceof z.ZodError) {
-        logger.security('Invalid input in user creation', {
-          errors: _error.issues,
-          userAgent: request.headers.get('user-agent')
-        });
-        return NextResponse.json(
-          { 
-            error: 'Invalid input data',
-            details: _error.issues.map(e => `${e.path.join('.')}: ${e.message}`)
-          },
-          { status: 400 }
-        )
-      }
-      throw _error
+      );
     }
 
     const { displayID: originalDisplayID, name } = validatedData
@@ -100,16 +85,16 @@ export async function POST(request: NextRequest) {
     }
 
     // @を除去してクリーンなIDを取得
-    const cleanDisplayId = displayID.replace(/^@+/, '');
+    const cleanedDisplayId = cleanDisplayId(displayID);
     
     // displayIDの重複チェック（Prisma）
     const existingDisplayId = await prisma.user.findUnique({
-      where: { displayID: cleanDisplayId },
+      where: { displayID: cleanedDisplayId },
       select: { id: true }
     });
 
     if (existingDisplayId) {
-      logger.warn('DisplayID already exists', { displayID: cleanDisplayId, existingUserId: existingDisplayId.id });
+      logger.warn('DisplayID already exists', { displayID: cleanedDisplayId, existingUserId: existingDisplayId.id });
       // 重複している場合は、エラーを返す
       return NextResponse.json(
         { 
@@ -119,11 +104,11 @@ export async function POST(request: NextRequest) {
         { status: 409 }
       );
     } else {
-      displayID = cleanDisplayId;
+      displayID = cleanedDisplayId;
     }
 
     // 招待コードを生成
-    const inviteCode = `INV${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    const inviteCode = generateInviteCode();
 
     // Prismaトランザクションで全テーブルを一括作成
     const newUser = await prisma.$transaction(async (tx) => {
@@ -200,16 +185,7 @@ export async function POST(request: NextRequest) {
     });
 
     // セキュリティログ - ユーザー作成成功
-    const requestInfo = {
-      method: request.method,
-      url: request.url,
-      path: new URL(request.url).pathname,
-      userAgent: request.headers.get('user-agent') || 'unknown',
-      ip: request.headers.get('x-forwarded-for') || 'unknown',
-      timestamp: new Date().toISOString(),
-      headers: {},
-      queryParams: {}
-    }
+    const requestInfo = createRequestInfo(request);
     logger.userAction('user_creation', user.id, 'user', requestInfo);
     logger.database('INSERT', 'users', { userId: user.id, recordCount: 1 });
 
@@ -227,11 +203,12 @@ export async function POST(request: NextRequest) {
       }
     });
     
-  } catch (_error) {
-    logger.error('User creation error', _error as Error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'user_creation'
+    });
   }
 }
+
+// 自動制限適用でエクスポート
+export const POST = withAutoRestrictions(handlePOST);

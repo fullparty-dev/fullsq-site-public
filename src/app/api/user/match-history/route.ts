@@ -1,25 +1,20 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+import { withAutoRestrictions } from '@/lib/api-wrapper'
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler'
 import { prisma } from '@/lib/prisma'
-import { createServerSupabaseClient } from '@/lib/supabase'
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 })
-    }
-
-    const token = authHeader.substring(7);
-
-    // Supabaseで認証
-    const supabase = createServerSupabaseClient();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    const user = await getUserFromRequest(request);
     
-    if (error || !user) {
-      return NextResponse.json({ error: '無効なトークンです' }, { status: 401 })
+    if (!user) {
+      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
     }
+
+    userId = user.id;
 
     const { searchParams } = new URL(request.url)
     const page = parseInt(searchParams.get('page') || '1')
@@ -73,10 +68,12 @@ export async function GET(request: NextRequest) {
       }
     })
 
-  } catch (_error) {
-    return NextResponse.json(
-      { error: 'マッチ履歴の取得に失敗しました' },
-      { status: 500 }
-    )
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'fetch_match_history'
+    });
   }
 }
+
+// 自動制限適用でエクスポート
+export const GET = withAutoRestrictions(handleGET);

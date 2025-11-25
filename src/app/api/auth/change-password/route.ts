@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseJsonBody } from '@/lib/api-helpers';
 import { createServerSupabaseClient } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
@@ -20,7 +21,16 @@ export async function POST(request: NextRequest) {
       return NextResponse.json({ error: '無効なトークンです' }, { status: 401 });
     }
 
-    const body = await request.json();
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      currentPassword?: string;
+      newPassword?: string;
+    }>(request, 'change password');
+
+    if (parseError) {
+      return parseError;
+    }
+
     const { currentPassword, newPassword } = body;
 
     if (!currentPassword || !newPassword) {

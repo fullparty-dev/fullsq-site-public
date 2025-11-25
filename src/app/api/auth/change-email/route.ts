@@ -1,11 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseJsonBody } from '@/lib/api-helpers';
 import { createServerSupabaseClient } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
   try {
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      newEmail?: string;
+      password?: string;
+    }>(request, 'change email');
 
-    const { newEmail, password } = await request.json();
+    if (parseError) {
+      return parseError;
+    }
+
+    const { newEmail, password } = body;
 
     if (!newEmail || !password) {
       return NextResponse.json(

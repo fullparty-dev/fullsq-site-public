@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { createServerSupabaseClient } from '@/lib/supabase';
@@ -8,49 +9,23 @@ export async function DELETE(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  let userId: string | undefined;
   try {
     const { id: targetUserId } = await params;
 
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // 認証済みユーザーを取得（route-interceptorで認証・管理者権限チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    const token = authHeader.substring(7);
+    userId = user.id;
 
-    // Supabaseで認証
     const supabase = createServerSupabaseClient();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    
-    if (error || !user) {
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      );
-    }
-
-    // 管理者権限チェック
-    const adminUser = await prisma.user.findUnique({
-      where: { id: user.id },
-      include: { account: true }
-    });
-
-    if (!adminUser || adminUser.account?.role !== 'admin') {
-      logger.security('Unauthorized admin delete attempt', {
-        userId: user.id,
-        targetUserId,
-        userAgent: request.headers.get('user-agent')
-      });
-      
-      return NextResponse.json(
-        { error: 'Admin access required' },
-        { status: 403 }
-      );
-    }
 
     // 削除対象ユーザーの存在確認
     const targetUser = await prisma.user.findUnique({
@@ -135,23 +110,11 @@ export async function DELETE(
       }
     });
 
-  } catch (_error) {
-    
-    // エラーログ
-    const { id: targetUserId } = await params;
-    logger.security('Admin user delete error', {
-      targetUserId,
-      error: _error instanceof Error ? _error.message : 'Unknown error',
-      stack: _error instanceof Error ? _error.stack : undefined
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'admin_user_delete',
+      targetUserId: await params.then(p => p.id)
     });
-
-    return NextResponse.json(
-      { 
-        error: 'Internal server error',
-        details: _error instanceof Error ? _error.message : 'Unknown error'
-      },
-      { status: 500 }
-    );
   }
 }
 

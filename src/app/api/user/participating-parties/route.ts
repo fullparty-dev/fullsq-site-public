@@ -1,32 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { withAutoRestrictions } from '@/lib/api-wrapper';
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler';
 import { prisma } from '@/lib/prisma';
-import { createServerSupabaseClient } from '@/lib/supabase';
 import { convertGameIdsToRecord, convertVcIdsToRecord } from '@/types/schema';
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       return NextResponse.json(
         { error: 'Missing or invalid authorization header' },
         { status: 401 }
       );
     }
 
-    const token = authHeader.substring(7);
-
-    // Supabaseで認証確認
-    const supabase = createServerSupabaseClient();
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-
-    if (authError || !user) {
-      return NextResponse.json(
-        { error: 'Invalid token', details: authError?.message },
-        { status: 401 }
-      );
-    }
+    userId = user.id;
 
     // ユーザーが現在参加しているパーティを取得（最適化済み）
     // ホストとメンバーで分けて取得
@@ -165,10 +157,12 @@ export async function GET(request: NextRequest) {
       }))
     });
 
-  } catch {
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'fetch_participating_parties'
+    });
   }
 }
+
+// 自動制限適用でエクスポート
+export const GET = withAutoRestrictions(handleGET);

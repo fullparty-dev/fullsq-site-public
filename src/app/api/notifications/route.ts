@@ -1,33 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { withAutoRestrictions } from '@/lib/api-wrapper';
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
-import { supabase } from '@/lib/supabase';
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証チェック
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       return NextResponse.json(
         { error: '認証が必要です' },
         { status: 401 }
       );
     }
 
-    const token = authHeader.substring(7);
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    
-    if (authError || !user) {
-      logger.security('Invalid token for notification list', {
-        error: authError?.message,
-        userAgent: request.headers.get('user-agent')
-      });
-      return NextResponse.json(
-        { error: 'Invalid token', details: authError?.message },
-        { status: 401 }
-      );
-    }
+    userId = user.id;
 
     // クエリパラメータの取得
     const { searchParams } = new URL(request.url);
@@ -115,15 +106,12 @@ export async function GET(request: NextRequest) {
       }
     });
 
-  } catch (_error) {
-    logger.error('Failed to fetch notifications', _error as Error);
-
-    return NextResponse.json(
-      { 
-        error: 'Internal server error', 
-        details: _error instanceof Error ? _error.message : 'Unknown error'
-      },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'fetch_notifications'
+    });
   }
 }
+
+// 自動制限適用でエクスポート
+export const GET = withAutoRestrictions(handleGET);

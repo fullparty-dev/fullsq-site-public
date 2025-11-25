@@ -1,12 +1,16 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { withAutoRestrictions } from '@/lib/api-wrapper';
+import { handleApiError } from '@/lib/api-error-handler';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { createServerSupabaseClient } from '@/lib/supabase';
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    // withdraw では email も必要なので、直接 Supabase から取得
     const authHeader = request.headers.get('authorization');
     if (!authHeader || !authHeader.startsWith('Bearer ')) {
       return NextResponse.json(
@@ -16,17 +20,17 @@ export async function POST(request: NextRequest) {
     }
 
     const token = authHeader.substring(7);
-
-    // Supabaseで認証
     const supabase = createServerSupabaseClient();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
+    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
     
-    if (error || !user) {
+    if (authError || !user) {
       return NextResponse.json(
-        { error: 'Invalid token' },
+        { error: 'Unauthorized' },
         { status: 401 }
       );
     }
+
+    userId = user.id;
 
     // ユーザー情報を取得
     const dbUser = await prisma.user.findUnique({
@@ -141,14 +145,12 @@ export async function POST(request: NextRequest) {
       }
     });
 
-  } catch (_error) {
-    
-    return NextResponse.json(
-      { 
-        error: 'Internal server error',
-        details: _error instanceof Error ? _error.message : 'Unknown error'
-      },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'withdraw_user'
+    });
   }
 }
+
+// 自動制限適用でエクスポート
+export const POST = withAutoRestrictions(handlePOST);

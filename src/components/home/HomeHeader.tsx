@@ -3,8 +3,8 @@
 import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, RectangleEllipsis, Shield, ChevronLeft, MessageCircle, UserPlus } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
-import { useRouter, usePathname } from 'next/navigation';
-import { useState, useEffect } from 'react';
+import { useRouter, usePathname, useSearchParams } from 'next/navigation';
+import { useState, useEffect, Suspense } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
@@ -19,7 +19,37 @@ import { useConfirmModal } from '@/components/ui/confirm-modal';
 import { NotificationBell } from '../ui/notification-bell';
 // colors.tsは削除され、globals.cssで一元管理
 
-
+// ログインボタンコンポーネント（useSearchParamsをSuspenseでラップ）
+function LoginButton({ pathname, isMenuButton = false }: { pathname: string; isMenuButton?: boolean }) {
+  const searchParams = useSearchParams();
+  
+  const getLoginHref = () => {
+    if (pathname === '/') {
+      return '/auth/login'; // LPの場合はnextパラメータなし
+    }
+    const currentPath = pathname + (searchParams?.toString() ? `?${searchParams.toString()}` : '');
+    return `/auth/login?next=${encodeURIComponent(currentPath)}`;
+  };
+  
+  if (isMenuButton) {
+    return (
+      <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
+        <Link href={getLoginHref()}>
+          <CircleUserRound className="h-5 w-5 mr-2" />
+          ログイン
+        </Link>
+      </Button>
+    );
+  }
+  
+  return (
+    <Button variant="default" size="sm" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground" asChild>
+      <Link href={getLoginHref()}>
+        ログイン
+      </Link>
+    </Button>
+  );
+}
 
 // 共通のヘッダー部分（メニュー、ロゴ、通知）
 export function CommonHeader({ 
@@ -34,6 +64,7 @@ export function CommonHeader({
   const [isSettingsOpen, setIsSettingsOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
   const router = useRouter();
+  const pathname = usePathname();
   const { showConfirm } = useConfirmModal();
   
   const { 
@@ -232,12 +263,16 @@ export function CommonHeader({
                 </div>
                 <Separator />
                 <div className="space-y-2">
-                  <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
-                    <Link href="/auth/login">
-                      <CircleUserRound className="h-5 w-5 mr-2" />
-                      ログイン
-                    </Link>
-                  </Button>
+                  <Suspense fallback={
+                    <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
+                      <Link href="/auth/login">
+                        <CircleUserRound className="h-5 w-5 mr-2" />
+                        ログイン
+                      </Link>
+                    </Button>
+                  }>
+                    <LoginButton pathname={pathname} isMenuButton />
+                  </Suspense>
 
                   <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
                     <Link href="/auth/signup">
@@ -287,11 +322,15 @@ export function CommonHeader({
         ) : isAuthenticated ? (
           <NotificationBell />
         ) : (
-          <Button variant="default" size="sm" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground" asChild>
-            <Link href="/auth/login">
-              ログイン
-            </Link>
-          </Button>
+          <Suspense fallback={
+            <Button variant="default" size="sm" className="bg-secondary hover:bg-secondary/90 text-secondary-foreground" asChild>
+              <Link href="/auth/login">
+                ログイン
+              </Link>
+            </Button>
+          }>
+            <LoginButton pathname={pathname} />
+          </Suspense>
         )}
       </div>
       

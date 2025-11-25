@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { cleanDisplayId } from '@/lib/display-id-utils';
 import { prisma } from '@/lib/prisma';
 
 export async function GET(request: NextRequest) {
@@ -20,7 +21,7 @@ export async function GET(request: NextRequest) {
     }
 
     // 検索クエリをクリーンアップ（@を除去）
-    const cleanQuery = query.trim().replace(/^@+/, '');
+    const cleanQuery = cleanDisplayId(query.trim());
 
     if (cleanQuery.length < 2) {
       return NextResponse.json({

@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { createRequestInfo, parseJsonBody } from '@/lib/api-helpers';
+import { handleApiError } from '@/lib/api-error-handler';
+import { generateInviteCode } from '@/lib/display-id-utils';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { createServerSupabaseClient } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
+  let user: { id: string } | undefined;
   try {
     // 認証ヘッダーからトークンを取得
     const authHeader = request.headers.get('authorization');
@@ -19,7 +23,8 @@ export async function POST(request: NextRequest) {
 
     // Supabaseで認証
     const supabase = createServerSupabaseClient();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
+    const { data: { user: authUser }, error } = await supabase.auth.getUser(token);
+    user = authUser ? { id: authUser.id } : undefined;
     
     if (error || !user) {
       return NextResponse.json(
@@ -47,7 +52,15 @@ export async function POST(request: NextRequest) {
     }
 
     // リクエストボディから対象ユーザーIDを取得
-    const { targetUserId } = await request.json();
+    const { body, error: parseError } = await parseJsonBody<{
+      targetUserId?: string;
+    }>(request, 'admin complete verification');
+
+    if (parseError) {
+      return parseError;
+    }
+
+    const { targetUserId } = body;
 
     if (!targetUserId) {
       return NextResponse.json(
@@ -57,17 +70,7 @@ export async function POST(request: NextRequest) {
     }
 
     // セキュリティログ
-    const requestInfo = {
-      method: request.method,
-      url: request.url,
-      path: new URL(request.url).pathname,
-      userAgent: request.headers.get('user-agent') || 'unknown',
-      ip: request.headers.get('x-forwarded-for') || 'unknown',
-      timestamp: new Date().toISOString(),
-      headers: {},
-      queryParams: {}
-    };
-    
+    const requestInfo = createRequestInfo(request);
     logger.userAction('admin_complete_verification', user.id, 'admin', requestInfo);
 
     // 対象ユーザーがSupabase Authに存在するかチェック
@@ -114,7 +117,7 @@ export async function POST(request: NextRequest) {
     const name = targetAuthUser.user.user_metadata?.name || targetAuthUser.user.email?.split('@')[0] || 'User';
     
     // 招待コードを生成
-    const inviteCode = `INV${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
+    const inviteCode = generateInviteCode();
 
     // Prismaトランザクションで全テーブルを一括作成
     const newUser = await prisma.$transaction(async (tx) => {
@@ -186,17 +189,7 @@ export async function POST(request: NextRequest) {
     });
 
     // セキュリティログ - 管理者による認証完了
-    const completionRequestInfo = {
-      method: request.method,
-      url: request.url,
-      path: new URL(request.url).pathname,
-      userAgent: request.headers.get('user-agent') || 'unknown',
-      ip: request.headers.get('x-forwarded-for') || 'unknown',
-      timestamp: new Date().toISOString(),
-      headers: {},
-      queryParams: {}
-    };
-    
+    const completionRequestInfo = createRequestInfo(request);
     logger.userAction('admin_verification_completed', user.id, 'admin', completionRequestInfo);
     logger.database('INSERT', 'users', { userId: targetUserId, recordCount: 1 });
 
@@ -218,11 +211,9 @@ export async function POST(request: NextRequest) {
       }
     });
     
-  } catch (_error) {
-    logger.error('Admin complete verification error', _error as Error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, request, user?.id, {
+      action: 'admin_complete_verification'
+    });
   }
 }

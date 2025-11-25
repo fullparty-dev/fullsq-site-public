@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { parseJsonBody } from "@/lib/api-helpers";
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { sendEventToUsers } from "@/lib/realtime";
@@ -43,19 +44,16 @@ export async function POST(
       );
     }
 
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json(
-        { error: "Invalid JSON format" },
-        { status: 400 }
-      );
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      content?: string;
+    }>(request, 'party chat send');
+
+    if (parseError) {
+      return parseError;
     }
 
-    const { content } = body as {
-      content?: string;
-    };
+    const { content } = body;
 
     if (!content?.trim()) {
       return NextResponse.json(

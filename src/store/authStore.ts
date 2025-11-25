@@ -113,11 +113,18 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         set({ 
           user: session.user, 
           isAuthenticated: true,
-          isLoading: false,
-          isInitialized: true
+          isLoading: true, // fetchUserDataが完了するまでローディング継続
+          isInitialized: false // fetchUserData完了まで初期化未完了とする
         })
         // ユーザー情報を取得
-        await get().fetchUserData()
+        try {
+          await get().fetchUserData()
+        } catch {
+          // fetchUserDataでエラーが発生しても初期化は完了とする
+        } finally {
+          // fetchUserData完了後に初期化完了（エラーがあっても完了とする）
+          set({ isLoading: false, isInitialized: true })
+        }
       } else {
         set({ 
           user: null, 
@@ -195,10 +202,10 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           // メール認証完了時の自動リダイレクト（重複を防ぐ）
           if (typeof window !== 'undefined' && event === 'SIGNED_IN') {
             const currentPath = window.location.pathname
-            if (!currentPath.includes('/auth/verify') && !currentPath.includes('/home')) {
+            if (!currentPath.includes('/auth/verify') && !currentPath.includes('/search') && !currentPath.includes('/home')) {
               // 即座にリダイレクトせず、少し遅延させる
               setTimeout(() => {
-                window.location.href = '/home/participating'
+                window.location.href = '/search'
               }, 100)
             }
           }

@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseJsonBody } from '@/lib/api-helpers';
+import { handleApiError } from '@/lib/api-error-handler';
 import { prisma } from '@/lib/prisma';
 
 export async function POST(request: NextRequest) {
   try {
-    const { displayId } = await request.json();
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      displayId?: string;
+    }>(request, 'get email by id');
+
+    if (parseError) {
+      return parseError;
+    }
+
+    const { displayId } = body;
 
     if (!displayId) {
       return NextResponse.json(
@@ -36,23 +47,9 @@ export async function POST(request: NextRequest) {
       email: user.email,
       displayID: user.displayID,
     });
-  } catch (_error) {
-    
-    // Prisma P1001エラー（データベース接続エラー）の特別処理
-    if (_error && typeof _error === 'object' && 'code' in _error && _error.code === 'P1001') {
-      return NextResponse.json(
-        { 
-          error: 'データベースに接続できません。WiFi環境やネットワーク設定を確認してください。',
-          type: 'network_connection_error',
-          hint: 'VPN、ファイアウォール、または制限されたWiFi環境が原因の可能性があります。モバイル回線でお試しください。'
-        },
-        { status: 503 }
-      );
-    }
-    
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, request, undefined, {
+      action: 'get_email_by_id'
+    });
   }
 }

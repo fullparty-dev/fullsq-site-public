@@ -1,52 +1,41 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler';
+import { parseJsonBody } from '@/lib/api-helpers';
 import { logger } from '@/lib/logger';
 import { isPartyEstablished } from '@/lib/partyUtils';
 import { prisma } from '@/lib/prisma';
 import { sendEventToUser, sendEventToUsers } from '@/lib/realtime';
-import { supabase } from '@/lib/supabase';
-// import { checkMaintenanceStatus } from '@/lib/maintenance-check';
 
 export async function POST(
   request: NextRequest,
   { params }: { params: Promise<{ id: string }> }
 ) {
+  let userId: string | undefined;
   try {
     const { id: partyId } = await params;
     
     // リクエストボディからロール情報を取得（オプショナル）
-    let roles = [];
-    try {
-      const body = await request.json();
-      roles = body?.roles || [];
-    } catch {
-      // リクエストボディが空または無効な場合は無視
+    let roles: string[] = [];
+    const { body, error: parseError } = await parseJsonBody<{ roles?: string[] }>(request, 'party join');
+    if (parseError) {
+      // リクエストボディが空または無効な場合は無視（エラーを返さない）
       roles = [];
+    } else {
+      roles = body?.roles || [];
     }
     
-    // 認証チェック
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // 認証済みユーザーを取得（route-interceptorで認証チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       return NextResponse.json(
         { error: '認証が必要です' },
         { status: 401 }
       );
     }
 
-    const token = authHeader.substring(7);
-
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    
-    if (authError || !user) {
-      logger.security('Invalid token for party join', {
-        error: authError?.message,
-        userAgent: request.headers.get('user-agent')
-      });
-      return NextResponse.json(
-        { error: 'Invalid token', details: authError?.message },
-        { status: 401 }
-      );
-    }
+    userId = user.id;
 
     // パーティの存在確認
     const party = await prisma.party.findFirst({
@@ -468,15 +457,10 @@ export async function POST(
       }
     });
 
-  } catch (_error) {
-
-    const errorResponse = {
-      error: 'Internal server error',
-      details: _error instanceof Error ? _error.message : 'Unknown error',
-      stack: _error instanceof Error ? _error.stack : undefined,
-      timestamp: new Date().toISOString()
-    };
-
-    return NextResponse.json(errorResponse, { status: 500 });
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'party_join',
+      partyId: await params.then(p => p.id)
+    });
   }
 }

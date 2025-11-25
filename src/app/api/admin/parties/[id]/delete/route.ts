@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseJsonBody } from '@/lib/api-helpers';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { createServerSupabaseClient } from '@/lib/supabase';
@@ -58,8 +59,12 @@ export async function DELETE(
     }
 
     // リクエストボディから削除理由を取得
-    const body = await request.json().catch(() => ({}));
-    const reason = body.reason || '管理者による物理削除';
+    const { body, error: parseError } = await parseJsonBody<{
+      reason?: string;
+    }>(request, 'admin delete party');
+
+    // JSONパースエラーは無視してデフォルト値を使用
+    const reason = parseError ? '管理者による物理削除' : (body?.reason || '管理者による物理削除');
 
     // パーティ情報を取得
     const party = await prisma.party.findUnique({

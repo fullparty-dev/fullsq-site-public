@@ -1,6 +1,8 @@
 import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseJsonBody } from '@/lib/api-helpers';
+
 const supabase = createClient(
   process.env.NEXT_PUBLIC_SUPABASE_URL!,
   process.env.SUPABASE_SERVICE_ROLE_KEY!
@@ -8,8 +10,16 @@ const supabase = createClient(
 
 export async function POST(request: NextRequest) {
   try {
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      email?: string;
+    }>(request, 'forgot password');
 
-    const { email } = await request.json();
+    if (parseError) {
+      return parseError;
+    }
+
+    const { email } = body;
 
     if (!email) {
       return NextResponse.json(

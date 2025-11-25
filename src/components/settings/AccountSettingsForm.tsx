@@ -1,7 +1,7 @@
 'use client'
 
 import { AlertTriangle, LogOut, User, Lock, Mail, Eye, EyeOff } from 'lucide-react'
-import { useState, useEffect } from 'react'
+import { useState } from 'react'
 
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -32,12 +32,6 @@ export default function AccountSettingsForm() {
   
   const toast = useToast()
   const { userData, user, fetchUserData } = useAuth()
-
-  // ページ読み込み時にユーザー情報を更新
-  useEffect(() => {
-    fetchUserData()
-  }, [fetchUserData])
-
 
   return (
     <div className="max-w-md mx-auto space-y-6">

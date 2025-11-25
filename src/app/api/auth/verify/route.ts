@@ -1,10 +1,21 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseJsonBody } from '@/lib/api-helpers';
 import { createServerSupabaseClient } from '@/lib/supabase';
 
 export async function POST(request: NextRequest) {
   try {
-    const { token, type } = await request.json();
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      token?: string;
+      type?: string;
+    }>(request, 'verify email');
+
+    if (parseError) {
+      return parseError;
+    }
+
+    const { token, type } = body;
 
     if (!token || type !== 'signup') {
       return NextResponse.json(

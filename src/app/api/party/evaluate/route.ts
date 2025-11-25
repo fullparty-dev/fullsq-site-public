@@ -1,30 +1,37 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+import { parseJsonBody } from '@/lib/api-helpers'
+import { withAutoRestrictions } from '@/lib/api-wrapper'
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler'
 import { logger } from '@/lib/logger'
 import { getEncounteredMembers } from '@/lib/partyUtils'
 import { prisma } from '@/lib/prisma'
-import { createServerSupabaseClient } from '@/lib/supabase'
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
-      return NextResponse.json({ error: '認証が必要です' }, { status: 401 })
-    }
-
-    const token = authHeader.substring(7);
-
-    // Supabaseで認証
-    const supabase = createServerSupabaseClient();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    const user = await getUserFromRequest(request);
     
-    if (error || !user) {
-      return NextResponse.json({ error: '無効なトークンです' }, { status: 401 })
+    if (!user) {
+      return NextResponse.json({ error: '認証が必要です' }, { status: 401 });
     }
 
-    const currentUserId = user.id
-    const body = await request.json()
+    userId = user.id;
+    const currentUserId = user.id;
+    
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      targetUserId?: string;
+      rating?: 'up' | 'down';
+      partyId?: string;
+      skipEvaluation?: boolean;
+    }>(request, 'party evaluate');
+
+    if (parseError) {
+      return parseError;
+    }
+
     const { targetUserId, rating, partyId, skipEvaluation } = body
 
     // 評価スキップの場合（マッチ履歴からの評価または評価なしで退出）
@@ -746,10 +753,12 @@ export async function POST(request: NextRequest) {
       newScore: targetUser ? Math.max(0, (targetUser.reputationScore || 0) + scoreChange) : 0
     })
 
-  } catch (_error) {
-    return NextResponse.json({ 
-      error: '評価の保存に失敗しました',
-      details: _error instanceof Error ? _error.message : String(_error)
-    }, { status: 500 })
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'party_evaluate'
+    });
   }
 }
+
+// 自動制限適用でエクスポート
+export const POST = withAutoRestrictions(handlePOST);

@@ -25,7 +25,7 @@ export const useAuth = () => {
   const handleLogin = useCallback(async (email: string, password: string) => {
     const error = await login(email, password);
     if (!error) {
-      router.push('/home/participating');
+      router.push('/search');
     }
     return error;
   }, [login, router]);
