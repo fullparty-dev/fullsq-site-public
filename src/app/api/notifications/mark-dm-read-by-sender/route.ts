@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseJsonBody } from '@/lib/api-helpers';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { supabase } from '@/lib/supabase';
@@ -30,17 +31,15 @@ export async function POST(request: NextRequest) {
     }
 
     // リクエストボディから送信者IDを取得
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json(
-        { error: 'Invalid JSON format' },
-        { status: 400 }
-      );
+    const { body, error: parseError } = await parseJsonBody<{
+      senderId?: string;
+    }>(request, 'mark DM read by sender');
+
+    if (parseError) {
+      return parseError;
     }
 
-    const { senderId } = body as { senderId?: string };
+    const { senderId } = body;
 
     if (!senderId) {
       return NextResponse.json(

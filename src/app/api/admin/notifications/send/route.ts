@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseJsonBody } from '@/lib/api-helpers';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { createServerSupabaseClient } from '@/lib/supabase';
@@ -47,7 +48,25 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    const body = await request.json();
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      targetUserId?: string;
+      targetUserIds?: string[];
+      type?: string;
+      title?: string;
+      body?: string;
+      linkUrl?: string;
+      priority?: NotificationPriority;
+      category?: string;
+      metadata?: unknown;
+      expiresAt?: string;
+      reason?: string;
+    }>(request, 'admin send notification');
+
+    if (parseError) {
+      return parseError;
+    }
+
     const { 
       targetUserId,      // 個別送信の場合
       targetUserIds,     // バッチ送信の場合
@@ -95,9 +114,9 @@ export async function POST(request: NextRequest) {
               type,
               title,
               body: notificationBody,
-              linkUrl,
+              linkUrl: linkUrl ?? null,
               priority,
-              category,
+              category: category ?? null,
               metadata: metadata ? JSON.parse(JSON.stringify(metadata)) : null,
               expiresAt: expiresAt ? new Date(expiresAt) : null
             }
@@ -183,9 +202,9 @@ export async function POST(request: NextRequest) {
               type,
               title,
               body: notificationBody,
-              linkUrl,
+              linkUrl: linkUrl ?? null,
               priority,
-              category,
+              category: category ?? null,
               metadata: metadata ? JSON.parse(JSON.stringify(metadata)) : null,
               expiresAt: expiresAt ? new Date(expiresAt) : null
             }
@@ -266,9 +285,9 @@ export async function POST(request: NextRequest) {
           type,
           title,
           body: notificationBody,
-          linkUrl,
+          linkUrl: linkUrl ?? null,
           priority,
-          category,
+          category: category ?? null,
           metadata: metadata ? JSON.parse(JSON.stringify(metadata)) : null,
           expiresAt: expiresAt ? new Date(expiresAt) : null
         }

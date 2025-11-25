@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseJsonBody } from '@/lib/api-helpers';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { createServerSupabaseClient } from '@/lib/supabase';
@@ -51,7 +52,16 @@ export async function PUT(
     }
 
     const { id } = await params;
-    const body = await request.json();
+    
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      specialFlags?: string[];
+    }>(request, 'update special flags');
+
+    if (parseError) {
+      return parseError;
+    }
+
     const { specialFlags } = body;
 
     // 対象ユーザーを取得

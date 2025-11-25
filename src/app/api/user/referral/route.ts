@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseJsonBody } from '@/lib/api-helpers';
 import { withAutoRestrictions } from '@/lib/api-wrapper';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
@@ -119,7 +120,15 @@ async function handlePOST(request: NextRequest) {
       return NextResponse.json({ error: 'Invalid token' }, { status: 401 });
     }
 
-    const body = await request.json();
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      inviteCode?: string;
+    }>(request, 'referral update');
+
+    if (parseError) {
+      return parseError;
+    }
+
     const rawCode = (body?.inviteCode as string | undefined) ?? '';
     const inviteCode = rawCode.trim();
 

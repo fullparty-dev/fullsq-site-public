@@ -232,22 +232,20 @@ export default function Home() {
             priority
             style={{ height: "auto" }}
           />
-          {hasMounted && (
-            <div className="flex flex-col gap-2 ml-auto">
-              <a
-                href="/auth/login"
-                className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px] border border-amber-400/80"
-              >
-                ログイン/新規登録
-              </a>
-              <button
-                onClick={() => router.push('/search')}
-                className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px] border border-amber-400/80"
-              >
-                今すぐ見る
-              </button>
-            </div>
-          )}
+          <div className="flex flex-col gap-2 ml-auto">
+            <a
+              href="/auth/login"
+              className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px] border border-amber-400/80"
+            >
+              ログイン/新規登録
+            </a>
+            <button
+              onClick={() => router.push('/search')}
+              className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px] border border-amber-400/80"
+            >
+              今すぐ見る
+            </button>
+          </div>
           </div>
         </div>
       </header>

@@ -1,59 +1,26 @@
-import { createClient } from '@supabase/supabase-js';
 import { NextRequest, NextResponse } from 'next/server';
 
+import { withAutoRestrictions } from '@/lib/api-wrapper';
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler';
 import { getCachedRealtimeActiveUsers, fetchTotalPageViews, fetchTodayPageViews, fetchTotalSessions, fetchTodaySessions, fetchAverageSessionDuration, fetchDailyStats } from '@/lib/ga4';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { getJSTTodayStart, getJSTDaysAgoStart } from '@/lib/utils';
 
-const supabase = createClient(
-  process.env.NEXT_PUBLIC_SUPABASE_URL!,
-  process.env.SUPABASE_SERVICE_ROLE_KEY!
-);
-
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証・管理者権限チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    const token = authHeader.substring(7);
-    
-    // Supabaseでトークンを検証
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token);
-    
-    if (authError || !user) {
-      logger.security('Invalid token for admin analytics', {
-        error: authError?.message
-      });
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      );
-    }
-
-    // ユーザー情報を取得
-    const dbUser = await prisma.user.findUnique({
-      where: { id: user.id },
-      include: {
-        account: true
-      }
-    });
-
-    if (!dbUser || !dbUser.account || dbUser.account.role !== 'admin') {
-      logger.security('Unauthorized access attempt to admin analytics', {
-        userId: user.id
-      });
-      return NextResponse.json(
-        { error: 'Forbidden' },
-        { status: 403 }
-      );
-    }
+    userId = user.id;
 
     // JST区切りで日付を計算
     const todayStart = getJSTTodayStart();
@@ -363,11 +330,12 @@ export async function GET(request: NextRequest) {
     });
 
   } catch (error) {
-    logger.error('Failed to fetch analytics', error as Error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    );
+    return handleApiError(error, request, userId, {
+      action: 'admin_analytics'
+    });
   }
 }
+
+// 自動制限適用でエクスポート（管理者権限チェックはroute-interceptorで自動適用）
+export const GET = withAutoRestrictions(handleGET);
 

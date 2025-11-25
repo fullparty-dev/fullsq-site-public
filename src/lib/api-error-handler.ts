@@ -133,3 +133,30 @@ export async function getUserIdFromRequest(request: NextRequest): Promise<string
   }
 }
 
+/**
+ * 認証ヘッダーからSupabaseユーザーオブジェクトを取得
+ * @param request リクエストオブジェクト
+ * @returns Supabaseユーザーオブジェクト（取得できない場合はundefined）
+ */
+export async function getUserFromRequest(request: NextRequest): Promise<{ id: string } | undefined> {
+  const authHeader = request.headers.get('authorization');
+  
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return undefined;
+  }
+
+  try {
+    const token = authHeader.substring(7);
+    const { createServerSupabaseClient } = await import('@/lib/supabase');
+    const supabase = createServerSupabaseClient();
+    const { data: { user }, error } = await supabase.auth.getUser(token);
+    if (error || !user) {
+      return undefined;
+    }
+    return { id: user.id };
+  } catch {
+    // 認証エラーは無視
+    return undefined;
+  }
+}
+

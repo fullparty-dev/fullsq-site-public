@@ -1,5 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+import { withAutoRestrictions } from '@/lib/api-wrapper'
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler'
 import { logger } from '@/lib/logger'
 import { createServerSupabaseClient } from '@/lib/supabase'
 
@@ -7,28 +9,22 @@ import { createServerSupabaseClient } from '@/lib/supabase'
 export const runtime = 'nodejs'
 export const maxDuration = 30
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証チェック
-    const authHeader = request.headers.get('authorization')
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
-      )
+      );
     }
 
-    const token = authHeader.substring(7)
-    
+    userId = user.id;
+
     const supabase = createServerSupabaseClient()
-    const { data: { user }, error: authError } = await supabase.auth.getUser(token)
-    
-    if (authError || !user) {
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      )
-    }
 
     // フォームデータを取得
     const formData = await request.formData()
@@ -171,11 +167,12 @@ export async function POST(request: NextRequest) {
       path: filePath
     })
 
-  } catch (_error) {
-    logger.error('Profile upload error', _error as Error)
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'upload_profile'
+    });
   }
 }
+
+// 自動制限適用でエクスポート
+export const POST = withAutoRestrictions(handlePOST);

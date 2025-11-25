@@ -4,12 +4,14 @@
 import { ChevronLeft } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
-import { useState, useRef, useEffect } from "react";
+import { useState, useRef, useEffect, lazy, Suspense } from "react";
 
 import { Avatar } from "@/components/ui/avatar";
 import { Button } from "@/components/ui/button";
-import { ImageCropModal } from "@/components/ui/image-crop-modal";
 import { LoadingSpinner } from "@/components/ui/loading-spinner";
+
+// 重いreact-image-cropライブラリを含むコンポーネントを動的インポート
+const ImageCropModal = lazy(() => import("@/components/ui/image-crop-modal").then(m => ({ default: m.ImageCropModal })));
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Textarea } from "@/components/ui/textarea";
 import { useToast } from "@/components/ui/toast";
@@ -407,13 +409,15 @@ export default function ProfileForm() {
       </form>
       
       {/* 画像クロップモーダル */}
-      <ImageCropModal
-        isOpen={cropModalOpen}
-        onClose={() => setCropModalOpen(false)}
-        onCrop={handleCropComplete}
-        imageFile={selectedImageFile}
-        aspectRatio={cropType === 'avatar' ? 1 : 16/9}
-      />
+      <Suspense fallback={null}>
+        <ImageCropModal
+          isOpen={cropModalOpen}
+          onClose={() => setCropModalOpen(false)}
+          onCrop={handleCropComplete}
+          imageFile={selectedImageFile}
+          aspectRatio={cropType === 'avatar' ? 1 : 16/9}
+        />
+      </Suspense>
     </div>
   );
 }

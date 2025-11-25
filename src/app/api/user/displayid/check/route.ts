@@ -1,7 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+import { cleanDisplayId } from '@/lib/display-id-utils'
 import { logger } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
+import { validateDisplayId } from '@/lib/validation/displayId'
 
 export async function GET(request: NextRequest) {
   try {
@@ -17,72 +19,27 @@ export async function GET(request: NextRequest) {
     }
 
     // @を除去してクリーンなIDを取得
-    const cleanDisplayId = displayId.replace(/^@+/, '');
+    const cleanedDisplayId = cleanDisplayId(displayId);
     
-    // 基本的なバリデーション
-    if (cleanDisplayId.length < 3) {
+    // 共通のバリデーション関数を使用
+    const validation = validateDisplayId(cleanedDisplayId);
+    if (!validation.isValid) {
       return NextResponse.json({
         available: false,
         reason: 'validation_error',
-        message: 'サービスIDは3文字以上で入力してください'
-      })
-    }
-
-    if (cleanDisplayId.length > 20) {
-      return NextResponse.json({
-        available: false,
-        reason: 'validation_error',
-        message: 'サービスIDは20文字以下で入力してください'
-      })
-    }
-
-    // 記号のみのチェック
-    if (/^[._-]+$/.test(cleanDisplayId)) {
-      return NextResponse.json({
-        available: false,
-        reason: 'validation_error',
-        message: 'サービスIDは記号のみでは使用できません'
-      })
-    }
-
-    // 許可されていない文字が含まれているかチェック
-    const invalidChars = /[^a-zA-Z0-9_.-]/g
-    
-    if (invalidChars.test(cleanDisplayId)) {
-      return NextResponse.json({
-        available: false,
-        reason: 'validation_error',
-        message: 'サービスIDには英数字と記号(._-)のみ使用できます'
-      })
-    }
-
-    // 連続する記号のチェック
-    if (/[._-]{2,}/.test(cleanDisplayId)) {
-      return NextResponse.json({
-        available: false,
-        reason: 'validation_error',
-        message: 'サービスIDに連続する記号は使用できません'
-      })
-    }
-
-    // 先頭・末尾の記号チェック
-    if (/^[._-]|[._-]$/.test(cleanDisplayId)) {
-      return NextResponse.json({
-        available: false,
-        reason: 'validation_error',
-        message: 'サービスIDは記号で始まったり終わったりすることはできません'
+        message: validation.error || '無効なサービスIDです'
       })
     }
 
     try {
       // 完全一致チェック（@なしで保存されているため）
       const exactMatch = await prisma.user.findUnique({
-        where: { displayID: cleanDisplayId }
+        where: { displayID: cleanedDisplayId }
       })
 
       // 自分のIDの場合は利用可能として扱う
       if (exactMatch && exactMatch.id !== currentUserId) {
-        logger.database('SELECT', 'users', { displayID: cleanDisplayId, found: true, type: 'exact' });
+        logger.database('SELECT', 'users', { displayID: cleanedDisplayId, found: true, type: 'exact' });
         return NextResponse.json({
           available: false,
           reason: 'already_taken',
@@ -90,7 +47,7 @@ export async function GET(request: NextRequest) {
         })
       }
 
-      logger.database('SELECT', 'users', { displayID: cleanDisplayId, found: false });
+      logger.database('SELECT', 'users', { displayID: cleanedDisplayId, found: false });
       return NextResponse.json({
         available: true,
         reason: 'available',

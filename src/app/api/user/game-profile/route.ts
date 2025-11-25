@@ -1,36 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server'
-import { z } from 'zod'
 
-import { logger } from '@/lib/logger'
+import { withAutoRestrictions } from '@/lib/api-wrapper'
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler'
+import { parseAndValidate } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { notifyPartyMembersOfProfileUpdate } from '@/lib/realtime'
-import { createServerSupabaseClient } from '@/lib/supabase'
 import { gameProfileSchema } from '@/lib/validation/auth'
 
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization')
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
-      )
+      );
     }
 
-    const token = authHeader.substring(7)
-    
-    // Supabaseでトークンを検証
-    const supabase = createServerSupabaseClient()
-    const { data: { user }, error } = await supabase.auth.getUser(token)
-    
-    if (error || !user) {
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      )
-    }
+    userId = user.id;
 
     // UserGameProfileを取得または作成
     let gameProfile = await prisma.userGameProfile.findUnique({
@@ -65,76 +56,44 @@ export async function GET(request: NextRequest) {
       data: gameProfile
     });
     
-  } catch (_error) {
-    logger.error('Game profile fetch failed', _error as Error)
-    return NextResponse.json(
-      { 
-        error: 'Internal server error',
-        details: _error instanceof Error ? _error.message : 'Unknown error'
-      },
-      { status: 500 }
-    )
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'fetch_game_profile'
+    });
   }
 }
 
-export async function PUT(request: NextRequest) {
+async function handlePUT(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization')
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
-      )
+      );
     }
 
-    const token = authHeader.substring(7)
-    
-    // Supabaseでトークンを検証
-    const supabase = createServerSupabaseClient()
-    const { data: { user }, error } = await supabase.auth.getUser(token)
-    
-    if (error || !user) {
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      )
+    userId = user.id;
+
+    // リクエストボディのパースとバリデーション
+    const { data: validatedData, error: validationError } = await parseAndValidate(
+      request,
+      gameProfileSchema,
+      'game profile update'
+    );
+
+    if (validationError) {
+      return validationError;
     }
 
-    // リクエストボディのバリデーション
-    let body
-    try {
-      body = await request.json()
-    } catch {
-      logger.security('Invalid JSON in game profile update', {
-        userAgent: request.headers.get('user-agent')
-      });
+    if (!validatedData) {
       return NextResponse.json(
-        { error: 'Invalid JSON format' },
+        { error: 'Validation failed' },
         { status: 400 }
-      )
-    }
-
-    // Zodスキーマでバリデーション
-    let validatedData
-    try {
-      validatedData = gameProfileSchema.parse(body)
-    } catch (_error) {
-      if (_error instanceof z.ZodError) {
-        logger.security('Invalid input in game profile update', {
-          errors: _error.issues,
-          userAgent: request.headers.get('user-agent'),
-          userId: user.id
-        });
-        return NextResponse.json(
-          { 
-            error: 'Invalid input data',
-            details: _error.issues.map(e => `${e.path.join('.')}: ${e.message}`)
-          },
-          { status: 400 }
-        )
-      }
-      throw _error
+      );
     }
 
     // 構造化データを処理
@@ -207,14 +166,13 @@ export async function PUT(request: NextRequest) {
       data: updatedProfile
     });
     
-  } catch (_error) {
-    logger.error('Game profile update failed', _error as Error)
-    return NextResponse.json(
-      { 
-        error: 'Internal server error',
-        details: _error instanceof Error ? _error.message : 'Unknown error'
-      },
-      { status: 500 }
-    )
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'update_game_profile'
+    });
   }
 }
+
+// 自動制限適用でエクスポート
+export const GET = withAutoRestrictions(handleGET);
+export const PUT = withAutoRestrictions(handlePUT);

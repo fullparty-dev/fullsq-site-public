@@ -46,14 +46,51 @@ export function transformPartyMemberFromPrisma(prismaMember: PartyMember) {
 
 /**
  * 自分が遭遇した人全員を取得する
- * @param _party パーティ情報（未使用 - 将来の実装のため引数を保持）
- * @param _currentUserId 現在のユーザーID（未使用 - 将来の実装のため引数を保持）
+ * @param party パーティ情報（membersプロパティを含む）
+ * @param currentUserId 現在のユーザーID
  * @returns 遭遇した人全員のリスト
  */
-export function getEncounteredMembers(_party: unknown, _currentUserId: string): PartyMember[] {
-  // 注意: Party型にmembersプロパティが存在しないため、現在は空配列を返す
-  // 引数の型はunknownとして、呼び出し側での型アサーションを不要にしている
-  return [];
+export function getEncounteredMembers(
+  party: { members?: Array<{ userId: string; joinedAt: Date | string; leftAt?: Date | string | null }> },
+  currentUserId: string
+): PartyMember[] {
+  if (!party?.members) {
+    return [];
+  }
+
+  // 自分のメンバー情報を取得
+  const myMember = party.members.find(m => m.userId === currentUserId);
+  if (!myMember) {
+    return [];
+  }
+
+  const myJoinedAt = new Date(myMember.joinedAt).getTime();
+  const myLeftAt = myMember.leftAt ? new Date(myMember.leftAt).getTime() : Date.now();
+
+  // 遭遇したメンバーをフィルタリング
+  // 注意: この関数は実際には遭遇したメンバーのIDリストを返すために使用されるため、
+  // 完全なPartyMember型ではなく、簡略化された形式を返す
+  return party.members.filter(member => {
+    // 自分を除外
+    if (member.userId === currentUserId) return false;
+
+    // 相手の在籍期間
+    const theirJoinedAt = new Date(member.joinedAt).getTime();
+    const theirLeftAt = member.leftAt ? new Date(member.leftAt).getTime() : Date.now();
+
+    // 期間が重複しているかチェック
+    // [myJoinedAt, myLeftAt] と [theirJoinedAt, theirLeftAt] の重複
+    const hasOverlap = myJoinedAt < theirLeftAt && theirJoinedAt < myLeftAt;
+
+    return hasOverlap;
+  }).map(member => ({
+    id: member.userId,
+    partyId: '',
+    userId: member.userId,
+    roles: [] as string[],
+    joinedAt: typeof member.joinedAt === 'string' ? new Date(member.joinedAt) : member.joinedAt,
+    leftAt: member.leftAt ? (typeof member.leftAt === 'string' ? new Date(member.leftAt) : member.leftAt) : null
+  })) as unknown as PartyMember[];
 }
 
 /**

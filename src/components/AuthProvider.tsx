@@ -1,7 +1,7 @@
 'use client';
 
 import { usePathname, useRouter } from 'next/navigation';
-import { useEffect } from 'react';
+import { useEffect, useRef } from 'react';
 import * as Sentry from '@sentry/nextjs';
 
 import { resetAuthOnPageLoad } from '@/lib/auth';
@@ -20,6 +20,25 @@ export default function AuthProvider({
   const { info: maintenanceInfo, fetchMaintenanceInfo } = useMaintenanceStore();
   const pathname = usePathname();
   const router = useRouter();
+  const hasInitializedRef = useRef(false);
+  
+  // 認証チェックをスキップするページ（スプラッシュスクリーンも表示しない）
+  const skipAuthPages = [
+    '/',           // LP
+    '/banned',     // BANページ
+    '/maintenance', // メンテナンスページ
+    '/auth/login', // ログインページ
+    '/auth/register', // 登録ページ
+    '/auth/verify', // 認証ページ
+    '/auth/verify-email-change', // メール変更認証ページ
+    '/privacy',    // プライバシーポリシー
+    '/terms',      // 利用規約
+    '/support',    // お問い合わせ
+    '/how-to-ios', // iOS設定方法
+    '/how-to-android', // Android設定方法
+  ];
+  
+  const shouldSkipAuth = skipAuthPages.some(page => pathname === page || pathname.startsWith(page + '/'));
 
   // Sentryにユーザーコンテキストを設定
   useEffect(() => {
@@ -163,35 +182,21 @@ export default function AuthProvider({
       return;
     }
 
-    // 認証チェックをスキップするページ
-    const skipAuthPages = [
-      '/',           // LP
-      '/banned',     // BANページ
-      '/maintenance', // メンテナンスページ
-      '/auth/login', // ログインページ
-      '/auth/register', // 登録ページ
-      '/auth/verify', // 認証ページ
-      '/auth/verify-email-change', // メール変更認証ページ
-      '/privacy',    // プライバシーポリシー
-      '/terms',      // 利用規約
-      '/support',    // お問い合わせ
-      '/how-to-ios', // iOS設定方法
-      '/how-to-android', // Android設定方法
-    ];
-
     // 認証チェックをスキップするページかどうか
-    const shouldSkipAuth = skipAuthPages.some(page => pathname === page || pathname.startsWith(page + '/'));
 
-    if (shouldSkipAuth) {
+    if (shouldSkipAuth || hasInitializedRef.current) {
       return;
     }
+
+    hasInitializedRef.current = true;
 
     // ページロード時の認証状態リセット
     resetAuthOnPageLoad();
     
     // 認証状態の初期化
     initialize();
-  }, [initialize, pathname]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initialize, pathname]); // shouldSkipAuthはpathnameから計算されるため依存配列に含めない
 
   return <>{children}</>;
 }

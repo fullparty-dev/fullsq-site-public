@@ -2,8 +2,8 @@
 
 import { Eye, EyeOff, Mail, Lock } from 'lucide-react';
 import Link from 'next/link';
-import { useRouter } from 'next/navigation';
-import React, { useState } from 'react';
+import { useRouter, useSearchParams } from 'next/navigation';
+import React, { useState, Suspense } from 'react';
 
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
@@ -13,15 +13,19 @@ import { useToast } from '@/components/ui/toast';
 import { useAuthStore } from '@/store/authStore';
 
 
-export default function LoginPage() {
+function LoginPageContent() {
   const [emailOrId, setEmailOrId] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   
   const router = useRouter();
+  const searchParams = useSearchParams();
   const toast = useToast();
   const { login } = useAuthStore();
+  
+  // nextパラメータを取得（ログイン後の遷移先）
+  const nextPath = searchParams?.get('next');
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -37,8 +41,11 @@ export default function LoginPage() {
       const error = await login(emailOrId, password);
       
       if (!error) {
-        toast.success('ログイン成功', 'ホームページにリダイレクトします');
-        router.push('/home/participating');
+        // nextパラメータがあればそこに遷移、なければ/searchに遷移
+        // LP（/）の場合は常に/searchに遷移
+        const redirectPath = nextPath && nextPath !== '/' ? nextPath : '/search';
+        toast.success('ログイン成功', 'リダイレクトします');
+        router.push(redirectPath);
       } else {
         toast.error('ログイン失敗', error.message || 'ログインに失敗しました');
       }
@@ -137,5 +144,19 @@ export default function LoginPage() {
         </CardContent>
       </Card>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen flex items-center justify-center bg-background p-4">
+        <div className="text-center">
+          <p className="text-muted-foreground">読み込み中...</p>
+        </div>
+      </div>
+    }>
+      <LoginPageContent />
+    </Suspense>
   );
 }

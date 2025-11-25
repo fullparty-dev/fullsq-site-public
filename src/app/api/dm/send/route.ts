@@ -1,49 +1,37 @@
 import { NextRequest, NextResponse } from "next/server";
 
+import { withAutoRestrictions } from '@/lib/api-wrapper';
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler';
+import { parseJsonBody } from '@/lib/api-helpers';
 import { logger } from "@/lib/logger";
 import { prisma } from "@/lib/prisma";
 import { sendEventToUser } from "@/lib/realtime";
-import { createServerSupabaseClient } from "@/lib/supabase";
 import { NotificationPriority } from "@/types/schema";
 
-export async function POST(request: NextRequest) {
+async function handlePOST(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    const authHeader = request.headers.get("authorization");
-    if (!authHeader || !authHeader.startsWith("Bearer ")) {
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
     }
 
-    const token = authHeader.substring(7);
-    const supabase = createServerSupabaseClient();
-    const {
-      data: { user },
-      error,
-    } = await supabase.auth.getUser(token);
+    const authenticatedUserId: string = user.id;
+    userId = authenticatedUserId;
 
-    if (error || !user) {
-      logger.security("Invalid token used for DM send", {
-        userAgent: request.headers.get("user-agent"),
-      });
-      return NextResponse.json(
-        { error: "Invalid token" },
-        { status: 401 }
-      );
-    }
-
-    let body: unknown;
-    try {
-      body = await request.json();
-    } catch {
-      return NextResponse.json(
-        { error: "Invalid JSON format" },
-        { status: 400 }
-      );
-    }
-
-    const { receiverId, content } = body as {
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
       receiverId?: string;
       content?: string;
-    };
+    }>(request, 'DM send');
+
+    if (parseError) {
+      return parseError;
+    }
+
+    const { receiverId, content } = body;
 
     if (!receiverId || !content?.trim()) {
       return NextResponse.json(
@@ -52,7 +40,7 @@ export async function POST(request: NextRequest) {
       );
     }
 
-    if (receiverId === user.id) {
+    if (receiverId === authenticatedUserId) {
       return NextResponse.json(
         { error: "Cannot send message to yourself" },
         { status: 400 }
@@ -76,15 +64,15 @@ export async function POST(request: NextRequest) {
     const result = await prisma.$transaction(async (tx) => {
       const created = await tx.directMessage.create({
         data: {
-          senderId: user.id,
+          senderId: authenticatedUserId,
           receiverId,
           content: content.trim(),
           sentAt: now,
         },
       });
 
-      const userId1 = user.id < receiverId ? user.id : receiverId;
-      const userId2 = user.id < receiverId ? receiverId : user.id;
+      const userId1 = authenticatedUserId < receiverId ? authenticatedUserId : receiverId;
+      const userId2 = authenticatedUserId < receiverId ? receiverId : authenticatedUserId;
 
       await tx.dMLog.upsert({
         where: {
@@ -97,7 +85,7 @@ export async function POST(request: NextRequest) {
           userId1,
           userId2,
           lastSentAt: now,
-          lastReadAt: user.id === receiverId ? now : null,
+          lastReadAt: authenticatedUserId === receiverId ? now : null,
         },
         update: {
           lastSentAt: now,
@@ -119,7 +107,7 @@ export async function POST(request: NextRequest) {
           },
           metadata: {
             path: ["senderId"],
-            equals: user.id,
+            equals: authenticatedUserId,
           },
         },
         orderBy: {
@@ -128,7 +116,7 @@ export async function POST(request: NextRequest) {
       });
 
       const senderRecord = await tx.user.findUnique({
-        where: { id: user.id },
+        where: { id: authenticatedUserId },
         select: {
           name: true,
           displayID: true,
@@ -141,7 +129,7 @@ export async function POST(request: NextRequest) {
       // displayIDが存在する場合はdisplayIDを使用、なければuserIdを使用（フォールバック）
       const dmLinkUrl = senderDisplayId && senderDisplayId.length > 0
         ? `/dm/${senderDisplayId}`
-        : `/dm/${user.id}`;
+        : `/dm/${authenticatedUserId}`;
 
       let notification;
       
@@ -205,7 +193,7 @@ export async function POST(request: NextRequest) {
     const notification = result.notification;
 
     // リアルタイムイベントを送信（受信者に）
-    logger.userAction('dm_sent', user.id, 'dm', {
+    logger.userAction('dm_sent', authenticatedUserId, 'dm', {
       receiverId,
       messageId: message.id
     });
@@ -252,12 +240,13 @@ export async function POST(request: NextRequest) {
       },
     });
   } catch (error) {
-    logger.error("DM send error", error as Error);
-    return NextResponse.json(
-      { error: "Internal server error" },
-      { status: 500 }
-    );
+    return handleApiError(error, request, userId, {
+      action: 'send_dm'
+    });
   }
 }
+
+// 自動制限適用でエクスポート
+export const POST = withAutoRestrictions(handlePOST);
 
 

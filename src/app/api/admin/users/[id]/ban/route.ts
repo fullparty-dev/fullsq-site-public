@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { parseJsonBody } from '@/lib/api-helpers';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { sendEventToUser } from '@/lib/realtime';
@@ -11,7 +12,17 @@ export async function POST(
 ) {
   try {
     const { id: targetUserId } = await params;
-    const body = await request.json();
+    
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      action?: string;
+      reason?: string;
+    }>(request, 'admin ban user');
+
+    if (parseError) {
+      return parseError;
+    }
+
     const { action, reason } = body; // action: 'ban' | 'unban'
 
     // 認証ヘッダーからトークンを取得
@@ -46,7 +57,7 @@ export async function POST(
       logger.security('Unauthorized admin ban attempt', {
         userId: user.id,
         targetUserId,
-        action,
+        action: action ?? 'unknown',
         userAgent: request.headers.get('user-agent')
       });
       

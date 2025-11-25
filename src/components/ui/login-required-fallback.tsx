@@ -9,6 +9,7 @@ interface LoginRequiredFallbackProps {
   description: string;
   /**
    * ログインページへのURL（nextパラメータを含む場合はそのまま指定）
+   * 指定しない場合は現在のページURLが自動的にnextパラメータとして追加される
    * @default "/auth/login"
    */
   loginHref?: string;
@@ -25,19 +26,38 @@ interface LoginRequiredFallbackProps {
  */
 export function LoginRequiredFallback({
   description,
-  loginHref = '/auth/login',
+  loginHref,
   title = 'ログインが必要です',
 }: LoginRequiredFallbackProps) {
+  // loginHrefが指定されていない場合、現在のページURLをnextパラメータとして追加
+  const getLoginHref = () => {
+    if (loginHref) {
+      return loginHref;
+    }
+    
+    if (typeof window !== 'undefined') {
+      const currentPath = window.location.pathname + window.location.search;
+      // LPの場合はnextパラメータを追加しない（/searchに遷移）
+      if (currentPath === '/') {
+        return '/auth/login';
+      }
+      return `/auth/login?next=${encodeURIComponent(currentPath)}`;
+    }
+    
+    return '/auth/login';
+  };
+
   return (
     <div className="min-h-screen bg-background flex items-center justify-center p-4">
       <div className="text-center">
         <h2 className="text-xl font-semibold mb-2">{title}</h2>
         <p className="text-muted-foreground mb-4">{description}</p>
         <Button asChild>
-          <a href={loginHref}>ログイン</a>
+          <a href={getLoginHref()}>ログイン</a>
         </Button>
       </div>
     </div>
   );
 }
+
 

@@ -1,5 +1,6 @@
 import { NextRequest, NextResponse } from 'next/server'
 
+import { parseJsonBody } from '@/lib/api-helpers'
 import { prisma } from '@/lib/prisma'
 import { createServerSupabaseClient } from '@/lib/supabase'
 
@@ -22,7 +23,16 @@ export async function POST(request: NextRequest) {
     }
 
     const currentUserId = user.id
-    const body = await request.json()
+    
+    // リクエストボディのパース
+    const { body, error: parseError } = await parseJsonBody<{
+      targetUserIds?: string[];
+    }>(request, 'past evaluations');
+
+    if (parseError) {
+      return parseError;
+    }
+
     const { targetUserIds } = body
 
     // バリデーション

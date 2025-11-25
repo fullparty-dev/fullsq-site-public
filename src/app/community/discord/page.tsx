@@ -1,7 +1,7 @@
 import type { Metadata } from 'next';
 import { ExternalLink, MessageCircle, Users } from 'lucide-react';
 
-import { BackButton } from '@/components/ui/back-button';
+import { CommonHeader } from '@/components/home/HomeHeader';
 
 const DISCORD_INVITE_URL = 'https://discord.gg/aETGfuBgFy';
 
@@ -13,9 +13,11 @@ export const metadata: Metadata = {
 
 export default function DiscordCommunityPage() {
   return (
-    <div className="min-h-dvh bg-background overflow-hidden">
-      <BackButton href="/" />
-      <main className="px-4 pt-10 pb-12 flex flex-col items-center justify-center min-h-dvh">
+    <div className="min-h-screen bg-background">
+      <header className="fixed top-0 left-0 right-0 z-50 bg-card">
+        <CommonHeader showBackButton={true} backTo="/home/participating" showBorder={true} />
+      </header>
+      <main className="pt-16 px-4 pb-20 flex flex-col items-center justify-center min-h-screen">
         <div className="w-full max-w-2xl space-y-8 text-center">
           <div className="space-y-2">
             <h1 className="text-3xl sm:text-4xl font-bold text-foreground flex items-center justify-center gap-2">

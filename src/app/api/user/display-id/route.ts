@@ -1,6 +1,9 @@
 import { NextRequest, NextResponse } from 'next/server'
 import { z } from 'zod'
 
+import { withAutoRestrictions } from '@/lib/api-wrapper'
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler'
+import { parseAndValidate } from '@/lib/api-helpers'
 import { logger } from '@/lib/logger'
 import { prisma } from '@/lib/prisma'
 import { notifyPartyMembersOfProfileUpdate } from '@/lib/realtime'
@@ -15,76 +18,64 @@ const displayIdChangeSchema = z.object({
   password: z.string().min(1, 'パスワードを入力してください'),
 })
 
-export async function PUT(request: NextRequest) {
+async function handlePUT(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization')
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       logger.security('Unauthorized access attempt to display ID change API', {
         userAgent: request.headers.get('user-agent')
       });
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
-      )
+      );
     }
 
-    const token = authHeader.substring(7)
-    
-    // Supabaseでトークンを検証
-    const supabase = createServerSupabaseClient()
-    const { data: { user }, error } = await supabase.auth.getUser(token)
-    
-    if (error || !user) {
-      logger.security('Invalid token used for display ID change', {
-        userAgent: request.headers.get('user-agent')
-      });
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      )
+    userId = user.id;
+
+    // リクエストボディのパースとバリデーション
+    const { data: validatedData, error: validationError } = await parseAndValidate(
+      request,
+      displayIdChangeSchema,
+      'display ID change'
+    );
+
+    if (validationError) {
+      return validationError;
     }
 
-    // リクエストボディのバリデーション
-    let body
-    try {
-      body = await request.json()
-    } catch {
-      logger.security('Invalid JSON in display ID change request', {
-        userAgent: request.headers.get('user-agent')
-      });
+    if (!validatedData) {
       return NextResponse.json(
-        { error: 'Invalid JSON format' },
+        { error: 'Validation failed' },
         { status: 400 }
-      )
-    }
-
-    // Zodスキーマでバリデーション
-    let validatedData
-    try {
-      validatedData = displayIdChangeSchema.parse(body)
-    } catch (_error) {
-      if (_error instanceof z.ZodError) {
-        logger.security('Invalid input in display ID change', {
-          errors: _error.issues,
-          userAgent: request.headers.get('user-agent')
-        });
-        return NextResponse.json(
-          { 
-            error: 'Invalid input data',
-            details: _error.issues.map(e => `${e.path.join('.')}: ${e.message}`)
-          },
-          { status: 400 }
-        )
-      }
-      throw _error
+      );
     }
 
     const { newDisplayId, password } = validatedData
 
-    // 現在のパスワードを確認
+    // 現在のパスワードを確認（Supabaseユーザー情報を取得）
+    const supabase = createServerSupabaseClient();
+    const authHeader = request.headers.get('authorization');
+    const token = authHeader?.substring(7);
+    if (!token) {
+      return NextResponse.json(
+        { error: 'Unauthorized' },
+        { status: 401 }
+      );
+    }
+    const { data: { user: supabaseUser }, error: getUserError } = await supabase.auth.getUser(token);
+    if (getUserError || !supabaseUser?.email) {
+      return NextResponse.json(
+        { error: 'ユーザー情報の取得に失敗しました' },
+        { status: 401 }
+      );
+    }
+    
     const { error: signInError } = await supabase.auth.signInWithPassword({
-      email: user.email!,
+      email: supabaseUser.email,
       password: password,
     })
 
@@ -119,7 +110,6 @@ export async function PUT(request: NextRequest) {
     })
 
     logger.userAction('display_id_changed', user.id, 'user', {
-      oldDisplayId: user.user_metadata?.displayID,
       newDisplayId: newDisplayId
     });
 
@@ -131,11 +121,12 @@ export async function PUT(request: NextRequest) {
       newDisplayId: newDisplayId
     })
     
-  } catch (_error) {
-    logger.error('Display ID change error', _error as Error);
-    return NextResponse.json(
-      { error: 'Internal server error' },
-      { status: 500 }
-    )
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'change_display_id'
+    });
   }
 }
+
+// 自動制限適用でエクスポート
+export const PUT = withAutoRestrictions(handlePUT);

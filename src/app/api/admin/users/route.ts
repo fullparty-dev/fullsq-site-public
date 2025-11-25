@@ -1,50 +1,24 @@
 import { NextRequest, NextResponse } from 'next/server';
 
+import { withAutoRestrictions } from '@/lib/api-wrapper';
+import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler';
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
-import { createServerSupabaseClient } from '@/lib/supabase';
 
-export async function GET(request: NextRequest) {
+async function handleGET(request: NextRequest) {
+  let userId: string | undefined;
   try {
-    // 認証ヘッダーからトークンを取得
-    const authHeader = request.headers.get('authorization');
-    if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    // 認証済みユーザーを取得（withAutoRestrictionsで認証・管理者権限チェック済み）
+    const user = await getUserFromRequest(request);
+    
+    if (!user) {
       return NextResponse.json(
         { error: 'Unauthorized' },
         { status: 401 }
       );
     }
 
-    const token = authHeader.substring(7);
-
-    // Supabaseで認証
-    const supabase = createServerSupabaseClient();
-    const { data: { user }, error } = await supabase.auth.getUser(token);
-    
-    if (error || !user) {
-      return NextResponse.json(
-        { error: 'Invalid token' },
-        { status: 401 }
-      );
-    }
-
-    // 管理者権限チェック
-    const adminUser = await prisma.user.findUnique({
-      where: { id: user.id },
-      include: { account: true }
-    });
-
-    if (!adminUser || adminUser.account?.role !== 'admin') {
-      logger.security('Unauthorized admin access attempt', {
-        userId: user.id,
-        userAgent: request.headers.get('user-agent')
-      });
-      
-      return NextResponse.json(
-        { error: 'Admin access required' },
-        { status: 403 }
-      );
-    }
+    userId = user.id;
 
     // セキュリティログ
     logger.userAction('admin_users_list', user.id, 'admin', {
@@ -107,14 +81,12 @@ export async function GET(request: NextRequest) {
       total: formattedUsers.length
     });
 
-  } catch (_error) {
-    
-    return NextResponse.json(
-      { 
-        error: 'Internal server error',
-        details: _error instanceof Error ? _error.message : 'Unknown error'
-      },
-      { status: 500 }
-    );
+  } catch (error) {
+    return handleApiError(error, request, userId, {
+      action: 'admin_users_list'
+    });
   }
 }
+
+// 自動制限適用でエクスポート（管理者権限チェックはroute-interceptorで自動適用）
+export const GET = withAutoRestrictions(handleGET);
