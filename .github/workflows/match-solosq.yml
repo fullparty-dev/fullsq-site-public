@@ -2,8 +2,8 @@ name: SoloSq Matching
 
 on:
   schedule:
-    # 5分ごとに実行（GitHub Actionsの最小間隔）
-    - cron: '*/5 * * * *'
+    # 1分ごとに実行（GitHub Actionsの最小間隔）
+    - cron: '* * * * *'
   workflow_dispatch: # 手動実行も可能
 
 jobs:
