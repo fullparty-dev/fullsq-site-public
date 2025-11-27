@@ -6,4 +6,4 @@
 
 - [ ] youtuber案件
 
-- [ ] google ads 申請 
+- [ ] google ads 申請結果まち

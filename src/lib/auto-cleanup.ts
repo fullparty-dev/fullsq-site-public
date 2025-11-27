@@ -5,12 +5,6 @@ const HOURS = {
   ESTABLISHED_LIMIT: 12,
 };
 
-// オンデマンドクリーンアップの実行間隔（ミリ秒）
-// 最後のクリーンアップから30分以上経過している場合のみ実行
-const ON_DEMAND_CLEANUP_INTERVAL = 30 * 60 * 1000; // 30分
-
-let lastCleanupTime: Date | null = null;
-
 export type AutoCleanupReason = 'auto_cleanup_now' | 'auto_cleanup_established';
 
 export interface AutoCleanupSummary {
@@ -320,30 +314,3 @@ async function resolveSystemAdminId() {
 
   return adminUser.id;
 }
-
-/**
- * オンデマンドクリーンアップ（パーティ一覧取得時などに呼び出し）
- * 最後のクリーンアップから一定時間経過している場合のみ実行
- * 非同期で実行されるため、レスポンス時間に影響しない
- */
-export async function runOnDemandCleanup(): Promise<void> {
-  const now = new Date();
-  
-  // 最後のクリーンアップから一定時間経過していない場合はスキップ
-  if (lastCleanupTime) {
-    const timeSinceLastCleanup = now.getTime() - lastCleanupTime.getTime();
-    if (timeSinceLastCleanup < ON_DEMAND_CLEANUP_INTERVAL) {
-      return;
-    }
-  }
-
-  // 非同期でクリーンアップを実行（エラーは無視）
-  runAutoCleanup()
-    .then(() => {
-      lastCleanupTime = new Date();
-    })
-    .catch(() => {
-      // エラーは無視（呼び出し元には影響しない）
-    });
-}
-
