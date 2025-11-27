@@ -115,20 +115,37 @@ function PrivacyPolicyContent() {
         本サービスの利用により、上記のデータ処理に同意したものとみなされます。データの削除や処理の停止を希望される場合は、お問い合わせください。
       </p>
 
-        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">7. 広告・分析ツールの導入について</h2>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">7. 広告・分析ツールについて</h2>
       <p className="mb-4">
-        本サービスでは、将来的に以下の機能を導入する可能性があります：
+        本サービスでは、サービス運営費の一部として、以下の機能を導入・利用しています：
       </p>
       <ul className="list-disc list-inside mb-4">
-        <li><strong>広告配信</strong>: サービス運営費の一部として、関連性の高い広告を表示する可能性があります</li>
-        <li><strong>分析ツール</strong>: サービス改善のため、Google Analytics等の分析ツールを導入する可能性があります</li>
-        <li><strong>パーソナライゼーション</strong>: ユーザー体験向上のため、個人化されたコンテンツや推奨を提供する可能性があります</li>
+        <li><strong>広告配信</strong>: Google AdSense等の広告配信サービスを使用し、関連性の高い広告を表示します。広告は、ユーザーの興味や過去の閲覧履歴に基づいて配信される場合があります。</li>
+        <li><strong>分析ツール</strong>: サービス改善のため、Google Analytics等の分析ツールを使用しています。これにより、ユーザーの利用状況や行動パターンを分析し、サービス品質の向上に役立てています。</li>
+        <li><strong>パーソナライゼーション</strong>: ユーザー体験向上のため、個人化されたコンテンツや推奨を提供する場合があります。</li>
       </ul>
       <p className="mb-4">
-        これらの機能を導入する際は、事前にお知らせし、適切な同意を取得いたします。また、ユーザーはこれらの機能を無効化するオプションを提供いたします。
+        広告配信や分析ツールの使用により、以下の情報が収集される場合があります：
+      </p>
+      <ul className="list-disc list-inside mb-4">
+        <li>ページの閲覧履歴</li>
+        <li>クリックした広告の情報</li>
+        <li>デバイス情報（IPアドレス、ブラウザ情報等）</li>
+        <li>利用状況の統計データ</li>
+      </ul>
+      <p className="mb-4">
+        これらの情報は、広告の配信やサービス改善のために使用されます。ユーザーは、ブラウザの設定によりCookieを無効化することで、一部の情報収集を制限することができます。ただし、その場合、本サービスの一部機能が正常に動作しない可能性があります。
+      </p>
+      <p className="mb-4">
+        広告配信事業者（Google等）は、本サービスや他のサイトにおける過去の閲覧情報に基づいて、ユーザーに適切な広告を配信する場合があります。広告配信の停止を希望される場合は、<a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" className="text-secondary hover:text-secondary/80 underline">Google広告設定</a>から設定を変更することができます。
       </p>
 
-        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年10月13日</p>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">8. お問い合わせ</h2>
+      <p className="mb-4">
+        本プライバシーポリシーに関するご質問、個人情報の開示・訂正・削除のご請求、その他のお問い合わせについては、<a href="/support" className="text-secondary hover:text-secondary/80 underline">お問い合わせページ</a>よりご連絡ください。
+      </p>
+
+        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年1月27日</p>
       </main>
     </div>
   );

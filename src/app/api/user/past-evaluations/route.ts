@@ -1,10 +1,14 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { parseJsonBody } from '@/lib/api-helpers'
-import { prisma } from '@/lib/prisma'
-import { createServerSupabaseClient } from '@/lib/supabase'
+export async function POST(_request: NextRequest) {
+  // 評価機能は一時的に無効化されています
+  // 有効化する場合は、この早期リターンを削除してください
+  return NextResponse.json({ 
+    success: true, 
+    evaluations: [] 
+  });
 
-export async function POST(request: NextRequest) {
+  /* 以下は評価機能が有効化された場合のコードです
   try {
     // 認証ヘッダーからトークンを取得
     const authHeader = request.headers.get('authorization');
@@ -73,4 +77,5 @@ export async function POST(request: NextRequest) {
   } catch (_error) {
     return NextResponse.json({ error: '過去の評価の取得に失敗しました' }, { status: 500 })
   }
+  */
 }

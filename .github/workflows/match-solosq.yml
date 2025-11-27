@@ -1,0 +1,33 @@
+name: SoloSq Matching
+
+on:
+  schedule:
+    # 5分ごとに実行（GitHub Actionsの最小間隔）
+    - cron: '*/5 * * * *'
+  workflow_dispatch: # 手動実行も可能
+
+jobs:
+  match:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Trigger SoloSq Matching
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          VERCEL_URL: ${{ secrets.VERCEL_URL }}
+        run: |
+          URL="${VERCEL_URL:-https://your-app.vercel.app}"
+          
+          if [ -n "$CRON_SECRET" ]; then
+            curl -X GET "${URL}/api/cron/match-solosq" \
+              -H "Authorization: Bearer ${CRON_SECRET}" \
+              -H "Content-Type: application/json" \
+              -f -s -S || exit 1
+          else
+            echo "⚠️ CRON_SECRETが設定されていません。認証なしでリクエストします。"
+            curl -X GET "${URL}/api/cron/match-solosq" \
+              -H "Content-Type: application/json" \
+              -f -s -S || exit 1
+          fi
+
+

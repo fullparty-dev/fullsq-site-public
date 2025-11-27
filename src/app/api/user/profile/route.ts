@@ -145,8 +145,9 @@ async function handleGET(request: NextRequest) {
         hostedPartyCount: userData.gameProfile.hostedPartyCount,
         joinedPartyCount: userData.gameProfile.joinedPartyCount,
         reputationScore: userData.gameProfile.reputationScore,
-        goodEvaluations: userData.gameProfile.goodEvaluations,
-        badEvaluations: userData.gameProfile.badEvaluations,
+        // 評価機能は一時的に無効化されています
+        goodEvaluations: 0, // userData.gameProfile.goodEvaluations,
+        badEvaluations: 0, // userData.gameProfile.badEvaluations,
         joinedPartyIds: userData.gameProfile.joinedPartyIds,
         updatedAt: userData.gameProfile.updatedAt.toISOString(),
         gameIds: convertGameIdsToRecord(userData.gameProfile.gameIds),

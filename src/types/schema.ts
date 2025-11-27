@@ -53,6 +53,8 @@ export type PartyWithStringDates = Omit<ConvertDatesToStrings<Party>, 'partyStat
   updatedAt: string;
   ageGroup?: string;
   roles?: string[];
+  isSoloSq?: boolean;
+  establishedAt?: string | null;
 };
 
 /* ----------------------------- パーティ関連 ----------------------------- */
@@ -181,6 +183,7 @@ export type PartyListProps = {
     ageGroup?: string | undefined;
     roles?: string[] | undefined;
     requireFull?: boolean;
+    isSoloSq?: boolean;
   }>;
   loading?: boolean;
   error?: string;
@@ -275,6 +278,7 @@ export type PartyCardProps = {
     ageGroup?: string | undefined;
     roles?: string[] | undefined;
     requireFull?: boolean;
+    isSoloSq?: boolean;
   };
   onJoinParty?: (partyId: string) => void;
   onLeaveParty?: (partyId: string) => void;

@@ -1,0 +1,33 @@
+name: Auto Cleanup
+
+on:
+  schedule:
+    # 1時間ごとに実行
+    - cron: '0 * * * *'
+  workflow_dispatch: # 手動実行も可能
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    
+    steps:
+      - name: Trigger Auto Cleanup
+        env:
+          CRON_SECRET: ${{ secrets.CRON_SECRET }}
+          VERCEL_URL: ${{ secrets.VERCEL_URL }}
+        run: |
+          URL="${VERCEL_URL:-https://your-app.vercel.app}"
+          
+          if [ -n "$CRON_SECRET" ]; then
+            curl -X GET "${URL}/api/cron/auto-cleanup" \
+              -H "Authorization: Bearer ${CRON_SECRET}" \
+              -H "Content-Type: application/json" \
+              -f -s -S || exit 1
+          else
+            echo "⚠️ CRON_SECRETが設定されていません。認証なしでリクエストします。"
+            curl -X GET "${URL}/api/cron/auto-cleanup" \
+              -H "Content-Type: application/json" \
+              -f -s -S || exit 1
+          fi
+
+

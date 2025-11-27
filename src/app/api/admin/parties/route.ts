@@ -25,6 +25,7 @@ async function handleGET(request: NextRequest) {
     const searchTerm = searchParams.get('search') || '';
   const partyStatusFilter = searchParams.get('partyStatus') || 'all';
   const terminationReasonFilter = searchParams.get('terminationReason') || 'all';
+  const soloSqFilter = searchParams.get('soloSq') || 'all';
     const page = parseInt(searchParams.get('page') || '1');
     const limit = parseInt(searchParams.get('limit') || '20');
     const offset = (page - 1) * limit;
@@ -41,6 +42,13 @@ async function handleGET(request: NextRequest) {
     // 終了理由フィルターを追加
     if (terminationReasonFilter !== 'all') {
       whereClause.terminationReason = terminationReasonFilter;
+    }
+
+    // SoloSqフィルターを追加
+    if (soloSqFilter === 'solosq') {
+      whereClause.isSoloSq = true;
+    } else if (soloSqFilter === 'normal') {
+      whereClause.isSoloSq = false;
     }
 
     if (searchTerm) {
@@ -101,6 +109,7 @@ async function handleGET(request: NextRequest) {
           endedAt: true,
           deletedAt: true,
           hasBeenEstablished: true,
+          isSoloSq: true,
           host: {
             select: {
               id: true,
@@ -150,6 +159,7 @@ async function handleGET(request: NextRequest) {
       searchTerm,
       partyStatusFilter,
       terminationReasonFilter,
+      soloSqFilter,
       page,
       limit,
       totalCount,

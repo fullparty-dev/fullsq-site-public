@@ -12,7 +12,10 @@
     "check:types": "tsc --noEmit",
     "check:all": "npm run lint && npm run check:types && npm run check:security",
     "backup:db": "ts-node --project tsconfig.scripts.json scripts/backup-database.ts",
-    "restore:db": "ts-node --project tsconfig.scripts.json scripts/restore-database-sql.ts"
+    "restore:db": "ts-node --project tsconfig.scripts.json scripts/restore-database-sql.ts",
+    "check:duplicate-party-members": "ts-node --project tsconfig.scripts.json scripts/check-duplicate-active-party-members.ts",
+    "cleanup:duplicate-party-members": "ts-node --project tsconfig.scripts.json scripts/cleanup-duplicate-active-party-members.ts",
+    "verify:leftat-on-closed": "ts-node --project tsconfig.scripts.json scripts/verify-leftat-on-closed-parties.ts"
   },
   "dependencies": {
     "@ducanh2912/next-pwa": "^10.2.9",

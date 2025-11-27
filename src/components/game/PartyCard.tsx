@@ -18,6 +18,7 @@ import { SmartAvatar } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
+import { SoloSqIcon } from '@/components/ui/solosq-icon';
 import { useGameMasterData } from '@/hooks/useGameMasterData';
 import type { PartyCardProps } from '@/types/schema';
 // colors.tsは削除され、globals.cssで一元管理
@@ -41,6 +42,18 @@ const PartyCard = React.memo(function PartyCard({
   currentUserId
 }: PartyCardUIProps) {
   const { data: gameMasterData } = useGameMasterData();
+
+  if (process.env.NODE_ENV === 'development') {
+    // eslint-disable-next-line no-console
+    console.log('[PartyCard] render', {
+      id: party.id,
+      gameTitle: party.gameTitle,
+      requireFull: party.requireFull,
+      isSoloSq: party.isSoloSq,
+      memberCount: party.members?.length,
+      maxMembers: party.maxMembers
+    });
+  }
 
   // ゲーム関連データは静的ファイルから直接取得されるため、常に利用可能
   
@@ -265,12 +278,14 @@ const PartyCard = React.memo(function PartyCard({
             <Clock className="h-4 w-4" />
             <span className="font-medium">{formatStartTime(party.startAt)}</span>
           </div>
-          {party.requireFull && (
-            <div className="flex items-center gap-1 text-sm text-foreground font-medium">
-              <ShieldUser className="h-4 w-4" />
-              <span>フルパで成立</span>
-            </div>
-          )}
+          <div className="flex items-center gap-2">
+            {Boolean(party.requireFull || party.isSoloSq) && (
+              <div className="flex items-center gap-1 text-sm text-foreground font-medium">
+                <ShieldUser className="h-4 w-4" />
+                <span>フルパで成立</span>
+              </div>
+            )}
+          </div>
           <div className="flex gap-2">
             {isCurrentUserInParty ? (
               <Button 
@@ -504,8 +519,18 @@ const PartyCard = React.memo(function PartyCard({
 
         {/* メッセージ */}
         {party.message && (
-          <div className="bg-muted rounded-lg p-3">
+          <div className={party.message === 'SoloSq枠' 
+            ? "bg-blue-500/10 border border-blue-500/30 rounded-lg p-3"
+            : "bg-muted rounded-lg p-3"
+          }>
+            {party.message === 'SoloSq枠' ? (
+              <div className="flex items-center gap-2">
+                <SoloSqIcon scale={0.6} />
+                <span className="text-xs sm:text-sm text-blue-500 font-medium">SoloSq枠</span>
+              </div>
+            ) : (
             <p className="text-xs sm:text-sm text-foreground leading-relaxed whitespace-pre-wrap break-words">{party.message}</p>
+            )}
           </div>
         )}
       </CardContent>

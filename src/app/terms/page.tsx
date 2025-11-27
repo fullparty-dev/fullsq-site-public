@@ -25,6 +25,10 @@ function TermsContent() {
       <p className="mb-4">
         本規約は、ユーザーと運営者との間の本サービスの利用に関わる一切の関係に適用されるものとします。
       </p>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">第1条の2（利用年齢）</h2>
+      <p className="mb-4">
+        本サービスは、年齢を問わず、どなたでもご利用いただけます。ただし、18歳未満の方がご利用される場合は、保護者の同意を得た上でご利用ください。本サービスは、FPSゲームのマッチングサービスであり、オンライン上での他ユーザーとのコミュニケーションが発生する可能性があります。
+      </p>
         <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">第2条（禁止事項）</h2>
       <p className="mb-4">
         ユーザーは、以下の行為をしてはなりません：
@@ -66,7 +70,12 @@ function TermsContent() {
         これらの変更を行う際は、事前にお知らせし、適切な同意を取得いたします。また、ユーザーはこれらの機能を無効化するオプションを提供いたします。
       </p>
 
-        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年8月17日</p>
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">第6条（お問い合わせ）</h2>
+      <p className="mb-4">
+        本規約に関するご質問やお問い合わせについては、<a href="/support" className="text-secondary hover:text-secondary/80 underline">お問い合わせページ</a>よりご連絡ください。
+      </p>
+
+        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年1月27日</p>
       </main>
     </div>
   );

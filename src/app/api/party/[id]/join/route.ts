@@ -84,6 +84,26 @@ export async function POST(
       );
     }
 
+    // SoloSqマッチング待機中かチェック
+    const waitingQueue = await prisma.soloSqMatchQueue.findFirst({
+      where: {
+        userId: user.id,
+        status: 'waiting'
+      }
+    });
+
+    if (waitingQueue) {
+      return NextResponse.json(
+        { 
+          error: 'SoloSqマッチング待機中のため、通常のパーティに参加できません。先にマッチングをキャンセルしてください。',
+          details: {
+            queueId: waitingQueue.id
+          }
+        },
+        { status: 400 }
+      );
+    }
+
     // 他のパーティに参加中かチェック（アクティブなパーティのみ）
     const otherActiveParties = await prisma.partyMember.findMany({
       where: {
@@ -147,54 +167,133 @@ export async function POST(
       );
     }
 
-    // 過去に参加していたが退出したユーザーの場合は既存レコードを更新、そうでなければ新規作成
+    // トランザクション内で再チェックと参加処理をアトミックに実行
     let partyMember;
-    const existingLeftMember = party.members.find(member => 
-      member.userId === user.id && 
-      member.leftAt !== null && 
-      member.leftAt !== undefined
-    );
+    try {
+      partyMember = await prisma.$transaction(async (tx) => {
+        // トランザクション内で再度チェック（レースコンディション対策）
+        const activePartyMemberInTx = await tx.partyMember.findFirst({
+          where: {
+            userId: user.id,
+            leftAt: null,
+            party: {
+              partyStatus: 'open',
+              id: { not: partyId } // 現在のパーティ以外
+            }
+          },
+          include: {
+            party: {
+              select: {
+                id: true,
+                gameTitle: true,
+                hostId: true
+              }
+            }
+          }
+        });
 
-    if (existingLeftMember) {
-      // 退出済みのユーザーが再度参加する場合、leftAtをnullにリセット
-      partyMember = await prisma.partyMember.update({
-        where: { id: existingLeftMember.id },
-        data: {
-          leftAt: null,
-          joinedAt: new Date(),
-          roles: roles
-        },
-        include: {
-          user: {
-            select: {
-              id: true,
-              displayID: true,
-              name: true,
-              avatarUrl: true
+        if (activePartyMemberInTx) {
+          const isHost = activePartyMemberInTx.party?.hostId === user.id;
+          const partyType = isHost ? '主催している' : '参加している';
+          throw new Error(`既に他のパーティに${partyType}ため、このパーティに参加できません。先に既存のパーティから退出してください。`);
+        }
+
+        // SoloSqマッチング待機中か再チェック
+        const waitingQueueInTx = await tx.soloSqMatchQueue.findFirst({
+          where: {
+            userId: user.id,
+            status: 'waiting'
+          }
+        });
+
+        if (waitingQueueInTx) {
+          throw new Error('SoloSqマッチング待機中のため、通常のパーティに参加できません。先にマッチングをキャンセルしてください。');
+        }
+
+        // パーティの最新状態を取得（満員チェック）
+        const partyInTx = await tx.party.findUnique({
+          where: { id: partyId },
+          include: {
+            members: {
+              where: {
+                leftAt: null
+              }
             }
           }
+        });
+
+        if (!partyInTx) {
+          throw new Error('パーティが見つかりません');
         }
-      });
-    } else {
-      // 初回参加の場合は新規作成
-      partyMember = await prisma.partyMember.create({
-        data: {
-          partyId: partyId,
-          userId: user.id,
-          joinedAt: new Date(),
-          roles: roles
-        },
-        include: {
-          user: {
-            select: {
-              id: true,
-              displayID: true,
-              name: true,
-              avatarUrl: true
-            }
+
+        if (partyInTx.partyStatus !== 'open') {
+          throw new Error('このパーティは参加を受け付けていません');
+        }
+
+        if (partyInTx.members.length >= partyInTx.maxMembers) {
+          throw new Error('このパーティは満員です');
+        }
+
+        // 過去に参加していたが退出したユーザーの場合は既存レコードを更新、そうでなければ新規作成
+        const existingLeftMember = await tx.partyMember.findFirst({
+          where: {
+            partyId: partyId,
+            userId: user.id,
+            leftAt: { not: null }
           }
+        });
+
+        if (existingLeftMember) {
+          // 退出済みのユーザーが再度参加する場合、leftAtをnullにリセット
+          return await tx.partyMember.update({
+            where: { id: existingLeftMember.id },
+            data: {
+              leftAt: null,
+              joinedAt: new Date(),
+              roles: roles
+            },
+            include: {
+              user: {
+                select: {
+                  id: true,
+                  displayID: true,
+                  name: true,
+                  avatarUrl: true
+                }
+              }
+            }
+          });
+        } else {
+          // 初回参加の場合は新規作成
+          return await tx.partyMember.create({
+            data: {
+              partyId: partyId,
+              userId: user.id,
+              joinedAt: new Date(),
+              roles: roles
+            },
+            include: {
+              user: {
+                select: {
+                  id: true,
+                  displayID: true,
+                  name: true,
+                  avatarUrl: true
+                }
+              }
+            }
+          });
         }
       });
+    } catch (error) {
+      // トランザクション内のエラーをキャッチして適切なレスポンスを返す
+      if (error instanceof Error) {
+        return NextResponse.json(
+          { error: error.message },
+          { status: 400 }
+        );
+      }
+      throw error; // 予期しないエラーは再スロー
     }
 
     // 参加後のメンバー数を計算して成立判定（新規参加者を含む）

@@ -86,7 +86,8 @@ export async function POST(
     const remainingCount = remainingActiveMembers.length;
 
     // 成立済みパーティの場合はマッチ履歴を作成
-    let requiresEvaluation = false;
+    // 評価機能は一時的に無効化されているため、requiresEvaluationは常にfalse
+    const requiresEvaluation = false;
     if (party.hasBeenEstablished) {
       // マッチ履歴レコードを作成（既に存在する場合はスキップ）
       await prisma.matchHistory.upsert({
@@ -109,7 +110,8 @@ export async function POST(
       });
 
       logger.database('UPSERT', 'match_history', { userId: user.id, recordCount: 1, action: 'created' });
-      requiresEvaluation = true;
+      // 評価機能は一時的に無効化されています
+      // requiresEvaluation = true;
     }
 
     // 最後のメンバーが退出する場合（パーティを解散）

@@ -9,7 +9,7 @@ import { useEffect, useState, useCallback } from 'react';
 
 import { FilterState } from '@/components/game/Filter';
 import PartyCard from '@/components/game/PartyCard';
-import GameSelectCard from '@/components/GameSelectCard';
+import GameSelectionScreen from '@/components/game/GameSelectionScreen';
 import PartyList from '@/components/search/PartyList';
 import SearchHeader from '@/components/search/SearchHeader';
 import { AuthRequiredDialog } from '@/components/ui/auth-required-dialog';
@@ -357,9 +357,8 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     
     // 成立条件フィルター（フルパーティで成立のみ）
     if (filters.requireFull.length > 0 && filters.requireFull.includes(true)) {
-      // フルパーティで成立のみが選択されている場合
-      // requireFull === true かつ 満員（memberCount === maxMembers）のパーティのみ表示
-      if (!party.requireFull || (party.members?.length || 0) !== party.maxMembers) {
+      const requireFullFlag = Boolean(party.requireFull || party.isSoloSq);
+      if (!requireFullFlag || (party.members?.length || 0) !== party.maxMembers) {
         return false;
       }
     }
@@ -451,20 +450,11 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   if (!isValidGame) {
     return (
       <div className="min-h-screen bg-background">
-        <div className="px-4 py-10 sm:py-16 flex justify-center">
-          <div className="w-full max-w-3xl">
-            <div className="rounded-2xl border border-border/80 bg-card/80 backdrop-blur-sm shadow-2xl px-5 py-6 sm:px-8 sm:py-8">
-              <div className="space-y-2 mb-6 text-center">
-                <p className="text-xs uppercase tracking-wide text-muted-foreground">Step 1</p>
-                <h1 className="text-2xl sm:text-3xl font-bold text-foreground">ゲームを選んで検索</h1>
-                <p className="text-sm text-muted-foreground">
-                  まずはプレイしたいゲームを選択してください。次の画面でモードや条件を絞り込めます。
-                </p>
-              </div>
-              <GameSelectCard onSelect={handleGameChange} />
-            </div>
-          </div>
-        </div>
+        <GameSelectionScreen
+          title="ゲームを選んで検索"
+          description="まずはプレイしたいゲームを選択してください。次の画面でモードや条件を絞り込めます。"
+          onSelect={handleGameChange}
+        />
       </div>
     );
   }
@@ -564,7 +554,9 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                     rankRange: party.rankRange,
                     styleTags: party.styleTags,
                     ageGroup: party.ageGroup || undefined,
-                    roles: party.roles
+                    roles: party.roles,
+                    requireFull: party.requireFull,
+                    isSoloSq: party.isSoloSq
                   }))}
                 {...(user?.id ? { currentUserId: user.id } : {})}
                 onJoinParty={(partyId: string) => {
@@ -636,7 +628,9 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                   rankRange: selectedParty.rankRange,
                   styleTags: selectedParty.styleTags,
                   ageGroup: selectedParty.ageGroup || undefined,
-                  roles: selectedParty.roles
+                  roles: selectedParty.roles,
+                  requireFull: selectedParty.requireFull,
+                  isSoloSq: selectedParty.isSoloSq
                 }}
                 {...(user?.id ? { currentUserId: user.id } : {})}
                 className="w-full"

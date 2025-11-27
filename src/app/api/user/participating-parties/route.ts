@@ -120,6 +120,8 @@ async function handleGET(request: NextRequest) {
         endedAt: party.endedAt?.toISOString(),
         isRated: party.isRated,
         hasBeenEstablished: party.hasBeenEstablished,
+        establishedAt: party.establishedAt?.toISOString() || null,
+        isSoloSq: party.isSoloSq,
         deletedAt: party.deletedAt?.toISOString(),
         styleTags: party.styleTags,
         ageGroup: party.ageGroup,

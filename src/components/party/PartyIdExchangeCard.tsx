@@ -331,7 +331,7 @@ export default function PartyIdExchangeCard({
           </div>
         </div>
 
-        {party.requireFull && !isFullParty && (
+        {party.requireFull && !isFullParty && !party.hasBeenEstablished && (
           <div className="flex justify-center">
             <Badge variant="outline" className="text-[hsl(var(--state-warning))] border-[hsl(var(--state-warning))]/30">
               部分成立

@@ -48,6 +48,7 @@ model User {
   targetRelations      UserRelation[]     @relation("TargetUserRelations")
   relations            UserRelation[]     @relation("UserRelations")
   settings             UserSettings?
+  soloSqMatchQueues    SoloSqMatchQueue[]
 
   @@map("users")
 }
@@ -159,6 +160,7 @@ model Party {
   hasBeenEstablished Boolean            @default(false)
   establishedAt      DateTime?
   roles              String[]           @default([])
+  isSoloSq           Boolean            @default(false)
   partyStatus        String?            @default("open") @map("party_status") @db.VarChar(20)
   recruitmentStatus  String?            @default("available") @map("recruitment_status") @db.VarChar(20)
   terminationReason  String?            @map("termination_reason") @db.VarChar(20)
@@ -188,7 +190,37 @@ model PartyMember {
   user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   @@unique([partyId, userId])
+  // Note: A partial unique index exists at the database level:
+  // CREATE UNIQUE INDEX "unique_active_party_member" ON "party_members"("userId") WHERE "leftAt" IS NULL;
+  // This ensures a user can only have one active party membership at a time.
   @@map("party_members")
+}
+
+model SoloSqMatchQueue {
+  id             String   @id @default(cuid())
+  userId         String
+  gameId         String
+  modeId         String
+  maxMembers     Int
+  rankRange      String[] @default([])
+  acceptedDevices String[] @default([])
+  vcTool         String
+  styleTags      String[] @default([])
+  ageGroup       String?
+  roles          String[] @default([])
+  startTime      DateTime
+  status         String   @default("waiting") // "waiting" | "matched" | "cancelled" | "expired"
+  matchedPartyId String?
+  expiresAt      DateTime
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+  user           User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, status], name: "unique_user_waiting_status")
+  @@index([status, gameId, modeId, startTime])
+  @@index([expiresAt])
+  @@index([userId, status])
+  @@map("solo_sq_match_queue")
 }
 
 model DirectMessage {

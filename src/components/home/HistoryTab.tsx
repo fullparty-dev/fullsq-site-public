@@ -2,11 +2,12 @@
 
 import { 
   History, 
-  Users, 
-  ThumbsUp,
-  ThumbsDown
+  Users
+  // 評価機能は一時的に無効化されています
+  // ThumbsUp,
+  // ThumbsDown
 } from 'lucide-react';
-import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
+import { useState, useEffect, useCallback, useMemo } from 'react';
 
 import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
 import { SmartAvatar } from '@/components/ui/avatar';
@@ -14,7 +15,6 @@ import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
-import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { getAuthToken } from '@/lib/auth';
 import type { MatchHistoryItem, MatchHistoryResponse } from '@/types/schema';
@@ -25,11 +25,13 @@ export default function HistoryTab() {
   const [loading, setLoading] = useState(false);
   const [hasMore, setHasMore] = useState(true);
   const [currentPage, setCurrentPage] = useState(1);
-  const [evaluations, setEvaluations] = useState<Record<string, 'up' | 'down' | null>>({});
-  const [isEvaluating, setIsEvaluating] = useState(false);
+  // 評価機能は一時的に無効化されています
+  // const [evaluations, setEvaluations] = useState<Record<string, 'up' | 'down' | null>>({});
+  // const [isEvaluating, setIsEvaluating] = useState(false);
   
   // 既に読み込んだユーザーIDを追跡（無駄な再読み込みを防ぐ）
-  const loadedUserIdsRef = useRef<Set<string>>(new Set());
+  // 評価機能は一時的に無効化されています
+  // const loadedUserIdsRef = useRef<Set<string>>(new Set());
 
   // パーティごとにグループ化したリストに変換
   const groupedMatches = useMemo(() => {
@@ -51,7 +53,7 @@ export default function HistoryTab() {
     }).filter(Boolean);
   }, [matchHistory, user?.id]);
 
-  const toast = useToast();
+  // const toast = useToast(); // 未使用のためコメントアウト
 
   // マッチ履歴を取得
   const fetchMatchHistory = useCallback(async (page: number = 1, append: boolean = false) => {
@@ -83,7 +85,9 @@ export default function HistoryTab() {
     }
   }, [isAuthenticated, user]);
 
-  // 過去の評価を読み込む
+  // 評価機能は一時的に無効化されています
+  // 有効化する場合は、以下のコメントを解除してください
+  /*
   const loadPastEvaluations = useCallback(async (targetUserIds: string[]) => {
     if (targetUserIds.length === 0) return;
     
@@ -116,6 +120,7 @@ export default function HistoryTab() {
       // エラーは無視
     }
   }, []);
+  */
 
   // 初期読み込み
   useEffect(() => {
@@ -124,7 +129,9 @@ export default function HistoryTab() {
     }
   }, [isAuthenticated, user, fetchMatchHistory]);
 
-  // 過去の評価を読み込む（新しいユーザーIDがある場合のみ）
+  // 評価機能は一時的に無効化されています
+  // 有効化する場合は、以下のコメントを解除してください
+  /*
   useEffect(() => {
     const allUserIds: string[] = [];
     groupedMatches.forEach(match => {
@@ -146,6 +153,7 @@ export default function HistoryTab() {
       loadPastEvaluations(newUserIds);
     }
   }, [groupedMatches, loadPastEvaluations]);
+  */
 
   // さらに読み込む
   const loadMore = () => {
@@ -156,7 +164,9 @@ export default function HistoryTab() {
 
 
 
-  // 評価処理
+  // 評価機能は一時的に無効化されています
+  // 有効化する場合は、以下のコメントを解除してください
+  /*
   const handleEvaluation = async (memberId: string, rating: 'up' | 'down' | null) => {
     if (isEvaluating) return;
     
@@ -196,6 +206,7 @@ export default function HistoryTab() {
       setIsEvaluating(false);
     }
   };
+  */
 
 
 
@@ -220,10 +231,7 @@ export default function HistoryTab() {
   return (
     <ProtectedAuthGuard fallback={fallback}>
       <div className="p-4 space-y-4">
-        {/* 評価についての説明 */}
-        <p className="text-xs text-center text-muted-foreground pb-2">
-          ※この評価は相手に通知されず、マッチングの最適化に使用されます
-        </p>
+        {/* 評価機能は一時的に無効化されています */}
 
       {/* パーティごとにグループ化したリスト */}
       {groupedMatches.length === 0 && !loading ? (
@@ -264,7 +272,8 @@ export default function HistoryTab() {
                 
                 {/* メンバーリスト */}
                 {match.members.map((member) => {
-                  const currentRating = evaluations[member.userId] || null;
+                  // 評価機能は一時的に無効化されています
+                  // const currentRating = evaluations[member.userId] || null;
                   
                   return (
                     <Card key={member.userId}>
@@ -293,22 +302,7 @@ export default function HistoryTab() {
                             </div>
                           </div>
                           
-                          <div className="flex space-x-2">
-                            <Badge
-                              variant={currentRating === 'up' ? 'filterSelected' : 'filter'}
-                              className={`p-2 ${isEvaluating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
-                              onClick={isEvaluating ? undefined : () => handleEvaluation(member.userId, 'up')}
-                            >
-                              <ThumbsUp className="h-4 w-4" />
-                            </Badge>
-                            <Badge
-                              variant={currentRating === 'down' ? 'filterSelected' : 'filter'}
-                              className={`p-2 ${isEvaluating ? 'cursor-not-allowed opacity-50' : 'cursor-pointer'}`}
-                              onClick={isEvaluating ? undefined : () => handleEvaluation(member.userId, 'down')}
-                            >
-                              <ThumbsDown className="h-4 w-4" />
-                            </Badge>
-                          </div>
+                          {/* 評価機能は一時的に無効化されています */}
                         </div>
                       </CardContent>
                     </Card>
