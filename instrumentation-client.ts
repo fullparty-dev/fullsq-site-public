@@ -29,6 +29,8 @@ Sentry.init({
     'Non-Error promise rejection captured',
     'chrome-extension://',
     'moz-extension://',
+    // React Server Componentsのストリーミング接続エラー（ネットワーク問題による）
+    'Connection closed.',
   ],
   
   // URLパターンで除外
@@ -58,6 +60,17 @@ Sentry.init({
   
   // エラー前処理
   beforeSend(event, _hint) {
+    // React Server Componentsのストリーミング接続エラーを除外
+    if (event.exception?.values) {
+      for (const exception of event.exception.values) {
+        if (exception.value?.includes('Connection closed.') || 
+            exception.type === 'Error' && exception.value === 'Connection closed.') {
+          // ネットワーク問題による接続エラーは除外
+          return null;
+        }
+      }
+    }
+    
     // 開発環境では送信をスキップ（エラーログを減らす）
     if (process.env.NODE_ENV === 'development') {
       // 開発環境では送信しない（nullを返すと送信がスキップされる）

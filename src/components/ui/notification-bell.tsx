@@ -166,6 +166,7 @@ export function NotificationBell() {
       case 'party_member_joined':
         return <LogIn className="h-5 w-5" />;
       case 'party_member_left':
+      case 'party_host_left':
         return <LogOut className="h-5 w-5" />;
       case 'party_established':
       case 'party_started':

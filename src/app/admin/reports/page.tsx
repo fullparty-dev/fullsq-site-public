@@ -283,12 +283,12 @@ export default function ReportsPage() {
               </div>
             </div>
 
-            {/* 過去7日間のグラフ */}
+            {/* 過去1ヶ月間のグラフ */}
             {analytics.access.dailyStats && analytics.access.dailyStats.length > 0 && (
             <div>
               <h2 className="text-xl font-semibold mb-4 text-white flex items-center gap-2">
                   <TrendingUp className="h-5 w-5" />
-                  過去7日間の推移
+                  過去1ヶ月間の推移
               </h2>
                 <div className="grid grid-cols-1 gap-6">
                   {/* ページビューグラフ */}

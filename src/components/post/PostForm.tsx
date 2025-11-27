@@ -117,28 +117,67 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     return [0, maxRankIndex];
   }, [gameMasterData]);
 
-  const [formData, setFormData] = useState({
+  // 初期値を取得（「おまかせ」と「誰でも歓迎」）
+  const getDefaultStyleTag = useCallback((gameId?: string): string => {
+    if (!gameId) return 'any';
+    const options = gameMasterData?.styleTags?.filter(tag => tag.gameId === gameId) || [];
+    const anyStyle = options.find(style => style.tagId === 'any');
+    return anyStyle?.tagId || 'any';
+  }, [gameMasterData]);
+
+  // ユーザーのデバイスから初期値を取得する関数
+  const getDefaultDevices = useCallback((): string[] => {
+    if (!userData?.userDevice || !gameMasterData?.devices) return [];
+    // ユーザーのデバイスがマスターデータに存在するかチェック
+    const userDevice = userData.userDevice;
+    const deviceExists = gameMasterData.devices.some(d => d.id === userDevice);
+    if (deviceExists) {
+      return [userDevice];
+    }
+    return [];
+  }, [userData?.userDevice, gameMasterData?.devices]);
+
+  const [formData, setFormData] = useState(() => ({
     maxMembers: defaultMaxMembers,
     requireFull: false,
     vcTool: '',
-    acceptedDevices: [] as string[], // 初期状態を空配列に変更
-    styleTags: [] as string[],
-    ageGroup: '',
+    acceptedDevices: [] as string[], // 初期状態を空配列（後でuserDataから設定）
+    styleTags: [getDefaultStyleTag(gameId)] as string[],
+    ageGroup: 'any',
     message: '',
     roles: [] as string[],
     rankRange: getDefaultRankRange(gameId) // 動的な全ランク選択
-  });
+  }));
+
+  // ユーザーのデバイスを初期値として設定（初回のみ）
+  useEffect(() => {
+    if (!userData?.userDevice) return;
+    const defaultDevices = getDefaultDevices();
+    if (defaultDevices.length > 0) {
+      setFormData(prev => {
+        // 既にデバイスが設定されている場合はスキップ
+        if (prev.acceptedDevices.length > 0) return prev;
+        return {
+          ...prev,
+          acceptedDevices: defaultDevices
+        };
+      });
+    }
+  }, [userData?.userDevice, getDefaultDevices]);
 
   // gameIdやmodeIdが変更された時にmaxMembersとrankRangeを適切な値にリセット
   useEffect(() => {
     const newDefaultMaxMembers = getDefaultMaxMembers(gameId, modeId);
     const newDefaultRankRange = getDefaultRankRange(gameId);
+    const newDefaultStyleTag = getDefaultStyleTag(gameId);
     setFormData(prev => ({
       ...prev,
       maxMembers: newDefaultMaxMembers,
-      rankRange: newDefaultRankRange
+      rankRange: newDefaultRankRange,
+      styleTags: [newDefaultStyleTag],
+      ageGroup: 'any' // 年齢スタンスもリセット
     }));
-  }, [gameId, modeId, getDefaultMaxMembers, getDefaultRankRange]);
+  }, [gameId, modeId, getDefaultMaxMembers, getDefaultRankRange, getDefaultStyleTag]);
 
 
 
@@ -246,7 +285,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       establishedAt: null,
       styleTags: formData.styleTags,
       ageGroup: formData.ageGroup || null,
-      roles: formData.roles.length > 0 ? formData.roles : []
+      roles: formData.roles.length > 0 ? formData.roles : [],
+      isSoloSq: false
     };
   };
 

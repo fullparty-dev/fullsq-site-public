@@ -34,6 +34,13 @@ export const styleTags: StyleTag[] = [
     "order": 3
   },
   {
+    "id": "solosq_any_apex",
+    "gameId": "Apex",
+    "tagId": "any",
+    "name": "おまかせ",
+    "order": 999
+  },
+  {
     "id": "cmgm13vbq004bsb9zu3aghsh2",
     "gameId": "bf",
     "tagId": "assault",
@@ -67,6 +74,13 @@ export const styleTags: StyleTag[] = [
     "tagId": "enjoy",
     "name": "エンジョイ",
     "order": 4
+  },
+  {
+    "id": "solosq_any_bf",
+    "gameId": "bf",
+    "tagId": "any",
+    "name": "おまかせ",
+    "order": 999
   },
   {
     "id": "cmgm13ve0004lsb9zyqizmq1d",
@@ -104,6 +118,13 @@ export const styleTags: StyleTag[] = [
     "order": 4
   },
   {
+    "id": "solosq_any_cod",
+    "gameId": "cod",
+    "tagId": "any",
+    "name": "おまかせ",
+    "order": 999
+  },
+  {
     "id": "cmgm13vl0005fsb9zvbqu731e",
     "gameId": "csgo2",
     "tagId": "entry",
@@ -137,6 +158,13 @@ export const styleTags: StyleTag[] = [
     "tagId": "enjoy",
     "name": "エンジョイ",
     "order": 4
+  },
+  {
+    "id": "solosq_any_csgo2",
+    "gameId": "csgo2",
+    "tagId": "any",
+    "name": "おまかせ",
+    "order": 999
   },
   {
     "id": "cmgm13viq0055sb9z047xxrt2",
@@ -174,6 +202,13 @@ export const styleTags: StyleTag[] = [
     "order": 4
   },
   {
+    "id": "solosq_any_fortnite",
+    "gameId": "fortnite",
+    "tagId": "any",
+    "name": "おまかせ",
+    "order": 999
+  },
+  {
     "id": "cmgm13vgb004vsb9zebdw8gom",
     "gameId": "marvelrivals",
     "tagId": "vanguard",
@@ -209,6 +244,13 @@ export const styleTags: StyleTag[] = [
     "order": 4
   },
   {
+    "id": "solosq_any_marvelrivals",
+    "gameId": "marvelrivals",
+    "tagId": "any",
+    "name": "おまかせ",
+    "order": 999
+  },
+  {
     "id": "cmgm13vng005psb9zx7dsjhx6",
     "gameId": "OW2",
     "tagId": "competitive",
@@ -221,6 +263,13 @@ export const styleTags: StyleTag[] = [
     "tagId": "enjoy",
     "name": "エンジョイ",
     "order": 1
+  },
+  {
+    "id": "solosq_any_ow2",
+    "gameId": "OW2",
+    "tagId": "any",
+    "name": "おまかせ",
+    "order": 999
   },
   {
     "id": "cmgm13v9b0041sb9zqkvkte9y",
@@ -258,6 +307,13 @@ export const styleTags: StyleTag[] = [
     "order": 4
   },
   {
+    "id": "solosq_any_r6s",
+    "gameId": "r6s",
+    "tagId": "any",
+    "name": "おまかせ",
+    "order": 999
+  },
+  {
     "id": "cmgm13vod005tsb9zymnuluj9",
     "gameId": "VALO",
     "tagId": "competitive",
@@ -270,5 +326,12 @@ export const styleTags: StyleTag[] = [
     "tagId": "enjoy",
     "name": "エンジョイ",
     "order": 1
+  },
+  {
+    "id": "solosq_any_valo",
+    "gameId": "VALO",
+    "tagId": "any",
+    "name": "おまかせ",
+    "order": 999
   }
 ];

@@ -1,13 +1,15 @@
 import { NextRequest, NextResponse } from 'next/server'
 
-import { parseJsonBody } from '@/lib/api-helpers'
 import { withAutoRestrictions } from '@/lib/api-wrapper'
-import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler'
-import { logger } from '@/lib/logger'
-import { getEncounteredMembers } from '@/lib/partyUtils'
-import { prisma } from '@/lib/prisma'
 
-async function handlePOST(request: NextRequest) {
+async function handlePOST(_request: NextRequest) {
+  // 評価機能は一時的に無効化されています
+  // 有効化する場合は、この早期リターンを削除してください
+  return NextResponse.json({ 
+    error: '評価機能は現在無効化されています' 
+  }, { status: 410 }); // 410 Gone - 機能が削除されたことを示す
+
+  /* 以下は評価機能が有効化された場合のコードです
   let userId: string | undefined;
   try {
     // 認証済みユーザーを取得（withAutoRestrictionsで認証チェック済み）
@@ -755,9 +757,11 @@ async function handlePOST(request: NextRequest) {
 
   } catch (error) {
     return handleApiError(error, request, userId, {
-      action: 'party_evaluate'
+      action: 'party_evaluate',
+      partyId: body?.partyId
     });
   }
+  */
 }
 
 // 自動制限適用でエクスポート

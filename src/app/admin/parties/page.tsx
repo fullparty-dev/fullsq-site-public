@@ -41,6 +41,7 @@ interface Party {
   terminationReason?: string;
   createdAt: string;
   endedAt?: string;
+  isSoloSq?: boolean;
   host: {
     id: string;
     displayID: string;
@@ -80,6 +81,7 @@ export default function AdminPartiesPage() {
   const [statusFilter] = useState<string>('all');
   const [partyStatusFilter, setPartyStatusFilter] = useState<string>('all');
   const [terminationReasonFilter, setTerminationReasonFilter] = useState<string>('all');
+  const [soloSqFilter, setSoloSqFilter] = useState<string>('all');
   const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
@@ -103,6 +105,7 @@ export default function AdminPartiesPage() {
         status: statusFilter,
         partyStatus: partyStatusFilter,
         terminationReason: terminationReasonFilter,
+        soloSq: soloSqFilter,
         page: pagination.page.toString(),
         limit: pagination.limit.toString()
       });
@@ -125,7 +128,7 @@ export default function AdminPartiesPage() {
     } finally {
       setLoading(false);
     }
-  }, [toast, searchTerm, statusFilter, partyStatusFilter, terminationReasonFilter, pagination.page, pagination.limit]);
+  }, [toast, searchTerm, statusFilter, partyStatusFilter, terminationReasonFilter, soloSqFilter, pagination.page, pagination.limit]);
 
   // パーティ一覧取得
   useEffect(() => {
@@ -139,7 +142,7 @@ export default function AdminPartiesPage() {
     }
     
     fetchParties();
-  }, [isInitialized, userData, isAuthenticated, searchTerm, statusFilter, partyStatusFilter, terminationReasonFilter, pagination.page, pagination.limit]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isInitialized, userData, isAuthenticated, searchTerm, statusFilter, partyStatusFilter, terminationReasonFilter, soloSqFilter, pagination.page, pagination.limit]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const handleDeleteParty = (party: Party) => {
     setSelectedParty(party);
@@ -314,6 +317,20 @@ export default function AdminPartiesPage() {
           </SelectContent>
         </Select>
         
+        <div className="flex items-center space-x-2">
+          <span className="text-sm font-medium text-foreground">タイプ:</span>
+        </div>
+        <Select value={soloSqFilter} onValueChange={setSoloSqFilter}>
+          <SelectTrigger className="w-48">
+            <SelectValue placeholder="タイプを選択" />
+          </SelectTrigger>
+          <SelectContent>
+            <SelectItem value="all">すべて</SelectItem>
+            <SelectItem value="solosq">SoloSqのみ</SelectItem>
+            <SelectItem value="normal">通常パーティのみ</SelectItem>
+          </SelectContent>
+        </Select>
+        
       </div>
         </div>
 
@@ -342,6 +359,11 @@ export default function AdminPartiesPage() {
                           >
                             {party.partyStatus}
                           </Badge>
+                          {party.isSoloSq && (
+                            <Badge variant="outline" className="bg-blue-500/10 text-blue-500 border-blue-500/30">
+                              SoloSq
+                            </Badge>
+                          )}
                           {party.terminationReason && (
                             <Badge variant="outline" className="bg-[hsl(var(--ui-red-50))] text-[hsl(var(--ui-red-700))] border-[hsl(var(--ui-red-200))]">
                               {party.terminationReason}

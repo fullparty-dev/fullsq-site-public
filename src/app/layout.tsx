@@ -58,6 +58,8 @@ export default function RootLayout({
         <link rel="manifest" href="/manifest.json" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
         <meta name="theme-color" content="hsl(var(--browser-theme))" />
+        {/* Google AdSense 所有権確認用メタタグ */}
+        <meta name="google-adsense-account" content="ca-pub-5405537763742241" />
         {/* Material Symbolsフォントは必要に応じて読み込み */}
       </head>
       <body className={inter.className}>

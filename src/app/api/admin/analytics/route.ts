@@ -25,6 +25,7 @@ async function handleGET(request: NextRequest) {
     // JST区切りで日付を計算
     const todayStart = getJSTTodayStart();
     const sevenDaysAgo = getJSTDaysAgoStart(7);
+    const thirtyDaysAgo = getJSTDaysAgoStart(30);
     
     // GA4データを取得
     const refreshRealtime = request.nextUrl.searchParams.get('refreshRealtime') === 'true';
@@ -35,7 +36,7 @@ async function handleGET(request: NextRequest) {
       fetchTodaySessions(),
       fetchAverageSessionDuration(),
       getCachedRealtimeActiveUsers(refreshRealtime),
-      fetchDailyStats(7)
+      fetchDailyStats(30)
     ]);
     
     // UI操作イベントのデータを取得（過去7日間、DBから）
@@ -45,7 +46,7 @@ async function handleGET(request: NextRequest) {
     const eventCounts = await prisma.uIEvent.groupBy({
       by: ['eventName'],
       where: {
-        createdAt: { gte: sevenDaysAgo }
+        createdAt: { gte: thirtyDaysAgo }
       },
       _count: {
         id: true
@@ -74,7 +75,7 @@ async function handleGET(request: NextRequest) {
       const latestEvent = await prisma.uIEvent.findFirst({
         where: {
           eventName: eventCount.eventName,
-          createdAt: { gte: sevenDaysAgo }
+          createdAt: { gte: thirtyDaysAgo }
         },
         orderBy: {
           createdAt: 'desc'
@@ -103,7 +104,7 @@ async function handleGET(request: NextRequest) {
     // 総件数
     const totalCount = await prisma.uIEvent.count({
       where: {
-        createdAt: { gte: sevenDaysAgo }
+        createdAt: { gte: thirtyDaysAgo }
       }
     });
     
@@ -140,9 +141,9 @@ async function handleGET(request: NextRequest) {
       }
     });
 
-    // 過去7日間の日別登録者数を取得
+    // 過去1ヶ月間の日別登録者数を取得
     const dailyUserCounts: Array<{ date: string; count: number }> = [];
-    for (let i = 6; i >= 0; i--) {
+    for (let i = 29; i >= 0; i--) {
       const dayStart = getJSTDaysAgoStart(i);
       const dayEnd = new Date(dayStart.getTime() + 24 * 60 * 60 * 1000);
       
@@ -228,7 +229,9 @@ async function handleGET(request: NextRequest) {
       }
     });
 
-    // 4. 評価統計
+    // 4. 評価統計（評価機能は一時的に無効化されています）
+    // 有効化する場合は、以下のコメントを解除してください
+    /*
     const totalEvaluations = await prisma.userGameProfile.aggregate({
       _sum: {
         goodEvaluations: true,
@@ -254,6 +257,14 @@ async function handleGET(request: NextRequest) {
     const badEvaluations = totalEvaluations._sum.badEvaluations || 0;
     const totalEvals = goodEvaluations + badEvaluations;
     const goodRate = totalEvals > 0 ? (goodEvaluations / totalEvals) * 100 : 0;
+    */
+    
+    // 評価機能が無効化されているため、デフォルト値を設定
+    const totalEvals = 0;
+    const goodEvaluations = 0;
+    const badEvaluations = 0;
+    const goodRate = 0;
+    const todayEvaluations = 0;
 
     // 5. アカウントステータス別
     const usersByStatus = await prisma.userAccount.groupBy({
@@ -282,6 +293,7 @@ async function handleGET(request: NextRequest) {
         byGame: partyByGame,
         establishedByGame: establishedByGame
       },
+      // 評価機能は一時的に無効化されています
       evaluations: {
         total: totalEvals,
         good: goodEvaluations,

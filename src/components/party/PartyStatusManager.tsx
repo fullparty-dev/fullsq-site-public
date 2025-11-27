@@ -165,11 +165,7 @@ export default function PartyStatusManager({
       ]);
       
       // 退出完了メッセージ
-      if (data.requiresEvaluation) {
-        toast.success('パーティから退出しました。マッチ履歴から評価できます。');
-      } else {
-        toast.success('パーティから退出しました');
-      }
+      toast.success('パーティから退出しました');
       
     } catch (error) {
       toast.error('退出に失敗しました', error instanceof Error ? error.message : undefined);
@@ -186,10 +182,7 @@ export default function PartyStatusManager({
           このパーティから退出しますか？
         </DialogTitle>
         <DialogDescription className="text-center text-muted-foreground mb-6">
-          {party.hasBeenEstablished
-            ? '退出後、マッチ履歴から一緒にプレイしたメンバーを評価できます。'
-            : '退出すると、このパーティに参加できなくなります。'
-          }
+          退出すると、このパーティに参加できなくなります。
         </DialogDescription>
         
         <div className="flex flex-col gap-3">
