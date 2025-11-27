@@ -502,11 +502,15 @@ export default function Home() {
                   ランク・プレイスタイルが合う仲間を自動で見つけます
                 </p>
               </div>
-              {/* 画像予定 */}
-              <div className="rounded-lg flex items-center justify-center w-full max-w-[500px] sm:max-w-[560px] lg:max-w-[620px] mx-auto aspect-[3/2] overflow-hidden border border-[hsl(var(--theme-secondary))]">
-                <p className="text-[hsl(var(--theme-foreground))] text-base sm:text-lg font-bold">
-                  近日登場!!
-                </p>
+              {/* SoloSq機能画像 */}
+              <div className="rounded-lg flex items-center justify-center w-full max-w-[500px] sm:max-w-[560px] lg:max-w-[620px] mx-auto aspect-[3/2] overflow-hidden">
+                <Image
+                  src="/LP画像/8.png"
+                  alt="SoloSq機能"
+                  width={300}
+                  height={200}
+                  className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
+                />
               </div>
             </div>
           </div>
