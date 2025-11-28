@@ -7,7 +7,7 @@ import {
   // ThumbsUp,
   // ThumbsDown
 } from 'lucide-react';
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 
 import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
 import { SmartAvatar } from '@/components/ui/avatar';
@@ -83,7 +83,11 @@ export default function HistoryTab() {
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, user]);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, user?.id]); // userオブジェクトの代わりにuser?.idを使用（無限ループ防止）
+
+  const fetchMatchHistoryRef = useRef(fetchMatchHistory);
+  fetchMatchHistoryRef.current = fetchMatchHistory;
 
   // 評価機能は一時的に無効化されています
   // 有効化する場合は、以下のコメントを解除してください
@@ -125,9 +129,10 @@ export default function HistoryTab() {
   // 初期読み込み
   useEffect(() => {
     if (isAuthenticated && user) {
-      fetchMatchHistory(1, false);
+      fetchMatchHistoryRef.current(1, false);
     }
-  }, [isAuthenticated, user, fetchMatchHistory]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, user?.id]); // userオブジェクトの代わりにuser?.idを使用（無限ループ防止）
 
   // 評価機能は一時的に無効化されています
   // 有効化する場合は、以下のコメントを解除してください
