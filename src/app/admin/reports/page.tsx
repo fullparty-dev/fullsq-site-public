@@ -1,7 +1,7 @@
 'use client';
 
 import { BarChart3, TrendingUp, Activity } from 'lucide-react';
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect, useCallback, useRef } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -61,6 +61,7 @@ export default function ReportsPage() {
   const [loading, setLoading] = useState(true);
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
+  const fetchAnalyticsRef = useRef<(() => Promise<void>) | null>(null);
 
   const fetchAnalytics = useCallback(async () => {
     try {
@@ -88,7 +89,11 @@ export default function ReportsPage() {
     } finally {
       setLoading(false);
     }
-  }, [toast]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // toastは安定しているため依存配列から除外
+
+  // fetchAnalyticsの最新バージョンを保持
+  fetchAnalyticsRef.current = fetchAnalytics;
 
   useEffect(() => {
     if (!isInitialized) return;
@@ -99,8 +104,9 @@ export default function ReportsPage() {
       return;
     }
     
-    fetchAnalytics();
-  }, [isInitialized, userData, isAuthenticated, fetchAnalytics]);
+    // useRefで保持した最新のfetchAnalyticsを使用
+    fetchAnalyticsRef.current?.();
+  }, [isInitialized, userData, isAuthenticated]); // fetchAnalyticsを依存配列から除外
 
   if (!isInitialized || (isAuthenticated && userData === null)) {
     return <LoadingSpinner text="読み込み中..." fullScreen />;

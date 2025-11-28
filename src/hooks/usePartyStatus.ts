@@ -1,4 +1,4 @@
-import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect, useRef } from 'react';
 
 import { getAuthToken } from '@/lib/auth';
 import type { PartyStatusState, UsePartyStatusReturn } from '@/types/schema';
@@ -83,14 +83,18 @@ export function usePartyStatus(): UsePartyStatusReturn {
     } finally {
       setLoading(false);
     }
-  }, [isAuthenticated, user]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, user?.id]); // userオブジェクトの代わりにuser?.idを使用（無限ループ防止）
+
+  const checkPartyStatusRef = useRef(checkPartyStatus);
+  checkPartyStatusRef.current = checkPartyStatus;
 
   // 認証済みで初期ロード時にデータがない場合は自動取得
   useEffect(() => {
     if (isAuthenticated && user?.id && status === null && !loading) {
-      void checkPartyStatus();
+      void checkPartyStatusRef.current();
     }
-  }, [isAuthenticated, user?.id, status, loading, checkPartyStatus]);
+  }, [isAuthenticated, user?.id, status, loading]); // checkPartyStatusを依存配列から除外
 
   return {
     status,

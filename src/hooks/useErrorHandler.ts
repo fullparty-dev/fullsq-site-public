@@ -39,21 +39,24 @@ export function useErrorHandler() {
     }
 
     return message;
-  }, [toast]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // toastは安定しているため依存配列から除外
 
   /**
    * 成功メッセージを表示
    */
   const handleSuccess = useCallback((message: string, description?: string) => {
     toast.success(message, description);
-  }, [toast]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // toastは安定しているため依存配列から除外
 
   /**
    * 警告メッセージを表示
    */
   const handleWarning = useCallback((message: string, description?: string) => {
     toast.error('警告', description || message);
-  }, [toast]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // toastは安定しているため依存配列から除外
 
   /**
    * API呼び出しをラップしてエラーハンドリング
