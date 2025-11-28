@@ -103,18 +103,22 @@ const sentryConfig = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DS
       nextConfig,
       {
         // SentryのWebpackプラグイン設定
-        silent: false, // ビルド時のログを表示（デバッグ用）
+        // authTokenが設定されていない場合、警告を抑制するためにsilentをtrueに設定
+        silent: !process.env.SENTRY_AUTH_TOKEN, // authTokenがない場合は警告を抑制
         
         // ソースマップアップロード用の設定（オプション）
         // SENTRY_ORGとSENTRY_PROJECTが設定されている場合のみ有効化
         ...(process.env.SENTRY_ORG && { org: process.env.SENTRY_ORG }),
         ...(process.env.SENTRY_PROJECT && { project: process.env.SENTRY_PROJECT }),
         
+        // authTokenが設定されている場合のみ設定
+        ...(process.env.SENTRY_AUTH_TOKEN && { authToken: process.env.SENTRY_AUTH_TOKEN }),
+        
         // ソースマップのアップロード設定
         widenClientFileUpload: true,
         // 注意: transpileClientSDKとhideSourceMapsはSentry v10では削除されました
         tunnelRoute: '/monitoring',
-        disableLogger: false, // ロガーを有効化（デバッグ用）
+        disableLogger: !process.env.SENTRY_AUTH_TOKEN, // authTokenがない場合はロガーを無効化
         automaticVercelMonitors: true,
         
         // ソースマップアップロードの設定

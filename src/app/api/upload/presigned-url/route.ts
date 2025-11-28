@@ -102,15 +102,6 @@ export async function POST(request: NextRequest) {
       )
     }
 
-    logger.info('Created signed upload URL', {
-      userId: user.id,
-      fileName: finalFileName,
-      fileType: fileType,
-      uploadType: uploadType,
-      bucketName: bucketName,
-      filePath: filePath
-    })
-
     return NextResponse.json({
       success: true,
       uploadUrl: data.signedUrl,

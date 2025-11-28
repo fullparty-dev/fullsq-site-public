@@ -57,9 +57,6 @@ export async function POST(
       data: { isRead: true }
     });
 
-    // セキュリティログ
-    logger.database('UPDATE', 'notifications', { userId: user.id, recordCount: 1 });
-    
     // ユーザーアクションログ
     logger.userAction('notification_read', user.id, 'notification', {
       notificationId,

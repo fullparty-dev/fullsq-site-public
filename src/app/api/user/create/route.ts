@@ -77,7 +77,6 @@ async function handlePOST(request: NextRequest) {
     });
 
     if (existingUser) {
-      logger.info('User already exists in database', { userId: user.id });
       return NextResponse.json({
         user: existingUser,
         message: 'User already exists'
@@ -187,7 +186,6 @@ async function handlePOST(request: NextRequest) {
     // セキュリティログ - ユーザー作成成功
     const requestInfo = createRequestInfo(request);
     logger.userAction('user_creation', user.id, 'user', requestInfo);
-    logger.database('INSERT', 'users', { userId: user.id, recordCount: 1 });
 
     // Google Analytics 4 イベント追跡
     // 注意: サーバーサイドでは直接gtagを呼べないため、

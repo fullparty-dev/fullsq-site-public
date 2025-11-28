@@ -45,8 +45,7 @@ export default function ParticipatingTab() {
     if (isAuthenticated && user?.id) {
       refetchParties();
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []);
+  }, [isAuthenticated, user?.id, refetchParties]);
 
   // 🚀 リアルタイム更新: SSEを使用
   useRealtime(

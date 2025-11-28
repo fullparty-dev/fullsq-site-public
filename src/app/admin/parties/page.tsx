@@ -142,7 +142,7 @@ export default function AdminPartiesPage() {
     }
     
     fetchParties();
-  }, [isInitialized, userData, isAuthenticated, searchTerm, statusFilter, partyStatusFilter, terminationReasonFilter, soloSqFilter, pagination.page, pagination.limit]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isInitialized, userData, isAuthenticated, searchTerm, statusFilter, partyStatusFilter, terminationReasonFilter, soloSqFilter, pagination.page, pagination.limit, fetchParties]);
 
   const handleDeleteParty = (party: Party) => {
     setSelectedParty(party);

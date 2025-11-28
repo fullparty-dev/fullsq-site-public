@@ -3,7 +3,6 @@ import { NextRequest, NextResponse } from 'next/server';
 import { withAutoRestrictions } from '@/lib/api-wrapper';
 import { handleApiError, getUserFromRequest } from '@/lib/api-error-handler';
 import { getCachedRealtimeActiveUsers, fetchTotalPageViews, fetchTodayPageViews, fetchTotalSessions, fetchTodaySessions, fetchAverageSessionDuration, fetchDailyStats } from '@/lib/ga4';
-import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
 import { getJSTTodayStart, getJSTDaysAgoStart } from '@/lib/utils';
 
@@ -333,8 +332,6 @@ async function handleGET(request: NextRequest) {
         totalCount
       }
     };
-
-    logger.info('Analytics data fetched successfully', { userId: user.id });
 
     return NextResponse.json({
       success: true,

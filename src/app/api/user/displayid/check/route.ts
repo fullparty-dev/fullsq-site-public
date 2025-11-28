@@ -39,7 +39,6 @@ export async function GET(request: NextRequest) {
 
       // 自分のIDの場合は利用可能として扱う
       if (exactMatch && exactMatch.id !== currentUserId) {
-        logger.database('SELECT', 'users', { displayID: cleanedDisplayId, found: true, type: 'exact' });
         return NextResponse.json({
           available: false,
           reason: 'already_taken',
@@ -47,7 +46,6 @@ export async function GET(request: NextRequest) {
         })
       }
 
-      logger.database('SELECT', 'users', { displayID: cleanedDisplayId, found: false });
       return NextResponse.json({
         available: true,
         reason: 'available',

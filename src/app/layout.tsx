@@ -61,6 +61,47 @@ export default function RootLayout({
         {/* Google AdSense 所有権確認用メタタグ */}
         <meta name="google-adsense-account" content="ca-pub-5405537763742241" />
         {/* Material Symbolsフォントは必要に応じて読み込み */}
+        {/* 構造化データ（JSON-LD） */}
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'Organization',
+              name: 'FullSq',
+              url: 'https://fullsq.gg',
+              logo: 'https://fullsq.gg/fullsq-logo.svg',
+              description: 'FPS専用パーティマッチングサービス。ランク・プレイスタイルが合う仲間を一度に集めて全員のID交換。',
+            }),
+          }}
+        />
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              '@context': 'https://schema.org',
+              '@type': 'SoftwareApplication',
+              name: 'FullSq',
+              applicationCategory: 'GameApplication',
+              operatingSystem: 'Web',
+              offers: {
+                '@type': 'Offer',
+                price: '0',
+                priceCurrency: 'JPY',
+              },
+              description: 'FPS専用パーティマッチングサービス。Apex、VALORANT、Overwatch 2などのランク・プレイスタイルが合う仲間を一度に集めて全員のID交換。',
+              url: 'https://fullsq.gg',
+              screenshot: 'https://fullsq.gg/screenshot-pc.png',
+              featureList: [
+                'パーティマッチング',
+                'ランク別検索',
+                'プレイスタイル別検索',
+                'ID交換',
+                'ソロマッチング（SoloSq）',
+              ],
+            }),
+          }}
+        />
       </head>
       <body className={inter.className}>
           {/* Sentryは@sentry/nextjsで自動的に初期化されます */}

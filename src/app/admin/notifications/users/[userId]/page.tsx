@@ -1,7 +1,7 @@
 'use client';
 
 import { Bell, Shield, ArrowLeft, Calendar, CheckCircle, XCircle } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -60,33 +60,12 @@ export default function AdminUserNotificationsPage() {
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
-  // 認証状態の確認と管理者権限チェック
-  useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    
-    if (userData?.account?.role !== 'admin') {
-      window.location.href = '/';
-      return;
-    }
-  }, [isInitialized, userData, isAuthenticated]);
-
-  // 通知一覧取得
-  useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    if (userData?.account?.role !== 'admin') return;
-    if (!userId) return;
-    
-    fetchNotifications();
-  }, [userId, pagination.page, isReadFilter, categoryFilter, typeFilter, isInitialized, userData, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const getAuthToken = async () => {
     const { data: { session } } = await supabase.auth.getSession();
     return session?.access_token;
   };
 
-  const fetchNotifications = async () => {
+  const fetchNotifications = useCallback(async () => {
     try {
       setLoading(true);
       const token = await getAuthToken();
@@ -123,7 +102,28 @@ export default function AdminUserNotificationsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast, userId, pagination.page, pagination.limit, isReadFilter, categoryFilter, typeFilter]);
+
+  // 認証状態の確認と管理者権限チェック
+  useEffect(() => {
+    if (!isInitialized) return;
+    if (userData === null && isAuthenticated) return;
+    
+    if (userData?.account?.role !== 'admin') {
+      window.location.href = '/';
+      return;
+    }
+  }, [isInitialized, userData, isAuthenticated]);
+
+  // 通知一覧取得
+  useEffect(() => {
+    if (!isInitialized) return;
+    if (userData === null && isAuthenticated) return;
+    if (userData?.account?.role !== 'admin') return;
+    if (!userId) return;
+    
+    fetchNotifications();
+  }, [userId, pagination.page, isReadFilter, categoryFilter, typeFilter, isInitialized, userData, isAuthenticated, fetchNotifications]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleString('ja-JP', {

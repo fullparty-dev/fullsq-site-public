@@ -155,8 +155,9 @@ export default function Home() {
     } catch {
       window.location.replace('/home/participating');
     }
+    // routerはこのuseEffect内で使用されていないため、依存配列に含めない
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [hasMounted]); // routerを依存配列から削除（pathname check追加により安全）
+  }, [hasMounted]);
 
   // 5秒ごとに自動でカルーセルを流す
   useEffect(() => {
@@ -403,8 +404,9 @@ export default function Home() {
                 <Image
                   src="/LP画像/2.png"
                   alt="ステップ1: ゲームを選択"
-                  width={300}
-                  height={200}
+                  width={620}
+                  height={413}
+                  quality={95}
                   className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
                 />
               )}
@@ -412,8 +414,9 @@ export default function Home() {
                 <Image
                   src="/LP画像/6.png"
                   alt="ステップ2: 投稿or参加"
-                  width={300}
-                  height={200}
+                  width={620}
+                  height={413}
+                  quality={95}
                   className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
                 />
               )}
@@ -421,8 +424,9 @@ export default function Home() {
                 <Image
                   src="/LP画像/3.png"
                   alt="ステップ3: ID交換"
-                  width={300}
-                  height={200}
+                  width={620}
+                  height={413}
+                  quality={95}
                   className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
                 />
               )}
@@ -507,8 +511,9 @@ export default function Home() {
                 <Image
                   src="/LP画像/8.png"
                   alt="SoloSq機能"
-                  width={300}
-                  height={200}
+                  width={620}
+                  height={413}
+                  quality={95}
                   className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
                 />
               </div>
@@ -535,8 +540,9 @@ export default function Home() {
                 <Image
                   src="/LP画像/1.png"
                   alt="マイクリップ機能"
-                  width={300}
-                  height={200}
+                  width={620}
+                  height={413}
+                  quality={95}
                   className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
                 />
               </div>
@@ -564,8 +570,9 @@ export default function Home() {
                 <Image
                   src="/LP画像/7.png"
                   alt="フルパで成立機能"
-                  width={300}
-                  height={200}
+                  width={620}
+                  height={413}
+                  quality={95}
                   className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
                 />
               </div>
@@ -592,8 +599,9 @@ export default function Home() {
                 <Image
                   src="/LP画像/5.png"
                   alt="予約でマッチ機能"
-                  width={300}
-                  height={200}
+                  width={620}
+                  height={413}
+                  quality={95}
                   className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
                 />
               </div>
@@ -620,8 +628,9 @@ export default function Home() {
                 <Image
                   src="/LP画像/4.png"
                   alt="ロール別に検索機能"
-                  width={300}
-                  height={200}
+                  width={620}
+                  height={413}
+                  quality={95}
                   className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
                 />
               </div>

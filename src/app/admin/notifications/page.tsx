@@ -1,7 +1,7 @@
 'use client';
 
 import { Bell, Shield, Search, User, BarChart3, ArrowRight } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
 import { Badge } from '@/components/ui/badge';
@@ -38,32 +38,12 @@ export default function AdminNotificationsPage() {
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
-  // 認証状態の確認と管理者権限チェック
-  useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    
-    if (userData?.account?.role !== 'admin') {
-      window.location.href = '/';
-      return;
-    }
-  }, [isInitialized, userData, isAuthenticated]);
-
-  // 統計情報取得
-  useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    if (userData?.account?.role !== 'admin') return;
-    
-    fetchStats();
-  }, [isInitialized, userData, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
-
   const getAuthToken = async () => {
     const { data: { session } } = await supabase.auth.getSession();
     return session?.access_token;
   };
 
-  const fetchStats = async () => {
+  const fetchStats = useCallback(async () => {
     try {
       setLoading(true);
       const token = await getAuthToken();
@@ -89,7 +69,27 @@ export default function AdminNotificationsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
+
+  // 認証状態の確認と管理者権限チェック
+  useEffect(() => {
+    if (!isInitialized) return;
+    if (userData === null && isAuthenticated) return;
+    
+    if (userData?.account?.role !== 'admin') {
+      window.location.href = '/';
+      return;
+    }
+  }, [isInitialized, userData, isAuthenticated]);
+
+  // 統計情報取得
+  useEffect(() => {
+    if (!isInitialized) return;
+    if (userData === null && isAuthenticated) return;
+    if (userData?.account?.role !== 'admin') return;
+    
+    fetchStats();
+  }, [isInitialized, userData, isAuthenticated, fetchStats]);
 
   const handleUserSearch = async () => {
     if (!searchUserId.trim()) {

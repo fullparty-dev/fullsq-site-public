@@ -43,18 +43,6 @@ const PartyCard = React.memo(function PartyCard({
 }: PartyCardUIProps) {
   const { data: gameMasterData } = useGameMasterData();
 
-  if (process.env.NODE_ENV === 'development') {
-    // eslint-disable-next-line no-console
-    console.log('[PartyCard] render', {
-      id: party.id,
-      gameTitle: party.gameTitle,
-      requireFull: party.requireFull,
-      isSoloSq: party.isSoloSq,
-      memberCount: party.members?.length,
-      maxMembers: party.maxMembers
-    });
-  }
-
   // ゲーム関連データは静的ファイルから直接取得されるため、常に利用可能
   
   // 参加者データの取得（party.members > 空配列の順で優先）

@@ -1,7 +1,7 @@
 'use client';
 
 import { Clock, AlertTriangle, Save, Shield } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
 import { Alert, AlertDescription } from '@/components/ui/alert';
@@ -45,20 +45,18 @@ export default function AdminMaintenancePage() {
   const [endAt, setEndAt] = useState('');
   const [message, setMessage] = useState('');
 
-  useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null) return;
-    
-    // 管理者権限チェック
-    if (userData?.account?.role !== 'admin') {
-      window.location.href = '/';
-      return;
-    }
-    
-    fetchMaintenanceInfo();
-  }, [isInitialized, userData]); // eslint-disable-line react-hooks/exhaustive-deps
+  const formatDateTimeForInput = useCallback((dateString: string | null) => {
+    if (!dateString) return '';
+    const date = new Date(dateString);
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    const hours = String(date.getHours()).padStart(2, '0');
+    const minutes = String(date.getMinutes()).padStart(2, '0');
+    return `${year}-${month}-${day}T${hours}:${minutes}`;
+  }, []);
 
-  const fetchMaintenanceInfo = async () => {
+  const fetchMaintenanceInfo = useCallback(async () => {
     try {
       const token = await getAuthToken();
       if (!token) return;
@@ -87,7 +85,20 @@ export default function AdminMaintenancePage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast, formatDateTimeForInput]);
+
+  useEffect(() => {
+    if (!isInitialized) return;
+    if (userData === null) return;
+    
+    // 管理者権限チェック
+    if (userData?.account?.role !== 'admin') {
+      window.location.href = '/';
+      return;
+    }
+    
+    fetchMaintenanceInfo();
+  }, [isInitialized, userData, fetchMaintenanceInfo]);
 
   const handleSave = async () => {
     const token = await getAuthToken();
@@ -140,18 +151,6 @@ export default function AdminMaintenancePage() {
       hour: '2-digit',
       minute: '2-digit'
     });
-  };
-
-  const formatDateTimeForInput = (dateString: string | null) => {
-    if (!dateString) return '';
-    const date = new Date(dateString);
-    // ローカル時間でフォーマット（タイムゾーンオフセットを考慮）
-    const year = date.getFullYear();
-    const month = String(date.getMonth() + 1).padStart(2, '0');
-    const day = String(date.getDate()).padStart(2, '0');
-    const hours = String(date.getHours()).padStart(2, '0');
-    const minutes = String(date.getMinutes()).padStart(2, '0');
-    return `${year}-${month}-${day}T${hours}:${minutes}`;
   };
 
   if (loading) {

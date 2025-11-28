@@ -65,9 +65,6 @@ export async function POST(request: NextRequest) {
       },
     });
 
-    // セキュリティログ
-    logger.database('UPDATE', 'notifications', { userId: user.id, recordCount: result.count });
-    
     // ユーザーアクションログ
     logger.userAction('notifications_marked_dm_read_by_sender', user.id, 'notification', {
       senderId,

@@ -483,9 +483,6 @@ export async function POST(
       });
     }
 
-    // セキュリティログ
-    logger.database('INSERT', 'party_members', { userId: user.id, recordCount: 1 });
-    
     // ユーザーアクションログ
     logger.userAction('party_joined', user.id, 'party', {
       partyId: partyId,

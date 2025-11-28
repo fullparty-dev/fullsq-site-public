@@ -80,9 +80,6 @@ async function handleDELETE(request: NextRequest) {
       where: whereCondition
     });
 
-    // セキュリティログ
-    logger.database('DELETE', 'notifications', { userId: user.id, recordCount: result.count });
-    
     // ユーザーアクションログ
     logger.userAction('notifications_bulk_deleted', user.id, 'notification', {
       deleteType: type,

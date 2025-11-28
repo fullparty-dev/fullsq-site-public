@@ -1,4 +1,5 @@
 import { NextRequest, NextResponse } from 'next/server';
+import type { User } from '@supabase/supabase-js';
 
 import { logger } from '@/lib/logger';
 import { prisma } from '@/lib/prisma';
@@ -53,7 +54,7 @@ export async function GET(request: NextRequest) {
     });
 
     // Supabase Authから全ユーザーを取得（ページネーション対応）
-    let allAuthUsers: any[] = []; // eslint-disable-line @typescript-eslint/no-explicit-any
+    let allAuthUsers: User[] = [];
     let page = 1;
     const perPage = 1000; // 最大1000件ずつ取得
     

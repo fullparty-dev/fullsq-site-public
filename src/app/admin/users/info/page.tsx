@@ -1,7 +1,7 @@
 'use client';
 
 import { Search, Database, Shield } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
 import { Badge } from '@/components/ui/badge';
@@ -71,6 +71,27 @@ export default function AdminUserInfoPage() {
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
+  const fetchUsers = useCallback(async () => {
+    try {
+      const response = await fetch('/api/admin/users/detailed', {
+        headers: {
+          'Authorization': `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}`
+        }
+      });
+
+      if (!response.ok) {
+        throw new Error('ユーザー一覧の取得に失敗しました');
+      }
+
+      const data = await response.json();
+      setUsers(data.users || []);
+    } catch (_error) {
+      toast.error('エラー', 'ユーザー一覧の取得に失敗しました');
+    } finally {
+      setLoading(false);
+    }
+  }, [toast]);
+
   // ユーザー一覧取得
   useEffect(() => {
     if (!isInitialized) return;
@@ -83,7 +104,7 @@ export default function AdminUserInfoPage() {
     }
     
     fetchUsers();
-  }, [isInitialized, userData, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isInitialized, userData, isAuthenticated, fetchUsers]);
 
   // 検索フィルタリングとソート
   useEffect(() => {
@@ -123,27 +144,6 @@ export default function AdminUserInfoPage() {
 
     setFilteredUsers(sorted);
   }, [users, searchTerm, sortBy, sortOrder]);
-
-  const fetchUsers = async () => {
-    try {
-      const response = await fetch('/api/admin/users/detailed', {
-        headers: {
-          'Authorization': `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('ユーザー一覧の取得に失敗しました');
-      }
-
-      const data = await response.json();
-      setUsers(data.users || []);
-    } catch (_error) {
-      toast.error('エラー', 'ユーザー一覧の取得に失敗しました');
-    } finally {
-      setLoading(false);
-    }
-  };
 
   const getStatusBadge = (status: string) => {
     const variants = {
