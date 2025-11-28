@@ -74,9 +74,6 @@ async function handlePOST(request: NextRequest) {
       }
     });
 
-    // セキュリティログ
-    logger.database('INSERT', 'notifications', { userId: user.id, recordCount: 1 });
-    
     // ユーザーアクションログ
     logger.userAction('notification_created', user.id, 'notification', {
       targetUserId,

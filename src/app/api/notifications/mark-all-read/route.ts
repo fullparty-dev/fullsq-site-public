@@ -31,9 +31,6 @@ async function handlePOST(request: NextRequest) {
       }
     });
 
-    // セキュリティログ
-    logger.database('UPDATE', 'notifications', { userId: user.id, recordCount: result.count });
-    
     // ユーザーアクションログ
     logger.userAction('notifications_marked_all_read', user.id, 'notification', {
       updatedCount: result.count

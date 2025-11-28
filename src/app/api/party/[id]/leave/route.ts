@@ -73,14 +73,6 @@ export async function POST(
       data: { leftAt: leftAtTime }
     });
 
-    logger.database('UPDATE', 'party_members', { 
-      userId: user.id, 
-      recordCount: 1, 
-      action: 'left',
-      memberRecordId: memberRecord.id,
-      leftAt: leftAtTime.toISOString()
-    });
-
     // 退出後のアクティブメンバー数を再計算
     const remainingActiveMembers = activeMembers.filter(m => m.userId !== user.id);
     const remainingCount = remainingActiveMembers.length;
@@ -109,7 +101,6 @@ export async function POST(
         }
       });
 
-      logger.database('UPSERT', 'match_history', { userId: user.id, recordCount: 1, action: 'created' });
       // 評価機能は一時的に無効化されています
       // requiresEvaluation = true;
     }
@@ -128,7 +119,6 @@ export async function POST(
         }
       });
 
-      logger.database('UPDATE', 'parties', { userId: user.id, recordCount: 1, action: 'disbanded' });
       logger.userAction('party_disbanded', user.id, 'party', {
         partyId: partyId,
         gameTitle: party.gameTitle,
@@ -173,11 +163,6 @@ export async function POST(
         });
 
         await Promise.all(notificationPromises);
-        logger.database('CREATE', 'notifications', { 
-          userId: user.id, 
-          recordCount: remainingActiveMembers.length, 
-          action: 'party_host_left' 
-        });
       }
 
       // 参加順でソートして最古参メンバーを取得
@@ -196,7 +181,6 @@ export async function POST(
           }
         });
 
-        logger.database('UPDATE', 'parties', { userId: user.id, recordCount: 1, action: 'host_transferred' });
         logger.userAction('host_transferred', user.id, 'party', {
           partyId: partyId,
           gameTitle: party.gameTitle,
@@ -275,7 +259,6 @@ export async function POST(
           }
         });
 
-        logger.database('UPDATE', 'parties', { userId: user.id, recordCount: 1, action: 'disbanded' });
         logger.userAction('party_disbanded', user.id, 'party', {
           partyId: partyId,
           gameTitle: party.gameTitle,
@@ -341,12 +324,6 @@ export async function POST(
             expiresAt: notification.expiresAt?.toISOString()
           }
         });
-      });
-      
-      logger.database('CREATE', 'notifications', { 
-        userId: user.id, 
-        recordCount: notificationTargets.length, 
-        action: 'party_member_left' 
       });
     }
 

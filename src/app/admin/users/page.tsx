@@ -3,7 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { Search, Trash2, User, AlertTriangle, Database, Users, CheckCircle, BarChart3, Ban, Unlock } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
 import { Badge } from '@/components/ui/badge';
@@ -72,53 +72,13 @@ export default function AdminUsersPage() {
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
-  // ユーザー一覧取得
-  useEffect(() => {
-    if (!isInitialized || !userData) return;
-    
-    fetchUsers();
-    fetchAuthUsers();
-  }, [isInitialized, userData]); // eslint-disable-line react-hooks/exhaustive-deps
+  const getAuthToken = useCallback(async () => {
+    // 認証トークンを取得する処理
+    const { data: { session } } = await supabase.auth.getSession();
+    return session?.access_token;
+  }, []);
 
-  // 検索フィルタリングとソート
-  useEffect(() => {
-    const filtered = users.filter(user =>
-      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.displayID.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-
-    // ソート
-    const sorted = [...filtered].sort((a, b) => {
-      let aValue: number, bValue: number;
-      
-      if (sortBy === 'createdAt') {
-        aValue = new Date(a.createdAt).getTime();
-        bValue = new Date(b.createdAt).getTime();
-      } else if (sortBy === 'reputationScore') {
-        aValue = a.reputationScore;
-        bValue = b.reputationScore;
-      } else {
-        aValue = 0;
-        bValue = 0;
-      }
-      
-      if (sortOrder === 'asc') {
-        return aValue - bValue;
-      } else {
-        return bValue - aValue;
-      }
-    });
-
-    setFilteredUsers(sorted);
-
-    const filteredAuth = authUsers.filter(user =>
-      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      user.id.toLowerCase().includes(searchTerm.toLowerCase())
-    );
-    setFilteredAuthUsers(filteredAuth);
-  }, [users, authUsers, searchTerm, sortBy, sortOrder]);
-
-  const fetchUsers = async () => {
+  const fetchUsers = useCallback(async () => {
     try {
       setLoading(true);
       const response = await fetch('/api/admin/users', {
@@ -138,9 +98,9 @@ export default function AdminUsersPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast, getAuthToken]);
 
-  const fetchAuthUsers = async () => {
+  const fetchAuthUsers = useCallback(async () => {
     try {
       const response = await fetch('/api/admin/auth-users', {
         headers: {
@@ -154,7 +114,7 @@ export default function AdminUsersPage() {
       }
     } catch (_error) {
     }
-  };
+  }, [getAuthToken]);
 
   const handleDeleteUser = (user: AdminUser) => {
     setSelectedUser(user);
@@ -254,11 +214,51 @@ export default function AdminUsersPage() {
     }
   };
 
-  const getAuthToken = async () => {
-    // 認証トークンを取得する処理
-    const { data: { session } } = await supabase.auth.getSession();
-    return session?.access_token;
-  };
+  // ユーザー一覧取得
+  useEffect(() => {
+    if (!isInitialized || !userData) return;
+    
+    fetchUsers();
+    fetchAuthUsers();
+  }, [isInitialized, userData, fetchUsers, fetchAuthUsers]);
+
+  // 検索フィルタリングとソート
+  useEffect(() => {
+    const filtered = users.filter(user =>
+      user.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.displayID.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+
+    // ソート
+    const sorted = [...filtered].sort((a, b) => {
+      let aValue: number, bValue: number;
+      
+      if (sortBy === 'createdAt') {
+        aValue = new Date(a.createdAt).getTime();
+        bValue = new Date(b.createdAt).getTime();
+      } else if (sortBy === 'reputationScore') {
+        aValue = a.reputationScore;
+        bValue = b.reputationScore;
+      } else {
+        aValue = 0;
+        bValue = 0;
+      }
+      
+      if (sortOrder === 'asc') {
+        return aValue - bValue;
+      } else {
+        return bValue - aValue;
+      }
+    });
+
+    setFilteredUsers(sorted);
+
+    const filteredAuth = authUsers.filter(user =>
+      user.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      user.id.toLowerCase().includes(searchTerm.toLowerCase())
+    );
+    setFilteredAuthUsers(filteredAuth);
+  }, [users, authUsers, searchTerm, sortBy, sortOrder]);
 
   const openBanDialog = (user: AdminUser, action: 'ban' | 'unban') => {
     setSelectedUser(user);

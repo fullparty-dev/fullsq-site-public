@@ -136,7 +136,7 @@ export default function AuthProvider({
     if (!maintenanceInfo && isAuthenticated) {
       fetchMaintenanceInfo();
     }
-  }, [isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isAuthenticated, maintenanceInfo, fetchMaintenanceInfo]);
 
   // BANチェック
   useEffect(() => {
@@ -195,8 +195,9 @@ export default function AuthProvider({
     
     // 認証状態の初期化
     initialize();
+    // shouldSkipAuthはpathnameから計算されるため依存配列に含めない
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [initialize, pathname]); // shouldSkipAuthはpathnameから計算されるため依存配列に含めない
+  }, [initialize, pathname]);
 
   return <>{children}</>;
 }

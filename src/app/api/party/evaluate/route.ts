@@ -328,13 +328,6 @@ async function handlePOST(_request: NextRequest) {
             updatedAt: new Date().toISOString()
           }
         })
-        
-        logger.info('評価カウント更新成功（マッチ履歴）', {
-          targetUserId,
-          rating,
-          newGoodEvaluations,
-          newBadEvaluations
-        });
       } else {
         logger.warn('評価対象のUserGameProfileが存在しません', {
           targetUserId,
@@ -537,8 +530,6 @@ async function handlePOST(_request: NextRequest) {
           }
         });
 
-        // セキュリティログ
-        logger.database('UPDATE', 'parties', { userId: currentUserId, recordCount: 1 });
         logger.userAction('party_ended', currentUserId, 'party', {
           partyId: partyId,
           gameTitle: party.gameTitle,

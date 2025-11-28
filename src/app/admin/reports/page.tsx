@@ -1,7 +1,7 @@
 'use client';
 
 import { BarChart3, TrendingUp, Activity } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -62,7 +62,7 @@ export default function ReportsPage() {
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
-  const fetchAnalytics = async () => {
+  const fetchAnalytics = useCallback(async () => {
     try {
       setLoading(true);
       const token = (await supabase.auth.getSession()).data.session?.access_token;
@@ -88,7 +88,7 @@ export default function ReportsPage() {
     } finally {
       setLoading(false);
     }
-  };
+  }, [toast]);
 
   useEffect(() => {
     if (!isInitialized) return;
@@ -100,7 +100,7 @@ export default function ReportsPage() {
     }
     
     fetchAnalytics();
-  }, [isInitialized, userData, isAuthenticated]); // eslint-disable-line react-hooks/exhaustive-deps
+  }, [isInitialized, userData, isAuthenticated, fetchAnalytics]);
 
   if (!isInitialized || (isAuthenticated && userData === null)) {
     return <LoadingSpinner text="読み込み中..." fullScreen />;

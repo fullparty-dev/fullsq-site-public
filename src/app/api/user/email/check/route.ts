@@ -40,7 +40,6 @@ export async function GET(request: NextRequest) {
       const existingAuthUser = authUsers?.users?.find(u => u.email === email)
 
       if (existingAuthUser) {
-        logger.info('Email exists in Supabase Auth', { email: email })
         return NextResponse.json({
           available: false,
           reason: 'already_taken',
@@ -48,7 +47,6 @@ export async function GET(request: NextRequest) {
         })
       }
 
-      logger.info('Email check completed', { email: email, found: false })
       return NextResponse.json({
         available: true,
         reason: 'available',

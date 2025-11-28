@@ -3,7 +3,7 @@
 export const dynamic = 'force-dynamic';
 
 import { Shield, Calendar, User, Activity } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
 import { Badge } from '@/components/ui/badge';
@@ -53,6 +53,45 @@ export default function AdminLogsPage() {
   const { userData, isInitialized, isAuthenticated } = useAuth();
   const toast = useToast();
 
+  const getAuthToken = useCallback(async () => {
+    const { data: { session } } = await supabase.auth.getSession();
+    return session?.access_token;
+  }, []);
+
+  const fetchLogs = useCallback(async () => {
+    try {
+      setLoading(true);
+      const token = await getAuthToken();
+      if (!token) {
+        toast.error('エラー', '認証トークンが取得できません');
+        return;
+      }
+
+      const params = new URLSearchParams({
+        page: pagination.page.toString(),
+        limit: pagination.limit.toString(),
+        ...(actionFilter !== 'all' && { action: actionFilter })
+      });
+
+      const response = await fetch(`/api/admin/logs?${params}`, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+        },
+      });
+
+      if (response.ok) {
+        const data = await response.json();
+        setLogs(data.logs);
+        setPagination(data.pagination);
+      } else {
+        toast.error('エラー', 'ログ一覧の取得に失敗しました');
+      }
+    } catch (_error) {
+      toast.error('エラー', 'ログ一覧の取得に失敗しました');
+    } finally {
+      setLoading(false);
+    }
+  }, [toast, getAuthToken, pagination.page, pagination.limit, actionFilter]);
 
   // 認証状態の確認と管理者権限チェック
   useEffect(() => {
@@ -72,48 +111,8 @@ export default function AdminLogsPage() {
     if (userData === null && isAuthenticated) return;
     if (userData?.account?.role !== 'admin') return;
     
-    const fetchLogs = async () => {
-      try {
-        setLoading(true);
-        const token = await getAuthToken();
-        if (!token) {
-          toast.error('エラー', '認証トークンが取得できません');
-          return;
-        }
-
-        const params = new URLSearchParams({
-          page: pagination.page.toString(),
-          limit: pagination.limit.toString(),
-          ...(actionFilter !== 'all' && { action: actionFilter })
-        });
-
-        const response = await fetch(`/api/admin/logs?${params}`, {
-          headers: {
-            'Authorization': `Bearer ${token}`,
-          },
-        });
-
-        if (response.ok) {
-          const data = await response.json();
-          setLogs(data.logs);
-          setPagination(data.pagination);
-        } else {
-          toast.error('エラー', 'ログ一覧の取得に失敗しました');
-        }
-      } catch (_error) {
-        toast.error('エラー', 'ログ一覧の取得に失敗しました');
-      } finally {
-        setLoading(false);
-      }
-    };
-
     fetchLogs();
-  }, [pagination.page, actionFilter, isInitialized, userData, isAuthenticated, pagination.limit]); // eslint-disable-line react-hooks/exhaustive-deps
-
-  const getAuthToken = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    return session?.access_token;
-  };
+  }, [pagination.page, actionFilter, isInitialized, userData, isAuthenticated, pagination.limit, fetchLogs]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('ja-JP', {

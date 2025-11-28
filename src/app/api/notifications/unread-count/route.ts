@@ -55,9 +55,6 @@ async function handleGET(request: NextRequest) {
       return acc;
     }, {} as Record<string, number>);
 
-    // セキュリティログ
-    logger.database('SELECT', 'notifications', { userId: user.id, recordCount: 1 });
-    
     // ユーザーアクションログ
     logger.userAction('unread_count_fetched', user.id, 'notification', {
       unreadCount

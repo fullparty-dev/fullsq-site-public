@@ -95,9 +95,6 @@ async function handleGET(request: NextRequest) {
 
 
 
-    // データアクセスログ
-    logger.database('SELECT', 'users', { userId: user.id, recordCount: 1 });
-
     // gameProfileのgameIdsとvcIdsをRecord型に変換
     // PrismaオブジェクトをJSONシリアライズ可能な形式に変換
     try {

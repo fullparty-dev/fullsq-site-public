@@ -72,9 +72,6 @@ async function handleGET(request: NextRequest) {
       prisma.notification.count({ where })
     ]);
 
-    // セキュリティログ
-    logger.database('SELECT', 'notifications', { userId: user.id, recordCount: notifications.length });
-    
     // ユーザーアクションログ
     logger.userAction('notifications_listed', user.id, 'notification', {
       count: notifications.length,
