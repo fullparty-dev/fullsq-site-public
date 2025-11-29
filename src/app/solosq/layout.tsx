@@ -27,3 +27,4 @@ export default function SoloSqLayout({
   return children;
 }
 
+
