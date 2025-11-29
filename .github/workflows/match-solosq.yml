@@ -2,8 +2,8 @@ name: SoloSq Matching
 
 on:
   schedule:
-    # 5分ごとに実行
-    - cron: '*/5 * * * *'
+    # 1時間ごとに実行（毎時40分）
+    - cron: '40 * * * *'
   workflow_dispatch: # 手動実行も可能
 
 jobs:
