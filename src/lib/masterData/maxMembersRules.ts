@@ -31,41 +31,41 @@ export const maxMembersRules: MaxMembersRule[] = [
     "gameId": "OW2",
     "modeId": "casual",
     "maxMembers": 6,
-    "defaultMaxMembers": null
+    "defaultMaxMembers": 5
   },
   {
     "id": "cmgm83s30000bsbnx4tlqov5d",
     "gameId": "OW2",
     "modeId": "other",
     "maxMembers": 6,
-    "defaultMaxMembers": null
+    "defaultMaxMembers": 5
   },
   {
     "id": "cmgm83s2k0009sbnxnw5ezj99",
     "gameId": "OW2",
     "modeId": "rank",
     "maxMembers": 6,
-    "defaultMaxMembers": null
+    "defaultMaxMembers": 5
   },
   {
     "id": "cmgm83s3h000dsbnxfkusuu4p",
     "gameId": "VALO",
     "modeId": "casual",
     "maxMembers": 5,
-    "defaultMaxMembers": null
+    "defaultMaxMembers": 5
   },
   {
     "id": "cmgm83s4g000hsbnx3yhqwsm1",
     "gameId": "VALO",
     "modeId": "other",
     "maxMembers": 5,
-    "defaultMaxMembers": null
+    "defaultMaxMembers": 5
   },
   {
     "id": "cmgm83s40000fsbnxwz11kzne",
     "gameId": "VALO",
     "modeId": "rank",
     "maxMembers": 5,
-    "defaultMaxMembers": null
+    "defaultMaxMembers": 5
   }
 ];

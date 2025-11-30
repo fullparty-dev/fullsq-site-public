@@ -68,13 +68,31 @@ export async function POST(
 
     // メンバーの退出処理（成立済み・未成立に関わらず実行）
     const leftAtTime = new Date();
-    await prisma.partyMember.update({
-      where: { id: memberRecord.id },
-      data: { leftAt: leftAtTime }
+    
+    // 代表者が退出する場合、仲間も一緒に退出させる
+    await prisma.$transaction(async (tx) => {
+      // 代表者の退出処理
+      await tx.partyMember.update({
+        where: { id: memberRecord.id },
+        data: { leftAt: leftAtTime }
+      });
+
+      // この代表者の仲間もすべて退出させる
+      await tx.partyMember.updateMany({
+        where: {
+          representativeMemberId: memberRecord.id,
+          leftAt: null
+        },
+        data: {
+          leftAt: leftAtTime
+        }
+      });
     });
 
-    // 退出後のアクティブメンバー数を再計算
+    // 退出後のアクティブメンバー数を再計算（仲間も含める）
+    // 代表者が退出した場合、仲間も一緒に退出するため、代表者のuserIdを持つすべてのメンバーを除外
     const remainingActiveMembers = activeMembers.filter(m => m.userId !== user.id);
+    // 仲間も含めて計算するため、代表者のuserIdを持つメンバーを除外
     const remainingCount = remainingActiveMembers.length;
 
     // 成立済みパーティの場合はマッチ履歴を作成

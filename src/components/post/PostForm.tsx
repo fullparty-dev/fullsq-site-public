@@ -9,20 +9,20 @@ import {
   ShieldUser,
   Swords,
   Handshake,
-  Settings2,
-  Shapes
+  Settings2
 } from 'lucide-react';
-import Image from 'next/image';
 import React, { useState, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
 
 import PartyCard from '@/components/game/PartyCard';
 import RankRangeSlider from '@/components/game/RankRangeSlider';
+import { CompanionCountSelector } from '@/components/party/CompanionCountSelector';
+import { RoleSelectionSection } from '@/components/party/RoleSelectionSection';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Dialog, DialogContent, DialogTitle, DialogDescription, DialogHeader, DialogFooter } from '@/components/ui/dialog';
 import { Label } from '@/components/ui/label';
-import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
+import Image from 'next/image';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
@@ -137,6 +137,13 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     return [];
   }, [userData?.userDevice, gameMasterData?.devices]);
 
+  // ロールの初期値を取得（全選択）
+  const getDefaultRoles = useCallback((gameId?: string): string[] => {
+    if (!gameId || !gameMasterData) return [];
+    const roles = gameMasterData.roles?.filter(role => role.gameId === gameId) || [];
+    return roles.map(role => role.roleId);
+  }, [gameMasterData]);
+
   const [formData, setFormData] = useState(() => ({
     maxMembers: defaultMaxMembers,
     requireFull: false,
@@ -145,9 +152,15 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     styleTags: [getDefaultStyleTag(gameId)] as string[],
     ageGroup: 'any',
     message: '',
-    roles: [] as string[],
-    rankRange: getDefaultRankRange(gameId) // 動的な全ランク選択
+    roles: getDefaultRoles(gameId), // ロールの初期値は全選択
+    rankRange: getDefaultRankRange(gameId), // 動的な全ランク選択
+    companionCount: 0, // 仲間の数
+    companionRoles: {} as Record<number, string[]> // 仲間のロール { [companionIndex]: string[] }
   }));
+  
+  // 現在ロール選択中のユーザー（'representative' | 'companion-1' | 'companion-2' | ...）
+  // 初期値は代表者
+  const [selectedUserForRole, setSelectedUserForRole] = useState<'representative' | `companion-${number}` | null>('representative');
 
   // ユーザーのデバイスを初期値として設定（初回のみ）
   useEffect(() => {
@@ -170,14 +183,16 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
     const newDefaultMaxMembers = getDefaultMaxMembers(gameId, modeId);
     const newDefaultRankRange = getDefaultRankRange(gameId);
     const newDefaultStyleTag = getDefaultStyleTag(gameId);
+    const newDefaultRoles = getDefaultRoles(gameId);
     setFormData(prev => ({
       ...prev,
       maxMembers: newDefaultMaxMembers,
       rankRange: newDefaultRankRange,
       styleTags: [newDefaultStyleTag],
-      ageGroup: 'any' // 年齢スタンスもリセット
+      ageGroup: 'any', // 年齢スタンスもリセット
+      roles: newDefaultRoles // ロールも全選択にリセット
     }));
-  }, [gameId, modeId, getDefaultMaxMembers, getDefaultRankRange, getDefaultStyleTag]);
+  }, [gameId, modeId, getDefaultMaxMembers, getDefaultRankRange, getDefaultStyleTag, getDefaultRoles]);
 
 
 
@@ -198,7 +213,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   const gameRoles = gameId && gameMasterData ? 
     gameMasterData.roles?.filter(role => role.gameId === gameId) ?? [] : [];
 
-  // 役割の追加/削除
+  // 役割の追加/削除（代表者用）
   const toggleRole = (role: string) => {
     setFormData(prev => ({
       ...prev,
@@ -207,7 +222,24 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
         : [...prev.roles, role]
     }));
   };
-
+  
+  // 仲間の役割の追加/削除
+  const toggleCompanionRole = (companionIndex: number, role: string) => {
+    setFormData(prev => {
+      const companionRoles = prev.companionRoles[companionIndex] || [];
+      const newCompanionRoles = {
+        ...prev.companionRoles,
+        [companionIndex]: companionRoles.includes(role)
+          ? companionRoles.filter(r => r !== role)
+          : [...companionRoles, role]
+      };
+      return {
+        ...prev,
+        companionRoles: newCompanionRoles
+      };
+    });
+  };
+  
   const [showPreviewModal, setShowPreviewModal] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [submitStatus, setSubmitStatus] = useState<{ type: 'success'; message: string } | null>(null);
@@ -315,10 +347,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       validationErrors.push('対応デバイスを最低1つ選択してください');
     }
 
-    // ロールが必須のゲームの場合は希望ロールが必須
-    if (game?.requiresRoles && formData.roles.length === 0) {
-      validationErrors.push('希望ロールを最低1つ選択してください');
-    }
+    // ロールが必須のゲームの場合は希望ロールが必須（モーダル内でチェックするため、ここではチェックしない）
+    // モーダル内でロール選択を行うため、フォーム送信時にはチェックしない
 
     // ランクレンジが必須のモードの場合は必須
     const gameMode = gameMasterData?.modes?.find(m => m.gameId === gameId && m.modeId === modeId);
@@ -353,6 +383,19 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   };
 
   const handleConfirmPost = async () => {
+    // モーダル内でのバリデーションチェック（ロールが必須のゲームの場合）
+    if (game?.requiresRoles && formData.roles.length === 0) {
+      setHasValidationError(true);
+      setErrorToastMessage('希望ロールを最低1つ選択してください');
+      setShowErrorToast(true);
+      setTimeout(() => setShowErrorToast(false), 3000);
+      return;
+    }
+    
+    // バリデーション成功時はエラーをリセット
+    setHasValidationError(false);
+    setShowErrorToast(false);
+    
     setIsSubmitting(true);
     setSubmitStatus(null);
     onSubmittingChange?.(true); // 投稿処理開始を通知
@@ -386,7 +429,11 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
           const gameRanks = gameMasterData.ranks?.filter(rank => rank.gameId === gameId).sort((a, b) => a.order - b.order) || [];
           return gameRanks[index]?.rankId || '';
         }).filter(Boolean) : undefined,
-        startTime: getStartTimeIso() // ISO形式の開始時間をAPIに送信
+        startTime: getStartTimeIso(), // ISO形式の開始時間をAPIに送信
+        companionCount: formData.companionCount || 0, // 仲間の数
+        companionRoles: Object.fromEntries(
+          Object.entries(formData.companionRoles || {}).map(([key, value]) => [key.toString(), value])
+        ) // 仲間のロール { [companionIndex]: string[] } - キーを文字列に変換
       };
 
       // パーティ作成APIを呼び出し
@@ -476,10 +523,8 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
         validationErrors.push('対応デバイスを最低1つ選択してください');
       }
 
-      // VALORANTとOW2の場合は希望ロールが必須
-      if (game?.requiresRoles && formData.roles.length === 0) {
-        validationErrors.push('希望ロールを最低1つ選択してください');
-      }
+      // ロールが必須のゲームの場合は希望ロールが必須（モーダル内でチェックするため、ここではチェックしない）
+      // モーダル内でロール選択を行うため、フォーム送信時にはチェックしない
 
       // ランクレンジが必須のモードの場合は必須
       const gameModeForValidation = gameMasterData?.modes?.find(m => m.gameId === gameId && m.modeId === modeId);
@@ -511,7 +556,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
       setShowErrorToast(false);
       setShowPreviewModal(true);
     }
-  }), [formData, gameId, modeId, game?.requiresRoles, gameMasterData?.modes]);
+  }), [formData, gameId, modeId, gameMasterData?.modes]);
 
   // ゲーム関連データは静的ファイルから直接取得されるため、常に利用可能
   // 静的ファイルから直接取得されるため、常に利用可能
@@ -566,61 +611,6 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
               </div>
             )}
 
-            {/* 希望ロール - ロールがあるゲームのみ表示 */}
-            {gameRoles.length > 0 && (
-              <div className="space-y-2">
-                <Label className={`${isMobile ? 'text-xs' : 'text-sm'} flex items-center gap-2`}>
-                  <Shapes className="h-4 w-4" />
-                  希望ロール
-                  <span className="text-[hsl(var(--state-error))] ml-1">*</span>
-                </Label>
-                <div className={`grid gap-2 ${gameRoles.length <= 3 ? `grid-cols-${gameRoles.length}` : 'grid-cols-2'} ${formData.roles.length === 0 && hasValidationError ? 'border border-[hsl(var(--state-error-border))] rounded-lg p-2 bg-[hsl(var(--state-error-bg))]' : ''}`}>
-                  {gameRoles
-                    .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
-                    .map((role) => {
-                    const isSelected = formData.roles.includes(role.roleId);
-                    return (
-                      <Badge
-                        key={role.id}
-                        variant={isSelected ? "filterSelected" : "filter"}
-                        className={`cursor-pointer ${isMobile ? 'px-2 py-1.5' : 'px-3 py-2'} flex items-center justify-center`}
-                        onClick={() => toggleRole(role.roleId)}
-                      >
-                        {role.iconType === 'material' || role.iconType === 'svg' ? (
-                          game?.roleIconType === 'valorant' ? (
-                            <ValorantRoleIcon 
-                              roleId={role.roleId} 
-                              size={16}
-                              className="mr-1" 
-                            />
-                          ) : (
-                            <RoleIcon 
-                              roleId={role.roleId} 
-                              size={16}
-                              className="mr-1" 
-                            />
-                          )
-                        ) : (
-                          <Image 
-                            src={role.iconUrl || ''} 
-                            alt={role.name} 
-                            width={16} 
-                            height={16} 
-                            className={`${isMobile ? "h-3 w-3" : "h-4 w-4"} mr-1`} 
-                          />
-                        )}
-                        <span className={isMobile ? "text-xs" : "text-sm"}>{role.name}</span>
-                      </Badge>
-                    );
-                  })}
-                </div>
-                {formData.roles.length === 0 && hasValidationError && (
-                  <p className="text-[hsl(var(--state-error))] text-xs">
-                    希望ロールを最低1つ選択してください
-                  </p>
-                )}
-              </div>
-            )}
 
             {/* 最大メンバー数・成立条件 */}
             <div className="grid grid-cols-2 gap-4">
@@ -855,7 +845,35 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
               </div>
             )}
             
-            {/* プレビュー内容 */}
+            {/* 仲間数選択 */}
+            <CompanionCountSelector
+              value={formData.companionCount}
+              onChange={(newCount) => {
+                setFormData(prev => {
+                  const remainingSlots = prev.maxMembers - 1;
+                  const newCompanionCount = Math.min(remainingSlots, newCount, 10);
+                  // 新しく追加された仲間のロールを全選択に設定
+                  const newCompanionRoles = { ...prev.companionRoles };
+                  if (newCompanionCount > prev.companionCount) {
+                    // 新しく追加された仲間のインデックス
+                    const newCompanionIndex = newCompanionCount;
+                    // 全ロールを取得
+                    const gameRoles = gameMasterData?.roles?.filter(role => role.gameId === gameId) || [];
+                    const allRoleIds = gameRoles.map(role => role.roleId);
+                    newCompanionRoles[newCompanionIndex] = allRoleIds;
+                  }
+                  return {
+                    ...prev,
+                    companionCount: newCompanionCount,
+                    companionRoles: newCompanionRoles
+                  };
+                });
+              }}
+              maxCount={formData.maxMembers - 1}
+              disabled={isSubmitting}
+            />
+            
+            {/* プレビュー内容（カード） */}
             <div className="flex justify-center">
               {(() => {
                 const previewParty = generatePreviewParty();
@@ -875,26 +893,84 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
                         name: userData?.name || 'あなた',
                         displayID: userData?.displayID || 'あなた'
                       },
-                      members: [{
-                        id: 'preview-host-member',
-                        userId: user?.id || 'current-user',
-                        roles: formData.roles,
-                        user: {
-                          id: user?.id || 'current-user',
-                          name: userData?.name || 'あなた',
-                          displayID: userData?.displayID || 'あなた',
-                          avatarUrl: getImageUrl(userData?.avatarUrl, 'AVATAR')
-                        }
-                      }],
-                      memberCount: 1,
+                      members: [
+                        {
+                          id: 'preview-host-member',
+                          userId: user?.id || 'current-user',
+                          roles: formData.roles,
+                          isCompanion: false,
+                          user: {
+                            id: user?.id || 'current-user',
+                            name: userData?.name || 'あなた',
+                            displayID: userData?.displayID || 'あなた',
+                            avatarUrl: getImageUrl(userData?.avatarUrl, 'AVATAR')
+                          }
+                        },
+                        // 仲間のメンバーを追加
+                        ...Array.from({ length: formData.companionCount }, (_, i) => ({
+                          id: `preview-companion-${i + 1}`,
+                          userId: user?.id || 'current-user',
+                          roles: formData.companionRoles[i + 1] || formData.roles, // 仲間のロールがあれば使用、なければ代表者のロール
+                          isCompanion: true,
+                          companionIndex: i + 1,
+                          representativeMemberId: 'preview-host-member',
+                          user: {
+                            id: user?.id || 'current-user',
+                            name: userData?.name || 'あなた',
+                            displayID: userData?.displayID || 'あなた',
+                            avatarUrl: getImageUrl(userData?.avatarUrl, 'AVATAR')
+                          }
+                        }))
+                      ],
+                      memberCount: 1 + formData.companionCount,
                       partyStatus: 'open' as const,
                       recruitmentStatus: 'available' as const
                     }}
                     currentUserId={user?.id || 'current-user'}
+                    onMemberClick={(_memberId, isCompanion, companionIndex) => {
+                      if (isCompanion && companionIndex) {
+                        setSelectedUserForRole(`companion-${companionIndex}`);
+                        // 仲間のロールが未設定の場合は代表者のロールを初期値として設定
+                        if (!formData.companionRoles[companionIndex]) {
+                          setFormData(prev => ({
+                            ...prev,
+                            companionRoles: {
+                              ...prev.companionRoles,
+                              [companionIndex]: [...prev.roles]
+                            }
+                          }));
+                        }
+                      } else {
+                        setSelectedUserForRole('representative');
+                      }
+                    }}
+                    selectedMemberId={
+                      selectedUserForRole === 'representative' 
+                        ? 'preview-host-member' 
+                        : selectedUserForRole?.startsWith('companion-')
+                          ? `preview-${selectedUserForRole}`
+                          : null
+                    }
                   />
                 );
               })()}
             </div>
+            
+            {/* 希望ロール選択 - ロールがあるゲームのみ表示 */}
+            {gameRoles.length > 0 && (
+              <RoleSelectionSection
+                gameRoles={gameRoles}
+                selectedUserForRole={selectedUserForRole}
+                selectedRoles={formData.roles}
+                companionRoles={formData.companionRoles}
+                onRoleToggle={toggleRole}
+                onCompanionRoleToggle={toggleCompanionRole}
+                userName={userData?.name || 'あなた'}
+                gameId={gameId || ''}
+                gameMasterData={gameMasterData}
+                hasValidationError={hasValidationError}
+              />
+            )}
           </div>
 
           <DialogFooter className="flex gap-2">

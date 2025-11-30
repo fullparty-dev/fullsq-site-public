@@ -3,7 +3,6 @@
 import { 
   Clock, 
   Users, 
-  Crown, 
   Headset, 
   Gamepad2,
   Swords,
@@ -14,7 +13,7 @@ import Image from 'next/image';
 import Link from 'next/link';
 import React from 'react';
 
-import { SmartAvatar } from '@/components/ui/avatar';
+import { MemberAvatar } from '@/components/ui/member-avatar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader } from '@/components/ui/card';
 import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
@@ -31,6 +30,8 @@ interface PartyCardUIProps extends PartyCardProps {
   previewRoles?: string[]; // プレビュー用のロール選択
   isJoinPreview?: boolean; // 参加確認モーダル用のプレビューフラグ
   currentUserId?: string; // 現在のユーザーID
+  onMemberClick?: (memberId: string, isCompanion: boolean, companionIndex?: number | null) => void; // メンバーアイコンクリックハンドラー
+  selectedMemberId?: string | null; // 選択中のメンバーID
 }
 
 const PartyCard = React.memo(function PartyCard({
@@ -38,17 +39,26 @@ const PartyCard = React.memo(function PartyCard({
   onJoinParty,
   className = '',
   previewRoles: _previewRoles = [],
-  isJoinPreview = false,
-  currentUserId
+  currentUserId,
+  onMemberClick,
+  selectedMemberId
 }: PartyCardUIProps) {
   const { data: gameMasterData } = useGameMasterData();
 
   // ゲーム関連データは静的ファイルから直接取得されるため、常に利用可能
   
   // 参加者データの取得（party.members > 空配列の順で優先）
-  const allMembers: Array<{ id: string; userId: string; user: { id: string; name: string; displayID: string; avatarUrl?: string } }> = party.members || [];
+  const allMembers: Array<{ 
+    id: string; 
+    userId: string; 
+    isCompanion?: boolean;
+    companionIndex?: number | null;
+    representativeMemberId?: string | null;
+    roles?: string[];
+    user: { id: string; name: string; displayID: string; avatarUrl?: string } 
+  }> = party.members || [];
   
-  // leftAtがnullまたはundefinedのメンバーのみをカウントし、ホストを先頭にソート
+  // leftAtがnullまたはundefinedのメンバーのみをカウントし、代表者と仲間に分ける
   const activeMembers = allMembers
     .filter((member) => {
       // APIレスポンスの構造に合わせて型チェック
@@ -61,26 +71,65 @@ const PartyCard = React.memo(function PartyCard({
       }
       // leftAtフィールドが存在しない場合はアクティブとみなす（プレビュー用）
       return true;
-    })
-    .sort((a: { id: string; userId: string; user: { id: string; name: string; displayID: string; avatarUrl?: string } }, b: { id: string; userId: string; user: { id: string; name: string; displayID: string; avatarUrl?: string } }) => {
-      // ホストを先頭にソート
-      const aUserId = a.user?.id || a.id;
-      const bUserId = b.user?.id || b.id;
-      
-      if (aUserId === party.hostId) return -1;
-      if (bUserId === party.hostId) return 1;
-      return 0;
     });
 
-  // 参加確認モーダル用のプレビューメンバー
-  const previewMembers = activeMembers;
+  // 代表者と仲間に分ける
+  const representatives = activeMembers.filter(m => !m.isCompanion);
+  const companions = activeMembers.filter(m => m.isCompanion);
 
-  const emptySlots = party.maxMembers - (isJoinPreview ? previewMembers.length : activeMembers.length);
-  const isCurrentUserInParty = currentUserId ? activeMembers.some(member => {
+  // 代表者ごとに仲間をグループ化し、表示用のメンバーリストを作成
+  // 代表者とその仲間を順番に並べる（代表者 → 仲間1 → 仲間2...）
+  const displayMembers: Array<{
+    member: typeof activeMembers[0];
+    displayName: string;
+    isCompanion: boolean;
+  }> = [];
+
+  // 代表者を先に処理（ホストを先頭に）
+  const sortedRepresentatives = [...representatives].sort((a, b) => {
+    const aUserId = a.user?.id || a.id;
+    const bUserId = b.user?.id || b.id;
+    
+    if (aUserId === party.hostId) return -1;
+    if (bUserId === party.hostId) return 1;
+    return 0;
+  });
+
+  sortedRepresentatives.forEach(representative => {
+    // 代表者を追加
+    displayMembers.push({
+      member: representative,
+      displayName: representative.user?.name || '',
+      isCompanion: false
+    });
+
+    // この代表者の仲間を追加
+    const representativeCompanions = companions
+      .filter(c => c.representativeMemberId === representative.id)
+      .sort((a, b) => (a.companionIndex || 0) - (b.companionIndex || 0));
+    
+    representativeCompanions.forEach(companion => {
+      const representativeName = representative.user?.name || '';
+      displayMembers.push({
+        member: companion,
+        displayName: `${representativeName}の仲間${companion.companionIndex}`,
+        isCompanion: true
+      });
+    });
+  });
+
+  // 参加確認モーダル用のプレビューメンバー
+  const previewMembers = displayMembers;
+
+  // メンバー数（代表者+仲間）を計算
+  const totalMemberCount = displayMembers.length;
+  
+  const emptySlots = party.maxMembers - totalMemberCount;
+  const isCurrentUserInParty = currentUserId ? displayMembers.some(({ member }) => {
     const userId = member.user?.id || member.id;
-    return userId === currentUserId;
+    return userId === currentUserId && !member.isCompanion; // 代表者のみチェック
   }) : false;
-  const isPartyFull = activeMembers.length >= party.maxMembers;
+  const isPartyFull = totalMemberCount >= party.maxMembers;
 
   // 開始時刻のフォーマット（15分刻み）
   const formatStartTime = (startAt: string) => {
@@ -315,33 +364,71 @@ const PartyCard = React.memo(function PartyCard({
         {/* メンバー表示 */}
         <div className="flex items-center gap-2">
           <div className="flex gap-1">
-            {previewMembers.map((member: { id: string; userId: string; roles?: string[]; user: { id: string; name: string; displayID: string; avatarUrl?: string } }) => {
-              // APIレスポンスの構造に合わせてプロパティアクセス
+            {previewMembers.map(({ member, displayName, isCompanion }) => {
+              // メンバーの情報を取得
               const userId = member.user?.id || member.id;
               const userDisplayId = member.user?.displayID || '';
-              const userName = member.user?.name || '';
-              const userAvatarUrl = member.user?.avatarUrl;
+              const userName = displayName;
+              // 仲間の場合は代表者のアイコンを使用
+              const userAvatarUrl = isCompanion 
+                ? (representatives.find(r => r.id === member.representativeMemberId)?.user?.avatarUrl || member.user?.avatarUrl)
+                : member.user?.avatarUrl;
               const userRoles: string[] = member.roles || [];
               
               if (!userId || !userName) return null;
               
+              // 選択中のメンバーかどうかを判定
+              const isSelected = selectedMemberId === member.id || 
+                (selectedMemberId === 'representative' && !isCompanion && userId === party.hostId) ||
+                (selectedMemberId?.startsWith('companion-') && isCompanion && member.companionIndex && 
+                 selectedMemberId === `companion-${member.companionIndex}`);
+              
               return (
                 <div key={member.id} className="flex flex-col items-center gap-1">
                   <div className="relative group">
-                    <Link
-                      href={`/profile/${userDisplayId || userId}`}
-                      className="block"
-                    >
-                      <SmartAvatar 
-                        src={userAvatarUrl || null} 
-                        alt={userName} 
-                        className="h-10 w-10 border-2 border-[hsl(var(--ui-white))]"
-                        size={40}
-                      />
-                      {userId === party.hostId && (
-                        <Crown className="absolute -top-1 -left-1 h-4 w-4 text-[hsl(var(--state-warning))] bg-card-highlight rounded-full p-0.5" />
-                      )}
-                    </Link>
+                    {onMemberClick ? (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          if (isCompanion && member.companionIndex) {
+                            onMemberClick(member.id, true, member.companionIndex);
+                          } else if (!isCompanion) {
+                            onMemberClick(member.id, false);
+                          }
+                        }}
+                        className={`block transition-all ${
+                          isSelected 
+                            ? 'ring-2 ring-red-500 rounded-full' 
+                            : 'hover:opacity-80'
+                        }`}
+                      >
+                        <MemberAvatar
+                          avatarUrl={userAvatarUrl ?? null}
+                          name={userName}
+                          isCompanion={isCompanion}
+                          companionIndex={member.companionIndex}
+                          isHost={!isCompanion && userId === party.hostId}
+                          showBorder={true}
+                          size={40}
+                        />
+                      </button>
+                    ) : (
+                      <Link
+                        href={isCompanion ? '#' : `/profile/${userDisplayId || userId}`}
+                        className={isCompanion ? 'block cursor-default' : 'block'}
+                        {...(isCompanion ? { onClick: (e: React.MouseEvent<HTMLAnchorElement>) => e.preventDefault() } : {})}
+                      >
+                        <MemberAvatar
+                          avatarUrl={userAvatarUrl ?? null}
+                          name={userName}
+                          isCompanion={isCompanion}
+                          companionIndex={member.companionIndex ?? null}
+                          isHost={!isCompanion && userId === party.hostId}
+                          onClick={isCompanion ? undefined : () => { window.location.href = `/profile/${userDisplayId || userId}`; }}
+                          size={40}
+                        />
+                      </Link>
+                    )}
                   </div>
                   {/* ロールアイコン - ユーザーアイコンの下に表示 */}
                   {userRoles.length > 0 && (
@@ -394,6 +481,12 @@ const PartyCard = React.memo(function PartyCard({
                       })()}
                     </div>
                   )}
+                  {/* 選択中のメンバーのロールアイコンの下に上向き矢印を表示（赤色） */}
+                  {isSelected && selectedMemberId && (
+                    <div className="flex justify-center mt-1">
+                      <div className="w-0 h-0 border-l-[8px] border-r-[8px] border-b-[12px] border-l-transparent border-r-transparent border-b-red-500"></div>
+                    </div>
+                  )}
                 </div>
               );
             })}
@@ -407,7 +500,7 @@ const PartyCard = React.memo(function PartyCard({
             ))}
           </div>
           <div className="flex items-center gap-1 text-sm text-muted-foreground">
-            <span>{previewMembers.length}</span>
+            <span>{totalMemberCount}</span>
             <span>/</span>
             <span>{party.maxMembers}</span>
           </div>

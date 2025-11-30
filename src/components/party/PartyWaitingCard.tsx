@@ -177,8 +177,11 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, onRef
     }
   }, [party.id, unreadCount]);
 
-  // アクティブメンバー数を計算（party.memberCountを使用）
-  const activeMemberCount = party.memberCount || (party.members || []).length;
+  // アクティブメンバー数を計算（代表者制に対応）
+  // party.memberCountが正しく設定されている場合はそれを使用、そうでなければmembersの長さを使用
+  // 代表者制では、代表者と仲間の両方がmembersに含まれているため、lengthで正しくカウントされる
+  // APIから取得されるparty.memberCountは既にleftAtでフィルタリング済みなので、それを優先使用
+  const activeMemberCount = party.memberCount ?? (party.members || []).length;
 
   // 開始時間の判定
   const isStartTimeReached = () => {
@@ -213,12 +216,27 @@ export default function PartyWaitingCard({ party, onLeaveParty, partyCard, onRef
     ? activeMemberCount === party.maxMembers && isStartTimeReached()
     : activeMemberCount >= 2 && isStartTimeReached();
 
-
-
-  // パーティが成立している場合は何も表示しない（ID交換画面に移行）
-  if (isPartyEstablished && isStartTimeReached()) {
-    return null;
+  // デバッグログ
+  if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
+    // eslint-disable-next-line no-console
+    console.log('[PartyWaitingCard] Party status check', {
+      partyId: party.id,
+      activeMemberCount,
+      maxMembers: party.maxMembers,
+      requireFull: party.requireFull,
+      isStartTimeReached: isStartTimeReached(),
+      isPartyEstablished,
+      members: party.members?.map(m => ({ 
+        userId: m.userId, 
+        isCompanion: (m as { isCompanion?: boolean }).isCompanion
+      })) || []
+    });
   }
+
+  // PartyStatusManagerでhasBeenEstablishedに基づいてID交換画面/待機画面を切り替えるため、
+  // ここではnullを返さない（常に待機画面を表示する）
+  // PartyStatusManagerがhasBeenEstablished=trueの場合はPartyIdExchangeCardを表示するため、
+  // このコンポーネントは呼ばれないはず
 
   // 待機状態の判定
   const isWaitingForTime = !isStartTimeReached();

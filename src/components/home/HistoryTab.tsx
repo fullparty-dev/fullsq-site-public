@@ -10,7 +10,7 @@ import {
 import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 
 import { ProtectedAuthGuard } from '@/components/ui/auth-guard';
-import { SmartAvatar } from '@/components/ui/avatar';
+import { MemberAvatar } from '@/components/ui/member-avatar';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button'
 import { Card, CardContent } from '@/components/ui/card';
@@ -38,17 +38,71 @@ export default function HistoryTab() {
     return matchHistory.map(match => {
       if (!match.party?.members) return null;
       
-      // 自分以外のメンバーを遭遇順（参加順）でソート
-      const otherMembers = match.party.members
-        .filter(member => member.userId !== user?.id)
-        .sort((a, b) => new Date(a.joinedAt).getTime() - new Date(b.joinedAt).getTime());
+      // 自分以外のメンバーを取得
+      const allOtherMembers = match.party.members.filter(member => member.userId !== user?.id);
+      
+      // 代表者と仲間に分ける
+      const representatives = allOtherMembers.filter(m => {
+        const memberWithCompanion = m as typeof m & { isCompanion?: boolean };
+        return !memberWithCompanion.isCompanion;
+      });
+      const companions = allOtherMembers.filter(m => {
+        const memberWithCompanion = m as typeof m & { isCompanion?: boolean };
+        return memberWithCompanion.isCompanion === true;
+      });
+      
+      // 代表者ごとに仲間をグループ化し、表示用のメンバーリストを作成
+      const displayMembers: Array<{
+        member: typeof allOtherMembers[0];
+        displayName: string;
+        isCompanion: boolean;
+        representativeName?: string;
+      }> = [];
+      
+      // 代表者を参加順でソート
+      const sortedRepresentatives = [...representatives].sort((a, b) => 
+        new Date(a.joinedAt).getTime() - new Date(b.joinedAt).getTime()
+      );
+      
+      sortedRepresentatives.forEach(representative => {
+        // 代表者を追加
+        displayMembers.push({
+          member: representative,
+          displayName: representative.user.name,
+          isCompanion: false
+        });
+        
+        // この代表者の仲間を追加
+        const representativeCompanions = companions
+          .filter(c => {
+            const companionWithRep = c as typeof c & { representativeMemberId?: string | null };
+            const repWithId = representative as typeof representative & { id: string };
+            return companionWithRep.representativeMemberId === repWithId.id;
+          })
+          .sort((a, b) => {
+            const aWithIndex = a as typeof a & { companionIndex?: number | null };
+            const bWithIndex = b as typeof b & { companionIndex?: number | null };
+            return (aWithIndex.companionIndex || 0) - (bWithIndex.companionIndex || 0);
+          });
+        
+        representativeCompanions.forEach(companion => {
+          const representativeName = representative.user.name;
+          const companionWithIndex = companion as typeof companion & { companionIndex?: number | null };
+          displayMembers.push({
+            member: companion,
+            displayName: `${representativeName}の仲間${companionWithIndex.companionIndex || ''}`,
+            isCompanion: true,
+            representativeName: representativeName
+          });
+        });
+      });
       
       return {
         matchId: match.id,
         gameTitle: match.gameTitle,
         startAt: match.startAt,
         endedAt: match.endedAt,
-        members: otherMembers
+        members: displayMembers
       };
     }).filter(Boolean);
   }, [matchHistory, user?.id]);
@@ -276,34 +330,39 @@ export default function HistoryTab() {
                 </div>
                 
                 {/* メンバーリスト */}
-                {match.members.map((member) => {
+                {match.members.map((displayMember) => {
                   // 評価機能は一時的に無効化されています
-                  // const currentRating = evaluations[member.userId] || null;
+                  // const currentRating = evaluations[displayMember.member.userId] || null;
+                  
+                  const isCompanion = displayMember.isCompanion;
                   
                   return (
-                    <Card key={member.userId}>
+                    <Card key={displayMember.member.id}>
                       <CardContent className="p-3">
                         <div className="flex items-center justify-between">
                           <div className="flex items-center space-x-3">
-                            <SmartAvatar 
-                              src={member.user.avatarUrl || null} 
-                              alt={member.user.name}
-                              className="h-10 w-10 cursor-pointer"
+                            <MemberAvatar
+                              avatarUrl={displayMember.member.user.avatarUrl}
+                              name={displayMember.displayName}
+                              isCompanion={isCompanion}
+                              companionIndex={(displayMember.member as typeof displayMember.member & { companionIndex?: number | null }).companionIndex}
+                              onClick={isCompanion ? undefined : () => window.location.href = `/profile/${displayMember.member.user.displayID}`}
                               size={40}
-                              onClick={() => window.location.href = `/profile/${member.user.displayID}`}
                             />
                             <div>
                               <div className="flex items-center space-x-2">
                                 <span 
-                                  className="font-medium cursor-pointer text-sm"
-                                  onClick={() => window.location.href = `/profile/${member.user.displayID}`}
+                                  className={`font-medium text-sm ${isCompanion ? '' : 'cursor-pointer'}`}
+                                  onClick={isCompanion ? undefined : () => window.location.href = `/profile/${displayMember.member.user.displayID}`}
                                 >
-                                  {member.user.name}
+                                  {displayMember.displayName}
                                 </span>
                               </div>
-                              <div className="text-xs text-muted-foreground">
-                                @{member.user.displayID}
-                              </div>
+                              {!isCompanion && (
+                                <div className="text-xs text-muted-foreground">
+                                  @{displayMember.member.user.displayID}
+                                </div>
+                              )}
                             </div>
                           </div>
                           

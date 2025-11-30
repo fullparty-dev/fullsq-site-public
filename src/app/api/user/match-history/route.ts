@@ -30,7 +30,14 @@ async function handleGET(request: NextRequest) {
         party: {
           include: {
             members: {
-              include: {
+              select: {
+                id: true,
+                userId: true,
+                joinedAt: true,
+                leftAt: true,
+                isCompanion: true,
+                companionIndex: true,
+                representativeMemberId: true,
                 user: {
                   select: {
                     id: true,

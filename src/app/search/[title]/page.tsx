@@ -1,8 +1,6 @@
 'use client';
 
 
-import { Shapes } from 'lucide-react';
-import Image from 'next/image';
 import { useSearchParams, useRouter } from 'next/navigation';
 import { use } from 'react';
 import { useEffect, useState, useCallback } from 'react';
@@ -12,20 +10,21 @@ import PartyCard from '@/components/game/PartyCard';
 import GameSelectionScreen from '@/components/game/GameSelectionScreen';
 import PartyList from '@/components/search/PartyList';
 import SearchHeader from '@/components/search/SearchHeader';
+import { CompanionCountSelector } from '@/components/party/CompanionCountSelector';
+import { RoleSelectionSection } from '@/components/party/RoleSelectionSection';
 import { AuthRequiredDialog } from '@/components/ui/auth-required-dialog';
-import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { CreatePartyButton } from '@/components/ui/create-party-button';
 import { Dialog, DialogContent, DialogTitle, DialogDescription } from '@/components/ui/dialog';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { PartyLimitDialog } from '@/components/ui/party-limit-dialog';
 import { RefreshSpinner } from '@/components/ui/refresh-spinner';
-import { RoleIcon, ValorantRoleIcon } from '@/components/ui/role-icons';
 import { useToast } from '@/components/ui/toast';
 import { useAuth } from '@/hooks/useAuth';
 import { useGameMasterData } from '@/hooks/useGameMasterData';
 import { usePartyStatus } from '@/hooks/usePartyStatus';
 import { getParties, joinParty, type PartyWithDetails } from '@/lib/api/parties';
+import { getImageUrl } from '@/lib/constants/defaultImages';
 import { useGameStore } from '@/store/useGameStore';
 
 export default function SearchPage({ params }: { params: Promise<{ title: string }> }) {
@@ -35,7 +34,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const router = useRouter();
   const urlMode = searchParams.get('mode');
   const urlStartTime = searchParams.get('start') || 'now';
-  const { isAuthenticated, user } = useAuth();
+  const { isAuthenticated, user, userData } = useAuth();
   const { data: gameMasterData } = useGameMasterData();
   const { refetch: refetchPartyStatus } = usePartyStatus();
   const [isJoinConfirmDialogOpen, setIsJoinConfirmDialogOpen] = useState(false);
@@ -48,9 +47,12 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
   const [error, setError] = useState<string | null>(null);
   const toast = useToast();
   const [isJoining, setIsJoining] = useState(false); // 参加処理中の状態を追加
-  const [selectedRoles, setSelectedRoles] = useState<string[]>([]); // 選択されたロール（複数）
+  const [selectedRoles, setSelectedRoles] = useState<string[]>([]); // 代表者のロール
+  const [companionRoles, setCompanionRoles] = useState<Record<number, string[]>>({}); // 仲間のロール { [companionIndex]: string[] }
+  const [selectedUserForRole, setSelectedUserForRole] = useState<'representative' | `companion-${number}` | null>('representative'); // 現在ロール選択中のユーザー（初期値は代表者）
   const [isRefreshing, setIsRefreshing] = useState(false); // 手動更新中の状態
   const [onlineUsers, setOnlineUsers] = useState<number | null>(null); // オンライン数
+  const [companionCount, setCompanionCount] = useState(0); // 仲間の数
 
   // オンライン数を取得する関数
   const fetchOnlineUsers = useCallback(async () => {
@@ -173,7 +175,12 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
     }
     
     setSelectedParty(party);
-    setSelectedRoles([]); // ロール選択をリセット
+    // ロールの初期値を全選択に設定
+    const gameRoles = gameMasterData?.roles?.filter(role => role.gameId === title) || [];
+    const allRoleIds = gameRoles.map(role => role.roleId);
+    setSelectedRoles(allRoleIds);
+    setCompanionRoles({}); // 仲間のロールをリセット
+    setSelectedUserForRole('representative'); // 初期値は代表者
     setIsJoinConfirmDialogOpen(true);
   };
 
@@ -195,7 +202,11 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       // 追加情報が必要な場合は、trackButtonClickのパラメータに含める
 
       const result = await joinParty(selectedParty.id, {
-        roles: selectedRoles
+        roles: selectedRoles,
+        companionCount: companionCount,
+        companionRoles: Object.fromEntries(
+          Object.entries(companionRoles).map(([key, value]) => [key.toString(), value])
+        ) // 仲間のロール { [companionIndex]: string[] } - キーを文字列に変換
       });
 
       if (!result.success) {
@@ -209,6 +220,9 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       setIsJoinConfirmDialogOpen(false);
       setSelectedParty(null);
       setSelectedRoles([]); // ロール選択もリセット
+      setCompanionRoles({}); // 仲間のロールもリセット
+      setSelectedUserForRole('representative'); // 選択中のユーザーもリセット（代表者に戻す）
+      setCompanionCount(0); // 仲間数もリセット
 
       // /homeに遷移
       router.push('/home/participating');
@@ -225,6 +239,9 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
       setIsJoinConfirmDialogOpen(false);
       setSelectedParty(null);
       setSelectedRoles([]); // ロール選択もリセット
+      setCompanionRoles({}); // 仲間のロールもリセット
+      setSelectedUserForRole('representative'); // 選択中のユーザーもリセット（代表者に戻す）
+      setCompanionCount(0); // 仲間数もリセット
     } finally {
       setIsJoining(false); // 参加処理終了
     }
@@ -532,17 +549,27 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                       displayID: party.host?.displayID || 'unknown',
                       ...(party.host?.avatarUrl && { avatarUrl: party.host.avatarUrl })
                     },
-                    members: (party.members || []).map(member => ({
-                      id: member.id,
-                      userId: member.userId,
-                      ...(member.roles && { roles: member.roles }),
-                      user: {
-                        id: member.user?.id || member.userId,
-                        name: member.user?.name || 'Unknown',
-                        displayID: member.user?.displayID || 'unknown',
-                        ...(member.user?.avatarUrl && { avatarUrl: member.user.avatarUrl })
-                      }
-                    })),
+                    members: (party.members || []).map(member => {
+                      const memberWithCompanion = member as typeof member & {
+                        isCompanion?: boolean;
+                        companionIndex?: number | null;
+                        representativeMemberId?: string | null;
+                      };
+                      return {
+                        id: member.id,
+                        userId: member.userId,
+                        ...(member.roles && { roles: member.roles }),
+                        isCompanion: memberWithCompanion.isCompanion ?? false,
+                        companionIndex: memberWithCompanion.companionIndex ?? null,
+                        representativeMemberId: memberWithCompanion.representativeMemberId ?? null,
+                        user: {
+                          id: member.user?.id || member.userId,
+                          name: member.user?.name || 'Unknown',
+                          displayID: member.user?.displayID || 'unknown',
+                          ...(member.user?.avatarUrl && { avatarUrl: member.user.avatarUrl })
+                        }
+                      };
+                    }),
                     partyStatus: party.partyStatus as 'open' | 'closed',
                     recruitmentStatus: party.recruitmentStatus as 'available' | 'full',
                     memberCount: party.members?.length || 0,
@@ -592,6 +619,33 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
           <DialogDescription className="text-center text-muted-foreground">
           </DialogDescription>
           
+          {/* 仲間数選択 */}
+          {selectedParty && (
+            <CompanionCountSelector
+              value={companionCount}
+              onChange={(newCount) => {
+                // 最大メンバー数から現在のメンバー数と代表者（1人）を引いた残り枠を計算
+                const currentMemberCount = selectedParty.members?.length || 0;
+                const remainingSlots = selectedParty.maxMembers - currentMemberCount - 1; // -1は代表者分
+                const newCompanionCount = Math.min(Math.max(0, remainingSlots), newCount, 10);
+                // 新しく追加された仲間のロールを全選択に設定
+                if (newCompanionCount > companionCount) {
+                  const newCompanionRoles = { ...companionRoles };
+                  // 新しく追加された仲間のインデックス
+                  const newCompanionIndex = newCompanionCount;
+                  // 全ロールを取得
+                  const gameRoles = gameMasterData?.roles?.filter(role => role.gameId === title) || [];
+                  const allRoleIds = gameRoles.map(role => role.roleId);
+                  newCompanionRoles[newCompanionIndex] = allRoleIds;
+                  setCompanionRoles(newCompanionRoles);
+                }
+                setCompanionCount(newCompanionCount);
+              }}
+              maxCount={selectedParty ? Math.max(0, selectedParty.maxMembers - (selectedParty.members?.length || 0) - 1) : 0}
+              disabled={isJoining}
+            />
+          )}
+          
           {/* パーティカード表示 */}
           {selectedParty && (
             <div className="-mx-2">
@@ -606,20 +660,63 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                      displayID: selectedParty.host?.displayID || 'unknown',
                      ...(selectedParty.host?.avatarUrl && { avatarUrl: selectedParty.host.avatarUrl })
                    },
-                   members: (selectedParty.members || []).map(member => ({
-                     id: member.id,
-                     userId: member.userId,
-                     ...(member.roles && { roles: member.roles }),
-                     user: {
-                       id: member.user?.id || member.userId,
-                       name: member.user?.name || 'Unknown',
-                       displayID: member.user?.displayID || 'unknown',
-                       ...(member.user?.avatarUrl && { avatarUrl: member.user.avatarUrl })
-                     }
-                   })),
+                   members: [
+                     // 既存のメンバー
+                     ...(selectedParty.members || []).map(member => {
+                       const memberWithCompanion = member as typeof member & {
+                         isCompanion?: boolean;
+                         companionIndex?: number | null;
+                         representativeMemberId?: string | null;
+                       };
+                       return {
+                         id: member.id,
+                         userId: member.userId,
+                         ...(member.roles && { roles: member.roles }),
+                         isCompanion: memberWithCompanion.isCompanion ?? false,
+                         companionIndex: memberWithCompanion.companionIndex ?? null,
+                         representativeMemberId: memberWithCompanion.representativeMemberId ?? null,
+                         user: {
+                           id: member.user?.id || member.userId,
+                           name: member.user?.name || 'Unknown',
+                           displayID: member.user?.displayID || 'unknown',
+                           ...(member.user?.avatarUrl && { avatarUrl: member.user.avatarUrl })
+                         }
+                       };
+                     }),
+                     // プレビュー用：現在のユーザー（代表者）
+                     ...(user?.id ? [{
+                       id: 'preview-representative',
+                       userId: user.id,
+                       roles: selectedRoles,
+                       isCompanion: false,
+                       companionIndex: null,
+                       representativeMemberId: null,
+                       user: {
+                         id: user.id,
+                         name: userData?.name || 'あなた',
+                         displayID: userData?.displayID || 'あなた',
+                         avatarUrl: getImageUrl(userData?.avatarUrl, 'AVATAR')
+                       }
+                     }] : []),
+                     // プレビュー用：仲間
+                     ...Array.from({ length: companionCount }, (_, i) => ({
+                       id: `preview-companion-${i + 1}`,
+                       userId: user?.id || 'current-user',
+                       roles: companionRoles[i + 1] || selectedRoles, // 仲間のロールがあれば使用、なければ代表者のロール
+                       isCompanion: true,
+                       companionIndex: i + 1,
+                       representativeMemberId: 'preview-representative',
+                       user: {
+                         id: user?.id || 'current-user',
+                         name: userData?.name || 'あなた',
+                         displayID: userData?.displayID || 'あなた',
+                         avatarUrl: getImageUrl(userData?.avatarUrl, 'AVATAR')
+                       }
+                     }))
+                   ],
                   partyStatus: selectedParty.partyStatus as 'open' | 'closed',
                   recruitmentStatus: selectedParty.recruitmentStatus as 'available' | 'full',
-                  memberCount: selectedParty.members?.length || 0,
+                  memberCount: (selectedParty.members?.length || 0) + (user?.id ? 1 : 0) + companionCount,
                   maxMembers: selectedParty.maxMembers,
                   startAt: selectedParty.startAt,
                   message: selectedParty.message,
@@ -634,6 +731,27 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                 }}
                 {...(user?.id ? { currentUserId: user.id } : {})}
                 className="w-full"
+                onMemberClick={(_memberId, isCompanion, companionIndex) => {
+                  if (isCompanion && companionIndex) {
+                    setSelectedUserForRole(`companion-${companionIndex}`);
+                    // 仲間のロールが未設定の場合は代表者のロールを初期値として設定
+                    if (!companionRoles[companionIndex]) {
+                      setCompanionRoles(prev => ({
+                        ...prev,
+                        [companionIndex]: [...selectedRoles]
+                      }));
+                    }
+                  } else {
+                    setSelectedUserForRole('representative');
+                  }
+                }}
+                selectedMemberId={
+                  selectedUserForRole === 'representative' 
+                    ? 'preview-representative' 
+                    : selectedUserForRole?.startsWith('companion-')
+                      ? `preview-${selectedUserForRole}`
+                      : null
+                }
               />
             </div>
           )}
@@ -644,67 +762,34 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
             if (gameRoles.length === 0) return null;
             
             return (
-              <div className="mb-6 space-y-3">
-                <div className="text-sm font-medium text-center flex items-center justify-center gap-2">
-                  <Shapes className="h-4 w-4" />
-                  希望ロール <span className="text-[hsl(var(--state-error))]">*</span>
-                </div>
-                <div className={`grid gap-2 ${
-                  gameRoles.length === 1 ? 'grid-cols-1' :
-                  gameRoles.length === 2 ? 'grid-cols-2' :
-                  gameRoles.length === 3 ? 'grid-cols-3' :
-                  'grid-cols-2'
-                }`}>
-                  {gameRoles
-                    .sort((a, b) => (a.displayOrder || 999) - (b.displayOrder || 999))
-                    .map((role) => {
-                      
-                      const isSelected = selectedRoles.includes(role.roleId);
-                      return (
-                        <Badge
-                          key={role.id}
-                          variant={isSelected ? "filterSelected" : "filter"}
-                          className="cursor-pointer px-3 py-2 flex items-center justify-center"
-                          onClick={() => {
-                            setSelectedRoles(prev => 
-                              prev.includes(role.roleId) 
-                                ? prev.filter(r => r !== role.roleId)
-                                : [...prev, role.roleId]
-                            );
-                          }}
-                        >
-                          {role.iconType === 'material' || role.iconType === 'svg' ? (
-                            (() => {
-                              const roleGame = gameMasterData?.games?.find(g => g.id === title);
-                              return roleGame?.roleIconType === 'valorant' ? (
-                                <ValorantRoleIcon 
-                                  roleId={role.roleId} 
-                                  size={16}
-                                  className="mr-1" 
-                                />
-                              ) : (
-                                <RoleIcon 
-                                  roleId={role.roleId} 
-                                  size={16}
-                                  className="mr-1" 
-                                />
-                              );
-                            })()
-                          ) : (
-                            <Image 
-                              src={role.iconUrl || ''} 
-                              alt={role.name} 
-                              width={16}
-                              height={16}
-                              className="h-4 w-4 mr-1" 
-                            />
-                          )}
-                          <span className="text-sm">{role.name}</span>
-                        </Badge>
-                      );
-                    })}
-                </div>
-              </div>
+              <RoleSelectionSection
+                gameRoles={gameRoles}
+                selectedUserForRole={selectedUserForRole}
+                selectedRoles={selectedRoles}
+                companionRoles={companionRoles}
+                onRoleToggle={(roleId) => {
+                  setSelectedRoles(prev => 
+                    prev.includes(roleId)
+                      ? prev.filter(r => r !== roleId)
+                      : [...prev, roleId]
+                  );
+                }}
+                onCompanionRoleToggle={(companionIndex, roleId) => {
+                  setCompanionRoles(prev => {
+                    const companionRoleList = prev[companionIndex] || selectedRoles;
+                    return {
+                      ...prev,
+                      [companionIndex]: companionRoleList.includes(roleId)
+                        ? companionRoleList.filter(r => r !== roleId)
+                        : [...companionRoleList, roleId]
+                    };
+                  });
+                }}
+                userName={userData?.name || 'あなた'}
+                gameId={title}
+                gameMasterData={gameMasterData}
+                hasValidationError={false}
+              />
             );
           })()}
           
@@ -731,6 +816,7 @@ export default function SearchPage({ params }: { params: Promise<{ title: string
                 setIsJoinConfirmDialogOpen(false);
                 setSelectedParty(null);
                 setSelectedRoles([]); // ロール選択もリセット
+                setCompanionCount(0); // 仲間数もリセット
               }}
               variant="outline"
               className="w-full"
