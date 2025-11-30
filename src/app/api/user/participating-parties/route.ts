@@ -22,6 +22,8 @@ async function handleGET(request: NextRequest) {
 
     // ユーザーが現在参加しているパーティを取得（最適化済み）
     // ホストとメンバーで分けて取得
+    // 代表者制では、同じuserIdで複数のレコード（代表者+仲間）があるため、
+    // メンバーとして参加している場合は代表者（isCompanion=false）を探す
     const participatingParties = await prisma.party.findMany({
       where: {
         OR: [
@@ -30,16 +32,21 @@ async function handleGET(request: NextRequest) {
             members: {
               some: {
                 userId: user.id,
-                leftAt: null // 退出していないメンバーのみ
+                leftAt: null, // 退出していないメンバーのみ
+                isCompanion: false // 代表者のみ（仲間は除外）
               }
             }
-          } // メンバーとして参加
+          } // メンバーとして参加（代表者のみ）
         ],
-        partyStatus: 'open'
+        partyStatus: 'open',
+        deletedAt: null // 削除されていないパーティのみ
       },
       include: {
         members: {
-          // 全メンバーを取得（フィルタリングは後で行う）
+          // 全メンバーを取得（leftAtでフィルタリングしない - ホスト判定で使用するため）
+          where: {
+            leftAt: null // 退出していないメンバーのみ
+          },
           include: {
             user: {
               select: {
@@ -85,16 +92,20 @@ async function handleGET(request: NextRequest) {
         return true; // メンバーとして参加 → OK
       }
       
-      // ホストの場合：membersテーブルに自分のレコードがあり、leftAt = null か確認
-      const myMemberRecord = party.members.find(m => m.userId === user.id);
+      // ホストの場合：membersテーブルに自分のレコード（代表者）があり、leftAt = null か確認
+      // 代表者制では、同じuserIdで複数のレコード（代表者+仲間）があるため、代表者（isCompanion=false）を探す
+      const myRepresentativeRecord = party.members.find(m => m.userId === user.id && !m.isCompanion);
       
-      // memberレコードがない = ホストのみ = まだ誰も参加していない = アクティブ
-      if (!myMemberRecord) {
+      // 代表者レコードがない場合でも、ホストとして作成したパーティは表示する
+      // （パーティ作成直後で代表者レコードがまだ作成されていない可能性がある）
+      if (!myRepresentativeRecord) {
+        // ホストとして作成したパーティは常に表示
         return true;
       }
       
-      // memberレコードがあり、leftAtがnull = アクティブ
-      return myMemberRecord.leftAt === null;
+      // 代表者レコードがあり、leftAtがnull = アクティブ
+      // membersは既にleftAt: nullでフィルタリング済みなので、ここに来る場合は常にアクティブ
+      return true;
     });
 
     return NextResponse.json({
@@ -145,6 +156,9 @@ async function handleGET(request: NextRequest) {
           joinedAt: member.joinedAt.toISOString(),
           leftAt: member.leftAt?.toISOString() || null,
           roles: member.roles,
+          isCompanion: member.isCompanion,
+          companionIndex: member.companionIndex,
+          representativeMemberId: member.representativeMemberId,
           user: {
             id: member.user.id,
             displayID: member.user.displayID,

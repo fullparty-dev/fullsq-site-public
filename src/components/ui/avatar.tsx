@@ -55,7 +55,7 @@ interface SmartAvatarProps {
   fallback?: React.ReactNode
   className?: string
   size?: number
-  onClick?: (e?: React.MouseEvent) => void
+  onClick?: ((e?: React.MouseEvent) => void) | undefined
 }
 
 const SmartAvatar = React.forwardRef<

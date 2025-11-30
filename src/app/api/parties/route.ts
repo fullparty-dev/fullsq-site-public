@@ -87,6 +87,9 @@ export async function GET(request: NextRequest) {
             joinedAt: true,
             leftAt: true,
             roles: true,
+            isCompanion: true,
+            companionIndex: true,
+            representativeMemberId: true,
             user: {
               select: {
                 id: true,
@@ -170,6 +173,9 @@ export async function GET(request: NextRequest) {
         joinedAt: member.joinedAt.toISOString(),
         leftAt: member.leftAt?.toISOString() || null,
         roles: member.roles,
+        isCompanion: member.isCompanion,
+        companionIndex: member.companionIndex,
+        representativeMemberId: member.representativeMemberId,
         user: {
           id: member.user.id,
           displayID: member.user.displayID,

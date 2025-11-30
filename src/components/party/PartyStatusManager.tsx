@@ -20,6 +20,19 @@ export default function PartyStatusManager({
 }: PartyStatusManagerProps) {
   const { user, isAuthenticated } = useAuth()
   const { parties, refetch: refetchPartiesRaw } = useParties()
+  
+  // デバッグ用：partiesの内容を確認
+  useEffect(() => {
+    if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development' && parties.length > 0) {
+      // eslint-disable-next-line no-console
+      console.log('[PartyStatusManager] Parties loaded', {
+        partyId,
+        partiesCount: parties.length,
+        partyIds: parties.map(p => p.id),
+        found: parties.find(p => p.id === partyId) !== undefined
+      });
+    }
+  }, [partyId, parties]);
   const { refetch: refetchPartyStatus } = usePartyStatus()
   const toast = useToast()
   const [isLeaveConfirmDialogOpen, setIsLeaveConfirmDialogOpen] = useState(false)
@@ -106,7 +119,17 @@ export default function PartyStatusManager({
   const rawParty = parties.find(p => p.id === partyId)
   
   if (!rawParty) {
-    return null // パーティが見つからない場合は何も表示しない
+    // パーティが見つからない場合のデバッグ情報
+    if (typeof window !== 'undefined' && process.env.NODE_ENV === 'development') {
+      // eslint-disable-next-line no-console
+      console.warn('[PartyStatusManager] Party not found', {
+        partyId,
+        partiesCount: parties.length,
+        partyIds: parties.map(p => p.id),
+        parties: parties.map(p => ({ id: p.id, hostId: p.hostId, gameTitle: p.gameTitle }))
+      });
+    }
+    return null;
   }
 
   // rawPartyは既にPartyWithDetails型（string日付、host/members含む）なので型変換不要

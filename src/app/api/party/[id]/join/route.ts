@@ -15,14 +15,24 @@ export async function POST(
   try {
     const { id: partyId } = await params;
     
-    // リクエストボディからロール情報を取得（オプショナル）
+    // リクエストボディからロール情報と仲間数を取得（オプショナル）
     let roles: string[] = [];
-    const { body, error: parseError } = await parseJsonBody<{ roles?: string[] }>(request, 'party join');
+    let companionCount = 0;
+    let companionRoles: Record<string, string[]> = {};
+    const { body, error: parseError } = await parseJsonBody<{ roles?: string[]; companionCount?: number; companionRoles?: Record<string, string[]> }>(request, 'party join');
     if (parseError) {
       // リクエストボディが空または無効な場合は無視（エラーを返さない）
       roles = [];
+      companionCount = 0;
+      companionRoles = {};
     } else {
       roles = body?.roles || [];
+      companionCount = body?.companionCount || 0;
+      companionRoles = body?.companionRoles || {};
+      // 仲間数のバリデーション
+      if (companionCount < 0 || companionCount > 10) {
+        companionCount = 0;
+      }
     }
     
     // 認証済みユーザーを取得（route-interceptorで認証チェック済み）
@@ -230,8 +240,10 @@ export async function POST(
           throw new Error('このパーティは参加を受け付けていません');
         }
 
-        if (partyInTx.members.length >= partyInTx.maxMembers) {
-          throw new Error('このパーティは満員です');
+        // 仲間数を含めた総メンバー数を計算
+        const totalMembersWithCompanions = partyInTx.members.length + companionCount;
+        if (totalMembersWithCompanions > partyInTx.maxMembers) {
+          throw new Error(`このパーティは残り${partyInTx.maxMembers - partyInTx.members.length}枠しかありません。`);
         }
 
         // 過去に参加していたが退出したユーザーの場合は既存レコードを更新、そうでなければ新規作成
@@ -243,47 +255,68 @@ export async function POST(
           }
         });
 
+        let representativeMember;
+        
         if (existingLeftMember) {
           // 退出済みのユーザーが再度参加する場合、leftAtをnullにリセット
-          return await tx.partyMember.update({
+          representativeMember = await tx.partyMember.update({
             where: { id: existingLeftMember.id },
             data: {
               leftAt: null,
               joinedAt: new Date(),
-              roles: roles
-            },
-            include: {
-              user: {
-                select: {
-                  id: true,
-                  displayID: true,
-                  name: true,
-                  avatarUrl: true
-                }
-              }
+              roles: roles,
+              isCompanion: false
             }
           });
         } else {
-          // 初回参加の場合は新規作成
-          return await tx.partyMember.create({
+          // 初回参加の場合は新規作成（代表者）
+          representativeMember = await tx.partyMember.create({
             data: {
               partyId: partyId,
               userId: user.id,
               joinedAt: new Date(),
-              roles: roles
-            },
-            include: {
-              user: {
-                select: {
-                  id: true,
-                  displayID: true,
-                  name: true,
-                  avatarUrl: true
-                }
-              }
+              roles: roles,
+              isCompanion: false
             }
           });
         }
+
+        // 仲間がいる場合は、仲間のPartyMemberレコードを作成
+        if (companionCount > 0) {
+          const companionMembers = [];
+          for (let i = 1; i <= companionCount; i++) {
+            // 仲間の個別ロールがあれば使用、なければ代表者のロールを使用
+            const companionRole = companionRoles[i.toString()] || companionRoles[i] || roles || [];
+            companionMembers.push({
+              partyId: partyId,
+              userId: user.id, // 代表者のuserIdを再利用
+              joinedAt: new Date(),
+              roles: companionRole,
+              isCompanion: true,
+              representativeMemberId: representativeMember.id,
+              companionIndex: i
+            });
+          }
+          
+          await tx.partyMember.createMany({
+            data: companionMembers
+          });
+        }
+
+        // 代表者のメンバー情報を返す（includeでuser情報も取得）
+        return await tx.partyMember.findUnique({
+          where: { id: representativeMember.id },
+          include: {
+            user: {
+              select: {
+                id: true,
+                displayID: true,
+                name: true,
+                avatarUrl: true
+              }
+            }
+          }
+        });
       });
     } catch (error) {
       // トランザクション内のエラーをキャッチして適切なレスポンスを返す
@@ -296,11 +329,19 @@ export async function POST(
       throw error; // 予期しないエラーは再スロー
     }
 
-    // 参加後のメンバー数を計算して成立判定（新規参加者を含む）
+    // partyMemberがnullの場合はエラー
+    if (!partyMember) {
+      return NextResponse.json(
+        { error: 'パーティメンバーの作成に失敗しました' },
+        { status: 500 }
+      );
+    }
+
+    // 参加後のメンバー数を計算して成立判定（新規参加者と仲間を含む）
     const currentActiveMembers = party.members.filter(member => 
       member.leftAt === null || member.leftAt === undefined
     );
-    const newActiveMemberCount = currentActiveMembers.length + 1; // 新規参加者を含む
+    const newActiveMemberCount = currentActiveMembers.length + 1 + companionCount; // 新規参加者と仲間を含む
     
     // 成立判定（変換前のParty型を使用）
     const partyEstablished = isPartyEstablished(party, newActiveMemberCount);
@@ -511,6 +552,96 @@ export async function POST(
 
     // 成立済みパーティの場合はチャットに参加システムメッセージを送信
     if (party.hasBeenEstablished) {
+      // 代表者の参加メッセージ
+      const representativeMessage: {
+        id: string;
+        type: "system";
+        senderId: string;
+        senderName: string;
+        senderDisplayID: string;
+        senderAvatarUrl: string | null;
+        content: string;
+        sentAt: string;
+        systemEventType: "join";
+      } = {
+        id: `join-${partyMember.id}-${partyMember.joinedAt.getTime()}`,
+        type: "system",
+        senderId: partyMember.userId,
+        senderName: partyMember.user.name,
+        senderDisplayID: partyMember.user.displayID,
+        senderAvatarUrl: partyMember.user.avatarUrl,
+        content: `${partyMember.user.name} (@${partyMember.user.displayID}) が参加しました`,
+        sentAt: partyMember.joinedAt.toISOString(),
+        systemEventType: "join",
+      };
+
+      sendEventToUsers(allMemberIds, {
+        type: "party-chat",
+        data: {
+          partyId,
+          message: representativeMessage,
+        },
+      });
+
+      // 仲間の参加メッセージ（companionCount > 0の場合）
+      if (companionCount > 0) {
+        // 仲間のPartyMemberレコードを取得
+        const companions = await prisma.partyMember.findMany({
+          where: {
+            partyId: partyId,
+            representativeMemberId: partyMember.id,
+            isCompanion: true
+          },
+          orderBy: {
+            companionIndex: 'asc'
+          },
+          include: {
+            user: {
+              select: {
+                id: true,
+                name: true,
+                displayID: true,
+                avatarUrl: true
+              }
+            }
+          }
+        });
+
+        // 各仲間の参加メッセージを送信
+        for (const companion of companions) {
+          const companionMessage: {
+            id: string;
+            type: "system";
+            senderId: string;
+            senderName: string;
+            senderDisplayID: string;
+            senderAvatarUrl: string | null;
+            content: string;
+            sentAt: string;
+            systemEventType: "join";
+          } = {
+            id: `join-${companion.id}-${companion.joinedAt.getTime()}`,
+            type: "system",
+            senderId: companion.userId,
+            senderName: `${partyMember.user.name}の仲間${companion.companionIndex}`,
+            senderDisplayID: companion.user.displayID,
+            senderAvatarUrl: companion.user.avatarUrl,
+            content: `${partyMember.user.name}の仲間${companion.companionIndex} が参加しました`,
+            sentAt: companion.joinedAt.toISOString(),
+            systemEventType: "join",
+          };
+
+          sendEventToUsers(allMemberIds, {
+            type: "party-chat",
+            data: {
+              partyId,
+              message: companionMessage,
+            },
+          });
+        }
+      }
+    } else {
+      // 成立前でも参加メッセージを送信（代表者のみ）
       const systemMessage: {
         id: string;
         type: "system";
@@ -540,6 +671,64 @@ export async function POST(
           message: systemMessage,
         },
       });
+
+      // 仲間の参加メッセージ（companionCount > 0の場合）
+      if (companionCount > 0) {
+        // 仲間のPartyMemberレコードを取得
+        const companions = await prisma.partyMember.findMany({
+          where: {
+            partyId: partyId,
+            representativeMemberId: partyMember.id,
+            isCompanion: true
+          },
+          orderBy: {
+            companionIndex: 'asc'
+          },
+          include: {
+            user: {
+              select: {
+                id: true,
+                name: true,
+                displayID: true,
+                avatarUrl: true
+              }
+            }
+          }
+        });
+
+        // 各仲間の参加メッセージを送信
+        for (const companion of companions) {
+          const companionMessage: {
+            id: string;
+            type: "system";
+            senderId: string;
+            senderName: string;
+            senderDisplayID: string;
+            senderAvatarUrl: string | null;
+            content: string;
+            sentAt: string;
+            systemEventType: "join";
+          } = {
+            id: `join-${companion.id}-${companion.joinedAt.getTime()}`,
+            type: "system",
+            senderId: companion.userId,
+            senderName: `${partyMember.user.name}の仲間${companion.companionIndex}`,
+            senderDisplayID: companion.user.displayID,
+            senderAvatarUrl: companion.user.avatarUrl,
+            content: `${partyMember.user.name}の仲間${companion.companionIndex} が参加しました`,
+            sentAt: companion.joinedAt.toISOString(),
+            systemEventType: "join",
+          };
+
+          sendEventToUsers(allMemberIds, {
+            type: "party-chat",
+            data: {
+              partyId,
+              message: companionMessage,
+            },
+          });
+        }
+      }
     }
 
     return NextResponse.json({

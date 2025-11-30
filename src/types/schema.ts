@@ -34,6 +34,10 @@ export type PartyWithStringDates = Omit<ConvertDatesToStrings<Party>, 'partyStat
     userId: string;
     joinedAt: string;
     leftAt?: string | null;
+    roles?: string[];
+    isCompanion?: boolean;
+    companionIndex?: number | null;
+    representativeMemberId?: string | null;
     user: {
       id: string;
       name: string;
@@ -88,6 +92,9 @@ export type MatchHistoryItem = {
       userId: string;
       joinedAt: string;
       leftAt?: string;
+      isCompanion?: boolean;
+      companionIndex?: number | null;
+      representativeMemberId?: string | null;
       user: {
         id: string;
         name: string;
@@ -258,6 +265,9 @@ export type PartyCardProps = {
       id: string;
       userId: string;
       roles?: string[];
+      isCompanion?: boolean;
+      companionIndex?: number | null;
+      representativeMemberId?: string | null;
       user: {
         id: string;
         name: string;

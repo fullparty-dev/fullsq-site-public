@@ -6,13 +6,12 @@ import {
   CheckCircle2, 
   User,
   Copy,
-  Crown,
   LogOut,
   MessageSquare
 } from 'lucide-react'
 import { useCallback, useState, useEffect } from 'react'
 
-import { SmartAvatar } from '@/components/ui/avatar'
+import { MemberAvatar } from '@/components/ui/member-avatar'
 import { Badge } from '@/components/ui/badge'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card'
@@ -201,38 +200,104 @@ export default function PartyIdExchangeCard({
 
   // メンバーの型定義
   type MemberType = {
-    id: string;
+    id: string; // PartyMemberのid（代表者と仲間で異なる）
+    userId: string; // ユーザーID（ホスト判定などで使用）
     name: string;
     displayID: string;
     avatarUrl: string | undefined;
     userDevice: string | null;
     isCurrentUser: boolean;
+    isCompanion?: boolean;
+    companionIndex?: number | null;
+    representativeMemberId?: string | null;
+    representativeName?: string | undefined; // 代表者の名前（仲間の場合）
     getGameId: (gameId: string) => string;
     getVcId: (vcToolId: string) => string;
   };
 
-  // アクティブメンバー数を計算（ホストを先頭にソート）
-  const activeMembers = (party.members || [])
-    .filter(member => !member.leftAt || member.leftAt === null)
-    .map(member => {
-      const user = member.user;
-      const gameProfile = user.gameProfile;
-      
-      // APIで既にRecord型に変換されているためそのまま使用
-      const gameIds = (gameProfile?.gameIds as Record<string, string> | undefined) || {};
-      const vcIds = (gameProfile?.vcIds as Record<string, string> | undefined) || {};
-      
-      return {
-        id: user.id,
-        name: user.name,
-        displayID: user.displayID,
-        avatarUrl: user.avatarUrl,
-        userDevice: null,
-        isCurrentUser: user.id === currentUserId,
-        getGameId: (gameId: string) => gameIds[gameId] || '',
-        getVcId: (vcToolId: string) => vcIds[vcToolId] || ''
-      } as MemberType;
+  // アクティブメンバーを取得（代表者と仲間に分ける）
+  const allActiveMembers = (party.members || [])
+    .filter(member => !member.leftAt || member.leftAt === null);
+  
+  const representatives = allActiveMembers.filter(m => !m.isCompanion);
+  const companions = allActiveMembers.filter(m => m.isCompanion);
+  
+  // 代表者ごとに仲間をグループ化し、表示用のメンバーリストを作成
+  // 代表者とその仲間を順番に並べる（代表者 → 仲間1 → 仲間2...）
+  const displayMembers: Array<{
+    member: typeof allActiveMembers[0];
+    displayName: string;
+    isCompanion: boolean;
+    representativeName?: string;
+  }> = [];
+
+  // 代表者を先に処理（ホストを先頭に）
+  const sortedRepresentatives = [...representatives].sort((a, b) => {
+    const aUserId = a.user?.id || a.id;
+    const bUserId = b.user?.id || b.id;
+    
+    if (aUserId === party.hostId) return -1;
+    if (bUserId === party.hostId) return 1;
+    return 0;
+  });
+
+  sortedRepresentatives.forEach(representative => {
+    // 代表者を追加
+    displayMembers.push({
+      member: representative,
+      displayName: representative.user?.name || '',
+      isCompanion: false
     });
+
+    // この代表者の仲間を追加
+    const representativeCompanions = companions
+      .filter(c => c.representativeMemberId === representative.id)
+      .sort((a, b) => (a.companionIndex || 0) - (b.companionIndex || 0));
+    
+    representativeCompanions.forEach(companion => {
+      const representativeName = representative.user?.name || '';
+      displayMembers.push({
+        member: companion,
+        displayName: `${representativeName}の仲間${companion.companionIndex}`,
+        isCompanion: true,
+        representativeName: representativeName
+      });
+    });
+  });
+  
+  // アクティブメンバーをMemberTypeに変換
+  const activeMembers: MemberType[] = displayMembers.map(({ member, displayName, isCompanion, representativeName }) => {
+    const user = member.user;
+    const gameProfile = user.gameProfile;
+    
+    // APIで既にRecord型に変換されているためそのまま使用
+    const gameIds = (gameProfile?.gameIds as Record<string, string> | undefined) || {};
+    const vcIds = (gameProfile?.vcIds as Record<string, string> | undefined) || {};
+    
+    // 仲間の場合は代表者のアイコンを使用
+    const representative = isCompanion && representativeName
+      ? representatives.find(r => r.user?.name === representativeName)
+      : null;
+    const avatarUrl = isCompanion && representative
+      ? (representative.user?.avatarUrl || user.avatarUrl)
+      : user.avatarUrl;
+    
+    return {
+      id: member.id, // PartyMemberのidを使用（代表者と仲間で異なる）
+      userId: user.id, // ユーザーIDも保持（ホスト判定などで使用）
+      name: displayName,
+      displayID: user.displayID,
+      avatarUrl: avatarUrl,
+      userDevice: null,
+      isCurrentUser: !isCompanion && user.id === currentUserId,
+      isCompanion: isCompanion,
+      companionIndex: member.companionIndex ?? null,
+      representativeMemberId: member.representativeMemberId ?? null,
+      representativeName: representativeName,
+      getGameId: isCompanion ? () => '' : (gameId: string) => gameIds[gameId] || '',
+      getVcId: isCompanion ? () => '' : (vcToolId: string) => vcIds[vcToolId] || ''
+    };
+  });
   
   const activeMemberCount = activeMembers.length
 
@@ -244,17 +309,44 @@ export default function PartyIdExchangeCard({
 
   // PartyStatusManagerで成立判定済みのため、ここでは常に表示する
 
-  // 全メンバーを取得（自分以外 + 自分の順で並べる）
-  const otherMembers = activeMembers.filter(member => !member.isCurrentUser);
-  const currentUser = activeMembers.find(member => member.isCurrentUser) || null;
+  // 全メンバーを取得して並び順を決定
+  // displayMembersの順序（代表者の下に仲間）を保持しつつ、ホストと自分の位置を調整
+  const allMembers = (() => {
+    // まず、代表者と仲間のグループを保持したまま、ホストと自分の位置を調整
+    const membersWithGroups = activeMembers.map(member => ({
+      member,
+      // 代表者グループのID（代表者の場合は自身のID、仲間の場合は代表者のID）
+      groupId: member.isCompanion ? member.representativeMemberId : member.id,
+      // グループ内の順序（代表者が0、仲間はcompanionIndex）
+      groupOrder: member.isCompanion ? (member.companionIndex || 0) : 0
+    }));
 
-  // メンバーの並び順を決定
-  const sortMembers = (members: MemberType[]) => {
-    return members.sort((a, b) => {
-      const aIsHost = a.id === hostId;
-      const bIsHost = b.id === hostId;
-      const aIsCurrentUser = a.isCurrentUser;
-      const bIsCurrentUser = b.isCurrentUser;
+    // グループごとにソート（ホスト優先、その後名前順）
+    const groups = new Map<string, typeof membersWithGroups>();
+    membersWithGroups.forEach(({ member, groupId, groupOrder }) => {
+      if (!groupId) return;
+      if (!groups.has(groupId)) {
+        groups.set(groupId, []);
+      }
+      groups.get(groupId)!.push({ member, groupId, groupOrder });
+    });
+
+    // グループ内でソート（代表者が先、その後仲間をcompanionIndex順）
+    groups.forEach((groupMembers) => {
+      groupMembers.sort((a, b) => a.groupOrder - b.groupOrder);
+    });
+
+    // グループをソート（ホスト優先、その後代表者の名前順）
+    const sortedGroups = Array.from(groups.entries()).sort(([, aMembers], [, bMembers]) => {
+      const aRepresentative = aMembers.find(m => !m.member.isCompanion)?.member;
+      const bRepresentative = bMembers.find(m => !m.member.isCompanion)?.member;
+      
+      if (!aRepresentative || !bRepresentative) return 0;
+
+      const aIsHost = aRepresentative.userId === hostId;
+      const bIsHost = bRepresentative.userId === hostId;
+      const aIsCurrentUser = aRepresentative.isCurrentUser;
+      const bIsCurrentUser = bRepresentative.isCurrentUser;
 
       // 自分がホストの場合、自分を一番上に
       if (aIsCurrentUser && aIsHost) return -1;
@@ -269,15 +361,14 @@ export default function PartyIdExchangeCard({
       if (bIsCurrentUser && !bIsHost) return -1;
 
       // その他のメンバーは名前順
-      return a.name.localeCompare(b.name);
+      return aRepresentative.name.localeCompare(bRepresentative.name);
     });
-  };
 
-  // 全メンバーを取得して並び順を決定
-  const allMembers = sortMembers([
-    ...otherMembers,
-    ...(currentUser ? [currentUser] : [])
-  ]);
+    // グループを展開してメンバーリストを作成
+    return sortedGroups.flatMap(([, groupMembers]) => 
+      groupMembers.map(({ member }) => member)
+    );
+  })();
 
 
 
@@ -352,18 +443,15 @@ export default function PartyIdExchangeCard({
             <div key={member.id} className="p-4 rounded-lg border bg-card border-border shadow-sm">
               <div className="flex items-start space-x-3">
                 {/* アバター */}
-                <div className="relative">
-                  <SmartAvatar 
-                    src={member.avatarUrl || null} 
-                    alt={member.name} 
-                    className="h-10 w-10 cursor-pointer"
-                    size={40}
-                    onClick={() => window.location.href = `/profile/${member.displayID}`}
-                  />
-                  {member.id === hostId && (
-                    <Crown className="absolute -top-1 -left-1 h-4 w-4 text-[hsl(var(--state-warning))] bg-card-highlight rounded-full p-0.5" />
-                  )}
-                </div>
+                <MemberAvatar
+                  avatarUrl={member.avatarUrl ?? null}
+                  name={member.name}
+                  isCompanion={member.isCompanion}
+                  companionIndex={member.companionIndex ?? null}
+                  isHost={!member.isCompanion && member.userId === hostId}
+                  onClick={member.isCompanion ? undefined : () => { window.location.href = `/profile/${member.displayID}`; }}
+                  size={40}
+                />
 
                 {/* メンバー情報 */}
                 <div className="flex-1 min-w-0">
@@ -385,28 +473,36 @@ export default function PartyIdExchangeCard({
 
                   {/* ゲームID */}
                   <div className="space-y-2">
-                                        <div className="flex items-center space-x-2">
+                    <div className="flex items-center space-x-2">
                       <Gamepad2 className="h-4 w-4 text-muted-foreground" />
-                      <div className="relative inline-block">
-                        <code className="text-xs sm:text-sm bg-muted px-2 py-1 pr-8 rounded font-mono">
-                          {member.getGameId?.(party.gameTitle) || '未設定'}
-                        </code>
-                        {member.getGameId?.(party.gameTitle) && (
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => copyToClipboard(
-                              member.getGameId?.(party.gameTitle) || '', 
-                              'ゲームID'
-                            )}
-                            className="absolute right-1 top-1/2 transform -translate-y-1/2 h-5 w-5 p-0 hover:bg-accent"
-                          >
-                            <Copy className="h-3 w-3" />
-                          </Button>
-                        )}
-                      </div>
+                      {member.isCompanion ? (
+                        <div className="relative inline-block">
+                          <code className="text-xs sm:text-sm bg-muted px-2 py-1 rounded font-mono text-muted-foreground">
+                            代表者に確認
+                          </code>
+                        </div>
+                      ) : (
+                        <div className="relative inline-block">
+                          <code className="text-xs sm:text-sm bg-muted px-2 py-1 pr-8 rounded font-mono">
+                            {member.getGameId?.(party.gameTitle) || '未設定'}
+                          </code>
+                          {member.getGameId?.(party.gameTitle) && (
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => copyToClipboard(
+                                member.getGameId?.(party.gameTitle) || '', 
+                                'ゲームID'
+                              )}
+                              className="absolute right-1 top-1/2 transform -translate-y-1/2 h-5 w-5 p-0 hover:bg-accent"
+                            >
+                              <Copy className="h-3 w-3" />
+                            </Button>
+                          )}
+                        </div>
+                      )}
                     </div>
-                    {!member.getGameId?.(party.gameTitle) && member.isCurrentUser && (
+                    {!member.isCompanion && !member.getGameId?.(party.gameTitle) && member.isCurrentUser && (
                       <p className="text-xs text-destructive">
                         プロフィールで設定してください
                       </p>
@@ -424,6 +520,12 @@ export default function PartyIdExchangeCard({
                             <p className="text-xs text-secondary">
                               上記ゲームID内で交換してください
                             </p>
+                          ) : member.isCompanion ? (
+                            <div className="relative inline-block">
+                              <code className="text-xs sm:text-sm bg-muted px-2 py-1 rounded font-mono text-muted-foreground">
+                                代表者に確認
+                              </code>
+                            </div>
                           ) : (
                             <div className="relative inline-block">
                               <code className="text-xs sm:text-sm bg-muted px-2 py-1 pr-8 rounded font-mono">
@@ -445,7 +547,7 @@ export default function PartyIdExchangeCard({
                             </div>
                           )}
                         </div>
-                        {party.vcTool !== 'in_game' && !member.getVcId?.(party.vcTool) && member.isCurrentUser && (
+                        {party.vcTool !== 'in_game' && !member.isCompanion && !member.getVcId?.(party.vcTool) && member.isCurrentUser && (
                           <p className="text-xs text-destructive">
                             プロフィールで設定してください
                           </p>

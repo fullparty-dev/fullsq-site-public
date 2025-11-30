@@ -180,16 +180,29 @@ model Party {
 }
 
 model PartyMember {
-  id       String    @id @default(cuid())
-  partyId  String
-  userId   String
-  joinedAt DateTime  @default(now())
-  leftAt   DateTime?
-  roles    String[]  @default([])
-  party    Party     @relation(fields: [partyId], references: [id], onDelete: Cascade)
-  user     User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id                    String    @id @default(cuid())
+  partyId               String
+  userId                String
+  joinedAt              DateTime  @default(now())
+  leftAt                DateTime?
+  roles                 String[]  @default([])
+  
+  // 代表者制のフィールド
+  representativeMemberId String?  // 代表者のPartyMember.idを参照（仲間の場合のみ）
+  companionIndex        Int?      // 仲間の番号（1, 2, 3...）
+  isCompanion           Boolean   @default(false) // 仲間かどうか
+  
+  party                 Party      @relation(fields: [partyId], references: [id], onDelete: Cascade)
+  user                  User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  
+  // 自己参照リレーション（代表者と仲間の関係）
+  representativeMember  PartyMember? @relation("Companions", fields: [representativeMemberId], references: [id], onDelete: Cascade)
+  companions            PartyMember[] @relation("Companions")
 
-  @@unique([partyId, userId])
+  // 代表者制のため、@@unique([partyId, userId])を削除
+  // 代わりに、データベースレベルで条件付きユニークインデックスを作成
+  // CREATE UNIQUE INDEX "unique_party_user_non_companion" ON "party_members"("partyId", "userId") WHERE "isCompanion" = false;
+  @@index([representativeMemberId]) // 代表者で検索する際のパフォーマンス向上
   // Note: A partial unique index exists at the database level:
   // CREATE UNIQUE INDEX "unique_active_party_member" ON "party_members"("userId") WHERE "leftAt" IS NULL;
   // This ensures a user can only have one active party membership at a time.

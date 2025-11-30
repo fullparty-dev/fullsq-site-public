@@ -156,6 +156,17 @@ export async function GET(
             avatarUrl: true,
           },
         },
+        representativeMember: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                name: true,
+                displayID: true,
+              },
+            },
+          },
+        },
       },
       orderBy: {
         joinedAt: "asc",
@@ -194,6 +205,17 @@ export async function GET(
 
     // 入退室イベントを追加（パーティ作成時点以降のすべて）
     for (const member of allMembers) {
+      // 仲間の場合は代表者の名前を使用
+      const displayName = member.isCompanion && member.representativeMember?.user
+        ? `${member.representativeMember.user.name}の仲間${member.companionIndex}`
+        : member.user.name;
+      const displayContent = member.isCompanion && member.representativeMember?.user
+        ? `${member.representativeMember.user.name}の仲間${member.companionIndex} が参加しました`
+        : `${member.user.name} (@${member.user.displayID}) が参加しました`;
+      const leaveContent = member.isCompanion && member.representativeMember?.user
+        ? `${member.representativeMember.user.name}の仲間${member.companionIndex} が退出しました`
+        : `${member.user.name} (@${member.user.displayID}) が退出しました`;
+
       // 参加イベント（パーティ作成時点以降に参加した場合）
       if (
         member.joinedAt &&
@@ -204,10 +226,10 @@ export async function GET(
           id: `join-${member.id}-${member.joinedAt.getTime()}`,
           type: "system",
           senderId: member.userId,
-          senderName: member.user.name,
+          senderName: displayName,
           senderDisplayID: member.user.displayID,
           senderAvatarUrl: member.user.avatarUrl,
-          content: `${member.user.name} (@${member.user.displayID}) が参加しました`,
+          content: displayContent,
           sentAt: member.joinedAt.toISOString(),
           systemEventType: "join",
         });
@@ -224,10 +246,10 @@ export async function GET(
           id: `leave-${member.id}-${member.leftAt.getTime()}`,
           type: "system",
           senderId: member.userId,
-          senderName: member.user.name,
+          senderName: displayName,
           senderDisplayID: member.user.displayID,
           senderAvatarUrl: member.user.avatarUrl,
-          content: `${member.user.name} (@${member.user.displayID}) が退出しました`,
+          content: leaveContent,
           sentAt: member.leftAt.toISOString(),
           systemEventType: "leave",
         });

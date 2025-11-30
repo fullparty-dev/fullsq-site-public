@@ -35,6 +35,9 @@ export interface PartyWithDetails extends Omit<Party, 'startAt' | 'createdAt' | 
     joinedAt: string;
     leftAt?: string | null;
     roles?: string[] | null;
+    isCompanion?: boolean;
+    companionIndex?: number | null;
+    representativeMemberId?: string | null;
     user: {
       id: string;
       displayID: string;
@@ -64,6 +67,8 @@ export interface PartyStatusResponse {
 
 export interface JoinPartyParams {
   roles?: string[];
+  companionCount?: number;
+  companionRoles?: Record<string, string[]>; // 仲間のロール { [companionIndex]: string[] }
 }
 
 export interface JoinPartyResponse {
