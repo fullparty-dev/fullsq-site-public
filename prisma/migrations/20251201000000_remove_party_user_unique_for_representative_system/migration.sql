@@ -9,3 +9,5 @@ CREATE UNIQUE INDEX "unique_party_user_non_companion"
 ON "party_members"("partyId", "userId") 
 WHERE "isCompanion" = false;
 
+
+

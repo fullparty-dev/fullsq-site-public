@@ -9,3 +9,5 @@ ALTER TABLE "party_members" ADD CONSTRAINT "party_members_representativeMemberId
 -- CreateIndex: 代表者で検索する際のパフォーマンス向上
 CREATE INDEX "party_members_representativeMemberId_idx" ON "party_members"("representativeMemberId");
 
+
+
