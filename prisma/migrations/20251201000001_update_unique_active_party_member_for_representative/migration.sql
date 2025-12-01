@@ -13,3 +13,5 @@ CREATE UNIQUE INDEX "unique_active_party_member"
 ON "party_members"("userId") 
 WHERE "leftAt" IS NULL AND "isCompanion" = false;
 
+
+
