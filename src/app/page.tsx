@@ -1,5 +1,5 @@
 'use client';
-import { ExternalLink, FlaskConical, ChevronLeft, ChevronRight, Gamepad2, Paperclip, ShieldUser, ClipboardClock, UserCheck, Users, CheckCheck, MessageCircle } from "lucide-react";
+import { ExternalLink, FlaskConical, ChevronLeft, ChevronRight, Gamepad2, ShieldUser, ClipboardClock, UserPlus, Users, CheckCheck, MessageCircle } from "lucide-react";
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, useRef, lazy, Suspense } from "react";
@@ -236,12 +236,16 @@ export default function Home() {
           <div className="flex flex-col gap-2 ml-auto">
             <a
               href="/auth/login"
+              onClick={() => analytics.trackButtonClick('ログイン/新規登録', 'default', '/')}
               className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px] border border-amber-400/80"
             >
               ログイン/新規登録
             </a>
             <button
-              onClick={() => router.push('/search')}
+              onClick={() => {
+                analytics.trackButtonClick('今すぐ見る', 'default', '/');
+                router.push('/search');
+              }}
               className="btn-cta no-underline font-semibold py-1.5 px-3 text-xs rounded-full text-center shadow min-w-[160px] border border-amber-400/80"
             >
               今すぐ見る
@@ -446,53 +450,7 @@ export default function Home() {
           </div>
         </div>
         
-        {/* 全デバイス対応セクション */}
-        <div className="mt-8 w-full max-w-4xl mx-auto">
-          <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
-            <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
-              <Gamepad2 className="w-5 h-5 sm:w-6 sm:h-6" />
-              全デバイス対応
-            </h3>
-            
-            {/* デバイスアイコン */}
-            {gameMasterData?.devices && gameMasterData.devices.length > 0 && (
-            <div className="flex justify-center items-start gap-2 sm:gap-6 overflow-hidden scale-90 sm:scale-100">
-                {gameMasterData.devices.map((device) => (
-                  <div key={device.id} className="flex flex-col items-center gap-2 flex-1 max-w-[120px] min-w-0">
-                  <div className="bg-[hsl(var(--theme-card))] rounded-lg p-2 sm:p-3 shadow-md w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center">
-                    <Image
-                        src={device.iconUrl}
-                        alt={device.name}
-                      width={40}
-                      height={40}
-                      className="w-8 h-8 sm:w-12 sm:h-12 object-contain"
-                    />
-                  </div>
-                  <span className="text-[hsl(var(--theme-foreground))] text-[10px] sm:text-xs font-medium text-center">
-                      {device.name}
-                  </span>
-                </div>
-              ))}
-            </div>
-            )}
-            
-            {/* 機能説明 */}
-            <div className="mt-6 space-y-2 text-[hsl(var(--theme-foreground))] text-xs sm:text-sm">
-              <p className="text-center font-semibold">
-                ✓ 募集するデバイスで絞り込み可能
-              </p>
-              <p className="text-center font-semibold">
-                ✓ 検索条件でデバイスを合わせられる
-              </p>
-              <p className="text-center text-xs text-[hsl(var(--theme-foreground))]/80 mt-2">
-                同じデバイス同士でマッチングできるから、<br />
-                クロスプレイ対応ゲームでも安心
-              </p>
-            </div>
-          </div>
-        </div>
-        
-        {/* SoloSq機能セクション */}
+        {/* SoloSq機能セクション（最重要・差別化ポイント） */}
         <div className="mt-8 w-full max-w-4xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <div className="flex flex-col gap-4">
@@ -521,25 +479,25 @@ export default function Home() {
           </div>
         </div>
         
-        {/* マイクリップ機能セクション */}
+        {/* 代表者制セクション */}
         <div className="mt-8 w-full max-w-4xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
             <div className="flex flex-col gap-4">
               <div>
                 <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
-                  <Paperclip className="w-5 h-5 sm:w-6 sm:h-6" />
-                  マイクリップ機能
+                  <UserPlus className="w-5 h-5 sm:w-6 sm:h-6" />
+                  代表者制
                 </h3>
                 <p className="text-[hsl(var(--theme-foreground))] text-xs sm:text-sm text-center leading-relaxed mt-2">
-                  プロフィールにクリップを追加<br />
-                  自分の実力を動画でアピールできます
+                  代表者は仲間を連れて参加可能<br />
+                  友達と一緒にパーティに参加できます
                 </p>
               </div>
-              {/* マイクリップ機能画像 */}
+              {/* 代表者制機能画像 */}
               <div className="rounded-lg flex items-center justify-center w-full max-w-[500px] sm:max-w-[560px] lg:max-w-[620px] mx-auto aspect-[3/2] overflow-hidden">
                 <Image
-                  src="/LP画像/1.png"
-                  alt="マイクリップ機能"
+                  src="/LP画像/4.png"
+                  alt="代表者制"
                   width={620}
                   height={413}
                   quality={95}
@@ -609,31 +567,48 @@ export default function Home() {
           </div>
         </div>
         
-        {/* ロール別に検索機能セクション */}
+        {/* 全デバイス対応セクション */}
         <div className="mt-8 w-full max-w-4xl mx-auto">
           <div className="bg-black/30 sm:bg-black/20 rounded-lg border border-[hsl(var(--theme-secondary))] px-4 py-6 space-y-4">
-            <div className="flex flex-col gap-4">
-              <div>
-                <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
-                  <UserCheck className="w-5 h-5 sm:w-6 sm:h-6" />
-                  ロール別に検索
-                </h3>
-                <p className="text-[hsl(var(--theme-foreground))] text-xs sm:text-sm text-center leading-relaxed mt-2">
-                  希望するロールでマッチング<br />
-                  面倒な譲り合いなしに、スムーズにパーティを組めます
-                </p>
-              </div>
-              {/* ロール別に検索機能画像 */}
-              <div className="rounded-lg flex items-center justify-center w-full max-w-[500px] sm:max-w-[560px] lg:max-w-[620px] mx-auto aspect-[3/2] overflow-hidden">
-                <Image
-                  src="/LP画像/4.png"
-                  alt="ロール別に検索機能"
-                  width={620}
-                  height={413}
-                  quality={95}
-                  className="w-full h-full object-cover rounded-lg border border-[hsl(var(--theme-secondary))]"
-                />
-              </div>
+            <h3 className="text-[hsl(var(--theme-foreground))] font-bold text-lg sm:text-xl text-center flex items-center justify-center gap-2">
+              <Gamepad2 className="w-5 h-5 sm:w-6 sm:h-6" />
+              全デバイス対応
+            </h3>
+            
+            {/* デバイスアイコン */}
+            {gameMasterData?.devices && gameMasterData.devices.length > 0 && (
+            <div className="flex justify-center items-start gap-2 sm:gap-6 overflow-hidden scale-90 sm:scale-100">
+                {gameMasterData.devices.map((device) => (
+                  <div key={device.id} className="flex flex-col items-center gap-2 flex-1 max-w-[120px] min-w-0">
+                  <div className="bg-[hsl(var(--theme-card))] rounded-lg p-2 sm:p-3 shadow-md w-14 h-14 sm:w-20 sm:h-20 flex items-center justify-center">
+                    <Image
+                        src={device.iconUrl}
+                        alt={device.name}
+                      width={40}
+                      height={40}
+                      className="w-8 h-8 sm:w-12 sm:h-12 object-contain"
+                    />
+                  </div>
+                  <span className="text-[hsl(var(--theme-foreground))] text-[10px] sm:text-xs font-medium text-center">
+                      {device.name}
+                  </span>
+                </div>
+              ))}
+            </div>
+            )}
+            
+            {/* 機能説明 */}
+            <div className="mt-6 space-y-2 text-[hsl(var(--theme-foreground))] text-xs sm:text-sm">
+              <p className="text-center font-semibold">
+                ✓ 募集するデバイスで絞り込み可能
+              </p>
+              <p className="text-center font-semibold">
+                ✓ 検索条件でデバイスを合わせられる
+              </p>
+              <p className="text-center text-xs text-[hsl(var(--theme-foreground))]/80 mt-2">
+                同じデバイス同士でマッチングできるから、<br />
+                クロスプレイ対応ゲームでも安心
+              </p>
             </div>
           </div>
         </div>
@@ -676,6 +651,7 @@ export default function Home() {
                 href="https://discord.gg/aETGfuBgFy"
                 target="_blank"
                 rel="noopener noreferrer"
+                onClick={() => analytics.trackButtonClick('Discordコミュニティに参加', 'default', '/')}
                 className="btn-cta border border-amber-400/80 no-underline font-semibold py-3 px-6 text-base rounded-full text-center shadow-lg hover:shadow-xl transition-shadow inline-flex items-center justify-center gap-2 min-w-[220px]"
               >
                 <ExternalLink className="w-4 h-4" />

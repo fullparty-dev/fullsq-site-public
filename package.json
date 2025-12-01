@@ -19,7 +19,10 @@
     "analyze:growth": "ts-node --project tsconfig.scripts.json scripts/analyze-growth-metrics.ts",
     "analyze:cold-start": "ts-node --project tsconfig.scripts.json scripts/analyze-cold-start-problem.ts",
     "analyze:roi": "ts-node --project tsconfig.scripts.json scripts/analyze-acquisition-roi.ts",
-    "analyze:youtuber": "ts-node --project tsconfig.scripts.json scripts/analyze-youtuber-roi.ts"
+    "analyze:youtuber": "ts-node --project tsconfig.scripts.json scripts/analyze-youtuber-roi.ts",
+    "analyze:lp": "ts-node --project tsconfig.scripts.json scripts/analyze-lp-performance.ts",
+    "analyze:lp:ga4": "ts-node --project tsconfig.scripts.json scripts/analyze-lp-ga4.ts",
+    "analyze:lp:users": "ts-node --project tsconfig.scripts.json scripts/analyze-lp-with-user-info.ts"
   },
   "dependencies": {
     "@next/third-parties": "^16.0.0",

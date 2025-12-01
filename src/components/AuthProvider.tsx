@@ -9,6 +9,7 @@ import { ensureConnection, disconnectConnection } from '@/lib/realtime-client';
 import { useRealtime } from '@/hooks/useRealtime';
 import { useAuthStore } from '@/store/authStore';
 import { useMaintenanceStore } from '@/store/useMaintenanceStore';
+import { setUserProperties } from '@/lib/analytics';
 
 export default function AuthProvider({
   children,
@@ -40,7 +41,7 @@ export default function AuthProvider({
   
   const shouldSkipAuth = skipAuthPages.some(page => pathname === page || pathname.startsWith(page + '/'));
 
-  // Sentryにユーザーコンテキストを設定
+  // SentryとGA4にユーザーコンテキストを設定
   useEffect(() => {
     if (isAuthenticated && userData) {
       try {
@@ -50,6 +51,16 @@ export default function AuthProvider({
         });
       } catch {
         // Sentryが利用できない場合は無視
+      }
+      
+      // GA4にユーザーIDを設定
+      try {
+        setUserProperties(userData.id, {
+          displayID: userData.displayID,
+          username: userData.displayID,
+        });
+      } catch {
+        // GA4が利用できない場合は無視
       }
     } else {
       try {
