@@ -82,10 +82,14 @@ function CookiesContent() {
 
         <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">7. お問い合わせ</h2>
       <p className="mb-4">
-        Cookieの使用についてご質問やご要望がございましたら、<a href="/support" className="text-secondary hover:text-secondary/80 underline">お問い合わせページ</a>よりお気軽にご連絡ください。
+        Cookieの使用についてご質問やご要望がございましたら、以下の連絡先までご連絡ください：
       </p>
+      <ul className="list-disc list-inside mb-4">
+        <li><strong>メールアドレス</strong>: <a href="mailto:fullparty.dev@gmail.com" className="text-secondary hover:text-secondary/80 underline">fullparty.dev@gmail.com</a></li>
+        <li><strong>お問い合わせページ</strong>: <a href="/support" className="text-secondary hover:text-secondary/80 underline">/support</a></li>
+      </ul>
 
-        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年1月27日</p>
+        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年12月13日</p>
       </main>
     </div>
   );

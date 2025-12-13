@@ -20,6 +20,16 @@ function PrivacyPolicyContent() {
         ユーザーの皆さまの個人情報保護の重要性を認識し、適切に取り扱います。
       </p>
 
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">運営者情報</h2>
+      <p className="mb-4">
+        本サービスの運営者は以下の通りです：
+      </p>
+      <ul className="list-disc list-inside mb-4">
+        <li><strong>サービス名</strong>: FullSq</li>
+        <li><strong>URL</strong>: <a href="https://fullsq.gg" className="text-secondary hover:text-secondary/80 underline">https://fullsq.gg</a></li>
+        <li><strong>連絡先</strong>: <a href="mailto:fullparty.dev@gmail.com" className="text-secondary hover:text-secondary/80 underline">fullparty.dev@gmail.com</a></li>
+      </ul>
+
         <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">1. 収集する個人情報</h2>
       <p className="mb-4">
         本サービスでは、以下の個人情報を収集いたします：
@@ -136,16 +146,36 @@ function PrivacyPolicyContent() {
       <p className="mb-4">
         これらの情報は、広告の配信やサービス改善のために使用されます。ユーザーは、ブラウザの設定によりCookieを無効化することで、一部の情報収集を制限することができます。ただし、その場合、本サービスの一部機能が正常に動作しない可能性があります。
       </p>
+
+        <h3 className="text-lg font-semibold mt-6 mb-2 text-foreground">7.1 Google AdSenseについて</h3>
       <p className="mb-4">
-        広告配信事業者（Google等）は、本サービスや他のサイトにおける過去の閲覧情報に基づいて、ユーザーに適切な広告を配信する場合があります。広告配信の停止を希望される場合は、<a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" className="text-secondary hover:text-secondary/80 underline">Google広告設定</a>から設定を変更することができます。
+        本サービスでは、Google AdSenseを使用して広告を配信しています。Google AdSenseは、ユーザーに適切な広告を表示するために、Cookieやその他の技術を使用して情報を収集します。
+      </p>
+      <p className="mb-4">
+        <strong>広告のパーソナライゼーション</strong>: 広告配信事業者（Google等）は、本サービスや他のサイトにおける過去の閲覧情報に基づいて、ユーザーに適切な広告を配信する場合があります。
+      </p>
+      <p className="mb-4">
+        <strong>広告のオプトアウト</strong>: 広告のパーソナライゼーションを無効化したい場合は、以下の方法で設定を変更することができます：
+      </p>
+      <ul className="list-disc list-inside mb-4">
+        <li><a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" className="text-secondary hover:text-secondary/80 underline">Google広告設定</a>から広告のパーソナライゼーションを無効化</li>
+        <li><a href="https://www.google.com/settings/ads" target="_blank" rel="noopener noreferrer" className="text-secondary hover:text-secondary/80 underline">Google広告のオプトアウトページ</a>で広告の表示を制限</li>
+        <li>ブラウザの設定でCookieを無効化（ただし、本サービスの一部機能が正常に動作しない可能性があります）</li>
+      </ul>
+      <p className="mb-4">
+        Google AdSenseのプライバシーポリシーについては、<a href="https://policies.google.com/privacy" target="_blank" rel="noopener noreferrer" className="text-secondary hover:text-secondary/80 underline">Googleのプライバシーポリシー</a>をご確認ください。
       </p>
 
         <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">8. お問い合わせ</h2>
       <p className="mb-4">
-        本プライバシーポリシーに関するご質問、個人情報の開示・訂正・削除のご請求、その他のお問い合わせについては、<a href="/support" className="text-secondary hover:text-secondary/80 underline">お問い合わせページ</a>よりご連絡ください。
+        本プライバシーポリシーに関するご質問、個人情報の開示・訂正・削除のご請求、その他のお問い合わせについては、以下の連絡先までご連絡ください：
       </p>
+      <ul className="list-disc list-inside mb-4">
+        <li><strong>メールアドレス</strong>: <a href="mailto:fullparty.dev@gmail.com" className="text-secondary hover:text-secondary/80 underline">fullparty.dev@gmail.com</a></li>
+        <li><strong>お問い合わせページ</strong>: <a href="/support" className="text-secondary hover:text-secondary/80 underline">/support</a></li>
+      </ul>
 
-        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年1月27日</p>
+        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年12月13日</p>
       </main>
     </div>
   );
