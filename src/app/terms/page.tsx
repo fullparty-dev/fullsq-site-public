@@ -70,12 +70,28 @@ function TermsContent() {
         これらの変更を行う際は、事前にお知らせし、適切な同意を取得いたします。また、ユーザーはこれらの機能を無効化するオプションを提供いたします。
       </p>
 
+        <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">第5条の2（広告について）</h2>
+      <p className="mb-4">
+        本サービスでは、サービス運営費の一部として、Google AdSense等の広告配信サービスを使用して広告を表示しています。
+      </p>
+      <ul className="list-disc list-inside mb-4">
+        <li>広告は、ユーザーの興味や過去の閲覧履歴に基づいて配信される場合があります。</li>
+        <li>広告の内容は、広告配信事業者が決定するものであり、本サービスは広告の内容について責任を負いません。</li>
+        <li>広告のクリックや表示により、広告配信事業者に情報が提供される場合があります。</li>
+        <li>ユーザーは、<a href="https://adssettings.google.com/" target="_blank" rel="noopener noreferrer" className="text-secondary hover:text-secondary/80 underline">Google広告設定</a>から広告のパーソナライゼーションを無効化することができます。</li>
+        <li>広告に関する詳細については、<a href="/privacy-policy" className="text-secondary hover:text-secondary/80 underline">プライバシーポリシー</a>をご確認ください。</li>
+      </ul>
+
         <h2 className="text-xl font-semibold mt-8 mb-2 text-foreground">第6条（お問い合わせ）</h2>
       <p className="mb-4">
-        本規約に関するご質問やお問い合わせについては、<a href="/support" className="text-secondary hover:text-secondary/80 underline">お問い合わせページ</a>よりご連絡ください。
+        本規約に関するご質問やお問い合わせについては、以下の連絡先までご連絡ください：
       </p>
+      <ul className="list-disc list-inside mb-4">
+        <li><strong>メールアドレス</strong>: <a href="mailto:fullparty.dev@gmail.com" className="text-secondary hover:text-secondary/80 underline">fullparty.dev@gmail.com</a></li>
+        <li><strong>お問い合わせページ</strong>: <a href="/support" className="text-secondary hover:text-secondary/80 underline">/support</a></li>
+      </ul>
 
-        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年1月27日</p>
+        <p className="text-sm text-muted-foreground mt-10">最終更新日：2025年12月13日</p>
       </main>
     </div>
   );
