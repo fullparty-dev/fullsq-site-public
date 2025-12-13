@@ -2,11 +2,12 @@
 
 import * as SwitchPrimitives from "@radix-ui/react-switch"
 import * as React from "react"
+import { forwardRef } from 'react';
 
 import { cn } from "@/lib/utils"
 import { analytics } from "@/lib/analytics"
 
-const Switch = React.forwardRef<
+const Switch = forwardRef<
   React.ElementRef<typeof SwitchPrimitives.Root>,
   React.ComponentPropsWithoutRef<typeof SwitchPrimitives.Root> & {
     switchLabel?: string; // Switchのラベルを識別するためのプロパティ

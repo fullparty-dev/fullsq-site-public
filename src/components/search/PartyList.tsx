@@ -1,7 +1,6 @@
 'use client';
 
 import { SquarePen } from 'lucide-react';
-import React from 'react';
 
 import PartyCard from '@/components/game/PartyCard';
 import type { PartyListProps } from '@/types/schema';

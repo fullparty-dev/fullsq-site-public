@@ -1,7 +1,7 @@
 'use client';
 import { Construction } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import React, { useMemo, useCallback } from 'react';
+import { useMemo, useCallback } from 'react';
 
 import { useGameMasterData } from '@/hooks/useGameMasterData';
 import { useGameStore } from '@/store/useGameStore';

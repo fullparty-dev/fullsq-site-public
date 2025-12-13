@@ -5,10 +5,6 @@ const nextConfig: NextConfig = {
   env: {
     NEXT_PUBLIC_DEPLOY_TIME: new Date().toISOString(),
   },
-  eslint: {
-    // ビルド時のESLint検証を再有効化
-    ignoreDuringBuilds: false,
-  },
   experimental: {
     scrollRestoration: true,
     optimizePackageImports: [

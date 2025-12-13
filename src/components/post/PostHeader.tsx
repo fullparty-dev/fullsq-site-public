@@ -1,6 +1,5 @@
 "use client";
 
-import * as React from "react";
 import { useMemo, useState } from "react";
 
 // shadcn/ui components

@@ -1,7 +1,7 @@
 'use client';
 
 import { X, CheckCircle, AlertCircle } from 'lucide-react';
-import React, { createContext, useContext, useState, useCallback, useEffect } from 'react';
+import { createContext, useContext, useState, useCallback, useEffect } from 'react';
 
 import { cn } from '@/lib/utils';
 
