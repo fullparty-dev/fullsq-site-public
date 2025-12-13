@@ -11,7 +11,7 @@ import {
   Handshake,
   Settings2
 } from 'lucide-react';
-import React, { useState, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
+import { useState, useEffect, forwardRef, useImperativeHandle, useCallback } from 'react';
 
 import PartyCard from '@/components/game/PartyCard';
 import RankRangeSlider from '@/components/game/RankRangeSlider';
@@ -483,7 +483,7 @@ const PostForm = forwardRef<PostFormRef, PostFormProps>(({ onSubmit, gameId, mod
   };
 
   // ゲームが変更された時に役割をリセット
-  React.useEffect(() => {
+  useEffect(() => {
     setFormData(prev => ({
       ...prev,
       roles: [] // ゲームが変わったら役割をリセット

@@ -2,6 +2,7 @@
 
 import Link from 'next/link';
 import * as React from 'react';
+import { forwardRef } from 'react';
 
 import { analytics } from '@/lib/analytics';
 
@@ -10,7 +11,7 @@ interface TrackedLinkProps extends React.ComponentProps<typeof Link> {
   disableTracking?: boolean; // イベント追跡を無効化するオプション
 }
 
-export const TrackedLink = React.forwardRef<HTMLAnchorElement, TrackedLinkProps>(
+export const TrackedLink = forwardRef<HTMLAnchorElement, TrackedLinkProps>(
   ({ href, children, disableTracking = false, onClick, ...props }, ref) => {
     const handleClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
       // イベント追跡（無効化されていない場合）

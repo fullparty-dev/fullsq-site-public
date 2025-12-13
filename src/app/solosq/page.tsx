@@ -1,7 +1,7 @@
 'use client';
 
 import { useSearchParams, useRouter } from 'next/navigation';
-import React, { useEffect, useMemo, useRef, useState, useCallback } from 'react';
+import { useEffect, useMemo, useRef, useState, useCallback, forwardRef } from 'react';
 
 import SoloSqForm, { SoloSqFormData, SoloSqFormRef } from '@/components/solosq/SoloSqForm';
 import SoloSqHeader from '@/components/solosq/SoloSqHeader';
@@ -337,7 +337,7 @@ function SoloSqPageContent() {
   }, []);
 
   // SoloSq説明バナー（共通コンポーネント）
-  const SoloSqBanner = React.forwardRef<HTMLDivElement>((_props, ref) => (
+  const SoloSqBanner = forwardRef<HTMLDivElement>((_props, ref) => (
     <div 
       ref={ref}
       className="fixed top-0 left-0 right-0 z-50 bg-gradient-to-r from-blue-500/10 via-purple-500/10 to-pink-500/10 border-b border-border/50 backdrop-blur-sm"

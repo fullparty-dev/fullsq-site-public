@@ -11,7 +11,7 @@ import {
   ShieldUser
 } from 'lucide-react';
 import Image from 'next/image';
-import React, { useState, useEffect, useCallback, useMemo, forwardRef, useImperativeHandle } from 'react';
+import { useState, useEffect, useCallback, useMemo, forwardRef, useImperativeHandle } from 'react';
 
 import RankRangeSlider from '@/components/game/RankRangeSlider';
 import { Badge } from '@/components/ui/badge';

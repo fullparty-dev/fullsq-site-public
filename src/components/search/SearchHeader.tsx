@@ -2,7 +2,6 @@
 
 import { SlidersHorizontal } from "lucide-react";
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
-import * as React from "react";
 import { useMemo, useState, useEffect, useCallback } from "react";
 
 

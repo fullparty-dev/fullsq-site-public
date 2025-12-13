@@ -9,9 +9,9 @@ import {
   Handshake,
   ShieldUser
 } from 'lucide-react';
+import { memo } from 'react';
 import Image from 'next/image';
 import Link from 'next/link';
-import React from 'react';
 
 import { MemberAvatar } from '@/components/ui/member-avatar';
 import { Button } from '@/components/ui/button';
@@ -34,7 +34,7 @@ interface PartyCardUIProps extends PartyCardProps {
   selectedMemberId?: string | null; // 選択中のメンバーID
 }
 
-const PartyCard = React.memo(function PartyCard({
+const PartyCard = memo(function PartyCard({
   party,
   onJoinParty,
   className = '',

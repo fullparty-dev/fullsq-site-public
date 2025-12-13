@@ -2,7 +2,7 @@
 
 import { Mail, ArrowLeft } from 'lucide-react';
 import Link from 'next/link';
-import React, { useState } from 'react';
+import { useState } from 'react';
 
 // import { useRouter } from 'next/navigation'; // 未使用のためコメントアウト
 import { Button } from '@/components/ui/button';

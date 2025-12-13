@@ -1,7 +1,6 @@
 // アクセシビリティ・SEO問題の統一化ユーティリティ
 // Phase 0.4: アクセシビリティ・SEOの緊急修正
 
-import React from 'react';
 
 // alt属性の標準化
 export interface AltTextConfig {

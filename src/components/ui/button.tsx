@@ -1,6 +1,7 @@
 import { Slot } from "@radix-ui/react-slot"
 import { cva, type VariantProps } from "class-variance-authority"
 import * as React from "react"
+import { forwardRef } from "react"
 
 import { cn } from "@/lib/utils"
 import { analytics } from "@/lib/analytics"
@@ -42,7 +43,7 @@ export interface ButtonProps
   disableTracking?: boolean // イベント追跡を無効化するオプション
 }
 
-const Button = React.forwardRef<HTMLButtonElement, ButtonProps>(
+const Button = forwardRef<HTMLButtonElement, ButtonProps>(
   ({ className, variant, size, asChild = false, disableTracking = false, onClick, ...props }, ref) => {
     const Comp = asChild ? Slot : "button"
     
