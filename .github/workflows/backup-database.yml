@@ -1,4 +1,4 @@
-name: Database Backup
+name: データベースバックアップ
 
 on:
   schedule:
@@ -77,6 +77,5 @@ jobs:
           retention-days: 90 # 90日間保持
 
       - name: Backup status notification
-        if: steps.check_month.outputs.skip != 'true'
-        if: failure()
+        if: steps.check_month.outputs.skip != 'true' && failure()
         run: echo "⚠️ バックアップが失敗しました。ログを確認してください。"
