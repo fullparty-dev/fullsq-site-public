@@ -11,7 +11,30 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
+      - name: Check if should run (skip current month due to usage limit)
+        id: check_month
+        run: |
+          # 手動実行の場合は常に実行
+          if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
+            echo "✅ 手動実行のため実行を続行します"
+            echo "skip=false" >> $GITHUB_OUTPUT
+            exit 0
+          fi
+          
+          # スケジュール実行の場合、今月（12月）はスキップ
+          CURRENT_MONTH=$(date +%m)
+          CURRENT_YEAR=$(date +%Y)
+          # 12月（今月）はスキップ、1月（来月）から実行
+          if [ "$CURRENT_MONTH" = "12" ] && [ "$CURRENT_YEAR" = "2025" ]; then
+            echo "⏸️  今月は使用量制限のため実行をスキップします（来月から自動再開）"
+            echo "skip=true" >> $GITHUB_OUTPUT
+          else
+            echo "✅ 実行を続行します"
+            echo "skip=false" >> $GITHUB_OUTPUT
+          fi
+      
       - name: Trigger Auto Cleanup
+        if: steps.check_month.outputs.skip != 'true'
         env:
           CRON_SECRET: ${{ secrets.CRON_SECRET }}
           VERCEL_URL: ${{ secrets.VERCEL_URL }}
