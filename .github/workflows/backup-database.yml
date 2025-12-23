@@ -7,17 +7,18 @@ on:
   workflow_dispatch: # 手動実行も可能
 
 jobs:
-  backup:
+  check:
     runs-on: ubuntu-latest
-    
+    outputs:
+      should_run: ${{ steps.check.outputs.should_run }}
     steps:
       - name: Check if should run (skip current month due to usage limit)
-        id: check_month
+        id: check
         run: |
           # 手動実行の場合は常に実行
           if [ "${{ github.event_name }}" = "workflow_dispatch" ]; then
             echo "✅ 手動実行のため実行を続行します"
-            echo "skip=false" >> $GITHUB_OUTPUT
+            echo "should_run=true" >> $GITHUB_OUTPUT
             exit 0
           fi
           
@@ -27,25 +28,28 @@ jobs:
           # 12月（今月）はスキップ、1月（来月）から実行
           if [ "$CURRENT_MONTH" = "12" ] && [ "$CURRENT_YEAR" = "2025" ]; then
             echo "⏸️  今月は使用量制限のため実行をスキップします（来月から自動再開）"
-            echo "skip=true" >> $GITHUB_OUTPUT
+            echo "should_run=false" >> $GITHUB_OUTPUT
           else
             echo "✅ 実行を続行します"
-            echo "skip=false" >> $GITHUB_OUTPUT
+            echo "should_run=true" >> $GITHUB_OUTPUT
           fi
-      
+
+  backup:
+    needs: check
+    if: needs.check.outputs.should_run == 'true'
+    runs-on: ubuntu-latest
+    
+    steps:
       - name: Checkout code
-        if: steps.check_month.outputs.skip != 'true'
         uses: actions/checkout@v4
 
       - name: Setup Node.js
-        if: steps.check_month.outputs.skip != 'true'
         uses: actions/setup-node@v4
         with:
           node-version: '20'
           cache: 'npm'
 
       - name: Install PostgreSQL client
-        if: steps.check_month.outputs.skip != 'true'
         run: |
           sudo apt-get update
           sudo apt-get install -y wget ca-certificates gnupg lsb-release
@@ -58,18 +62,15 @@ jobs:
           /usr/lib/postgresql/17/bin/pg_dump --version || (echo "PostgreSQL 17のpg_dumpが見つかりません" && exit 1)
 
       - name: Install dependencies
-        if: steps.check_month.outputs.skip != 'true'
         run: npm ci
 
       - name: Run database backup
-        if: steps.check_month.outputs.skip != 'true'
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
           DATABASE_DIRECT_URL: ${{ secrets.DATABASE_DIRECT_URL }}
         run: npm run backup:db
 
       - name: Upload backup to artifacts
-        if: steps.check_month.outputs.skip != 'true'
         uses: actions/upload-artifact@v4
         with:
           name: database-backup-${{ github.run_number }}-${{ github.run_attempt }}
@@ -77,5 +78,5 @@ jobs:
           retention-days: 90 # 90日間保持
 
       - name: Backup status notification
-        if: steps.check_month.outputs.skip != 'true' && failure()
+        if: failure()
         run: echo "⚠️ バックアップが失敗しました。ログを確認してください。"
