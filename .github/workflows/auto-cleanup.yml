@@ -1,4 +1,4 @@
-name: Auto Cleanup
+name: 自動クリーンアップ
 
 on:
   schedule:

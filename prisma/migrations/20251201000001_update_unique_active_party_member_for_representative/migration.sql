@@ -20,3 +20,4 @@ WHERE "leftAt" IS NULL AND "isCompanion" = false;
 
 
 
+
