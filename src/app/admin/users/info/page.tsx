@@ -1,6 +1,6 @@
 'use client';
 
-import { Search, Database, Shield } from 'lucide-react';
+import { Search, Database } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -9,9 +9,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
-import { useToast } from '@/components/ui/toast';
-import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/lib/supabase';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useAdminDataFetch } from '@/hooks/useAdminDataFetch';
 
 interface UserGameId {
   id: string;
@@ -67,44 +66,22 @@ export default function AdminUserInfoPage() {
   const [searchTerm, setSearchTerm] = useState('');
   const [sortBy, setSortBy] = useState<'createdAt' | 'reputationScore' | 'loginCount' | 'coinBalance'>('createdAt');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
-  const [loading, setLoading] = useState(true);
-  const { userData, isInitialized, isAuthenticated } = useAuth();
-  const toast = useToast();
+  const { isAuthorized, isChecking } = useAdminAuth();
+  const { fetchData, loading } = useAdminDataFetch<{ users: AdminUser[] }>();
 
   const fetchUsers = useCallback(async () => {
-    try {
-      const response = await fetch('/api/admin/users/detailed', {
-        headers: {
-          'Authorization': `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('ユーザー一覧の取得に失敗しました');
-      }
-
-      const data = await response.json();
+    const data = await fetchData('/api/admin/users/detailed');
+    if (data?.users) {
       setUsers(data.users || []);
-    } catch (_error) {
-      toast.error('エラー', 'ユーザー一覧の取得に失敗しました');
-    } finally {
-      setLoading(false);
     }
-  }, [toast]);
+  }, [fetchData]);
 
   // ユーザー一覧取得
   useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    
-    // 管理者権限チェック
-    if (userData?.account?.role !== 'admin') {
-      window.location.href = '/';
-      return;
+    if (!isChecking && isAuthorized) {
+      fetchUsers();
     }
-    
-    fetchUsers();
-  }, [isInitialized, userData, isAuthenticated, fetchUsers]);
+  }, [isChecking, isAuthorized, fetchUsers]);
 
   // 検索フィルタリングとソート
   useEffect(() => {
@@ -185,25 +162,17 @@ export default function AdminUserInfoPage() {
     );
   };
 
-  if (!isInitialized || (isAuthenticated && userData === null)) {
+  if (isChecking || loading) {
     return (
       <LoadingSpinner 
-        text={!isInitialized ? '認証中...' : 'ユーザー情報取得中...'} 
+        text={isChecking ? '認証中...' : 'ユーザー情報取得中...'} 
         fullScreen 
       />
     );
   }
 
-  if (userData?.account?.role !== 'admin') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <Shield className="mx-auto h-12 w-12 text-destructive mb-4" />
-          <h2 className="text-xl font-semibold mb-2 text-foreground">アクセス拒否</h2>
-          <p className="text-muted-foreground">管理者権限が必要です</p>
-        </div>
-      </div>
-    );
+  if (!isAuthorized) {
+    return null; // useAdminAuthがリダイレクトを処理
   }
 
   return (

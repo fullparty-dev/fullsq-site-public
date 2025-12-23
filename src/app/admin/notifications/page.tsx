@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, Shield, Search, User, BarChart3, ArrowRight } from 'lucide-react';
+import { Bell, Search, User, BarChart3, ArrowRight } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -10,7 +10,8 @@ import { Card, CardContent } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { useToast } from '@/components/ui/toast';
-import { useAuth } from '@/hooks/useAuth';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useAdminDataFetch } from '@/hooks/useAdminDataFetch';
 import { supabase } from '@/lib/supabase';
 
 interface NotificationStats {
@@ -33,9 +34,9 @@ export default function AdminNotificationsPage() {
   const [stats, setStats] = useState<NotificationStats | null>(null);
   const [searchUserId, setSearchUserId] = useState('');
   const [selectedUserId, setSelectedUserId] = useState<string | null>(null);
-  const [loading, setLoading] = useState(true);
   const [loadingUser, setLoadingUser] = useState(false);
-  const { userData, isInitialized, isAuthenticated } = useAuth();
+  const { isAuthorized, isChecking } = useAdminAuth();
+  const { fetchData, loading } = useAdminDataFetch<{ stats: NotificationStats }>();
   const toast = useToast();
 
   const getAuthToken = async () => {
@@ -44,52 +45,18 @@ export default function AdminNotificationsPage() {
   };
 
   const fetchStats = useCallback(async () => {
-    try {
-      setLoading(true);
-      const token = await getAuthToken();
-      if (!token) {
-        toast.error('エラー', '認証トークンが取得できません');
-        return;
-      }
-
-      const response = await fetch('/api/admin/notifications/stats', {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setStats(data.stats);
-      } else {
-        toast.error('エラー', '統計情報の取得に失敗しました');
-      }
-    } catch (_error) {
-      toast.error('エラー', '統計情報の取得に失敗しました');
-    } finally {
-      setLoading(false);
+    const data = await fetchData('/api/admin/notifications/stats');
+    if (data?.stats) {
+      setStats(data.stats);
     }
-  }, [toast]);
-
-  // 認証状態の確認と管理者権限チェック
-  useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    
-    if (userData?.account?.role !== 'admin') {
-      window.location.href = '/';
-      return;
-    }
-  }, [isInitialized, userData, isAuthenticated]);
+  }, [fetchData]);
 
   // 統計情報取得
   useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    if (userData?.account?.role !== 'admin') return;
-    
-    fetchStats();
-  }, [isInitialized, userData, isAuthenticated, fetchStats]);
+    if (!isChecking && isAuthorized) {
+      fetchStats();
+    }
+  }, [isChecking, isAuthorized, fetchStats]);
 
   const handleUserSearch = async () => {
     if (!searchUserId.trim()) {
@@ -138,13 +105,13 @@ export default function AdminNotificationsPage() {
   };
 
   // 認証状態の初期化を待つ
-  if (!isInitialized || (isAuthenticated && userData === null)) {
+  if (isChecking || loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
             <LoadingSpinner 
-              text={!isInitialized ? '認証中...' : 'ユーザー情報取得中...'} 
+              text={isChecking ? '認証中...' : 'ユーザー情報取得中...'} 
               inCard 
             />
           </CardContent>
@@ -153,16 +120,8 @@ export default function AdminNotificationsPage() {
     );
   }
 
-  if (userData?.account?.role !== 'admin') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <Shield className="mx-auto h-12 w-12 text-destructive mb-4" />
-          <h2 className="text-xl font-semibold mb-2 text-foreground">アクセス拒否</h2>
-          <p className="text-muted-foreground">管理者権限が必要です</p>
-        </div>
-      </div>
-    );
+  if (!isAuthorized) {
+    return null; // useAdminAuthがリダイレクトを処理
   }
 
   return (

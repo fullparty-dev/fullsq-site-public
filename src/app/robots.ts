@@ -15,7 +15,6 @@ export default function robots(): MetadataRoute.Robots {
           '/dm/',
           '/home/',
           '/onboarding/',
-          '/settings/',
           '/shop/',
           '/debug/',
           '/maintenance/',
@@ -26,6 +25,7 @@ export default function robots(): MetadataRoute.Robots {
     sitemap: 'https://fullsq.gg/sitemap.xml',
   };
 }
+
 
 
 

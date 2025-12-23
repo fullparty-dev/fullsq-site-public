@@ -31,6 +31,8 @@ Sentry.init({
     'moz-extension://',
     // React Server Componentsのストリーミング接続エラー（ネットワーク問題による）
     'Connection closed.',
+    // Next.jsチャンクファイルの読み込み失敗（ネットワーク問題による）
+    'Failed to load chunk',
   ],
   
   // URLパターンで除外
@@ -63,9 +65,16 @@ Sentry.init({
     // React Server Componentsのストリーミング接続エラーを除外
     if (event.exception?.values) {
       for (const exception of event.exception.values) {
-        if (exception.value?.includes('Connection closed.') || 
-            exception.type === 'Error' && exception.value === 'Connection closed.') {
-          // ネットワーク問題による接続エラーは除外
+        const errorValue = exception.value || '';
+        
+        // ネットワーク問題によるエラーを除外
+        if (errorValue.includes('Connection closed.') || 
+            (exception.type === 'Error' && errorValue === 'Connection closed.')) {
+          return null;
+        }
+        
+        // Next.jsチャンクファイルの読み込み失敗を除外
+        if (errorValue.includes('Failed to load chunk')) {
           return null;
         }
       }

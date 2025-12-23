@@ -157,18 +157,13 @@ function VerifyEmailChangeContent() {
               <XCircle className="h-12 w-12 text-destructive mx-auto" />
               <p className="text-foreground">{errorMessage}</p>
               <p className="text-muted-foreground text-sm">
-                メール変更リンクが無効な場合は、設定ページから再度メール変更を申請してください。
+                メール変更リンクが無効な場合は、アカウントページから再度メール変更を申請してください。
               </p>
             </div>
             <div className="space-y-2">
               <Link href="/account">
                 <Button className="w-full bg-secondary text-secondary-foreground hover:bg-secondary/80">
                   アカウントページに戻る
-                </Button>
-              </Link>
-              <Link href="/settings">
-                <Button variant="outline" className="w-full">
-                  設定ページに戻る
                 </Button>
               </Link>
             </div>

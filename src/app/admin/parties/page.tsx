@@ -2,7 +2,7 @@
 
 export const dynamic = 'force-dynamic';
 
-import { Search, Trash2, AlertTriangle, Gamepad2, Calendar, User, Shield, Filter } from 'lucide-react';
+import { Search, Trash2, AlertTriangle, Gamepad2, Calendar, User, Filter } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
@@ -15,7 +15,8 @@ import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
-import { useAuth } from '@/hooks/useAuth';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useAdminDataFetch } from '@/hooks/useAdminDataFetch';
 import { supabase } from '@/lib/supabase';
 
 interface PartyMember {
@@ -82,67 +83,39 @@ export default function AdminPartiesPage() {
   const [partyStatusFilter, setPartyStatusFilter] = useState<string>('all');
   const [terminationReasonFilter, setTerminationReasonFilter] = useState<string>('all');
   const [soloSqFilter, setSoloSqFilter] = useState<string>('all');
-  const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedParty, setSelectedParty] = useState<Party | null>(null);
   const [deleteReason, setDeleteReason] = useState('');
   const [deleting, setDeleting] = useState(false);
   const [deleteType, setDeleteType] = useState<'disband' | 'delete'>('disband');
-  const { userData, isInitialized, isAuthenticated } = useAuth();
+  const { isAuthorized, isChecking } = useAdminAuth();
+  const { fetchData, loading } = useAdminDataFetch<{ parties: Party[]; pagination: Pagination }>();
   const toast = useToast();
 
   const fetchParties = useCallback(async () => {
-    try {
-      setLoading(true);
-      const token = await getAuthToken();
-      if (!token) {
-        toast.error('エラー', '認証トークンが取得できません');
-        return;
-      }
+    const params = new URLSearchParams({
+      search: searchTerm,
+      status: statusFilter,
+      partyStatus: partyStatusFilter,
+      terminationReason: terminationReasonFilter,
+      soloSq: soloSqFilter,
+      page: pagination.page.toString(),
+      limit: pagination.limit.toString()
+    });
 
-      const params = new URLSearchParams({
-        search: searchTerm,
-        status: statusFilter,
-        partyStatus: partyStatusFilter,
-        terminationReason: terminationReasonFilter,
-        soloSq: soloSqFilter,
-        page: pagination.page.toString(),
-        limit: pagination.limit.toString()
-      });
-
-      const response = await fetch(`/api/admin/parties?${params}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setParties(data.parties);
-        setPagination(data.pagination);
-      } else {
-        toast.error('エラー', 'パーティ一覧の取得に失敗しました');
-      }
-    } catch (_error) {
-      toast.error('エラー', 'パーティ一覧の取得に失敗しました');
-    } finally {
-      setLoading(false);
+    const data = await fetchData(`/api/admin/parties?${params}`);
+    if (data?.parties && data?.pagination) {
+      setParties(data.parties);
+      setPagination(data.pagination);
     }
-  }, [toast, searchTerm, statusFilter, partyStatusFilter, terminationReasonFilter, soloSqFilter, pagination.page, pagination.limit]);
+  }, [fetchData, searchTerm, statusFilter, partyStatusFilter, terminationReasonFilter, soloSqFilter, pagination.page, pagination.limit]);
 
   // パーティ一覧取得
   useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    
-    // 管理者権限チェック
-    if (userData?.account?.role !== 'admin') {
-      window.location.href = '/';
-      return;
+    if (!isChecking && isAuthorized) {
+      fetchParties();
     }
-    
-    fetchParties();
-  }, [isInitialized, userData, isAuthenticated, searchTerm, statusFilter, partyStatusFilter, terminationReasonFilter, soloSqFilter, pagination.page, pagination.limit, fetchParties]);
+  }, [isChecking, isAuthorized, searchTerm, statusFilter, partyStatusFilter, terminationReasonFilter, soloSqFilter, pagination.page, pagination.limit, fetchParties]);
 
   const handleDeleteParty = (party: Party) => {
     setSelectedParty(party);
@@ -233,13 +206,13 @@ export default function AdminPartiesPage() {
   };
 
   // 認証状態の初期化を待つ
-  if (!isInitialized || (isAuthenticated && userData === null)) {
+  if (isChecking || loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
             <LoadingSpinner 
-              text={!isInitialized ? '認証中...' : 'ユーザー情報取得中...'} 
+              text={isChecking ? '認証中...' : 'ユーザー情報取得中...'} 
               inCard 
             />
           </CardContent>
@@ -248,16 +221,8 @@ export default function AdminPartiesPage() {
     );
   }
 
-  if (userData?.account?.role !== 'admin') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <Shield className="mx-auto h-12 w-12 text-destructive mb-4" />
-          <h2 className="text-xl font-semibold mb-2 text-foreground">アクセス拒否</h2>
-          <p className="text-muted-foreground">管理者権限が必要です</p>
-        </div>
-      </div>
-    );
+  if (!isAuthorized) {
+    return null; // useAdminAuthがリダイレクトを処理
   }
 
 

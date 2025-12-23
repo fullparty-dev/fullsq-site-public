@@ -1,16 +1,15 @@
 'use client';
 
 import { BarChart3, TrendingUp, Activity } from 'lucide-react';
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { LineChart, Line, XAxis, YAxis, CartesianGrid, Tooltip, ResponsiveContainer } from 'recharts';
 
 import { CommonHeader } from '@/components/home/HomeHeader';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
-import { useToast } from '@/components/ui/toast';
-import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/lib/supabase';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useAdminDataFetch } from '@/hooks/useAdminDataFetch';
 
 // 認証が必要な管理画面のため、ビルド時の静的プリレンダリングを無効化し、
 // リクエストごとにサーバーで動的レンダリングする
@@ -58,69 +57,28 @@ interface Analytics {
 
 export default function ReportsPage() {
   const [analytics, setAnalytics] = useState<Analytics | null>(null);
-  const [loading, setLoading] = useState(true);
-  const { userData, isInitialized, isAuthenticated } = useAuth();
-  const toast = useToast();
-  const fetchAnalyticsRef = useRef<(() => Promise<void>) | null>(null);
+  const { isAuthorized, isChecking } = useAdminAuth();
+  const { fetchData, loading } = useAdminDataFetch<{ analytics: Analytics }>();
 
   const fetchAnalytics = useCallback(async () => {
-    try {
-      setLoading(true);
-      const token = (await supabase.auth.getSession()).data.session?.access_token;
-      if (!token) {
-        toast.error('エラー', '認証トークンが取得できません');
-        return;
-      }
-
-      const response = await fetch('/api/admin/analytics', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setAnalytics(data.analytics);
-      } else {
-        toast.error('エラー', '統計データの取得に失敗しました');
-      }
-    } catch (_error) {
-      toast.error('エラー', '統計データの取得に失敗しました');
-    } finally {
-      setLoading(false);
+    const data = await fetchData('/api/admin/analytics');
+    if (data?.analytics) {
+      setAnalytics(data.analytics);
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, []); // toastは安定しているため依存配列から除外
-
-  // fetchAnalyticsの最新バージョンを保持
-  fetchAnalyticsRef.current = fetchAnalytics;
+  }, [fetchData]);
 
   useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    
-    if (userData?.account?.role !== 'admin') {
-      window.location.href = '/';
-      return;
+    if (!isChecking && isAuthorized) {
+      fetchAnalytics();
     }
-    
-    // useRefで保持した最新のfetchAnalyticsを使用
-    fetchAnalyticsRef.current?.();
-  }, [isInitialized, userData, isAuthenticated]); // fetchAnalyticsを依存配列から除外
+  }, [isChecking, isAuthorized, fetchAnalytics]);
 
-  if (!isInitialized || (isAuthenticated && userData === null)) {
+  if (isChecking || loading) {
     return <LoadingSpinner text="読み込み中..." fullScreen />;
   }
 
-  if (userData?.account?.role !== 'admin') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <h2 className="text-xl font-semibold mb-2 text-white">アクセス拒否</h2>
-          <p className="text-white">管理者権限が必要です</p>
-        </div>
-      </div>
-    );
+  if (!isAuthorized) {
+    return null; // useAdminAuthがリダイレクトを処理
   }
 
 

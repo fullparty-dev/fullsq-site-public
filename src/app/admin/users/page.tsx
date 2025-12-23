@@ -15,7 +15,8 @@ import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { RefreshSpinner } from '@/components/ui/refresh-spinner';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
-import { useAuth } from '@/hooks/useAuth';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useAdminDataFetch } from '@/hooks/useAdminDataFetch';
 import { supabase } from '@/lib/supabase';
 
 interface AdminUser {
@@ -51,7 +52,6 @@ export default function AdminUsersPage() {
   const [activeTab, setActiveTab] = useState<'database' | 'auth'>('database');
   const [sortBy, setSortBy] = useState<'createdAt' | 'reputationScore'>('createdAt');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
-  const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [selectedAuthUser, setSelectedAuthUser] = useState<AuthUser | null>(null);
@@ -69,7 +69,9 @@ export default function AdminUsersPage() {
     dbOnlyUsers: AdminUser[];
     authOnlyUsers: AuthUser[];
   } | null>(null);
-  const { userData, isInitialized, isAuthenticated } = useAuth();
+  const { isAuthorized, isChecking } = useAdminAuth();
+  const { fetchData, loading } = useAdminDataFetch<{ users: AdminUser[] }>();
+  const { fetchData: fetchAuthData } = useAdminDataFetch<{ users: AuthUser[] }>();
   const toast = useToast();
 
   const getAuthToken = useCallback(async () => {
@@ -79,42 +81,18 @@ export default function AdminUsersPage() {
   }, []);
 
   const fetchUsers = useCallback(async () => {
-    try {
-      setLoading(true);
-      const response = await fetch('/api/admin/users', {
-        headers: {
-          'Authorization': `Bearer ${await getAuthToken()}`,
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setUsers(data.users);
-      } else {
-        toast.error('エラー', 'ユーザー一覧の取得に失敗しました');
-      }
-    } catch {
-      toast.error('エラー', 'ユーザー一覧の取得に失敗しました');
-    } finally {
-      setLoading(false);
+    const data = await fetchData('/api/admin/users');
+    if (data?.users) {
+      setUsers(data.users);
     }
-  }, [toast, getAuthToken]);
+  }, [fetchData]);
 
   const fetchAuthUsers = useCallback(async () => {
-    try {
-      const response = await fetch('/api/admin/auth-users', {
-        headers: {
-          'Authorization': `Bearer ${await getAuthToken()}`,
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setAuthUsers(data.users);
-      }
-    } catch (_error) {
+    const data = await fetchAuthData('/api/admin/auth-users');
+    if (data?.users) {
+      setAuthUsers(data.users);
     }
-  }, [getAuthToken]);
+  }, [fetchAuthData]);
 
   const handleDeleteUser = (user: AdminUser) => {
     setSelectedUser(user);
@@ -216,11 +194,11 @@ export default function AdminUsersPage() {
 
   // ユーザー一覧取得
   useEffect(() => {
-    if (!isInitialized || !userData) return;
-    
-    fetchUsers();
-    fetchAuthUsers();
-  }, [isInitialized, userData, fetchUsers, fetchAuthUsers]);
+    if (!isChecking && isAuthorized) {
+      fetchUsers();
+      fetchAuthUsers();
+    }
+  }, [isChecking, isAuthorized, fetchUsers, fetchAuthUsers]);
 
   // 検索フィルタリングとソート
   useEffect(() => {
@@ -373,19 +351,23 @@ export default function AdminUsersPage() {
   };
 
   // 認証状態の初期化を待つ
-  if (!isInitialized || (isAuthenticated && userData === null)) {
+  if (isChecking || loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
             <LoadingSpinner 
-              text={!isInitialized ? '認証中...' : 'ユーザー情報取得中...'} 
+              text={isChecking ? '認証中...' : 'ユーザー情報取得中...'} 
               inCard 
             />
           </CardContent>
         </Card>
       </div>
     );
+  }
+
+  if (!isAuthorized) {
+    return null; // useAdminAuthがリダイレクトを処理
   }
 
   return (
