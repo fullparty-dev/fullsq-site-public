@@ -11,9 +11,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useToast } from '@/components/ui/toast';
-import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/lib/supabase';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useAdminDataFetch } from '@/hooks/useAdminDataFetch';
 
 interface AdminLog {
   id: string;
@@ -49,70 +48,29 @@ export default function AdminLogsPage() {
     totalPages: 0
   });
   const [actionFilter, setActionFilter] = useState('all');
-  const [loading, setLoading] = useState(true);
-  const { userData, isInitialized, isAuthenticated } = useAuth();
-  const toast = useToast();
-
-  const getAuthToken = useCallback(async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    return session?.access_token;
-  }, []);
+  const { isAuthorized, isChecking } = useAdminAuth();
+  const { fetchData, loading } = useAdminDataFetch<{ logs: AdminLog[]; pagination: Pagination }>();
 
   const fetchLogs = useCallback(async () => {
-    try {
-      setLoading(true);
-      const token = await getAuthToken();
-      if (!token) {
-        toast.error('エラー', '認証トークンが取得できません');
-        return;
-      }
+    const params = new URLSearchParams({
+      page: pagination.page.toString(),
+      limit: pagination.limit.toString(),
+      ...(actionFilter !== 'all' && { action: actionFilter })
+    });
 
-      const params = new URLSearchParams({
-        page: pagination.page.toString(),
-        limit: pagination.limit.toString(),
-        ...(actionFilter !== 'all' && { action: actionFilter })
-      });
-
-      const response = await fetch(`/api/admin/logs?${params}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setLogs(data.logs);
-        setPagination(data.pagination);
-      } else {
-        toast.error('エラー', 'ログ一覧の取得に失敗しました');
-      }
-    } catch (_error) {
-      toast.error('エラー', 'ログ一覧の取得に失敗しました');
-    } finally {
-      setLoading(false);
+    const data = await fetchData(`/api/admin/logs?${params}`);
+    if (data?.logs && data?.pagination) {
+      setLogs(data.logs);
+      setPagination(data.pagination);
     }
-  }, [toast, getAuthToken, pagination.page, pagination.limit, actionFilter]);
+  }, [fetchData, pagination.page, pagination.limit, actionFilter]);
 
-  // 認証状態の確認と管理者権限チェック
+  // ログ一覧取得
   useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    
-    // 管理者権限チェック
-    if (userData?.account?.role !== 'admin') {
-      window.location.href = '/';
-      return;
+    if (!isChecking && isAuthorized) {
+      fetchLogs();
     }
-  }, [isInitialized, userData, isAuthenticated]);
-
-  // ログ一覧取得（認証状態とは独立して実行）
-  useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    if (userData?.account?.role !== 'admin') return;
-    
-    fetchLogs();
-  }, [pagination.page, actionFilter, isInitialized, userData, isAuthenticated, pagination.limit, fetchLogs]);
+  }, [isChecking, isAuthorized, pagination.page, actionFilter, pagination.limit, fetchLogs]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleDateString('ja-JP', {
@@ -179,13 +137,13 @@ export default function AdminLogsPage() {
 
 
   // 認証状態の初期化を待つ
-  if (!isInitialized || (isAuthenticated && userData === null)) {
+  if (isChecking || loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
             <LoadingSpinner 
-              text={!isInitialized ? '認証中...' : 'ユーザー情報取得中...'} 
+              text={isChecking ? '認証中...' : 'ユーザー情報取得中...'} 
               inCard 
             />
           </CardContent>
@@ -194,16 +152,8 @@ export default function AdminLogsPage() {
     );
   }
 
-  if (userData?.account?.role !== 'admin') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <Shield className="mx-auto h-12 w-12 text-destructive mb-4" />
-          <h2 className="text-xl font-semibold mb-2 text-foreground">アクセス拒否</h2>
-          <p className="text-muted-foreground">管理者権限が必要です</p>
-        </div>
-      </div>
-    );
+  if (!isAuthorized) {
+    return null; // useAdminAuthがリダイレクトを処理
   }
 
 

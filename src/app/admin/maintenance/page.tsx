@@ -15,7 +15,8 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Switch } from '@/components/ui/switch';
 import { Textarea } from '@/components/ui/textarea';
 import { useToast } from '@/components/ui/toast';
-import { useAuth } from '@/hooks/useAuth';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useAdminDataFetch } from '@/hooks/useAdminDataFetch';
 import { getAuthToken } from '@/lib/auth';
 
 interface MaintenanceInfo {
@@ -31,10 +32,10 @@ interface MaintenanceInfo {
 }
 
 export default function AdminMaintenancePage() {
-  const { userData, isInitialized } = useAuth();
+  const { isAuthorized, isChecking } = useAdminAuth();
+  const { fetchData, loading } = useAdminDataFetch<{ success: boolean; data: MaintenanceInfo | null }>();
   const toast = useToast();
   const [maintenanceInfo, setMaintenanceInfo] = useState<MaintenanceInfo | null>(null);
-  const [loading, setLoading] = useState(true);
   const [saving, setSaving] = useState(false);
 
   // フォーム状態
@@ -57,53 +58,35 @@ export default function AdminMaintenancePage() {
   }, []);
 
   const fetchMaintenanceInfo = useCallback(async () => {
-    try {
-      const token = await getAuthToken();
-      if (!token) return;
-
-      const response = await fetch('/api/admin/maintenance', {
-        headers: {
-          'Authorization': `Bearer ${token}`
-        }
-      });
-      
-      const data = await response.json();
-      
-      if (data.success && data.data) {
-        const info = data.data;
-        setMaintenanceInfo(info);
-        setIsAnnouncement(info.isAnnouncement);
-        setIsMaintenance(info.isMaintenance);
-        const statusValue = info.status && info.status !== 'none' ? info.status : 'emergency';
-        setStatus(statusValue);
-        setStartAt(formatDateTimeForInput(info.startAt));
-        setEndAt(formatDateTimeForInput(info.endAt));
-        setMessage(info.message || '');
-      }
-    } catch (_error) {
-      toast.error('エラー', 'メンテナンス情報の取得に失敗しました');
-    } finally {
-      setLoading(false);
+    const data = await fetchData('/api/admin/maintenance');
+    
+    if (data?.success && data.data) {
+      const info = data.data;
+      setMaintenanceInfo(info);
+      setIsAnnouncement(info.isAnnouncement);
+      setIsMaintenance(info.isMaintenance);
+      const statusValue = info.status && info.status !== 'none' ? info.status : 'emergency';
+      setStatus(statusValue);
+      setStartAt(formatDateTimeForInput(info.startAt));
+      setEndAt(formatDateTimeForInput(info.endAt));
+      setMessage(info.message || '');
+    } else {
+      setMaintenanceInfo(null);
     }
-  }, [toast, formatDateTimeForInput]);
+  }, [fetchData, formatDateTimeForInput]);
 
   useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null) return;
-    
-    // 管理者権限チェック
-    if (userData?.account?.role !== 'admin') {
-      window.location.href = '/';
-      return;
+    if (!isChecking && isAuthorized) {
+      fetchMaintenanceInfo();
     }
-    
-    fetchMaintenanceInfo();
-  }, [isInitialized, userData, fetchMaintenanceInfo]);
+  }, [isChecking, isAuthorized, fetchMaintenanceInfo]);
 
   const handleSave = async () => {
     const token = await getAuthToken();
-    if (!token) return;
-
+    if (!token) {
+      toast.error('エラー', '認証トークンの取得に失敗しました。再ログインしてください。');
+      return;
+    }
 
     setSaving(true);
     try {
@@ -153,8 +136,12 @@ export default function AdminMaintenancePage() {
     });
   };
 
-  if (loading) {
+  if (isChecking || loading) {
     return <LoadingSpinner text="読み込み中..." fullScreen />;
+  }
+
+  if (!isAuthorized) {
+    return null; // useAdminAuthがリダイレクトを処理
   }
 
   return (

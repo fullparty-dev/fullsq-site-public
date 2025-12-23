@@ -14,7 +14,8 @@ import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Switch } from '@/components/ui/switch';
 import { Tabs, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { useToast } from '@/components/ui/toast';
-import { useAuth } from '@/hooks/useAuth';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useAdminDataFetch } from '@/hooks/useAdminDataFetch';
 import { supabase } from '@/lib/supabase';
 
 interface AdminUser {
@@ -51,7 +52,6 @@ export default function AdminUserActionsPage() {
   const [activeTab, setActiveTab] = useState<'database' | 'auth'>('database');
   const [sortBy, setSortBy] = useState<'createdAt' | 'reputationScore'>('createdAt');
   const [sortOrder, setSortOrder] = useState<'asc' | 'desc'>('desc');
-  const [loading, setLoading] = useState(true);
   const [deleteDialogOpen, setDeleteDialogOpen] = useState(false);
   const [selectedUser, setSelectedUser] = useState<AdminUser | null>(null);
   const [selectedAuthUser, setSelectedAuthUser] = useState<AuthUser | null>(null);
@@ -64,63 +64,32 @@ export default function AdminUserActionsPage() {
   const [specialFlagsDialogOpen, setSpecialFlagsDialogOpen] = useState(false);
   const [updatingSpecialFlags, setUpdatingSpecialFlags] = useState(false);
   const [developerFlag, setDeveloperFlag] = useState(false);
-  const { userData, isInitialized, isAuthenticated } = useAuth();
+  const { isAuthorized, isChecking } = useAdminAuth();
+  const { fetchData, loading } = useAdminDataFetch<{ users: AdminUser[] }>();
+  const { fetchData: fetchAuthData } = useAdminDataFetch<{ users: AuthUser[] }>();
   const toast = useToast();
 
   const fetchUsers = useCallback(async () => {
-    try {
-      const response = await fetch('/api/admin/users', {
-        headers: {
-          'Authorization': `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('ユーザー一覧の取得に失敗しました');
-      }
-
-      const data = await response.json();
+    const data = await fetchData('/api/admin/users');
+    if (data?.users) {
       setUsers(data.users || []);
-    } catch (_error) {
-      toast.error('エラー', 'ユーザー一覧の取得に失敗しました');
-    } finally {
-      setLoading(false);
     }
-  }, [toast]);
+  }, [fetchData]);
 
   const fetchAuthUsers = useCallback(async () => {
-    try {
-      const response = await fetch('/api/admin/auth-users', {
-        headers: {
-          'Authorization': `Bearer ${(await supabase.auth.getSession()).data.session?.access_token}`
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('Authユーザー一覧の取得に失敗しました');
-      }
-
-      const data = await response.json();
+    const data = await fetchAuthData('/api/admin/auth-users');
+    if (data?.users) {
       setAuthUsers(data.users || []);
-    } catch (_error) {
-      toast.error('エラー', 'Authユーザー一覧の取得に失敗しました');
     }
-  }, [toast]);
+  }, [fetchAuthData]);
 
   // ユーザー一覧取得
   useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    
-    // 管理者権限チェック
-    if (userData?.account?.role !== 'admin') {
-      window.location.href = '/';
-      return;
+    if (!isChecking && isAuthorized) {
+      fetchUsers();
+      fetchAuthUsers();
     }
-    
-    fetchUsers();
-    fetchAuthUsers();
-  }, [isInitialized, userData, isAuthenticated, fetchUsers, fetchAuthUsers]);
+  }, [isChecking, isAuthorized, fetchUsers, fetchAuthUsers]);
 
   // 検索フィルタリングとソート
   useEffect(() => {
@@ -391,25 +360,17 @@ export default function AdminUserActionsPage() {
     );
   };
 
-  if (!isInitialized || (isAuthenticated && userData === null)) {
+  if (isChecking || loading) {
     return (
       <LoadingSpinner 
-        text={!isInitialized ? '認証中...' : 'ユーザー情報取得中...'} 
+        text={isChecking ? '認証中...' : 'ユーザー情報取得中...'} 
         fullScreen 
       />
     );
   }
 
-  if (userData?.account?.role !== 'admin') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <Shield className="mx-auto h-12 w-12 text-destructive mb-4" />
-          <h2 className="text-xl font-semibold mb-2 text-foreground">アクセス拒否</h2>
-          <p className="text-muted-foreground">管理者権限が必要です</p>
-        </div>
-      </div>
-    );
+  if (!isAuthorized) {
+    return null; // useAdminAuthがリダイレクトを処理
   }
 
   return (

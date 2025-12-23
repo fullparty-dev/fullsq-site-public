@@ -70,6 +70,21 @@ export const formatAuthError = (error: unknown): { message: string; code?: strin
         ...(errorObj.code ? { code: errorObj.code } : {})
       };
     }
+
+    // 漏洩パスワード保護（HaveIBeenPwned 連携）によるエラーの場合
+    // メッセージやコードは将来変更される可能性があるため、代表的なキーワードで判定する
+    const lowerMessage = errorObj.message.toLowerCase();
+    if (
+      lowerMessage.includes('pwned') ||
+      lowerMessage.includes('data breach') ||
+      lowerMessage.includes('compromised') ||
+      (lowerMessage.includes('password') && lowerMessage.includes('leaked'))
+    ) {
+      return {
+        message: 'このパスワードは安全ではありません。別のパスワードを設定してください',
+        ...(errorObj.code ? { code: errorObj.code } : {})
+      };
+    }
     
     return { 
       message: errorObj.message, 

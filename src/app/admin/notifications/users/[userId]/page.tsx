@@ -1,6 +1,6 @@
 'use client';
 
-import { Bell, Shield, ArrowLeft, Calendar, CheckCircle, XCircle } from 'lucide-react';
+import { Bell, ArrowLeft, Calendar, CheckCircle, XCircle } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 
@@ -10,9 +10,8 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { LoadingSpinner } from '@/components/ui/loading-spinner';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { useToast } from '@/components/ui/toast';
-import { useAuth } from '@/hooks/useAuth';
-import { supabase } from '@/lib/supabase';
+import { useAdminAuth } from '@/hooks/useAdminAuth';
+import { useAdminDataFetch } from '@/hooks/useAdminDataFetch';
 
 interface Notification {
   id: string;
@@ -56,74 +55,34 @@ export default function AdminUserNotificationsPage() {
   const [isReadFilter, setIsReadFilter] = useState<string>('all');
   const [categoryFilter, setCategoryFilter] = useState<string>('all');
   const [typeFilter, setTypeFilter] = useState<string>('all');
-  const [loading, setLoading] = useState(true);
-  const { userData, isInitialized, isAuthenticated } = useAuth();
-  const toast = useToast();
-
-  const getAuthToken = async () => {
-    const { data: { session } } = await supabase.auth.getSession();
-    return session?.access_token;
-  };
+  const { isAuthorized, isChecking } = useAdminAuth();
+  const { fetchData, loading } = useAdminDataFetch<{ user: UserInfo; notifications: Notification[]; pagination: Pagination }>();
 
   const fetchNotifications = useCallback(async () => {
-    try {
-      setLoading(true);
-      const token = await getAuthToken();
-      if (!token) {
-        toast.error('エラー', '認証トークンが取得できません');
-        return;
-      }
+    if (!userId) return;
 
-      const params = new URLSearchParams({
-        page: pagination.page.toString(),
-        limit: pagination.limit.toString(),
-        ...(isReadFilter !== 'all' && { isRead: isReadFilter }),
-        ...(categoryFilter !== 'all' && { category: categoryFilter }),
-        ...(typeFilter !== 'all' && { type: typeFilter })
-      });
+    const params = new URLSearchParams({
+      page: pagination.page.toString(),
+      limit: pagination.limit.toString(),
+      ...(isReadFilter !== 'all' && { isRead: isReadFilter }),
+      ...(categoryFilter !== 'all' && { category: categoryFilter }),
+      ...(typeFilter !== 'all' && { type: typeFilter })
+    });
 
-      const response = await fetch(`/api/admin/notifications/users/${userId}?${params}`, {
-        headers: {
-          'Authorization': `Bearer ${token}`,
-        },
-      });
-
-      if (response.ok) {
-        const data = await response.json();
-        setUser(data.user);
-        setNotifications(data.notifications);
-        setPagination(data.pagination);
-      } else {
-        const errorData = await response.json();
-        toast.error('エラー', errorData.error || '通知一覧の取得に失敗しました');
-      }
-    } catch (_error) {
-      toast.error('エラー', '通知一覧の取得に失敗しました');
-    } finally {
-      setLoading(false);
+    const data = await fetchData(`/api/admin/notifications/users/${userId}?${params}`);
+    if (data?.user && data?.notifications && data?.pagination) {
+      setUser(data.user);
+      setNotifications(data.notifications);
+      setPagination(data.pagination);
     }
-  }, [toast, userId, pagination.page, pagination.limit, isReadFilter, categoryFilter, typeFilter]);
-
-  // 認証状態の確認と管理者権限チェック
-  useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    
-    if (userData?.account?.role !== 'admin') {
-      window.location.href = '/';
-      return;
-    }
-  }, [isInitialized, userData, isAuthenticated]);
+  }, [fetchData, userId, pagination.page, pagination.limit, isReadFilter, categoryFilter, typeFilter]);
 
   // 通知一覧取得
   useEffect(() => {
-    if (!isInitialized) return;
-    if (userData === null && isAuthenticated) return;
-    if (userData?.account?.role !== 'admin') return;
-    if (!userId) return;
-    
-    fetchNotifications();
-  }, [userId, pagination.page, isReadFilter, categoryFilter, typeFilter, isInitialized, userData, isAuthenticated, fetchNotifications]);
+    if (!isChecking && isAuthorized && userId) {
+      fetchNotifications();
+    }
+  }, [isChecking, isAuthorized, userId, pagination.page, isReadFilter, categoryFilter, typeFilter, fetchNotifications]);
 
   const formatDate = (dateString: string) => {
     return new Date(dateString).toLocaleString('ja-JP', {
@@ -157,13 +116,13 @@ export default function AdminUserNotificationsPage() {
   };
 
   // 認証状態の初期化を待つ
-  if (!isInitialized || (isAuthenticated && userData === null)) {
+  if (isChecking || loading) {
     return (
       <div className="min-h-screen flex items-center justify-center bg-background">
         <Card className="w-full max-w-md">
           <CardContent className="pt-6">
             <LoadingSpinner 
-              text={!isInitialized ? '認証中...' : 'ユーザー情報取得中...'} 
+              text={isChecking ? '認証中...' : 'ユーザー情報取得中...'} 
               inCard 
             />
           </CardContent>
@@ -172,16 +131,8 @@ export default function AdminUserNotificationsPage() {
     );
   }
 
-  if (userData?.account?.role !== 'admin') {
-    return (
-      <div className="min-h-screen flex items-center justify-center bg-background">
-        <div className="text-center">
-          <Shield className="mx-auto h-12 w-12 text-destructive mb-4" />
-          <h2 className="text-xl font-semibold mb-2 text-foreground">アクセス拒否</h2>
-          <p className="text-muted-foreground">管理者権限が必要です</p>
-        </div>
-      </div>
-    );
+  if (!isAuthorized) {
+    return null; // useAdminAuthがリダイレクトを処理
   }
 
   return (
