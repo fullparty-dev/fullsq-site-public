@@ -1,10 +1,9 @@
 name: SoloSqマッチング
 
 on:
-  # 使用量制限のため12月中は一時停止（年明けにコメントを外す）
-  # schedule:
-  #   # 1時間ごとに実行（毎時40分）
-  #   - cron: '40 * * * *'
+  schedule:
+    # 1時間ごとに実行（毎時40分）
+    - cron: '40 * * * *'
   workflow_dispatch: # 手動実行も可能
 
 jobs:
