@@ -35,21 +35,7 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run database backup
-        env:
-          DATABASE_URL: ${{ secrets.DATABASE_URL }}
-          DATABASE_DIRECT_URL: ${{ secrets.DATABASE_DIRECT_URL }}
-        run: npm run backup:db
-
-      - name: Upload backup to artifacts
-        uses: actions/upload-artifact@v4
-        with:
-          name: database-backup-${{ github.run_number }}-${{ github.run_attempt }}
-          path: backups/*.sql.gz
-          retention-days: 90 # 90日間保持（古い順に削除するため長めに設定）
-
-      - name: Cleanup old artifacts (keep latest 30)
-        if: success()
+      - name: Cleanup old artifacts (keep latest 30) - BEFORE backup
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
@@ -58,13 +44,35 @@ jobs:
             apt-get update && apt-get install -y jq
           fi
           
-          # データベースバックアップのアーティファクト一覧を取得
+          # データベースバックアップのアーティファクト一覧を取得（ページネーション対応）
           echo "📦 アーティファクト一覧を取得中..."
-          API_RESPONSE=$(curl -s -H "Authorization: token $GITHUB_TOKEN" \
-            "https://api.github.com/repos/${{ github.repository }}/actions/artifacts?per_page=100")
+          ALL_ARTIFACTS=""
+          PAGE=1
+          PER_PAGE=100
+          
+          while true; do
+            API_RESPONSE=$(curl -s -H "Authorization: token $GITHUB_TOKEN" \
+              "https://api.github.com/repos/${{ github.repository }}/actions/artifacts?per_page=$PER_PAGE&page=$PAGE")
+            
+            PAGE_ARTIFACTS=$(echo "$API_RESPONSE" | jq -r '.artifacts[] | select(.name | startswith("database-backup-")) | "\(.id)|\(.name)|\(.created_at)"')
+            
+            if [ -z "$PAGE_ARTIFACTS" ]; then
+              break
+            fi
+            
+            ALL_ARTIFACTS="${ALL_ARTIFACTS}${PAGE_ARTIFACTS}\n"
+            
+            # 次のページがあるかチェック
+            TOTAL_COUNT=$(echo "$API_RESPONSE" | jq -r '.artifacts | length')
+            if [ "$TOTAL_COUNT" -lt "$PER_PAGE" ]; then
+              break
+            fi
+            
+            PAGE=$((PAGE + 1))
+          done
           
           # データベースバックアップのアーティファクトを抽出し、作成日時でソート（古い順）
-          ARTIFACTS=$(echo "$API_RESPONSE" | jq -r '.artifacts[] | select(.name | startswith("database-backup-")) | "\(.id)|\(.name)|\(.created_at)"' | sort -t'|' -k3)
+          ARTIFACTS=$(echo -e "$ALL_ARTIFACTS" | sort -t'|' -k3)
           
           # アーティファクト数をカウント
           ARTIFACT_COUNT=$(echo "$ARTIFACTS" | grep -c . || echo "0")
@@ -78,17 +86,32 @@ jobs:
             
             # 古い順に削除
             echo "$ARTIFACTS" | head -n "$DELETE_COUNT" | while IFS='|' read -r artifact_id artifact_name created_at; do
-              echo "削除中: $artifact_name (ID: $artifact_id, 作成日: $created_at)"
-              curl -s -X DELETE \
-                -H "Authorization: token $GITHUB_TOKEN" \
-                "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$artifact_id" \
-                && echo "✅ 削除成功: $artifact_name" \
-                || echo "⚠️  削除に失敗: $artifact_name"
+              if [ -n "$artifact_id" ]; then
+                echo "削除中: $artifact_name (ID: $artifact_id, 作成日: $created_at)"
+                curl -s -X DELETE \
+                  -H "Authorization: token $GITHUB_TOKEN" \
+                  "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$artifact_id" \
+                  && echo "✅ 削除成功: $artifact_name" \
+                  || echo "⚠️  削除に失敗: $artifact_name"
+              fi
             done
             echo "✅ 古いアーティファクトの削除が完了しました"
           else
             echo "✅ アーティファクト数が $KEEP_COUNT 個以下なので削除不要です"
           fi
+
+      - name: Run database backup
+        env:
+          DATABASE_URL: ${{ secrets.DATABASE_URL }}
+          DATABASE_DIRECT_URL: ${{ secrets.DATABASE_DIRECT_URL }}
+        run: npm run backup:db
+
+      - name: Upload backup to artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: database-backup-${{ github.run_number }}-${{ github.run_attempt }}
+          path: backups/*.sql.gz
+          retention-days: 90 # 90日間保持（古い順に削除するため長めに設定）
 
       - name: Backup status notification
         if: failure()
