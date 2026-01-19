@@ -46,7 +46,49 @@ jobs:
         with:
           name: database-backup-${{ github.run_number }}-${{ github.run_attempt }}
           path: backups/*.sql.gz
-          retention-days: 90 # 90日間保持
+          retention-days: 90 # 90日間保持（古い順に削除するため長めに設定）
+
+      - name: Cleanup old artifacts (keep latest 30)
+        if: success()
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          # jqがインストールされているか確認
+          if ! command -v jq &> /dev/null; then
+            apt-get update && apt-get install -y jq
+          fi
+          
+          # データベースバックアップのアーティファクト一覧を取得
+          echo "📦 アーティファクト一覧を取得中..."
+          API_RESPONSE=$(curl -s -H "Authorization: token $GITHUB_TOKEN" \
+            "https://api.github.com/repos/${{ github.repository }}/actions/artifacts?per_page=100")
+          
+          # データベースバックアップのアーティファクトを抽出し、作成日時でソート（古い順）
+          ARTIFACTS=$(echo "$API_RESPONSE" | jq -r '.artifacts[] | select(.name | startswith("database-backup-")) | "\(.id)|\(.name)|\(.created_at)"' | sort -t'|' -k3)
+          
+          # アーティファクト数をカウント
+          ARTIFACT_COUNT=$(echo "$ARTIFACTS" | grep -c . || echo "0")
+          echo "📊 現在のアーティファクト数: $ARTIFACT_COUNT"
+          
+          # 最新30個を保持し、それより古いものを削除
+          KEEP_COUNT=30
+          if [ "$ARTIFACT_COUNT" -gt "$KEEP_COUNT" ]; then
+            DELETE_COUNT=$((ARTIFACT_COUNT - KEEP_COUNT))
+            echo "🗑️  古いアーティファクト $DELETE_COUNT 個を削除します..."
+            
+            # 古い順に削除
+            echo "$ARTIFACTS" | head -n "$DELETE_COUNT" | while IFS='|' read -r artifact_id artifact_name created_at; do
+              echo "削除中: $artifact_name (ID: $artifact_id, 作成日: $created_at)"
+              curl -s -X DELETE \
+                -H "Authorization: token $GITHUB_TOKEN" \
+                "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$artifact_id" \
+                && echo "✅ 削除成功: $artifact_name" \
+                || echo "⚠️  削除に失敗: $artifact_name"
+            done
+            echo "✅ 古いアーティファクトの削除が完了しました"
+          else
+            echo "✅ アーティファクト数が $KEEP_COUNT 個以下なので削除不要です"
+          fi
 
       - name: Backup status notification
         if: failure()
