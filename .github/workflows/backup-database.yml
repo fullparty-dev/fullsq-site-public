@@ -2,8 +2,9 @@ name: データベースバックアップ
 
 on:
   schedule:
-    # 2時間ごとに実行（毎時40分）
-    - cron: '40 */2 * * *'
+    # 1日1回実行（毎日 03:40 JST = 18:40 UTC）
+    # ※ 2時間ごと + 30日保持だと、Artifacts容量(0.5GB)を超えやすいため頻度を下げています
+    - cron: '40 18 * * *'
   workflow_dispatch: # 手動実行も可能
 
 jobs:
@@ -35,94 +36,6 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Cleanup old artifacts (keep latest 30) - BEFORE backup
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          # jqがインストールされているか確認
-          if ! command -v jq &> /dev/null; then
-            apt-get update && apt-get install -y jq
-          fi
-          
-          # データベースバックアップのアーティファクト一覧を取得（ページネーション対応）
-          echo "📦 アーティファクト一覧を取得中..."
-          ALL_ARTIFACTS=""
-          PAGE=1
-          PER_PAGE=100
-          
-          while true; do
-            API_RESPONSE=$(curl -s -H "Authorization: token $GITHUB_TOKEN" \
-              "https://api.github.com/repos/${{ github.repository }}/actions/artifacts?per_page=$PER_PAGE&page=$PAGE")
-            
-            # APIレスポンスが有効かチェック
-            if [ -z "$API_RESPONSE" ] || [ "$API_RESPONSE" = "null" ]; then
-              echo "⚠️  APIレスポンスが空です。終了します。"
-              break
-            fi
-            
-            # artifactsが存在するかチェック
-            HAS_ARTIFACTS=$(echo "$API_RESPONSE" | jq -r '.artifacts // empty')
-            if [ -z "$HAS_ARTIFACTS" ] || [ "$HAS_ARTIFACTS" = "null" ]; then
-              echo "✅ アーティファクトが見つかりませんでした。"
-              break
-            fi
-            
-            # データベースバックアップのアーティファクトを抽出
-            PAGE_ARTIFACTS=$(echo "$API_RESPONSE" | jq -r '.artifacts[]? | select(.name | startswith("database-backup-")) | "\(.id)|\(.name)|\(.created_at)"' 2>/dev/null || echo "")
-            
-            if [ -z "$PAGE_ARTIFACTS" ]; then
-              # このページには該当するアーティファクトがないが、次のページがある可能性がある
-              TOTAL_COUNT=$(echo "$API_RESPONSE" | jq -r '.artifacts | length // 0')
-              if [ "$TOTAL_COUNT" -lt "$PER_PAGE" ]; then
-                break
-              fi
-            else
-              ALL_ARTIFACTS="${ALL_ARTIFACTS}${PAGE_ARTIFACTS}\n"
-            fi
-            
-            # 次のページがあるかチェック
-            TOTAL_COUNT=$(echo "$API_RESPONSE" | jq -r '.artifacts | length // 0')
-            if [ "$TOTAL_COUNT" -lt "$PER_PAGE" ]; then
-              break
-            fi
-            
-            PAGE=$((PAGE + 1))
-          done
-          
-          # データベースバックアップのアーティファクトを抽出し、作成日時でソート（古い順）
-          if [ -z "$ALL_ARTIFACTS" ]; then
-            echo "✅ データベースバックアップのアーティファクトが見つかりませんでした。"
-            ARTIFACT_COUNT=0
-          else
-            ARTIFACTS=$(echo -e "$ALL_ARTIFACTS" | grep -v '^$' | sort -t'|' -k3)
-            
-            # アーティファクト数をカウント
-            ARTIFACT_COUNT=$(echo "$ARTIFACTS" | grep -c . || echo "0")
-            echo "📊 現在のアーティファクト数: $ARTIFACT_COUNT"
-          fi
-          
-          # 最新30個を保持し、それより古いものを削除
-          KEEP_COUNT=30
-          if [ "$ARTIFACT_COUNT" -gt "$KEEP_COUNT" ]; then
-            DELETE_COUNT=$((ARTIFACT_COUNT - KEEP_COUNT))
-            echo "🗑️  古いアーティファクト $DELETE_COUNT 個を削除します..."
-            
-            # 古い順に削除
-            echo "$ARTIFACTS" | head -n "$DELETE_COUNT" | while IFS='|' read -r artifact_id artifact_name created_at; do
-              if [ -n "$artifact_id" ] && [ "$artifact_id" != "null" ]; then
-                echo "削除中: $artifact_name (ID: $artifact_id, 作成日: $created_at)"
-                curl -s -X DELETE \
-                  -H "Authorization: token $GITHUB_TOKEN" \
-                  "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$artifact_id" \
-                  && echo "✅ 削除成功: $artifact_name" \
-                  || echo "⚠️  削除に失敗: $artifact_name"
-              fi
-            done
-            echo "✅ 古いアーティファクトの削除が完了しました"
-          else
-            echo "✅ アーティファクト数が $KEEP_COUNT 個以下なので削除不要です"
-          fi
-
       - name: Run database backup
         env:
           DATABASE_URL: ${{ secrets.DATABASE_URL }}
@@ -134,7 +47,7 @@ jobs:
         with:
           name: database-backup-${{ github.run_number }}-${{ github.run_attempt }}
           path: backups/*.sql.gz
-          retention-days: 90 # 90日間保持（古い順に削除するため長めに設定）
+          retention-days: 30 # 30日間保持
 
       - name: Backup status notification
         if: failure()
