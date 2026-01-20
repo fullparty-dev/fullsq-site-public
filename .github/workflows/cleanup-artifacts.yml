@@ -1,0 +1,105 @@
+name: アーティファクト一括削除
+
+on:
+  workflow_dispatch: # 手動実行のみ
+    inputs:
+      keep_count:
+        description: '保持する最新のアーティファクト数（0にすると全削除）'
+        required: false
+        default: '0'
+        type: string
+
+jobs:
+  cleanup:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Cleanup all database backup artifacts
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          KEEP_COUNT: ${{ inputs.keep_count }}
+        run: |
+          set -e
+          
+          # jqをインストール
+          if ! command -v jq &> /dev/null; then
+            apt-get update -qq && apt-get install -y -qq jq
+          fi
+          
+          echo "📦 データベースバックアップのアーティファクト一覧を取得中..."
+          
+          # すべてのアーティファクトを取得（ページネーション対応）
+          ALL_ARTIFACTS=""
+          PAGE=1
+          PER_PAGE=100
+          
+          while true; do
+            API_URL="https://api.github.com/repos/${{ github.repository }}/actions/artifacts?per_page=$PER_PAGE&page=$PAGE"
+            RESPONSE=$(curl -s -H "Authorization: token $GITHUB_TOKEN" "$API_URL")
+            
+            # アーティファクトが存在するかチェック
+            ARTIFACT_COUNT=$(echo "$RESPONSE" | jq -r '.artifacts | length // 0')
+            if [ "$ARTIFACT_COUNT" -eq 0 ]; then
+              break
+            fi
+            
+            # データベースバックアップのアーティファクトを抽出
+            PAGE_ARTIFACTS=$(echo "$RESPONSE" | jq -r '.artifacts[]? | select(.name | startswith("database-backup-")) | "\(.id)|\(.name)|\(.created_at)"' 2>/dev/null || echo "")
+            
+            if [ -n "$PAGE_ARTIFACTS" ]; then
+              ALL_ARTIFACTS="${ALL_ARTIFACTS}${PAGE_ARTIFACTS}\n"
+            fi
+            
+            # 次のページがあるかチェック
+            if [ "$ARTIFACT_COUNT" -lt "$PER_PAGE" ]; then
+              break
+            fi
+            
+            PAGE=$((PAGE + 1))
+          done
+          
+          if [ -z "$ALL_ARTIFACTS" ]; then
+            echo "✅ データベースバックアップのアーティファクトが見つかりませんでした。"
+            exit 0
+          fi
+          
+          # 作成日時でソート（古い順）
+          SORTED_ARTIFACTS=$(echo -e "$ALL_ARTIFACTS" | grep -v '^$' | sort -t'|' -k3)
+          TOTAL_COUNT=$(echo "$SORTED_ARTIFACTS" | grep -c . || echo "0")
+          
+          echo "📊 現在のアーティファクト数: $TOTAL_COUNT"
+          
+          # 保持数を決定
+          KEEP_COUNT=${KEEP_COUNT:-0}
+          if [ "$KEEP_COUNT" = "0" ]; then
+            echo "🗑️  すべてのアーティファクトを削除します..."
+            DELETE_COUNT=$TOTAL_COUNT
+          else
+            if [ "$TOTAL_COUNT" -gt "$KEEP_COUNT" ]; then
+              DELETE_COUNT=$((TOTAL_COUNT - KEEP_COUNT))
+              echo "🗑️  古いアーティファクト $DELETE_COUNT 個を削除します（最新 $KEEP_COUNT 個を保持）..."
+            else
+              echo "✅ アーティファクト数が $KEEP_COUNT 個以下なので削除不要です"
+              exit 0
+            fi
+          fi
+          
+          # 削除実行
+          DELETED=0
+          FAILED=0
+          echo "$SORTED_ARTIFACTS" | head -n "$DELETE_COUNT" | while IFS='|' read -r artifact_id artifact_name created_at; do
+            if [ -n "$artifact_id" ] && [ "$artifact_id" != "null" ]; then
+              echo "削除中: $artifact_name (作成日: $created_at)"
+              DELETE_RESPONSE=$(curl -s -w "\n%{http_code}" -X DELETE \
+                -H "Authorization: token $GITHUB_TOKEN" \
+                "https://api.github.com/repos/${{ github.repository }}/actions/artifacts/$artifact_id")
+              HTTP_CODE=$(echo "$DELETE_RESPONSE" | tail -n1)
+              if [ "$HTTP_CODE" = "204" ]; then
+                echo "  ✅ 削除成功"
+              else
+                echo "  ⚠️  削除に失敗 (HTTP $HTTP_CODE)"
+              fi
+            fi
+          done
+          
+          echo "✅ アーティファクトの削除処理が完了しました"
+          echo "ℹ️  ストレージ使用量の反映には6-12時間かかる場合があります"
