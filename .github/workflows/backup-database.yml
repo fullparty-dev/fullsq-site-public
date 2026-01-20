@@ -54,16 +54,34 @@ jobs:
             API_RESPONSE=$(curl -s -H "Authorization: token $GITHUB_TOKEN" \
               "https://api.github.com/repos/${{ github.repository }}/actions/artifacts?per_page=$PER_PAGE&page=$PAGE")
             
-            PAGE_ARTIFACTS=$(echo "$API_RESPONSE" | jq -r '.artifacts[] | select(.name | startswith("database-backup-")) | "\(.id)|\(.name)|\(.created_at)"')
-            
-            if [ -z "$PAGE_ARTIFACTS" ]; then
+            # APIレスポンスが有効かチェック
+            if [ -z "$API_RESPONSE" ] || [ "$API_RESPONSE" = "null" ]; then
+              echo "⚠️  APIレスポンスが空です。終了します。"
               break
             fi
             
-            ALL_ARTIFACTS="${ALL_ARTIFACTS}${PAGE_ARTIFACTS}\n"
+            # artifactsが存在するかチェック
+            HAS_ARTIFACTS=$(echo "$API_RESPONSE" | jq -r '.artifacts // empty')
+            if [ -z "$HAS_ARTIFACTS" ] || [ "$HAS_ARTIFACTS" = "null" ]; then
+              echo "✅ アーティファクトが見つかりませんでした。"
+              break
+            fi
+            
+            # データベースバックアップのアーティファクトを抽出
+            PAGE_ARTIFACTS=$(echo "$API_RESPONSE" | jq -r '.artifacts[]? | select(.name | startswith("database-backup-")) | "\(.id)|\(.name)|\(.created_at)"' 2>/dev/null || echo "")
+            
+            if [ -z "$PAGE_ARTIFACTS" ]; then
+              # このページには該当するアーティファクトがないが、次のページがある可能性がある
+              TOTAL_COUNT=$(echo "$API_RESPONSE" | jq -r '.artifacts | length // 0')
+              if [ "$TOTAL_COUNT" -lt "$PER_PAGE" ]; then
+                break
+              fi
+            else
+              ALL_ARTIFACTS="${ALL_ARTIFACTS}${PAGE_ARTIFACTS}\n"
+            fi
             
             # 次のページがあるかチェック
-            TOTAL_COUNT=$(echo "$API_RESPONSE" | jq -r '.artifacts | length')
+            TOTAL_COUNT=$(echo "$API_RESPONSE" | jq -r '.artifacts | length // 0')
             if [ "$TOTAL_COUNT" -lt "$PER_PAGE" ]; then
               break
             fi
@@ -72,11 +90,16 @@ jobs:
           done
           
           # データベースバックアップのアーティファクトを抽出し、作成日時でソート（古い順）
-          ARTIFACTS=$(echo -e "$ALL_ARTIFACTS" | sort -t'|' -k3)
-          
-          # アーティファクト数をカウント
-          ARTIFACT_COUNT=$(echo "$ARTIFACTS" | grep -c . || echo "0")
-          echo "📊 現在のアーティファクト数: $ARTIFACT_COUNT"
+          if [ -z "$ALL_ARTIFACTS" ]; then
+            echo "✅ データベースバックアップのアーティファクトが見つかりませんでした。"
+            ARTIFACT_COUNT=0
+          else
+            ARTIFACTS=$(echo -e "$ALL_ARTIFACTS" | grep -v '^$' | sort -t'|' -k3)
+            
+            # アーティファクト数をカウント
+            ARTIFACT_COUNT=$(echo "$ARTIFACTS" | grep -c . || echo "0")
+            echo "📊 現在のアーティファクト数: $ARTIFACT_COUNT"
+          fi
           
           # 最新30個を保持し、それより古いものを削除
           KEEP_COUNT=30
@@ -86,7 +109,7 @@ jobs:
             
             # 古い順に削除
             echo "$ARTIFACTS" | head -n "$DELETE_COUNT" | while IFS='|' read -r artifact_id artifact_name created_at; do
-              if [ -n "$artifact_id" ]; then
+              if [ -n "$artifact_id" ] && [ "$artifact_id" != "null" ]; then
                 echo "削除中: $artifact_name (ID: $artifact_id, 作成日: $created_at)"
                 curl -s -X DELETE \
                   -H "Authorization: token $GITHUB_TOKEN" \
