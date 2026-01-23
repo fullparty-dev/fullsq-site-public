@@ -1,6 +1,6 @@
 'use client';
 
-import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, RectangleEllipsis, Shield, ChevronLeft, MessageCircle, UserPlus } from 'lucide-react';
+import { Users, History, Menu, CircleUserRound, GlobeLock, LogOut, RectangleEllipsis, Shield, ChevronLeft, MessageCircle, UserPlus, FileText } from 'lucide-react';
 import Image from 'next/image';
 import Link from 'next/link';
 import { useRouter, usePathname, useSearchParams } from 'next/navigation';
@@ -231,6 +231,27 @@ export function CommonHeader({
                     </Button>
                   )}
                   <Separator />
+                  <div className="space-y-2">
+                    <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
+                      <Link href="/privacy-policy">
+                        <FileText className="h-5 w-5 mr-2" />
+                        プライバシーポリシー
+                      </Link>
+                    </Button>
+                    <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
+                      <Link href="/terms">
+                        <FileText className="h-5 w-5 mr-2" />
+                        利用規約
+                      </Link>
+                    </Button>
+                    <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
+                      <Link href="/cookies">
+                        <FileText className="h-5 w-5 mr-2" />
+                        Cookieポリシー
+                      </Link>
+                    </Button>
+                  </div>
+                  <Separator />
                   <Button 
                     variant="ghost" 
                     className="w-full justify-start text-destructive hover:text-destructive hover:bg-destructive/10" 
@@ -289,6 +310,29 @@ export function CommonHeader({
                       コミュニティ・サポート
                     </Link>
                   </Button>
+
+                  <Separator />
+
+                  <div className="space-y-2">
+                    <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
+                      <Link href="/privacy-policy">
+                        <FileText className="h-5 w-5 mr-2" />
+                        プライバシーポリシー
+                      </Link>
+                    </Button>
+                    <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
+                      <Link href="/terms">
+                        <FileText className="h-5 w-5 mr-2" />
+                        利用規約
+                      </Link>
+                    </Button>
+                    <Button variant="ghost" className="w-full justify-start text-foreground hover:text-foreground hover:bg-accent" asChild>
+                      <Link href="/cookies">
+                        <FileText className="h-5 w-5 mr-2" />
+                        Cookieポリシー
+                      </Link>
+                    </Button>
+                  </div>
                 </div>
               </div>
             </SheetContent>

@@ -32,11 +32,14 @@ export default function AuthProvider({
     '/auth/register', // 登録ページ
     '/auth/verify', // 認証ページ
     '/auth/verify-email-change', // メール変更認証ページ
-    '/privacy',    // プライバシーポリシー
+    '/privacy',    // プライバシー設定
+    '/privacy-policy', // プライバシーポリシー
     '/terms',      // 利用規約
+    '/cookies',    // Cookieポリシー
     '/support',    // お問い合わせ
     '/how-to-ios', // iOS設定方法
     '/how-to-android', // Android設定方法
+    '/search',     // 検索ページ（公開）
   ];
   
   const shouldSkipAuth = skipAuthPages.some(page => pathname === page || pathname.startsWith(page + '/'));

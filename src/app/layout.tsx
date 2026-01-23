@@ -19,18 +19,18 @@ import { ToastProvider } from "@/components/ui/toast";
 export const metadata: Metadata = {
   metadataBase: new URL("https://fullsq.gg"),
   title: "FullSq - ワンタッチでフルパ成立。IDをすぐに交換し戦場へ!!",
-  description: "FPS専用パーティマッチングサービス誕生。ランク・プレイスタイルが合う仲間を一度に集めて全員のID交換。Apex、VALORANT、OW2対応。【βテスト中】",
-  keywords: ["FPS", "パーティ", "マッチング", "フルパ", "ID交換", "ゲーム", "Valorant", "Apex", "Overwatch", "ベータ"],
+  description: "FPS専用パーティマッチングサービス誕生。ランク・プレイスタイルが合う仲間を一度に集めて全員のID交換。Apex、VALORANT、OW2対応。",
+  keywords: ["FPS", "パーティ", "マッチング", "フルパ", "ID交換", "ゲーム", "Valorant", "Apex", "Overwatch"],
   openGraph: {
     title: "FullSq - ワンタッチでフルパ成立。IDをすぐに交換し戦場へ!!",
-    description: "FPS専用パーティマッチングサービス誕生。ランク・プレイスタイルが合う仲間を一度に集めて全員のID交換。Apex、VALORANT、OW2対応。【βテスト中】",
+    description: "FPS専用パーティマッチングサービス誕生。ランク・プレイスタイルが合う仲間を一度に集めて全員のID交換。Apex、VALORANT、OW2対応。",
     url: "https://fullsq.gg",
     siteName: "FullSq",
     locale: "ja_JP",
     type: "website",
     images: [
       {
-        url: "/og.png?v=2.00-beta",
+        url: "/og.png",
         width: 1200,
         height: 630,
         alt: "FullSq - FPS専用パーティマッチングサービス",
@@ -40,8 +40,8 @@ export const metadata: Metadata = {
   twitter: {
     card: "summary_large_image",
     title: "FullSq - ワンタッチでフルパ成立。IDをすぐに交換し戦場へ!!",
-    description: "FPS専用パーティマッチングサービス誕生。ランク・プレイスタイルが合う仲間を一度に集めて全員のID交換。Apex、VALORANT、OW2対応。【βテスト中】",
-    images: ["/og.png?v=2.00-beta"],
+    description: "FPS専用パーティマッチングサービス誕生。ランク・プレイスタイルが合う仲間を一度に集めて全員のID交換。Apex、VALORANT、OW2対応。",
+    images: ["/og.png"],
   },
 };
 

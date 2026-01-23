@@ -211,14 +211,6 @@ export default function Home() {
       style={{ margin: 0, padding: 0 }}
     >
       <header className="fixed top-0 left-0 right-0 z-50">
-        {/* ベータバナー */}
-        <div className="bg-primary text-primary-foreground py-2 px-4">
-          <div className="flex items-center justify-center gap-2">
-            <FlaskConical className="h-4 w-4" />
-            <p className="text-sm font-bold">先行アクセス開始 - ベータテスト中</p>
-          </div>
-        </div>
-        
         <div className="bg-[var(--header-color)]">
           <Suspense fallback={null}>
             <MaintenanceAnnouncement />
