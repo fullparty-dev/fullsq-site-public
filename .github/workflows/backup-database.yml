@@ -21,10 +21,10 @@ jobs:
           node-version: '20'
           cache: 'npm'
 
-      - name: Install PostgreSQL client
+      - name: Install PostgreSQL client and jq
         run: |
           sudo apt-get update
-          sudo apt-get install -y wget ca-certificates gnupg lsb-release
+          sudo apt-get install -y wget ca-certificates gnupg lsb-release jq
           # PostgreSQL 17のリポジトリを追加（apt-keyは非推奨のため、gpgを使用）
           sudo sh -c 'echo "deb http://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" > /etc/apt/sources.list.d/pgdg.list'
           wget --quiet -O - https://www.postgresql.org/media/keys/ACCC4CF8.asc | sudo gpg --dearmor -o /etc/apt/trusted.gpg.d/postgresql.gpg
@@ -42,12 +42,75 @@ jobs:
           DATABASE_DIRECT_URL: ${{ secrets.DATABASE_DIRECT_URL }}
         run: npm run backup:db
 
-      - name: Upload backup to artifacts (with shorter retention)
-        uses: actions/upload-artifact@v4
-        with:
-          name: database-backup-${{ github.run_number }}-${{ github.run_attempt }}
-          path: backups/*.sql.gz
-          retention-days: 7 # 7日間保持（ストレージ節約のため短縮）
+      - name: Upload backup to GitHub Release
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          BACKUP_FILE=$(ls backups/*.sql.gz | head -n1)
+          if [ -z "$BACKUP_FILE" ]; then
+            echo "❌ バックアップファイルが見つかりません"
+            exit 1
+          fi
+          
+          TAG_NAME="backup-$(date +%Y%m%d-%H%M%S)"
+          RELEASE_NAME="Database Backup - $TAG_NAME"
+          REPO="${{ github.repository }}"
+          
+          # 1. リリースを作成（draft）
+          echo "📦 リリースを作成中: $TAG_NAME"
+          CREATE_RESPONSE=$(curl -s -X POST \
+            -H "Authorization: token $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/$REPO/releases" \
+            -d "{
+              \"tag_name\": \"$TAG_NAME\",
+              \"name\": \"$RELEASE_NAME\",
+              \"body\": \"自動生成されたデータベースバックアップ (Run #${{ github.run_number }})\",
+              \"draft\": true
+            }")
+          
+          UPLOAD_URL=$(echo "$CREATE_RESPONSE" | jq -r '.upload_url' | sed 's/{?name,label}//')
+          
+          if [ -z "$UPLOAD_URL" ] || [ "$UPLOAD_URL" = "null" ]; then
+            echo "❌ リリースの作成に失敗しました"
+            echo "$CREATE_RESPONSE" | jq '.'
+            exit 1
+          fi
+          
+          # 2. バックアップファイルをアップロード
+          echo "📤 バックアップファイルをアップロード中..."
+          FILE_NAME=$(basename "$BACKUP_FILE")
+          UPLOAD_RESPONSE=$(curl -s -X POST \
+            -H "Authorization: token $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github.v3+json" \
+            -H "Content-Type: application/gzip" \
+            --data-binary "@$BACKUP_FILE" \
+            "$UPLOAD_URL?name=$FILE_NAME")
+          
+          if echo "$UPLOAD_RESPONSE" | jq -e '.id' > /dev/null 2>&1; then
+            echo "✅ バックアップをリリースにアップロードしました: $TAG_NAME"
+          else
+            echo "⚠️  アップロードに問題があった可能性があります"
+            echo "$UPLOAD_RESPONSE" | jq '.'
+          fi
+          
+          # 3. 30日以上古いバックアップリリースを削除
+          echo "🗑️  古いバックアップリリースを確認中..."
+          CUTOFF_DATE=$(date -u -d '30 days ago' +%Y-%m-%dT%H:%M:%SZ 2>/dev/null || date -u --date='30 days ago' +%Y-%m-%dT%H:%M:%SZ)
+          
+          curl -s -H "Authorization: token $GITHUB_TOKEN" \
+            -H "Accept: application/vnd.github.v3+json" \
+            "https://api.github.com/repos/$REPO/releases?per_page=100" | \
+            jq -r '.[] | select(.tag_name | startswith("backup-")) | "\(.tag_name)|\(.created_at)"' | \
+            while IFS='|' read -r tag created_at; do
+              if [ "$created_at" \< "$CUTOFF_DATE" ]; then
+                echo "  削除: $tag (作成日: $created_at)"
+                curl -s -X DELETE \
+                  -H "Authorization: token $GITHUB_TOKEN" \
+                  -H "Accept: application/vnd.github.v3+json" \
+                  "https://api.github.com/repos/$REPO/releases/tags/$tag" || true
+              fi
+            done
 
       - name: Backup status notification
         if: failure()
