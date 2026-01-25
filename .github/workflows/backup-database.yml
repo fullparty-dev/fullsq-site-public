@@ -10,7 +10,8 @@ on:
 jobs:
   backup:
     runs-on: ubuntu-latest
-    
+    permissions:
+      contents: write  # リリース作成・削除に必要
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
