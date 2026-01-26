@@ -4,12 +4,12 @@
  */
 
 import dotenv from 'dotenv';
-import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from './create-prisma-client';
 
 dotenv.config({ path: '.env.local' });
 dotenv.config({ path: '.env' });
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 async function getDeveloperUserIds(): Promise<string[]> {
   // specialFlagsに'developer'が含まれているユーザーIDを取得

@@ -9,6 +9,12 @@
     "strict": true,
     "skipLibCheck": true
   },
-  "include": ["scripts/**/*", "src/lib/**/*"],
-  "exclude": ["node_modules"]
+  "include": [
+    "scripts/**/*",
+    "src/lib/**/*",
+    "scripts/**/*.mts"
+  ],
+  "exclude": [
+    "node_modules"
+  ]
 }

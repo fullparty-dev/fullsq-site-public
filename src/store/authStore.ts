@@ -604,8 +604,17 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           return authError
         }
 
-        const errorMessage = 'ユーザー情報の取得に失敗しました'
-        const authError = { message: errorMessage }
+        // エラーレスポンスから詳細を取得
+        const errorDetails = errorData.error || errorData.details || 'ユーザー情報の取得に失敗しました'
+        const errorMessage = errorData.type === 'network_connection_error' 
+          ? errorData.error || 'データベースに接続できません。WiFi環境やネットワーク設定を確認してください。'
+          : errorDetails
+        
+        const authError = { 
+          message: errorMessage,
+          code: errorData.type,
+          hint: errorData.hint
+        }
         set({ error: authError })
         return authError
       }

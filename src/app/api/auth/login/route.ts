@@ -63,10 +63,30 @@ export async function POST(request: NextRequest) {
       loginCount: updatedAccount.loginCount
     })
     
-  } catch (_error) {
-    logger.error('Login count update error', _error as Error);
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const errorStack = error instanceof Error ? error.stack : undefined;
+    const errorName = error instanceof Error ? error.name : 'UnknownError';
+    
+    // 詳細なエラー情報をコンソールに出力（開発環境）
+    console.error('Login count update error - Full error:', {
+      name: errorName,
+      message: errorMessage,
+      stack: errorStack,
+      error: error,
+      hasDatabaseUrl: !!process.env.DATABASE_URL
+    });
+    
+    logger.error('Login count update error', error as Error);
     return NextResponse.json(
-      { error: 'Internal server error' },
+      { 
+        error: 'Internal server error',
+        message: process.env.NODE_ENV === 'development' ? errorMessage : undefined,
+        details: process.env.NODE_ENV === 'development' ? {
+          name: errorName,
+          hasDatabaseUrl: !!process.env.DATABASE_URL
+        } : undefined
+      },
       { status: 500 }
     )
   }

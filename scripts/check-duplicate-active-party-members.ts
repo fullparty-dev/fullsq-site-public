@@ -4,12 +4,12 @@
  */
 
 import { config } from 'dotenv';
-import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from './create-prisma-client';
 
 // .env.localから環境変数を読み込む
 config({ path: '.env.local' });
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 async function checkDuplicateActivePartyMembers() {
   try {

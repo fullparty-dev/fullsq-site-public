@@ -5,13 +5,13 @@
  */
 
 import dotenv from 'dotenv';
-import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from './create-prisma-client';
 
 // .envファイルから環境変数を読み込む
 dotenv.config({ path: '.env.local' });
 dotenv.config({ path: '.env' });
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 interface GrowthMetrics {
   // ユーザー基本統計

@@ -195,13 +195,32 @@ export async function GET(request: NextRequest) {
       total: parties.length
     });
     
-  } catch (_error) {
-    logger.error('Failed to fetch parties', _error as Error);
+  } catch (error) {
+    const errorMessage = error instanceof Error ? error.message : String(error);
+    const errorStack = error instanceof Error ? error.stack : undefined;
+    const errorName = error instanceof Error ? error.name : 'UnknownError';
+    
+    // 詳細なエラー情報をログに記録
+    console.error('Failed to fetch parties - Full error:', {
+      name: errorName,
+      message: errorMessage,
+      stack: errorStack,
+      error: error
+    });
+    
+    logger.error('Failed to fetch parties', {
+      message: errorMessage,
+      stack: errorStack,
+      error: error
+    } as Error);
     
     return NextResponse.json(
       { 
         error: 'Internal server error', 
-        details: _error instanceof Error ? _error.message : 'Unknown error'
+        details: process.env.NODE_ENV === 'development' ? {
+          message: errorMessage,
+          name: errorName
+        } : undefined
       },
       { status: 500 }
     );

@@ -61,6 +61,23 @@ export async function handleApiError(
     // Sentryの送信に失敗しても処理は続行
   }
 
+  // 詳細なエラー情報をコンソールに出力（開発環境）
+  if (process.env.NODE_ENV === 'development') {
+    console.error('API route error - Full error:', {
+      name: errorObj.name,
+      message: errorObj.message,
+      stack: errorObj.stack,
+      userId,
+      request: {
+        method: request.method,
+        url: request.url,
+        pathname: url.pathname,
+      },
+      context,
+      hasDatabaseUrl: !!process.env.DATABASE_URL
+    });
+  }
+
   // ログに記録
   logger.error('API route error', errorObj, {
     ...(userId ? { userId } : {}),

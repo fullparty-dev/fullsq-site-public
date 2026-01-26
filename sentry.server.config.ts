@@ -23,8 +23,9 @@ Sentry.init({
     // 'PGRST116', // JWT expired
   ],
   
-  // デバッグモード（開発環境のみ）
-  debug: process.env.NODE_ENV === 'development',
+  // デバッグモード（必要に応じて有効化）
+  // デバッグログを有効化する場合は、環境変数 SENTRY_DEBUG=true を設定
+  debug: process.env.SENTRY_DEBUG === 'true',
   
   // 初期スコープの設定
   initialScope: {

@@ -3,12 +3,12 @@
  */
 
 import dotenv from 'dotenv';
-import { PrismaClient } from '@prisma/client';
+import { createPrismaClient } from './create-prisma-client';
 
 dotenv.config({ path: '.env.local' });
 dotenv.config({ path: '.env' });
 
-const prisma = new PrismaClient();
+const prisma = createPrismaClient();
 
 // 実際のデータ
 const YOUTUBER_CAMPAIGN = {

@@ -14,7 +14,8 @@ import { PrismaClient } from '@prisma/client';
 dotenv.config({ path: '.env.local' });
 dotenv.config({ path: '.env' });
 
-const prisma = new PrismaClient();
+import { createPrismaClient } from './create-prisma-client';
+const prisma = createPrismaClient();
 
 interface LPPerformanceMetrics {
   // 基本統計
