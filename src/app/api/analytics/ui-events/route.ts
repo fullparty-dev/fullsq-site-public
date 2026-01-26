@@ -96,11 +96,17 @@ export async function POST(request: NextRequest) {
       hasDatabaseUrl: !!process.env.DATABASE_URL
     });
     
-    logger.error('UI event save error', {
-      message: errorMessage,
-      stack: errorStack,
-      error: error
-    } as Error);
+    // Errorオブジェクトを作成してloggerに渡す
+    const errorObj = error instanceof Error 
+      ? error 
+      : new Error(errorMessage);
+    if (errorStack) {
+      errorObj.stack = errorStack;
+    }
+    logger.error('UI event save error', errorObj, {
+      originalError: error,
+      hasDatabaseUrl: !!process.env.DATABASE_URL
+    });
     return NextResponse.json(
       { 
         error: 'Internal server error',

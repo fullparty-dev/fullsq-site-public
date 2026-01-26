@@ -5,7 +5,6 @@
  */
 
 import dotenv from 'dotenv';
-import { PrismaClient } from '@prisma/client';
 
 // GA4からデータを取得する関数（一旦コメントアウト - パスエイリアスの問題）
 // import { fetchMultipleUIEventData } from '../src/lib/ga4';
