@@ -141,3 +141,9 @@ pnpm-debug.log*
 
 /src/generated/prisma
 backups/
+
+# local account settings
+.account
+
+# docs assets
+docs/FullSq(アセット)/
