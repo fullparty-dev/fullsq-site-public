@@ -25,15 +25,15 @@ export async function GET() {
     logger.error('Failed to get online users count', errorObj);
     
     // エラー時も0を返す（フロントエンドでエラーハンドリングしやすくする）
-    return NextResponse.json({
+    const body: { success: false; data: { onlineUsers: number; timestamp: string }; error: string; errorMessage?: string } = {
       success: false,
-      data: {
-        onlineUsers: 0,
-        timestamp: new Date().toISOString()
-      },
+      data: { onlineUsers: 0, timestamp: new Date().toISOString() },
       error: 'Failed to get online users count',
-      errorMessage: errorObj.message
-    });
+    };
+    if (process.env.NODE_ENV === 'development') {
+      body.errorMessage = errorObj.message;
+    }
+    return NextResponse.json(body);
   }
 }
 

@@ -23,10 +23,11 @@ export async function GET(request: NextRequest) {
     const { data: { user }, error: authError } = await supabase.auth.getUser(token);
 
     if (authError || !user) {
-      return NextResponse.json(
-        { error: 'Invalid token', details: authError?.message },
-        { status: 401 }
-      );
+      const body: { error: string; details?: string } = { error: 'Invalid token' };
+      if (process.env.NODE_ENV === 'development' && authError?.message) {
+        body.details = authError.message;
+      }
+      return NextResponse.json(body, { status: 401 });
     }
 
     // ユーザーが現在参加しているパーティを取得

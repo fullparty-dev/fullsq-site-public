@@ -321,8 +321,9 @@ export async function POST(
     } catch (error) {
       // トランザクション内のエラーをキャッチして適切なレスポンスを返す
       if (error instanceof Error) {
+        const message = process.env.NODE_ENV === 'development' ? error.message : '参加に失敗しました';
         return NextResponse.json(
-          { error: error.message },
+          { error: message },
           { status: 400 }
         );
       }

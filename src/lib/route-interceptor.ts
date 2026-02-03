@@ -48,9 +48,6 @@ const ROUTE_CONFIGS: Record<string, RouteConfig> = {
   '/api/users/**': { maintenance: true, ban: true },
   '/api/search/**': { maintenance: true, ban: true },
   
-  // デバッグAPI - 開発者フラグ必須
-  '/api/debug/**': { maintenance: true, ban: true, developer: true },
-  
   // レポートAPI - メンテナンス + BANチェック
   '/api/report/**': { maintenance: true, ban: true },
   

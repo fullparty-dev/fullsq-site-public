@@ -24,10 +24,11 @@ export async function POST(request: NextRequest) {
         error: authError?.message,
         userAgent: request.headers.get('user-agent')
       });
-      return NextResponse.json(
-        { error: 'Invalid token', details: authError?.message },
-        { status: 401 }
-      );
+      const body: { error: string; details?: string } = { error: 'Invalid token' };
+      if (process.env.NODE_ENV === 'development' && authError?.message) {
+        body.details = authError.message;
+      }
+      return NextResponse.json(body, { status: 401 });
     }
 
     // リクエストボディから送信者IDを取得
@@ -80,13 +81,11 @@ export async function POST(request: NextRequest) {
   } catch (_error) {
     logger.error('Failed to mark DM notifications as read by sender', _error as Error);
 
-    return NextResponse.json(
-      { 
-        error: 'Internal server error', 
-        details: _error instanceof Error ? _error.message : 'Unknown error'
-      },
-      { status: 500 }
-    );
+    const body: { error: string; details?: string } = { error: 'Internal server error' };
+    if (process.env.NODE_ENV === 'development') {
+      body.details = _error instanceof Error ? _error.message : 'Unknown error';
+    }
+    return NextResponse.json(body, { status: 500 });
   }
 }
 

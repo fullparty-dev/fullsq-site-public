@@ -1,13 +1,10 @@
 // Sentryサーバー側設定
 import * as Sentry from '@sentry/nextjs';
 
-const SENTRY_DSN = process.env.SENTRY_DSN || 
-  process.env.NEXT_PUBLIC_SENTRY_DSN ||
-  'https://641bfee66038d7523eceecb47a12ed46@o4510259699253248.ingest.us.sentry.io/4510259716882432';
+const SENTRY_DSN = process.env.SENTRY_DSN || process.env.NEXT_PUBLIC_SENTRY_DSN;
 
 Sentry.init({
-  dsn: SENTRY_DSN,
-  
+  ...(SENTRY_DSN ? { dsn: SENTRY_DSN } : {}),
   // 環境設定
   environment: process.env.NODE_ENV || 'production',
   release: process.env.NEXT_PUBLIC_APP_VERSION || 'fullsq@1.0.0',

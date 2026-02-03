@@ -295,7 +295,13 @@ async function resolveSystemAdminId() {
     return process.env.SYSTEM_ADMIN_USER_ID;
   }
 
-  const displayId = process.env.SYSTEM_ADMIN_DISPLAY_ID || 'tasu9ex';
+  const displayId = process.env.SYSTEM_ADMIN_DISPLAY_ID;
+  if (!displayId) {
+    throw new Error(
+      'SYSTEM_ADMIN_USER_ID or SYSTEM_ADMIN_DISPLAY_ID must be set for auto-cleanup.'
+    );
+  }
+
   const adminUser = await prisma.user.findFirst({
     where: {
       displayID: {

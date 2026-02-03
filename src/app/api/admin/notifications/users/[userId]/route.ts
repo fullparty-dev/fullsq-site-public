@@ -169,14 +169,11 @@ export async function GET(
 
   } catch (_error) {
     logger.error('Failed to fetch user notifications', _error as Error);
-    
-    return NextResponse.json(
-      { 
-        error: 'Internal server error',
-        details: _error instanceof Error ? _error.message : 'Unknown error'
-      },
-      { status: 500 }
-    );
+    const body: { error: string; details?: string } = { error: 'Internal server error' };
+    if (process.env.NODE_ENV === 'development') {
+      body.details = _error instanceof Error ? _error.message : 'Unknown error';
+    }
+    return NextResponse.json(body, { status: 500 });
   }
 }
 

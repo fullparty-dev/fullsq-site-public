@@ -228,86 +228,64 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   login: async (emailOrId: string, password: string) => {
     set({ isLoading: true, error: null })
     try {
-      // メール形式かどうかを判定
-      const isEmail = emailOrId.includes('@') && emailOrId.includes('.')
-      let email = emailOrId
-      
-      // IDの場合は、displayIDでユーザーを検索してメールアドレスを取得
-      if (!isEmail) {
-        try {
-          const response = await fetch('/api/auth/get-email-by-id', {
-            method: 'POST',
-            headers: {
-              'Content-Type': 'application/json',
-            },
-            body: JSON.stringify({ displayId: emailOrId }),
-          })
-          
-          if (response.ok) {
-            const data = await response.json()
-            email = data.email
-          } else {
-            const errorData = await response.json()
-            
-            // ネットワーク接続エラーの特別処理
-            if (errorData.type === 'network_connection_error') {
-              const authError = {
-                message: errorData.error || 'ネットワーク接続に問題があります。WiFi環境を確認するか、モバイル回線でお試しください。',
-                code: 'network_connection_error',
-                hint: errorData.hint
-              }
-              set({ isLoading: false, error: authError })
-              return authError
-            }
-            
-            const authError = { message: '指定されたIDが見つかりません' }
-            set({ isLoading: false, error: authError })
-            return authError
-          }
-        } catch {
-          const authError = { message: 'IDの検索中にエラーが発生しました' }
-          set({ isLoading: false, error: authError })
-          return authError
-        }
-      }
-      
-      const { data, error } = await supabase.auth.signInWithPassword({
-        email,
-        password,
+      const response = await fetch('/api/auth/sign-in', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ emailOrId, password }),
       })
-      
-      if (error) throw error
-      
-      // ユーザー情報を取得してからstateを更新
-      if (data.user) {
-        set({ 
-          user: data.user, 
-          isAuthenticated: !!data.user,
-          isLoading: true // ユーザーデータ取得中はローディング継続
-        })
-        
-        const userDataError = await get().fetchUserData()
-        if (userDataError) {
-          set({ isLoading: false, error: userDataError })
-          return userDataError
-        }
 
-        // ログイン回数を更新
-        try {
-          const token = await getAuthToken()
-          if (token) {
-            await fetch('/api/auth/login', {
-              method: 'POST',
-              headers: {
-                'Authorization': `Bearer ${token}`,
-              },
-            })
-          }
-        } catch {
-          // ログイン回数の更新に失敗してもログインは成功とする
+      const data = await response.json().catch(() => ({}))
+
+      if (!response.ok) {
+        const authError = {
+          message: data.error || 'ログインに失敗しました',
+          ...(data.code ? { code: data.code } : {}),
+          ...(data.hint ? { hint: data.hint } : {}),
         }
+        set({ isLoading: false, error: authError })
+        return authError
       }
-      
+
+      const { session, user } = data
+      if (!session?.access_token || !session?.refresh_token || !user) {
+        set({ isLoading: false, error: { message: 'サインインの応答が不正です' } })
+        return { message: 'サインインの応答が不正です' }
+      }
+
+      const { error: setSessionError } = await supabase.auth.setSession({
+        access_token: session.access_token,
+        refresh_token: session.refresh_token,
+      })
+      if (setSessionError) {
+        const authError = formatAuthError(setSessionError)
+        set({ isLoading: false, error: authError })
+        return authError
+      }
+
+      set({
+        user,
+        isAuthenticated: !!user,
+        isLoading: true,
+      })
+
+      const userDataError = await get().fetchUserData()
+      if (userDataError) {
+        set({ isLoading: false, error: userDataError })
+        return userDataError
+      }
+
+      try {
+        const token = await getAuthToken()
+        if (token) {
+          await fetch('/api/auth/login', {
+            method: 'POST',
+            headers: { Authorization: `Bearer ${token}` },
+          })
+        }
+      } catch {
+        // ログイン回数の更新に失敗してもログインは成功とする
+      }
+
       set({ isLoading: false })
       return null
     } catch (error) {

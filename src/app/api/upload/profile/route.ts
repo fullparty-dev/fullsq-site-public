@@ -144,8 +144,9 @@ async function handlePOST(request: NextRequest) {
         bucketName: bucketName,
         filePath: filePath
       })
+      const errorMsg = process.env.NODE_ENV === 'development' ? 'Upload failed: ' + error.message : 'アップロードに失敗しました';
       return NextResponse.json(
-        { error: 'Upload failed: ' + error.message },
+        { error: errorMsg },
         { status: 500 }
       )
     }

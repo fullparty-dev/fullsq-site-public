@@ -76,10 +76,11 @@ export async function DELETE(
     const { error: deleteError } = await supabase.auth.admin.deleteUser(userId);
     
     if (deleteError) {
-      return NextResponse.json(
-        { error: 'Failed to delete auth user', details: deleteError.message },
-        { status: 500 }
-      );
+      const body: { error: string; details?: string } = { error: 'Failed to delete auth user' };
+      if (process.env.NODE_ENV === 'development') {
+        body.details = deleteError.message;
+      }
+      return NextResponse.json(body, { status: 500 });
     }
 
     // データベースにも存在する場合は削除
@@ -135,13 +136,10 @@ export async function DELETE(
     });
 
   } catch (_error) {
-    
-    return NextResponse.json(
-      { 
-        error: 'Internal server error',
-        details: _error instanceof Error ? _error.message : 'Unknown error'
-      },
-      { status: 500 }
-    );
+    const body: { error: string; details?: string } = { error: 'Internal server error' };
+    if (process.env.NODE_ENV === 'development') {
+      body.details = _error instanceof Error ? _error.message : 'Unknown error';
+    }
+    return NextResponse.json(body, { status: 500 });
   }
 }

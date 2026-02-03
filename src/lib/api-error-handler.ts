@@ -102,22 +102,22 @@ export async function handleApiError(
     );
   }
 
-  // その他のエラー
+  // その他のエラー（本番では内部情報を返さない）
+  const isDevelopment = process.env.NODE_ENV === 'development';
   const errorResponse: {
     error: string;
-    details: string;
     timestamp: string;
-    environment: string;
+    details?: string;
+    environment?: string;
     stack?: string;
   } = {
     error: 'Internal server error',
-    details: errorObj.message,
     timestamp: new Date().toISOString(),
-    environment: process.env.NODE_ENV || 'unknown',
   };
 
-  // 開発環境ではスタックトレースを追加
-  if (process.env.NODE_ENV === 'development') {
+  if (isDevelopment) {
+    errorResponse.details = errorObj.message;
+    errorResponse.environment = process.env.NODE_ENV || 'unknown';
     if (errorObj.stack) {
       errorResponse.stack = errorObj.stack;
     }

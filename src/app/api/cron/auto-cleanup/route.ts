@@ -43,13 +43,8 @@ export async function GET(request: Request) {
     } catch (error) {
         const errorObj = error instanceof Error ? error : new Error(String(error));
         logger.error('Auto cleanup (API) failed', errorObj);
-        return NextResponse.json(
-            {
-                ok: false,
-                message: error instanceof Error ? error.message : 'Unknown error',
-            },
-            { status: 500 }
-        );
+        const message = process.env.NODE_ENV === 'development' ? (errorObj.message || 'Unknown error') : 'Internal server error';
+        return NextResponse.json({ ok: false, message }, { status: 500 });
     }
 }
 
